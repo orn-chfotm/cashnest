@@ -17,4 +17,4 @@ isolation: worktree
 
 ## 완료
 - 빌드·테스트 결과를 증거로 첨부해 PL에게 보고한다. 보고서는 `docs/reports/pa/`에 쓸 수 있다.
-- 지시서의 브랜치에 커밋한다. push와 `develop`/`main` 병합은 하지 않는다.
+- 지시서의 브랜치(`develop-<topic>-PA<N>`)에 커밋한다. 브랜치를 직접 삭제하지 않는다(정상 종료 후 PL이 통합하며 삭제한다). push와 `develop-<topic>`/`develop`/`main` 병합은 하지 않는다.
