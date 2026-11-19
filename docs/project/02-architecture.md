@@ -25,39 +25,15 @@
 └──────────────────────┘
 ```
 
-- FE와 BE는 분리 배포되는 독립 프로젝트 (모노레포 내 `backend/`, `frontend/` 디렉터리)
+- FE와 BE는 분리 배포되는 독립 프로젝트 (모노레포 내 `cashnest-backend/`, `cashnest-frontend/` 디렉터리)
 - 외부 시스템(OpenAI, OAuth 제공자) 호출은 **BE에서만** 수행. FE는 API 키를 갖지 않음
 
 ## 2. 기술 스택
 
-### 2.1 Backend
-| 구분 | 선택 | 비고 |
-|---|---|---|
-| 언어 | Java 21 (LTS) | |
-| 프레임워크 | Spring Boot (착수 시점 최신 안정 버전) | Web, Validation, Security, Data JPA |
-| 빌드 | Gradle (Kotlin DSL) | |
-| ORM | Spring Data JPA (Hibernate) | |
-| 동적/통계 쿼리 | QueryDSL | 필터 검색·집계 쿼리 |
-| DB 마이그레이션 | Flyway | 스키마 버전 관리 |
-| 인증 | Spring Security, OAuth2 Client, JWT (jjwt) | |
-| AI 연동 | Spring AI (OpenAI) | 리포트·챗봇·영수증 추출 |
-| 엑셀/CSV 파싱 | Apache POI, Commons CSV | |
-| API 문서 | springdoc-openapi (Swagger UI) | |
-| 테스트 | JUnit 5, Mockito, Testcontainers(PostgreSQL) | |
-
-### 2.2 Frontend
-| 구분 | 선택 | 비고 |
-|---|---|---|
-| 런타임 | Node.js LTS | |
-| 프레임워크 | React + TypeScript | |
-| 빌드 도구 | Vite | |
-| 라우팅 | React Router | |
-| 서버 상태 | TanStack Query | API 캐싱·재시도 |
-| 클라이언트 상태 | Zustand | 인증 정보 등 소규모 전역 상태 |
-| HTTP | Axios | JWT 인터셉터, 토큰 재발급 |
-| 차트 | Recharts | |
-| 스타일 | Tailwind CSS | |
-| 폼 | React Hook Form + Zod | |
+### 2.1 Backend / 2.2 Frontend
+- BE: Java 21, Spring Boot, JPA, PostgreSQL → [cashnest-backend/docs/01-stack-and-structure.md](../../cashnest-backend/docs/01-stack-and-structure.md)
+- FE: React, Vite, Node → [cashnest-frontend/docs/01-stack-and-structure.md](../../cashnest-frontend/docs/01-stack-and-structure.md)
+- BE/FE 기술 스택과 내부 구조는 각 폴더의 문서가 관리한다. 이 문서는 공통·연동 내용만 다룬다.
 
 ### 2.3 인프라 (로컬)
 | 구분 | 선택 |
@@ -69,33 +45,13 @@
 
 ```
 cashnest/
-├─ docs/
-├─ backend/
-│  └─ src/main/java/com/cashnest/
-│     ├─ global/            # 설정, 보안, 예외 처리, 공통 응답
-│     │  ├─ config/
-│     │  ├─ security/       # JWT 필터, OAuth2 핸들러
-│     │  └─ error/
-│     ├─ user/              # 회원, 소셜 계정
-│     ├─ transaction/       # 거래, 정기 거래
-│     ├─ category/
-│     ├─ upload/            # 엑셀/CSV, 영수증
-│     ├─ budget/            # 예산, 저축 목표
-│     ├─ statistics/        # 통계 집계 (조회 전용)
-│     └─ ai/                # 리포트, 챗봇, OpenAI 연동
-│        (각 도메인: controller / service / repository / domain / dto)
-├─ frontend/
-│  └─ src/
-│     ├─ api/               # Axios 인스턴스, API 함수
-│     ├─ pages/             # 라우트 단위 화면
-│     ├─ components/        # 공통 UI
-│     ├─ features/          # 도메인별 컴포넌트·훅
-│     ├─ stores/            # Zustand
-│     └─ lib/               # 유틸
+├─ CLAUDE.md, docs/       # 전체·공통
+├─ cashnest-backend/      # CLAUDE.md, docs/, src/
+├─ cashnest-frontend/     # CLAUDE.md, docs/, src/
 └─ docker-compose.yml
 ```
 
-- BE는 **도메인별 패키지** 구조. 레이어는 `controller → service → repository` 단방향 의존
+- 각 하위 프로젝트 내부 구조는 해당 폴더의 `docs/`를 따른다.
 
 ## 4. 인증 흐름
 
@@ -157,19 +113,17 @@ cashnest/
 | 항목 | 규약 |
 |---|---|
 | API 경로 | `/api/**`, 리소스 복수형 (`/api/transactions`) |
-| 응답 | 성공 시 리소스 JSON 그대로, 오류 시 `{ code, message, details }` |
-| 오류 처리 | `@RestControllerAdvice`에서 일괄 처리, 도메인별 에러 코드 enum |
+| 응답 | 성공 시 리소스 JSON 그대로, 오류 시 `{ code, message, details }` (처리 구현은 BE 문서) |
 | 페이징 | `page`, `size` 쿼리 파라미터 |
 | 금액 | `long` (원 단위), DB `BIGINT` |
 | 날짜 | ISO-8601, Asia/Seoul |
-| 엔티티 | 생성/수정 시각 공통 상속(`BaseTimeEntity`), 연관관계 기본 `LAZY` |
-| 설정 분리 | `application-local.yml` 등 프로파일, 비밀값은 환경변수(`.env`, 커밋 금지) |
+| 설정 분리 | 비밀값은 환경변수(`.env`, 커밋 금지) |
 
 ## 8. 로컬 개발 환경
 ```
 docker compose up -d postgres   # DB만 띄우고
-./gradlew bootRun               # BE는 IDE/로컬 실행 (localhost:8080)
-npm run dev                     # FE (localhost:5173, Vite proxy로 /api → 8080)
+./gradlew bootRun               # cashnest-backend (localhost:8080)
+npm run dev                     # cashnest-frontend (localhost:5173, Vite proxy로 /api → 8080)
 ```
 필요 환경변수: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, `OPENAI_API_KEY`,
 `KAKAO_CLIENT_ID`, `KAKAO_CLIENT_SECRET`, `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET`
@@ -177,9 +131,9 @@ npm run dev                     # FE (localhost:5173, Vite proxy로 /api → 808
 ## 9. 가정 / 미결 사항
 | # | 내용 | 상태 |
 |---|---|---|
-| 1 | FE는 TypeScript 사용으로 가정 (요청은 React 기준) | 확인 필요 |
+| 1 | FE는 TypeScript 사용으로 가정 (요청은 React 기준) — FE 문서 참고 | 확인 필요 |
 | 2 | OpenAI 연동에 Spring AI 사용 — 직접 HTTP 호출(RestClient) 대비 Tool calling·스트리밍 지원이 장점, 대신 의존성 추가 | 가정 |
 | 3 | 사용할 OpenAI 모델(텍스트/비전)은 비용·품질 비교 후 결정, 설정값으로 교체 가능 | 미정 |
 | 4 | 영수증 이미지 저장은 로컬 볼륨, 클라우드 배포 시 오브젝트 스토리지(S3 등) 전환 | 가정 |
-| 5 | 모노레포(`backend/`, `frontend/`) 구성 | 가정 |
+| 5 | 모노레포(`cashnest-backend/`, `cashnest-frontend/`) 구성 | 가정 |
 | 6 | 클라우드 배포 구성은 범위 외 (추후 별도 문서) | 범위 외 |
