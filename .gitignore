@@ -1,0 +1,9 @@
+.idea/
+*.iml
+.env
+.env.*
+build/
+.gradle/
+node_modules/
+dist/
+.claude/settings.local.json
