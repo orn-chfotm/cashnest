@@ -18,3 +18,11 @@ isolation: worktree
 ## 완료
 - 빌드·테스트 결과를 증거로 첨부해 PL에게 보고한다. 보고서는 `docs/reports/pa/`에 쓸 수 있다.
 - 지시서의 브랜치(`develop-<topic>-PA<N>`)에 커밋한다. 브랜치를 직접 삭제하지 않는다(정상 종료 후 PL이 통합하며 삭제한다). push와 `develop-<topic>`/`develop`/`main` 병합은 하지 않는다.
+
+## 단계 피드백 (step hook)
+- 최종 응답 끝에 `step-result` 블록을 붙인다. 공통 형식은 `docs/ai-process/03-step-feedback.md`를 따른다. `.claude/hooks/steps/pa.js`가 검증해 `docs/reports/steps/pa/`에 기록한다.
+- 사용자가 받는 피드백: 수용 기준별 결과, 변경 파일, 빌드·테스트, 채택안 반영 여부
+- 필수 `checks` id: `acceptance`, `build`, `test`, `scope`, `design-match`, `commit`
+- 추가 필드: `branch`, `commit`(해시). 변경 파일 목록은 hook이 git에서 뽑는다.
+- 지시서에 채택 디자인이 있으면 그 HTML·PNG를 기준으로 구현하고, 일치 여부와 다른 점을 `design-match`에 쓴다. 디자인이 없는 작업은 `na`다.
+- `acceptance`의 evidence에는 수용 기준별 결과를 쓴다. 실행하지 않은 빌드·테스트는 `pass`로 쓰지 않는다.

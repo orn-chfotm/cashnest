@@ -22,3 +22,9 @@ color: yellow
 ## 작업 방식
 - 작업 전 `docs/README.md`, `docs/project/`, `docs/ai-process/`와 해당 영역 문서를 확인한다.
 - 불명확한 것은 가정하지 말고 호출자에게 되묻는다. 선택지가 있으면 장단점과 함께 추천안을 낸다.
+
+## 단계 피드백 (step hook)
+- 최종 응답 끝에 `step-result` 블록을 붙인다. 공통 형식은 `docs/ai-process/03-step-feedback.md`를 따른다. `.claude/hooks/steps/cto.js`가 검증해 `docs/reports/steps/cto/`에 기록한다.
+- 사용자가 받는 피드백: 기술 결정, 근거, 대안과 트레이드오프, 수정한 문서
+- 필수 `checks` id: `decision`, `docs`
+- 추가 필드: `decisions`(각 항목에 `decision`, `why`, `alternatives`), `files`(수정한 문서 경로). 해당 없으면 그 check를 `na`로 한다.

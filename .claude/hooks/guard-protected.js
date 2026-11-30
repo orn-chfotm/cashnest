@@ -53,7 +53,22 @@ process.stdin.on("end", () => {
     process.exit(0);
   }
   const agent = input.agent_type;
-  if (!agent || agent === "cto") process.exit(0);
+  if (!agent) process.exit(0);
+
+  // 디자인 채택 기록은 사용자의 결정이다. cto를 포함한 모든 서브에이전트의 쓰기를 막는다
+  const SELECTION_MSG = "selection.json(디자인 채택 기록)은 사용자의 답을 받은 메인 세션만 쓸 수 있다. 채택이 필요하면 작업을 멈추고 상위에 보고하라.";
+  const requested = input.tool_input || {};
+  if (input.tool_name === "Bash") {
+    const c = cleanCmd(String(requested.command || "").replace(/\\/g, "/"));
+    if (/selection\.json/i.test(c) && (FILE_WRITE.test(c) || /\d*>>?\s*["']?[^\s;&|)<>]*selection\.json/i.test(c))) {
+      deny(SELECTION_MSG);
+    }
+  } else {
+    const file = require("path").posix.normalize(String(requested.file_path || requested.notebook_path || "").replace(/\\/g, "/"));
+    if (/(^|\/)docs\/artifacts\/design\/[^/]+\/selection\.json$/i.test(file)) deny(SELECTION_MSG);
+  }
+
+  if (agent === "cto") process.exit(0);
 
   const root = String(input.cwd || process.env.CLAUDE_PROJECT_DIR || "").replace(/\\/g, "/");
   const rel = (target) => {

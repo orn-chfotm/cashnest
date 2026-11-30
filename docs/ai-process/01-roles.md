@@ -1,6 +1,6 @@
 # 역할과 권한
 
-> 정의 파일: `.claude/agents/<role>/<role>.md` · 권한 강제: `.claude/hooks/guard-protected.js`
+> 정의 파일: `.claude/agents/<role>/<role>.md` · 권한 강제: `.claude/hooks/guard-protected.js` · 단계 콜백: `.claude/hooks/steps/<role>.js`
 
 사용자가 구현 요청과 최종 컨펌을 한다. 각 역할은 Claude Code 서브에이전트이며 필요할 때 호출한다.
 
@@ -20,7 +20,8 @@
 | 경로 | 수정 가능 |
 |---|---|
 | `docs/project/`, `docs/ai-process/`, `docs/ai-feedback/`, `docs/README.md`, `CLAUDE.md`, `.claude/`, `cashnest-backend/{CLAUDE.md,docs/}`, `cashnest-frontend/{CLAUDE.md,docs/}` | CTO(와 사용자)만. 다른 역할이 시도하면 hook이 차단한다 |
-| `docs/reports/` | 모든 역할 (보고서) |
+| `docs/reports/` | 모든 역할 (보고서). `docs/reports/steps/`는 hook이 자동 기록한다 |
+| `docs/artifacts/design/<topic>/selection.json` | 사용자의 답을 받은 메인 세션만. CTO를 포함한 모든 서브에이전트는 hook이 차단한다 |
 | `docs/artifacts/` | 모든 역할 (산출물, 예: `artifacts/design/`) |
 | `cashnest-backend/src/`, `cashnest-frontend/src/` 등 코드 | PA (자기 작업 단위 범위만) |
 
@@ -41,3 +42,5 @@
 - PA는 자기 작업 단위만 작업한다. 다른 작업과 충돌 가능성(공유 파일, API 계약, DB 마이그레이션 번호)이 있으면 구현을 멈추고 최종 응답으로 PL에게 알린다. 서브에이전트는 서로 직접 대화하지 않으므로, PA 간 소통은 PL이 한쪽 PA의 응답을 다른 PA의 지시서에 담아 전달하는 방식으로 중계한다. 계약 변경은 PL 승인이 필요하다.
 - PA는 PM에 직접 보고하지 않고 PL과 소통한다. 기획 의문은 PL이 PM에게 중계한다.
 - Reviewer 호출 시점은 PL이 판단한다.
+
+- 단계마다 별도 콜백 hook이 결과를 검증·기록한다. 형식과 확인 방법은 [03-step-feedback.md](03-step-feedback.md)를 따른다.

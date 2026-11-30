@@ -39,6 +39,7 @@
 ### ai-process/
 - [01-roles.md](ai-process/01-roles.md) — 역할(CTO/PM/Design/PL/PA/Reviewer)과 쓰기 권한, 소통 규칙
 - [02-workflow.md](ai-process/02-workflow.md) — 요청→기획→작업 분리→PA 구현→리뷰→통합 흐름, 브랜치 전략
+- [03-step-feedback.md](ai-process/03-step-feedback.md) — 단계별 콜백 hook, 결과 블록 형식, 디자인 시안 채택 절차
 
 ### ai-feedback/
 - (없음)
