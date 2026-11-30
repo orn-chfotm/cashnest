@@ -20,8 +20,17 @@
 ## 하위 프로젝트 문서
 
 루트 `docs/`는 전체·공통 내용만 다룬다. BE/FE 기술 문서는 각 폴더에 있다.
+구현 규칙은 한 파일에 모으지 않고 주제별 md로 나누며, 필요하면 디렉터리로 구분한다.
 
 - [cashnest-backend/docs/01-stack-and-structure.md](../cashnest-backend/docs/01-stack-and-structure.md) — BE 스택, 패키지 구조, 구현 규약
+  - [persistence/01-repository.md](../cashnest-backend/docs/persistence/01-repository.md) — JPA / QueryDSL Repository 분리, 쿼리 작성 규칙
+  - [persistence/02-entity.md](../cashnest-backend/docs/persistence/02-entity.md) — Entity 생성·상태 변경 규칙
+  - [dto/01-record.md](../cashnest-backend/docs/dto/01-record.md) — DTO record, 불변성, QueryDSL projection
+  - [dto/02-conversion.md](../cashnest-backend/docs/dto/02-conversion.md) — DTO ↔ Entity 객체 변환
+  - [exception/01-hierarchy.md](../cashnest-backend/docs/exception/01-hierarchy.md) — 커스텀 예외 구조
+  - [exception/02-exception-code.md](../cashnest-backend/docs/exception/02-exception-code.md) — 공통·도메인 예외 코드 enum
+  - [exception/03-handling.md](../cashnest-backend/docs/exception/03-handling.md) — GlobalExceptionHandler, Security 예외, 로그
+  - [api/01-response.md](../cashnest-backend/docs/api/01-response.md) — 성공·실패·페이지 응답 형식, FE 처리
 - [cashnest-frontend/docs/01-stack-and-structure.md](../cashnest-frontend/docs/01-stack-and-structure.md) — FE 스택, 디렉터리 구조, 구현 규약
 
 ## 파일 이름 규칙
@@ -41,4 +50,4 @@
 - [02-workflow.md](ai-process/02-workflow.md) — 요청→기획→작업 분리→PA 구현→리뷰→통합 흐름, 브랜치 전략
 
 ### ai-feedback/
-- (없음)
+- [2026-11-30-split-docs-by-topic.md](ai-feedback/2026-11-30-split-docs-by-topic.md) — 구현 규칙 문서는 주제별로 나누고 예시 코드를 넣는다

@@ -35,6 +35,7 @@ cashnest-frontend/
 
 - Access Token은 메모리에 보관하고 `Authorization: Bearer` 헤더로 전송, 401 시 `/api/auth/refresh` 후 원요청 재시도 (인증 흐름은 루트 아키텍처 참고)
 - FE는 외부 API 키를 갖지 않는다. 외부 호출은 BE를 통한다.
+- API 응답은 HTTP 상태 코드로 판단한다. 2xx는 성공(`data` 사용), 그 외에는 `message`를 alert한다(필요하면 `code`로 분기해 FE 문구 사용). 형식과 예시는 [BE 응답 문서](../../cashnest-backend/docs/api/01-response.md) 참고
 
 ## 4. 로컬 실행
 

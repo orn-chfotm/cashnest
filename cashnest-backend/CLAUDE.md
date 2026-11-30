@@ -2,9 +2,18 @@
 
 Java 21, Spring Boot, JPA, PostgreSQL. 프로젝트 전체 규칙은 루트 `CLAUDE.md`와 `docs/`를 따른다.
 
-- BE 기술 문서는 `docs/`에 있다. 작업 전 [docs/01-stack-and-structure.md](docs/01-stack-and-structure.md)를 확인한다.
+- BE 기술 문서는 `docs/`에 있다. 작업 전 [docs/01-stack-and-structure.md](docs/01-stack-and-structure.md)와 아래 목록에서 작업에 해당하는 규칙 문서를 확인한다.
+- 구현 규칙은 한 파일에 모으지 않고 주제별 md로 나누며, 필요하면 디렉터리로 구분한다.
 - 이 폴더의 `CLAUDE.md`와 `docs/`는 CTO만 수정한다.
 - 문서를 추가하면 이 파일의 목록도 갱신한다.
 
 ## 문서
 - [01-stack-and-structure.md](docs/01-stack-and-structure.md) — 기술 스택, 패키지 구조, BE 구현 규약
+- [persistence/01-repository.md](docs/persistence/01-repository.md) — JPA / QueryDSL Repository 분리, 쿼리 작성 규칙
+- [persistence/02-entity.md](docs/persistence/02-entity.md) — Entity 생성·상태 변경 규칙
+- [dto/01-record.md](docs/dto/01-record.md) — DTO record, 불변성, QueryDSL projection
+- [dto/02-conversion.md](docs/dto/02-conversion.md) — DTO ↔ Entity 객체 변환
+- [exception/01-hierarchy.md](docs/exception/01-hierarchy.md) — 커스텀 예외 구조
+- [exception/02-exception-code.md](docs/exception/02-exception-code.md) — 공통·도메인 예외 코드 enum
+- [exception/03-handling.md](docs/exception/03-handling.md) — GlobalExceptionHandler, Security 예외, 로그
+- [api/01-response.md](docs/api/01-response.md) — 성공·실패·페이지 응답 형식, FE 처리
