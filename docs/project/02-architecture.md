@@ -113,7 +113,7 @@ cashnest/
 | 항목 | 규약 |
 |---|---|
 | API 경로 | `/api/**`, 리소스 복수형 (`/api/transactions`) |
-| 응답 | 성공 시 리소스 JSON 그대로, 오류 시 `{ code, message, details }` (처리 구현은 BE 문서) |
+| 응답 | 성공은 2xx + `{ data }`(본문이 없으면 204), 실패는 2xx 이외 + `{ code, message, details }`. `success` 필드 없이 HTTP 상태 코드로 판단. SSE·파일 다운로드·OAuth 리다이렉트는 감싸지 않음 ([BE 응답 문서](../../cashnest-backend/docs/api/01-response.md)) |
 | 페이징 | `page`, `size` 쿼리 파라미터 |
 | 금액 | `long` (원 단위), DB `BIGINT` |
 | 날짜 | ISO-8601, Asia/Seoul |
