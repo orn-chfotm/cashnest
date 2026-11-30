@@ -26,7 +26,7 @@ cashnest-backend/
 └─ src/main/java/com/cashnest/
    ├─ global/            # 설정, 보안, 예외 처리, 공통 응답
    │  ├─ config/
-   │  ├─ security/       # JWT 필터, OAuth2 핸들러
+   │  ├─ security/       # JWT 쿠키 필터, 인증 쿠키, CSRF, OAuth2 핸들러
    │  ├─ error/          # 공통 예외, ExceptionCode, GlobalExceptionHandler
    │  └─ response/       # SuccessResponse, FailResponse, PageResponse
    ├─ user/              # 회원, 소셜 계정
@@ -51,7 +51,7 @@ cashnest-backend/
 | AI 호출 | `ai` 패키지 서비스 계층에 한정, 모델명·온도는 `application.yml` 설정값 |
 
 API 형식(경로, 응답, 페이징, 금액, 날짜)은 루트 아키텍처의 공통 규약을 따른다.
-주제별 상세 규칙: [Repository](persistence/01-repository.md) · [Entity](persistence/02-entity.md) · [DTO record](dto/01-record.md) · [객체 변환](dto/02-conversion.md) · [입력 검증](dto/03-validation.md) · [응답 형식](api/01-response.md)
+주제별 상세 규칙: [Repository](persistence/01-repository.md) · [Entity](persistence/02-entity.md) · [DTO record](dto/01-record.md) · [객체 변환](dto/02-conversion.md) · [입력 검증](dto/03-validation.md) · [응답 형식](api/01-response.md) · [쿠키 인증](security/01-cookie-auth.md)
 
 ## 4. 로컬 실행
 

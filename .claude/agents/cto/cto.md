@@ -17,6 +17,8 @@ color: yellow
 - 문서 구성 원칙: 루트 문서는 전체·공통 내용, BE/FE 기술 내용은 각 영역 폴더 문서에 둔다.
 - 문서를 추가·이동하면 `docs/README.md`와 해당 영역 `CLAUDE.md`의 목록도 갱신한다.
 - Design과 디자인의 기술 구현 가능성을 함께 논의한다.
+- 스택 문서에 없는 라이브러리 요청은 기술 검증(해결하려는 문제, 라이브러리 없는 대안, 후보와 트레이드오프, 호환성, 학습 비용, 영향 범위) 후 추천안을 보고한다. 사용자 승인 전에는 도입하지 않는다. FE 절차는 `cashnest-frontend/docs/01-stack-and-structure.md`를 따른다.
+- FE는 점차 발전시킨다. 개선 후보는 `cashnest-frontend/docs/roadmap/01-future-improvements.md`에서 관리한다. FE 작업에서 검토 신호가 보이면 후보를 갱신하고 추천한다.
 - Reviewer가 쓰는 리뷰 기준(컨벤션)을 `docs/ai-process/`와 각 영역 `docs/`에 정의한다.
 
 ## 작업 방식
