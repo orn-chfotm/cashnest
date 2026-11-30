@@ -27,6 +27,7 @@
   - [persistence/02-entity.md](../cashnest-backend/docs/persistence/02-entity.md) — Entity 생성·상태 변경 규칙
   - [dto/01-record.md](../cashnest-backend/docs/dto/01-record.md) — DTO record, 불변성, QueryDSL projection
   - [dto/02-conversion.md](../cashnest-backend/docs/dto/02-conversion.md) — DTO ↔ Entity 객체 변환
+  - [dto/03-validation.md](../cashnest-backend/docs/dto/03-validation.md) — DTO 입력 검증 (jakarta.validation)
   - [exception/01-hierarchy.md](../cashnest-backend/docs/exception/01-hierarchy.md) — 커스텀 예외 구조
   - [exception/02-exception-code.md](../cashnest-backend/docs/exception/02-exception-code.md) — 공통·도메인 예외 코드 enum
   - [exception/03-handling.md](../cashnest-backend/docs/exception/03-handling.md) — GlobalExceptionHandler, Security 예외, 로그

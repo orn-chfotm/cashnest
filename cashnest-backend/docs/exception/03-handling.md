@@ -2,7 +2,7 @@
 
 > `import`와 규칙에 무관한 코드는 생략했다(`// ...`).
 
-관련 문서: [예외 구조](01-hierarchy.md) · [예외 코드 enum](02-exception-code.md) · [응답 형식](../api/01-response.md)
+관련 문서: [예외 구조](01-hierarchy.md) · [예외 코드 enum](02-exception-code.md) · [응답 형식](../api/01-response.md) · [입력 검증](../dto/03-validation.md)
 
 ## 핵심 규칙
 1. 예외는 `GlobalExceptionHandler` 한 곳에서 `FailResponse`로 바꾼다.
@@ -55,12 +55,18 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     protected ResponseEntity<Object> handleMethodArgumentNotValid(
             MethodArgumentNotValidException e, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
         List<FailResponse.Detail> details = e.getBindingResult().getFieldErrors().stream()
-                .map(error -> new FailResponse.Detail(
-                        error.getField(), Objects.toString(error.getDefaultMessage(), "")))
+                .map(error -> new FailResponse.Detail(error.getField(), reasonOf(error)))
                 .toList();
         writeLog(status, SystemExceptionCode.INVALID_INPUT.getCode(), e);
         return ResponseEntity.status(status).headers(headers)
                 .body(FailResponse.of(SystemExceptionCode.INVALID_INPUT, details));
+    }
+
+    // 타입 변환 실패(예: 날짜 자리에 문자)의 기본 문구에는 Java 타입명이 들어가므로 고정 문구로 바꾼다.
+    private String reasonOf(FieldError error) {
+        return error.isBindingFailure()
+                ? "형식이 올바르지 않습니다."
+                : Objects.toString(error.getDefaultMessage(), "");
     }
 
     // 나머지 Spring MVC 표준 예외는 모두 이 메서드를 거친다. 상태 코드는 유지하고 본문 형식만 맞춘다.

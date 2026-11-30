@@ -40,11 +40,11 @@ return response;
 ```java
 // transaction/dto/TransactionCreateRequest.java
 public record TransactionCreateRequest(
-        @NotNull Long categoryId,
-        @NotNull TransactionType type,
-        @NotNull @Positive Long amount,
-        @NotNull LocalDate transactionDate,
-        @Size(max = 200) String memo
+        @NotNull(message = "카테고리를 선택해주세요.") Long categoryId,
+        @NotNull(message = "거래 유형을 선택해주세요.") TransactionType type,
+        @NotNull(message = "금액을 입력해주세요.") @Positive(message = "금액은 0원보다 커야 합니다.") Long amount,
+        @NotNull(message = "거래일을 입력해주세요.") LocalDate transactionDate,
+        @Size(max = 200, message = "메모는 {max}자 이하로 입력해주세요.") String memo
 ) {
     public Transaction toEntity(Long userId, Category category) {
         return Transaction.create(userId, category, type, amount, transactionDate, memo);
@@ -55,11 +55,11 @@ public record TransactionCreateRequest(
 ```java
 // transaction/dto/TransactionUpdateRequest.java
 public record TransactionUpdateRequest(
-        @NotNull Long categoryId,
-        @NotNull TransactionType type,
-        @NotNull @Positive Long amount,
-        @NotNull LocalDate transactionDate,
-        @Size(max = 200) String memo
+        @NotNull(message = "카테고리를 선택해주세요.") Long categoryId,
+        @NotNull(message = "거래 유형을 선택해주세요.") TransactionType type,
+        @NotNull(message = "금액을 입력해주세요.") @Positive(message = "금액은 0원보다 커야 합니다.") Long amount,
+        @NotNull(message = "거래일을 입력해주세요.") LocalDate transactionDate,
+        @Size(max = 200, message = "메모는 {max}자 이하로 입력해주세요.") String memo
 ) {
     public TransactionUpdate toUpdate(Category category) {
         return new TransactionUpdate(category, type, amount, transactionDate, memo);

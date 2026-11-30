@@ -2,7 +2,7 @@
 
 > 예시의 필드는 설명용이며 API 명세를 확정하지 않는다. `import`와 규칙에 무관한 코드는 생략했다(`// ...`).
 
-변환 메서드(`toEntity`, `from`)는 [객체 변환](02-conversion.md)에서 다룬다.
+변환 메서드(`toEntity`, `from`)는 [객체 변환](02-conversion.md), 제약 어노테이션은 [입력 검증](03-validation.md)에서 다룬다.
 
 ## 핵심 규칙
 1. DTO는 모두 `record`이며 상태를 바꾸는 메서드를 두지 않는다.
@@ -21,11 +21,11 @@
 ```java
 // transaction/dto/TransactionCreateRequest.java
 public record TransactionCreateRequest(
-        @NotNull Long categoryId,
-        @NotNull TransactionType type,
-        @NotNull @Positive Long amount,
-        @NotNull LocalDate transactionDate,
-        @Size(max = 200) String memo
+        @NotNull(message = "카테고리를 선택해주세요.") Long categoryId,
+        @NotNull(message = "거래 유형을 선택해주세요.") TransactionType type,
+        @NotNull(message = "금액을 입력해주세요.") @Positive(message = "금액은 0원보다 커야 합니다.") Long amount,
+        @NotNull(message = "거래일을 입력해주세요.") LocalDate transactionDate,
+        @Size(max = 200, message = "메모는 {max}자 이하로 입력해주세요.") String memo
 ) {
     // toEntity: 02-conversion.md
 }
@@ -39,8 +39,9 @@ public record TransactionSearchCondition(
         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
         TransactionType type,
         Long categoryId,
-        String keyword
+        @Size(max = 50, message = "검색어는 {max}자 이하로 입력해주세요.") String keyword
 ) {
+    // 필드 간 검증(from <= to): 03-validation.md
 }
 ```
 
@@ -79,7 +80,9 @@ public class TransactionCreateRequest {
 ```java
 // transaction/dto/TransactionBulkCreateRequest.java
 public record TransactionBulkCreateRequest(
-        @NotEmpty @Size(max = 1000) List<@Valid @NotNull TransactionCreateRequest> items
+        @NotEmpty(message = "등록할 거래가 없습니다.")
+        @Size(max = 1000, message = "한 번에 {max}건까지 등록할 수 있습니다.")
+        List<@Valid @NotNull(message = "비어 있는 거래가 있습니다.") TransactionCreateRequest> items
 ) {
     public TransactionBulkCreateRequest {
         items = items == null ? null : List.copyOf(items);

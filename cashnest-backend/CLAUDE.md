@@ -13,6 +13,7 @@ Java 21, Spring Boot, JPA, PostgreSQL. 프로젝트 전체 규칙은 루트 `CLA
 - [persistence/02-entity.md](docs/persistence/02-entity.md) — Entity 생성·상태 변경 규칙
 - [dto/01-record.md](docs/dto/01-record.md) — DTO record, 불변성, QueryDSL projection
 - [dto/02-conversion.md](docs/dto/02-conversion.md) — DTO ↔ Entity 객체 변환
+- [dto/03-validation.md](docs/dto/03-validation.md) — DTO 입력 검증 (jakarta.validation)
 - [exception/01-hierarchy.md](docs/exception/01-hierarchy.md) — 커스텀 예외 구조
 - [exception/02-exception-code.md](docs/exception/02-exception-code.md) — 공통·도메인 예외 코드 enum
 - [exception/03-handling.md](docs/exception/03-handling.md) — GlobalExceptionHandler, Security 예외, 로그

@@ -2,7 +2,7 @@
 
 > `import`와 규칙에 무관한 코드는 생략했다(`// ...`).
 
-관련 문서: [예외 코드 enum](../exception/02-exception-code.md) · [예외 처리](../exception/03-handling.md)
+관련 문서: [예외 코드 enum](../exception/02-exception-code.md) · [예외 처리](../exception/03-handling.md) · [입력 검증](../dto/03-validation.md)
 
 ## 핵심 규칙
 1. 성공은 `SuccessResponse`, 실패는 `FailResponse`로 감싼다.
@@ -129,7 +129,7 @@ public TransactionResponse get(@AuthenticationPrincipal Long userId, @PathVariab
 {
   "code": "INVALID_INPUT",
   "message": "입력값을 확인해주세요.",
-  "details": [{ "field": "amount", "reason": "must be greater than 0" }]
+  "details": [{ "field": "amount", "reason": "금액은 0원보다 커야 합니다." }]
 }
 ```
 
@@ -181,7 +181,7 @@ public record PageResponse<T>(List<T> items, int page, int size, long totalEleme
 @GetMapping
 public SuccessResponse<PageResponse<TransactionSummaryResponse>> search(
         @AuthenticationPrincipal Long userId,
-        @ModelAttribute TransactionSearchCondition condition,
+        @Valid @ModelAttribute TransactionSearchCondition condition,
         Pageable pageable) {
     return SuccessResponse.of(transactionService.search(userId, condition, pageable));
 }
