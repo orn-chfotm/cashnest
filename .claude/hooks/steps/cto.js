@@ -22,8 +22,26 @@ function validateNewProposal(root, id) {
   }
 }
 
+// 종료한 보고의 식별값. 같은 보고가 다시 검사될 수 있어 result.json에 남긴다
+function reportKey(block, ctx) {
+  const sorted = (v) => listOf(v).map(String).sort();
+  return ctx.input.agent_id ? JSON.stringify([ctx.input.agent_id, block.task, sorted(block.applied), sorted(block.files)]) : null;
+}
+
+function closedBySameReport(block, ctx, id) {
+  const key = reportKey(block, ctx);
+  if (!key) return false;
+  try {
+    const result = JSON.parse(fs.readFileSync(path.join(proposalDir(ctx.root, id), "result.json"), "utf8"));
+    return result.status === "applied" && result.report === key;
+  } catch {
+    return false;
+  }
+}
+
 // 승인된 제안을 적용 완료로 보고한 경우: 대상 파일을 모두 files에 적어야 닫을 수 있다
-function validateApplied(block, root) {
+function validateApplied(block, ctx) {
+  const { root } = ctx;
   const errors = [];
   const applied = listOf(block.applied);
   if (applied.length && block.status !== "success") return ["applied는 status가 success일 때만 쓴다"];
@@ -31,7 +49,7 @@ function validateApplied(block, root) {
   const approvedFiles = new Set();
   for (const id of applied) {
     const state = isId(id) ? proposalState(root, id) : "missing";
-    if (state !== "approved") {
+    if (state !== "approved" && !(state === "closed" && closedBySameReport(block, ctx, id))) {
       errors.push(`applied의 '${id}'는 승인 상태의 제안이 아니다 (${state})`);
       continue;
     }
@@ -48,24 +66,23 @@ function validateApplied(block, root) {
   return errors;
 }
 
-function writeResult(root, id, status) {
-  const result = { status, at: new Date().toISOString() };
+function writeResult(root, id, status, report) {
+  if (proposalState(root, id) === "closed") return; // 처음 처리한 기록을 유지한다
+  const result = { status, at: new Date().toISOString(), ...(report && { report }) };
   fs.writeFileSync(path.join(proposalDir(root, id), "result.json"), JSON.stringify(result, null, 2) + "\n");
 }
+
+// 제안 본문의 제목(##)이 기록의 판정 항목처럼 보이지 않도록 본문은 옮기지 않고, 옮기는 값은 한 줄로 만든다
+const oneLine = (v) => String(v).replace(/\s*\r?\n\s*/g, " ");
 
 function renderProposal(root, id) {
   const p = readProposal(root, id);
   return [
     `### 승인 요청: ${id} (${p.type}${p.blocking ? ", 현재 작업이 의존" : ""})`,
-    p.title,
-    `- 이유: ${p.reason}`,
-    `- 근거: ${p.evidence}`,
-    `- 변경: ${p.change}`,
+    oneLine(p.title),
     `- 대상 파일: ${p.files.join(", ")}`,
-    `- 추천: ${p.recommendation}`,
-    `- 대안·트레이드오프: ${p.alternatives}`,
-    `- 반려 시 영향: ${p.ifRejected}`,
-    `- 제안서: ${path.join(proposalDir(root, id), "proposal.json")}`,
+    `- 추천: ${oneLine(p.recommendation)}`,
+    `- 제안서(이유, 변경 내용, 대안): ${path.join(proposalDir(root, id), "proposal.json")}`,
   ].join("\n");
 }
 
@@ -79,7 +96,7 @@ runStep({
       errors.push("새 제안이 있으면 proposals check를 pass로 하고 proposals에 id를 적는다. 없으면 na로 하고 점검한 범위를 evidence에 쓴다");
     }
     for (const id of proposals) errors.push(...validateNewProposal(ctx.root, id));
-    errors.push(...validateApplied(block, ctx.root));
+    errors.push(...validateApplied(block, ctx));
     if (checkResult(block, "decision") === "pass") {
       const decisions = Array.isArray(block.decisions) ? block.decisions : [];
       if (!decisions.length) errors.push("decisions에 결정 내용이 필요하다");
@@ -105,7 +122,7 @@ runStep({
     for (const id of listIds(ctx.root)) {
       if (["rejected", "revise"].includes(proposalState(ctx.root, id))) closed.push([id, "resolved"]);
     }
-    for (const [id, status] of closed) writeResult(ctx.root, id, status);
+    for (const [id, status] of closed) writeResult(ctx.root, id, status, status === "applied" ? reportKey(block, ctx) : null);
     if (closed.length) sections.push("**처리한 제안:**\n" + closed.map(([id, status]) => `- ${id}: ${status}`).join("\n"));
 
     const unapplied = listIds(ctx.root).filter((id) => proposalState(ctx.root, id) === "approved");
