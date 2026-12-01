@@ -53,19 +53,17 @@ function writeResult(root, id, status) {
   fs.writeFileSync(path.join(proposalDir(root, id), "result.json"), JSON.stringify(result, null, 2) + "\n");
 }
 
+// 제안 본문의 제목(##)이 기록의 판정 항목처럼 보이지 않도록 본문은 옮기지 않고, 옮기는 값은 한 줄로 만든다
+const oneLine = (v) => String(v).replace(/\s*\r?\n\s*/g, " ");
+
 function renderProposal(root, id) {
   const p = readProposal(root, id);
   return [
     `### 승인 요청: ${id} (${p.type}${p.blocking ? ", 현재 작업이 의존" : ""})`,
-    p.title,
-    `- 이유: ${p.reason}`,
-    `- 근거: ${p.evidence}`,
-    `- 변경: ${p.change}`,
+    oneLine(p.title),
     `- 대상 파일: ${p.files.join(", ")}`,
-    `- 추천: ${p.recommendation}`,
-    `- 대안·트레이드오프: ${p.alternatives}`,
-    `- 반려 시 영향: ${p.ifRejected}`,
-    `- 제안서: ${path.join(proposalDir(root, id), "proposal.json")}`,
+    `- 추천: ${oneLine(p.recommendation)}`,
+    `- 제안서(이유, 변경 내용, 대안): ${path.join(proposalDir(root, id), "proposal.json")}`,
   ].join("\n");
 }
 
