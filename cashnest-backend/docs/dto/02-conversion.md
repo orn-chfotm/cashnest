@@ -129,7 +129,7 @@ projection으로 조회한 record는 이미 DTO이므로 `from`이 필요 없다
 
 ## 규칙 4. 변환은 Service의 트랜잭션 안에서
 
-`from`이 `LAZY` 연관관계(`category`)를 읽으므로 트랜잭션 밖에서 변환하면 안 된다. 목록을 변환할 때는 [fetch join](../persistence/01-repository.md)으로 조회해 N+1 쿼리를 피한다.
+`from`이 `LAZY` 연관관계(`category`)를 읽으므로 트랜잭션 밖에서 변환하면 안 된다. 목록을 변환할 때는 [fetch join](../persistence/01-repository.md)으로 조회해 N+1 쿼리를 피한다. `spring.jpa.open-in-view`는 `false`다(`application.yml`). 트랜잭션이 끝난 뒤(Controller, 응답 직렬화)에 LAZY 연관관계를 읽으면 `LazyInitializationException`이 난다.
 
 ✅ 올바른 예 (Service 전체 흐름)
 ```java

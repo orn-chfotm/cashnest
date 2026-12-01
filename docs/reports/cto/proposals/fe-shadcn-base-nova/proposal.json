@@ -1,0 +1,15 @@
+{
+  "type": "tech",
+  "title": "shadcn/ui 스타일을 base-nova(Base UI 기반)로 확정하고 초기화 의존성을 스택에 포함",
+  "reason": "project-setup의 `shadcn init`이 기본값으로 스타일 `base-nova`를 골랐다. 이 스타일은 컴포넌트의 기반 라이브러리로 Radix UI가 아니라 Base UI(`@base-ui/react`)를 쓰며, 초기화가 의존성 6개(`@base-ui/react`, `class-variance-authority`, `cn`, `lucide-react`, `shadcn`, `tw-animate-css`)를 추가했다. 스택 표에는 'shadcn/ui'만 있고 이 선택과 의존성은 사용자가 정한 적이 없다(Reviewer R3). 앞으로 설치할 모든 shadcn 컴포넌트의 코드 형태가 이 선택을 따르므로, 컴포넌트가 하나도 없는 지금 정하는 것이 가장 싸다.",
+  "evidence": "cashnest-frontend/components.json `\"style\": \"base-nova\"`, `\"iconLibrary\": \"lucide\"`. package.json의 위 6개 의존성(버전은 setup-versions-and-checks 제안). src/shared/lib/utils.ts `export { cn } from \"cn\"`, src/app/globals.css의 `@import \"tw-animate-css\"`, `@import \"shadcn/tailwind.css\"`. Reviewer 보고 5절 (a): `cn`은 shadcn-ui 저장소의 패키지, 0.5.2(1.0 이전). src/shared/ui/에는 아직 컴포넌트가 없다. FE 스택 문서의 라이브러리 도입 절차는 '표에 없는 라이브러리는 바로 설치하지 않는다'고 한다.",
+  "change": "[cashnest-frontend/docs/01-stack-and-structure.md]\n(1) §1 표 '스타일·UI' 행의 비고(현재 비어 있음): `shadcn/ui 스타일 base-nova (Base UI 기반)`\n(2) 표 아래 '상태 관리·폼 라이브러리는 쓰지 않는다...' 문단 뒤에 추가:\n'shadcn/ui 초기화(`shadcn init`, 스타일 `base-nova`)가 설치한 `@base-ui/react`, `class-variance-authority`, `cn`, `lucide-react`, `shadcn`, `tw-animate-css`는 shadcn/ui의 일부로 본다. 이후 shadcn 컴포넌트가 이 밖의 라이브러리를 설치하면 아래 라이브러리 도입 절차를 거친다.'\n\n[cashnest-frontend/docs/component/03-ui.md]\n(3) 규칙 1의 '(다른 설정 항목은 생략했다.)' 문장 뒤에 추가:\n'스타일은 `base-nova`다. 컴포넌트는 Radix UI가 아니라 Base UI(`@base-ui/react`)를 기반으로 한다. Radix 기반 예제의 속성(예: `asChild`)은 다를 수 있으므로 `shadcn add`로 설치한 컴포넌트 코드를 기준으로 쓴다.'\n\n코드 변경 없음.",
+  "files": [
+    "cashnest-frontend/docs/01-stack-and-structure.md",
+    "cashnest-frontend/docs/component/03-ui.md"
+  ],
+  "recommendation": "승인(base-nova 유지). 현재 shadcn CLI의 기본값이라 앞으로 `shadcn add`가 별도 설정 없이 같은 형태의 코드를 만들고, 이미 빌드·테스트가 통과한 상태다. `cn`이 1.0 이전인 점은 함수 하나(`cn`)만 쓰므로 영향이 작고, 문제가 생기면 utils.ts 한 파일에서 바꿀 수 있다.",
+  "alternatives": "(1) Radix UI 기반 스타일로 다시 초기화: 인터넷의 shadcn 예제·자료가 더 많다. 컴포넌트가 없는 지금은 변경 비용이 작지만(components.json·의존성·globals.css 재생성, PL 작업 1회), CLI 기본값이 아니라 설정을 유지해야 한다. (2) `cn` 패키지 대신 `clsx` + `tailwind-merge`로 utils.ts 작성: 오래 쓰인 조합이지만 의존성이 하나 늘고 shadcn 초기화 결과와 달라진다. (3) 기록만 하고 선택은 보류: 첫 컴포넌트 설치 때 다시 결정해야 하며 그때는 바꾸는 비용이 커진다.",
+  "ifRejected": "Radix 기반으로 바꿀지 정해 다시 제안한다. 그 전까지 shadcn 컴포넌트 설치(첫 화면 작업)를 미루는 것이 안전하다. 의존성 6개는 스택 표에 없는 상태로 남는다.",
+  "blocking": false
+}

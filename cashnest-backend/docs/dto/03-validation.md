@@ -260,7 +260,7 @@ if (categoryRepository.existsByUserIdAndName(userId, request.name())) {
 ```
 
 ```java
-// category/exception/CategoryExceptionCode.java
+// category/code/CategoryExceptionCode.java
 CATEGORY_NAME_DUPLICATED(HttpStatus.CONFLICT, "CATEGORY_NAME_DUPLICATED", "이미 사용 중인 카테고리 이름입니다.")
 ```
 

@@ -24,7 +24,7 @@
 
 ✅ 올바른 예
 ```java
-// global/error/GlobalExceptionHandler.java
+// global/error/handler/GlobalExceptionHandler.java
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
@@ -140,6 +140,8 @@ JWT 필터는 토큰이 잘못돼도 예외를 던지지 않는다. 인증 정�
 ✅ 올바른 예
 ```java
 // global/security/SecurityResponseWriter.java
+import tools.jackson.databind.ObjectMapper; // Jackson 3 (Boot 4). com.fasterxml.jackson.databind가 아니다
+
 @Component
 public class SecurityResponseWriter {
 
@@ -155,6 +157,8 @@ public class SecurityResponseWriter {
     }
 }
 ```
+
+Boot 4.2는 Jackson 3을 쓴다. Spring이 등록하는 `ObjectMapper` Bean의 타입은 `tools.jackson.databind.json.JsonMapper`다. `writeValue`는 직렬화에 실패하면 unchecked `tools.jackson.core.JacksonException`을 던진다. 위 `throws IOException`은 `response.getWriter()` 때문에 필요하며, `catch (IOException e)`로는 직렬화 실패를 잡지 못한다.
 
 ```java
 // global/security/RestAuthenticationEntryPoint.java

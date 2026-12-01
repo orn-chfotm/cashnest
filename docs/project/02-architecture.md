@@ -176,7 +176,7 @@ npm run dev                                                  # cashnest-frontend
 - 로컬 전용: 모든 서버는 127.0.0.1에만 연다. BE는 `application-local.yml`의 `server.address: 127.0.0.1`, FE는 package.json dev 스크립트의 `next dev -H 127.0.0.1`, DB는 compose의 `127.0.0.1:5433`.
 - 브라우저 주소는 `http://localhost:3000`이다. 확인 브라우저는 Chrome 또는 Edge다. `Secure` 쿠키의 http://localhost 동작은 [FE 쿠키 인증의 확인 목록](../../cashnest-frontend/docs/auth/01-cookie-auth.md)에서 확인한다.
 - FE가 BE를 부르는 주소는 `BE_INTERNAL_URL=http://127.0.0.1:8080`이다. localhost를 쓰지 않는다: Node가 localhost를 IPv6(::1)로 먼저 해석하면 127.0.0.1에만 연 BE에 연결하지 못할 수 있다.
-- 환경변수 위치: 루트 `.env`는 compose와 BE가 함께 읽는다. BE는 `application-local.yml`의 `spring.config.import: optional:file:../.env[.properties]`로 읽는다(Gradle bootRun의 작업 폴더가 cashnest-backend라는 전제. 동작은 project-setup에서 확인한다). FE는 `cashnest-frontend/.env.local`을 읽는다. 모두 커밋하지 않고 예시는 `.env.example`에 둔다.
+- 환경변수 위치: 루트 `.env`는 compose와 BE가 함께 읽는다. BE는 `application-local.yml`의 `spring.config.import: optional:file:../.env[.properties]`로 읽는다(Gradle bootRun의 작업 폴더가 cashnest-backend라는 전제. project-setup에서 local 프로파일 bootRun이 루트 .env의 DB 설정으로 연결되는 것을 확인했다). FE는 `cashnest-frontend/.env.local`을 읽는다. 모두 커밋하지 않고 예시는 `.env.example`에 둔다.
 - 1차에 필요한 환경변수: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`(BE), `BE_INTERNAL_URL`(FE). `OPENAI_API_KEY`, `KAKAO_CLIENT_ID`, `KAKAO_CLIENT_SECRET`, `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET`은 해당 기능 착수 때 추가한다. 1차 BE는 이 값 없이 기동해야 한다.
 
 ### 테스트 계정 (local 전용)

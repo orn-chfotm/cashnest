@@ -7,12 +7,12 @@
 | 구분 | 선택 | 비고 | 도입 |
 |---|---|---|---|
 | 언어 | Java 21 (LTS) | | 1차 |
-| 프레임워크 | Spring Boot (착수 시점 최신 안정 버전) | Web, Validation, Security, Data JPA | 1차 |
+| 프레임워크 | Spring Boot 4.2.0 | Web, Validation, Security, Data JPA | 1차 |
 | 빌드 | Gradle (Kotlin DSL) | | 1차 |
 | ORM | Spring Data JPA (Hibernate) | | 1차 |
 | DB 드라이버 | PostgreSQL JDBC | | 1차 |
 | 동적/통계 쿼리 | QueryDSL (`io.github.openfeign.querydsl` 포크) | 필터 검색·집계 쿼리 | 1차 |
-| DB 마이그레이션 | Flyway | PostgreSQL 지원 모듈이 따로 필요한지 확인 | 1차 |
+| DB 마이그레이션 | Flyway | `spring-boot-starter-flyway` + `flyway-database-postgresql` | 1차 |
 | 인증 | Spring Security, JWT (jjwt) | | 1차 |
 | 소셜 로그인 | Spring Security OAuth2 Client | | 후순위 (AUTH-03·04 착수 때) |
 | AI 연동 | Spring AI (OpenAI) | 1차는 의존성만: `spring-ai-bom` + `org.springframework.ai:spring-ai-openai`(starter 아님). 설정·Bean·AI 코드를 만들지 않고 `OPENAI_API_KEY` 없이 기동한다 | 1차(의존성만) |
@@ -21,11 +21,33 @@
 | 테스트 | JUnit 5, Mockito, AssertJ(spring-boot-starter-test), spring-security-test, Testcontainers(PostgreSQL) | | 1차 |
 
 - Lombok은 쓰지 않는다(스택 표에 없음. 예제 코드는 생성자·getter를 직접 쓴다).
-- 버전은 project-setup에서 착수 시점 최신 안정 버전을 공식 문서로 확인해 고른다. 고를 때 확인할 것: (1) Spring Boot와 Spring AI BOM의 호환 버전, (2) springdoc-openapi·QueryDSL 포크·Testcontainers·jjwt의 Boot 버전 대응, (3) Boot의 Flyway 자동 설정에 필요한 모듈, (4) Boot 4.x 계열이면 Jackson 3으로 바뀌는지와 BE 문서 예제(`ObjectMapper`, `spring.jackson.deserialization.accept-float-as-int`)가 그대로 동작하는지. 확인 결과와 고른 버전은 PA 보고에 남기고, 이 표에 버전을 기록하는 것과 예제 수정은 별도 제안으로 올린다.
+- 버전은 project-setup(2026-12-01)에서 골랐다. 정확한 버전과 확인 결과는 아래 "고른 버전"에 있다. 버전을 올릴 때는 같은 항목을 다시 확인하고 이 절을 갱신하는 제안을 올린다.
 - Spring AI 기동 확인: `OPENAI_API_KEY` 없이 `@SpringBootTest` 컨텍스트 로딩 테스트가 통과해야 한다.
 - 후순위 의존성은 해당 기능 착수 때 넣는다. 미리 넣지 않는다.
 
-프로젝트를 초기화할 때 선택한 정확한 버전을 이 표에 기록한다.
+### 고른 버전 (project-setup, 2026-12-01)
+
+| 항목 | 버전 | 지정 위치 |
+|---|---|---|
+| Gradle wrapper | 9.9.3 | `gradle/wrapper/gradle-wrapper.properties` |
+| Spring Boot | 4.2.0 | `build.gradle.kts` plugins |
+| io.spring.dependency-management | 1.1.7 | `build.gradle.kts` plugins |
+| Spring AI BOM (`spring-ai-openai`) | 2.1.0 | `springAiVersion` |
+| springdoc-openapi-starter-webmvc-ui | 3.2.1 | `springdocVersion` |
+| QueryDSL `querydsl-jpa` | 7.8.2 | `querydslVersion` |
+| QueryDSL `querydsl-apt` | 7.8 | `querydslAptVersion` |
+| Java toolchain | 21 | `java.toolchain` |
+
+- Boot 4.2.0 BOM이 관리하는 버전(직접 지정하지 않음): Spring Framework 7.1.0, Hibernate 7.4.15.Final, Flyway 12.11.0, PostgreSQL JDBC 42.7.14, Testcontainers 2.0.5, Jackson 3.1.8.
+- Web 스타터는 Boot 4의 이름 `spring-boot-starter-webmvc`를 쓴다.
+- Java: Gradle을 실행하는 JDK가 17이어도 toolchain이 JDK 21(`~/.jdks/corretto-21.0.10`)을 찾아 컴파일·테스트한다.
+
+확인 결과:
+- Spring AI 2.1.0: v2.1.0 `pom.xml`의 `spring-boot.version`이 4.2.0이다. `OPENAI_API_KEY` 없이 `@SpringBootTest` 컨텍스트 로딩이 통과했다.
+- springdoc 3.2.1: 컨트롤러가 없는 상태에서 `/v3/api-docs`, `/swagger-ui/index.html`이 200이다. swagger-core가 요구하는 Jackson 3.2.3을 Boot BOM이 3.1.8로 맞춘다. 컨트롤러 스키마 생성은 첫 API(auth)에서 확인한다.
+- QueryDSL: `querydsl-apt`에는 7.8.x 패치가 없어 7.8을 쓴다(런타임 7.8.2와 다르다). `QBaseTimeEntity` 생성과 `JPAQueryFactory` Bean 로딩만 확인했다. 첫 엔티티(auth)에서 Q클래스 생성과 쿼리 실행을 테스트로 확인하고, apt 패치가 나오면 버전을 맞춘다.
+- Flyway: 위 두 모듈 구성에서 자동 설정이 동작한다. 마이그레이션이 0개면 WARN `No migrations found` 후 정상 기동한다. 둘 중 하나를 뺀 구성은 시험하지 않았다.
+- Testcontainers: `testcontainers-postgresql` + `postgres:16-alpine`로 동작한다.
 
 ## 2. 디렉터리 구조
 
@@ -35,8 +57,12 @@ cashnest-backend/
 └─ src/main/java/com/cashnest/
    ├─ global/            # 설정, 보안, 예외 처리, 공통 응답
    │  ├─ config/
+   │  ├─ domain/         # 여러 도메인이 상속하는 엔티티 상위 클래스 (BaseTimeEntity)
    │  ├─ security/       # JWT 쿠키 필터, 인증 쿠키, CSRF, OAuth2 핸들러
-   │  ├─ error/          # 공통 예외, ExceptionCode, GlobalExceptionHandler
+   │  ├─ error/          # 오류 처리
+   │  │  ├─ code/        # ExceptionCode(interface), SystemExceptionCode(enum)
+   │  │  ├─ exception/   # BaseException, ApplicationException, AuthException
+   │  │  └─ handler/     # GlobalExceptionHandler
    │  └─ response/       # SuccessResponse, FailResponse, PageResponse
    ├─ user/              # 회원, 소셜 계정
    ├─ transaction/       # 거래, 정기 거래
@@ -45,17 +71,19 @@ cashnest-backend/
    ├─ budget/            # 예산, 저축 목표
    ├─ statistics/        # 통계 집계 (조회 전용)
    └─ ai/                # 리포트, 챗봇, OpenAI 연동
-      (각 도메인: controller / service / repository / domain / dto / exception)
+      (각 도메인: controller / service / repository / domain / dto / code)
 ```
 
 - **도메인별 패키지** 구조. 레이어는 `controller → service → repository` 단방향 의존
+- 도메인의 `code/`에는 예외 코드 enum(`TransactionExceptionCode` 등)만 둔다. 예외 클래스는 `global/error/exception/`의 것을 쓰고 도메인에 만들지 않는다([예외 구조](exception/01-hierarchy.md)).
 
 ## 3. BE 구현 규약
 
 | 항목 | 규약 |
 |---|---|
 | 오류 처리 | `@RestControllerAdvice`에서 일괄 처리, 도메인별 예외 코드 enum ([구조](exception/01-hierarchy.md) · [코드](exception/02-exception-code.md) · [처리](exception/03-handling.md)) |
-| 엔티티 | 생성/수정 시각 공통 상속(`BaseTimeEntity`), 연관관계 기본 `LAZY` |
+| 엔티티 | 생성/수정 시각 공통 상속(`global/domain/BaseTimeEntity`), 연관관계 기본 `LAZY` |
+| JSON | Jackson 3. `ObjectMapper` 등은 `tools.jackson.*`를 import한다. 어노테이션(`@JsonFormat` 등)은 `com.fasterxml.jackson.annotation` 그대로다. `com.fasterxml.jackson.databind`·`com.fasterxml.jackson.core`는 import하지 않는다(Jackson 2가 classpath에 함께 있어 자동 import가 잘못 고를 수 있다) |
 | 설정 분리 | `application-local.yml` 등 프로파일, 비밀값은 환경변수(`.env`, 커밋 금지) |
 | AI 호출 | `ai` 패키지 서비스 계층에 한정, 모델명·온도는 `application.yml` 설정값 |
 

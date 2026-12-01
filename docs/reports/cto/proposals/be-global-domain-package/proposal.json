@@ -1,0 +1,14 @@
+{
+  "type": "structure",
+  "title": "BE 디렉터리 구조에 global/domain/(공통 엔티티 상위 클래스) 추가",
+  "reason": "project-setup에서 `BaseTimeEntity`를 `global/domain/`에 두었는데, BE 디렉터리 구조 문서의 `global/` 아래에는 config·security·error·response만 있다(Reviewer R6). 문서에 위치가 없으면 다음 공통 엔티티 클래스를 PA마다 다른 곳에 둘 수 있다. 여러 도메인이 상속하는 클래스라 도메인 패키지가 아니라 `global/`이 맞고, 각 도메인의 `domain/`(엔티티)과 이름이 같아 찾기 쉽다.",
+  "evidence": "cashnest-backend/src/main/java/com/cashnest/global/domain/BaseTimeEntity.java(develop-project-setup 75671e4). cashnest-backend/docs/01-stack-and-structure.md §2 트리(global/ 아래 config, security, error, response)와 §3 '엔티티' 행(`BaseTimeEntity`, 위치 없음). Reviewer 보고 5절 (b) '타당', 6절 R6. PL이 수용한 판단 5절.",
+  "change": "[cashnest-backend/docs/01-stack-and-structure.md]\n(1) §2 트리의 `│  ├─ config/` 줄 다음에 추가:\n`   │  ├─ domain/         # 여러 도메인이 상속하는 엔티티 상위 클래스 (BaseTimeEntity)`\n(2) §3 표 '엔티티' 행: `생성/수정 시각 공통 상속(` + \"`BaseTimeEntity`\" + `)` → `생성/수정 시각 공통 상속(` + \"`global/domain/BaseTimeEntity`\" + `)`. 나머지(연관관계 기본 `LAZY`)는 그대로.\n코드 변경 없음.",
+  "files": [
+    "cashnest-backend/docs/01-stack-and-structure.md"
+  ],
+  "recommendation": "승인. 현재 코드 위치를 그대로 문서화한다.",
+  "alternatives": "(1) `global/entity/`처럼 다른 이름으로 옮기기: '엔티티'가 더 직접적인 이름이지만 코드 이동(PL 작업)이 필요하고, 각 도메인의 엔티티 폴더 이름(`domain/`)과 달라진다. (2) `global/config/`에 두기: 폴더가 늘지 않지만 설정이 아닌 클래스가 섞인다.",
+  "ifRejected": "코드는 global/domain/에 그대로 있고 문서에는 위치가 없다. 다른 위치를 원하면 코드 이동을 별도 작업으로 진행해야 한다.",
+  "blocking": false
+}

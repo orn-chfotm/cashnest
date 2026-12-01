@@ -1,0 +1,16 @@
+{
+  "type": "harness",
+  "title": "PA 호출 동안 메인 작업 폴더를 develop-<topic>에 체크아웃 유지하고, PA가 시작 기준을 확인",
+  "reason": "`.claude/settings.json`의 `worktree.baseRef: head`(17ee326)로 PA worktree는 'PA를 호출하는 순간 메인 작업 폴더의 HEAD'에서 만들어진다. 그래서 메인 폴더가 `develop-<topic>`이 아닌 브랜치(develop, 다른 topic)에 있으면 PA가 잘못된 기준에서 조용히 시작한다(Reviewer R2). 1차 PL 실행이 이 문제(origin/main 기준)로 보류된 적이 있다. 지금 이 전제와 PA의 시작 확인은 project-setup 지시서에만 있었고 작업 절차·역할 지침에는 없다. 또 이 설정이 프로젝트의 모든 worktree 생성에 적용된다는 점도 문서에 없다.\n\nhook으로 강제하는 것은 이번에 제안하지 않는다. PA의 SubagentStart hook이 실행될 때는 worktree가 이미 만들어진 뒤라 막지 못하고 경고 기록만 남길 수 있다. 반면 PA가 시작할 때 HEAD와 `develop-<topic>`을 비교하면 실제 결과(잘못된 기준)를 직접 잡고 멈출 수 있다. 이 확인이 누락되는 일이 생기면 그때 hook 경고를 따로 제안한다.",
+  "evidence": ".claude/settings.json `\"worktree\": { \"baseRef\": \"head\" }`. PM 보고 8절 R2(1차 worktree가 origin/main d20ebeb 기준), PL 최종 보고 7절 1(두 worktree 모두 17ee326 기준 확인), Reviewer 보고 1절·R2. docs/ai-process/02-workflow.md §1-4('PL이 develop에서 통합 브랜치를 만들고 PA를 호출한다', 체크아웃 언급 없음), .claude/agents/pl/pl.md 책임 6, .claude/agents/pa/pa.md(시작 확인 없음). grep 결과 docs/ai-process와 .claude/agents에 baseRef·시작 커밋 확인 규칙이 없다.",
+  "change": "[docs/ai-process/02-workflow.md]\n(1) §1의 4번 항목 끝에 추가:\n'PL은 `develop-<topic>`을 메인 작업 폴더에 체크아웃한 상태로 PA를 호출하고, 마지막 PA가 끝날 때까지 메인 작업 폴더의 브랜치를 바꾸지 않는다(메인 세션도 같다). PA worktree는 호출 시점의 메인 작업 폴더 HEAD에서 만들어진다(`.claude/settings.json`의 `worktree.baseRef: head`. 이 설정은 이 프로젝트의 모든 worktree 생성에 적용된다).'\n(2) §1의 5번 항목 'PA가 격리된 worktree에서 구현하고' 앞에 추가: 'PA는 시작할 때 worktree의 HEAD가 `develop-<topic>`의 최신 커밋과 같은지 확인하고, 다르면 구현하지 않고 보고한다.'\n\n[.claude/agents/pl/pl.md]\n(3) 책임 6번 끝에 추가: '만든 브랜치를 메인 작업 폴더에 체크아웃하고, PA 호출부터 마지막 PA 종료까지 유지한다(PA worktree는 메인 작업 폴더의 HEAD에서 만들어진다).'\n\n[.claude/agents/pa/pa.md]\n(4) '## 규칙'의 첫 항목 앞에 추가:\n'- 작업 전 기준을 확인한다. `git rev-parse HEAD`와 `git rev-parse develop-<topic>`을 각각 실행해 값이 같아야 한다. 다르면 구현하지 말고 두 값을 적어 PL에게 보고한다. 같으면 지시서의 브랜치(`develop-<topic>-PA<N>`)를 만들어 작업한다.'",
+  "files": [
+    "docs/ai-process/02-workflow.md",
+    ".claude/agents/pl/pl.md",
+    ".claude/agents/pa/pa.md"
+  ],
+  "recommendation": "승인. 다음 topic(auth)의 PA 호출부터 적용한다. hook 경고는 추가하지 않는다.",
+  "alternatives": "(1) `baseRef`를 기본값(fresh)으로 되돌리고 PA가 직접 `develop-<topic>`에서 브랜치 생성: 메인 폴더 상태와 무관해지지만 fresh는 원격 기본 브랜치 기준이라 1차 실행처럼 로컬 통합 브랜치를 못 보고, PA마다 브랜치 전환이 필요하다. (2) PA SubagentStart hook에서 메인 폴더 브랜치가 `develop-*`가 아니면 경고 기록: 자동이지만 worktree 생성 뒤라 막지 못하고, hook 변경·Reviewer 리뷰가 필요하다. (3) 문서만 쓰고 PA 시작 확인은 생략: 변경이 가장 작지만 실수를 잡는 장치가 없다.",
+  "ifRejected": "전제가 지시서마다 반복 기재돼야 하고, 빠지면 PA가 잘못된 기준에서 작업해 PL의 병합·diff 단계에서야 발견된다.",
+  "blocking": false
+}
