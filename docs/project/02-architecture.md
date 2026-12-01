@@ -41,16 +41,15 @@
 | 구분 | 선택 |
 |---|---|
 | DB | PostgreSQL 16 (`postgres:16-alpine`, Docker). 호스트 `127.0.0.1:5433` → 컨테이너 5432 |
-| 실행 | Docker Compose는 postgres만 실행한다. BE·FE는 로컬 프로세스(Gradle, npm)로 실행한다 |
+| 실행 | Docker Compose(`cashnest-backend/docker-compose.yml`)는 postgres만 실행한다. BE·FE는 로컬 프로세스(Gradle, npm)로 실행한다 |
 
 ## 3. 디렉터리 구조
 
 ```
 cashnest/
 ├─ CLAUDE.md, docs/       # 전체·공통
-├─ cashnest-backend/      # CLAUDE.md, docs/, src/
-├─ cashnest-frontend/     # CLAUDE.md, docs/, src/
-└─ docker-compose.yml     # postgres만
+├─ cashnest-backend/      # CLAUDE.md, docs/, src/, docker-compose.yml(postgres만)
+└─ cashnest-frontend/     # CLAUDE.md, docs/, src/
 ```
 
 - 각 하위 프로젝트 내부 구조는 해당 폴더의 `docs/`를 따른다.
@@ -165,25 +164,26 @@ cashnest/
 | 페이징 | `page`, `size` 쿼리 파라미터 |
 | 금액 | `long` (원 단위), DB `BIGINT` |
 | 날짜 | ISO-8601, Asia/Seoul |
-| 설정 분리 | 비밀값은 환경변수(`.env`, 커밋 금지) |
+| 설정 분리 | 비밀값은 환경변수. 로컬은 `.env` 파일(커밋 금지), prod는 실행 환경의 환경변수 |
 
 ## 8. 로컬 개발 환경
 ```
-docker compose up -d postgres                                # 루트. 127.0.0.1:5433
+docker compose up -d postgres                                # cashnest-backend. 127.0.0.1:5433
 ./gradlew bootRun --args='--spring.profiles.active=local'    # cashnest-backend. 127.0.0.1:8080
 npm run dev                                                  # cashnest-frontend. 127.0.0.1:3000
 ```
 - 로컬 전용: 모든 서버는 127.0.0.1에만 연다. BE는 `application-local.yml`의 `server.address: 127.0.0.1`, FE는 package.json dev 스크립트의 `next dev -H 127.0.0.1`, DB는 compose의 `127.0.0.1:5433`.
 - 브라우저 주소는 `http://localhost:3000`이다. 확인 브라우저는 Chrome 또는 Edge다. `Secure` 쿠키의 http://localhost 동작은 [FE 쿠키 인증의 확인 목록](../../cashnest-frontend/docs/auth/01-cookie-auth.md)에서 확인한다.
 - FE가 BE를 부르는 주소는 `BE_INTERNAL_URL=http://127.0.0.1:8080`이다. localhost를 쓰지 않는다: Node가 localhost를 IPv6(::1)로 먼저 해석하면 127.0.0.1에만 연 BE에 연결하지 못할 수 있다.
-- 환경변수 위치: 루트 `.env`는 compose와 BE가 함께 읽는다. BE는 `application-local.yml`의 `spring.config.import: optional:file:../.env[.properties]`로 읽는다(Gradle bootRun의 작업 폴더가 cashnest-backend라는 전제. project-setup에서 local 프로파일 bootRun이 루트 .env의 DB 설정으로 연결되는 것을 확인했다). FE는 `cashnest-frontend/.env.local`을 읽는다. 모두 커밋하지 않고 예시는 `.env.example`에 둔다.
+- 환경변수 위치: compose와 BE는 `cashnest-backend/.env`를 함께 읽는다. 둘 다 `cashnest-backend` 폴더에서 실행한다(IDE 실행 구성도 작업 폴더를 `cashnest-backend`로 둔다). BE는 `application-local.yml`의 `spring.config.import: optional:file:.env[.properties]`로 읽으며, 이 경로는 실행 폴더 기준이다. be-db-config에서 `cashnest-backend` 폴더의 local bootRun이 이 파일로 DB에 연결되는 것을 확인했다. FE는 `cashnest-frontend/.env.local`을 읽는다. 모두 커밋하지 않고 예시는 각 폴더의 `.env.example`(`cashnest-backend/.env.example`, `cashnest-frontend/.env.example`)에 둔다.
+- 프로파일: `local`(로컬 개발)과 `prod`(배포용) 두 개이며 dev는 두지 않는다. 실행할 때 반드시 지정한다. 지정하지 않으면 DB 설정이 없어 기동하지 않는다. `prod`는 설정 파일만 있으며 배포(서버, 스크립트, 접속 제한)는 1차 범위 밖이다. 파일별 역할은 [BE 스택 §3](../../cashnest-backend/docs/01-stack-and-structure.md)을 따른다.
 - 1차에 필요한 환경변수: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`(BE), `BE_INTERNAL_URL`(FE). `OPENAI_API_KEY`, `KAKAO_CLIENT_ID`, `KAKAO_CLIENT_SECRET`, `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET`은 해당 기능 착수 때 추가한다. 1차 BE는 이 값 없이 기동해야 한다.
 
 ### 테스트 계정 (local 전용)
 - 계정: `admin@cashnest.local` / `admin`. 이후 작업의 실행 확인은 이 계정으로 한다.
 - 생성: `@Profile("local")` Bean(`global/config/LocalTestAccountInitializer`, `ApplicationRunner` 구현)이 기동할 때 이 이메일의 회원이 없을 때만 만든다. 비밀번호는 `PasswordEncoder`(BCrypt)로 해시해 저장한다. 이미 있으면 아무것도 바꾸지 않는다(비밀번호를 되돌리지 않는다).
 - 생성 경로: 가입 API와 같은 회원 등록 서비스 메서드를 호출한다(요청 DTO 검증을 거치지 않는 내부 메서드). 가입 때 함께 만드는 데이터(기본 카테고리)가 같은 방식으로 만들어진다.
-- 공통 Flyway 마이그레이션에 넣지 않는다. `local`이 아닌 프로파일(테스트, 이후 배포)에서는 생기지 않는다.
+- 공통 Flyway 마이그레이션에 넣지 않는다. `local`이 아닌 프로파일(테스트, `prod`)에서는 생기지 않는다.
 - 가입 비밀번호 규칙은 로그인 요청에 적용하지 않으므로 `admin`(5자)으로 로그인할 수 있다.
 - 비밀번호를 로그에 남기지 않는다.
 - 필수 테스트: (1) `local`이 아닌 프로파일에서 이 Bean이 등록되지 않고 계정이 생기지 않는다. (2) `local`에서 기동하면 계정이 한 번 생기고, 이미 있으면 중복 생성이나 비밀번호 변경이 없다. (3) 이 계정으로 `POST /api/auth/login`을 보내면 204다.

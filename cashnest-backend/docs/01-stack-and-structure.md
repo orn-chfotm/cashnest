@@ -84,7 +84,7 @@ cashnest-backend/
 | 오류 처리 | `@RestControllerAdvice`에서 일괄 처리, 도메인별 예외 코드 enum ([구조](exception/01-hierarchy.md) · [코드](exception/02-exception-code.md) · [처리](exception/03-handling.md)) |
 | 엔티티 | 생성/수정 시각 공통 상속(`global/domain/BaseTimeEntity`), 연관관계 기본 `LAZY` |
 | JSON | Jackson 3. `ObjectMapper` 등은 `tools.jackson.*`를 import한다. 어노테이션(`@JsonFormat` 등)은 `com.fasterxml.jackson.annotation` 그대로다. `com.fasterxml.jackson.databind`·`com.fasterxml.jackson.core`는 import하지 않는다(Jackson 2가 classpath에 함께 있어 자동 import가 잘못 고를 수 있다) |
-| 설정 분리 | `application-local.yml` 등 프로파일, 비밀값은 환경변수(`.env`, 커밋 금지) |
+| 설정 분리 | `application.yml`(모든 프로파일 공통), `application-local.yml`(로컬 개발: `127.0.0.1` 바인딩, `.env` import), `application-prod.yml`(배포용: DB 접속 정보는 실행 환경의 환경변수로만 받고 기본값·`.env` import 없음, springdoc API 문서·Swagger UI 끔). dev 프로파일은 두지 않는다. 프로파일은 yml에 고정하지 않고 실행할 때 지정한다(`--spring.profiles.active=local` 등). 비밀값은 커밋하지 않는다 |
 | AI 호출 | `ai` 패키지 서비스 계층에 한정, 모델명·온도는 `application.yml` 설정값 |
 
 API 형식(경로, 응답, 페이징, 금액, 날짜)은 루트 아키텍처의 공통 규약을 따른다.
@@ -93,9 +93,11 @@ API 형식(경로, 응답, 페이징, 금액, 날짜)은 루트 아키텍처의 
 ## 4. 로컬 실행
 
 ```
-docker compose up -d postgres                              # 루트에서 DB만 실행 (127.0.0.1:5433)
-./gradlew bootRun --args='--spring.profiles.active=local'  # 127.0.0.1:8080
+docker compose up -d postgres                              # cashnest-backend에서 DB만 실행 (127.0.0.1:5433)
+./gradlew bootRun --args='--spring.profiles.active=local'  # cashnest-backend에서 실행. 127.0.0.1:8080
 ```
 
-- `local` 프로파일(`application-local.yml`): `server.address: 127.0.0.1`, 루트 `.env` import. 값은 [루트 아키텍처 §8](../../docs/project/02-architecture.md)을 따른다.
+- `local` 프로파일(`application-local.yml`): `server.address: 127.0.0.1`, `cashnest-backend/.env` import(`optional:file:.env[.properties]`, 실행 폴더 기준). compose도 같은 `.env`를 쓴다. 값은 [루트 아키텍처 §8](../../docs/project/02-architecture.md)을 따른다.
 - `local` 프로파일에서만 테스트 계정이 생성된다([루트 아키텍처 §8](../../docs/project/02-architecture.md)).
+- compose 프로젝트 이름은 `cashnest`로 고정한다(`docker-compose.yml`의 `name: cashnest`). 로컬 DB 데이터가 든 볼륨 이름 `cashnest_postgres-data`가 이 이름으로 정해지므로 바꾸지 않는다.
+- `prod` 확인 결과(be-db-config, 2026-12-01): DB 환경변수가 없으면 기동하지 않는다(`'url' must start with "jdbc"`). 환경변수를 주면 기동하고 `/v3/api-docs`, `/swagger-ui/index.html`이 404다. 프로파일을 지정하지 않으면 `Failed to configure a DataSource`로 기동하지 않는다. `SPRING_PROFILES_ACTIVE` 환경변수로 프로파일을 지정하는 방법, IDE 실행, 실제 서버 배포는 확인하지 않았다.
