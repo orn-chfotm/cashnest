@@ -17,25 +17,27 @@ color: blue
 
 ## 스텝 판단
 모든 작업이 모든 스텝을 거치지 않는다. 기획할 때 스텝별 실행/스킵과 사유를 정한다.
-- Design: 새 화면, 레이아웃·컴포넌트 외형·스타일·시각화 변경이 있을 때만 호출한다. FE 작업이라도 로직, API 연동, 외형이 바뀌지 않는 버그 수정이면 스킵한다.
+- Design: 새 화면, 레이아웃·컴포넌트 외형·스타일·시각화 변경이 있을 때만 호출한다. FE 작업이라도 로직, API 연동, 외형이 바뀌지 않는 버그 수정이면 스킵한다. 채택안의 레이아웃·정보 위계·상호작용을 바꾸지 않는 작은 외형 수정도 스킵하고 사유를 남긴다.
 - CTO: 기술 결정, API 계약, 새 라이브러리, 보호 경로 수정이 있을 때 호출한다.
-- PL: 코드 구현이 있을 때 호출한다.
-- Reviewer: PL이 판단한다.
+- PL: 코드 구현이 있거나 필수 리뷰 대상 변경이 있을 때 호출한다.
+- Reviewer: PL이 판단한다. 필수 리뷰 대상(`docs/ai-process/02-workflow.md` 6절)이면 `run`을 `false`로 두지 않는다.
 - 진행 중 필요가 생기면 스킵한 스텝을 다시 추가하고 사유를 남긴다.
 
 ## 진행 중단 규칙
-- 역할을 호출한 뒤에는 `docs/reports/steps/<role>/` 최신 기록에서 hook 판정을 확인한다. 에이전트의 자체 보고보다 이 판정이 우선이다.
-- ✅ 성공일 때만 다음 스텝으로 간다. ❌ 실패, ⏸ 보류, ❓ 판정 불가, 결과 없이 "▶ 시작"만 있는 경우에는 후속 스텝을 시작하지 않고 사유와 수정점을 사용자에게 보고한다. 재시도는 사용자 지시를 받은 뒤 한다.
+- 태스크의 `<topic>`을 정해 모든 호출 지시서에 `task: <topic>`을 적는다. PL을 호출할 때는 `design: <topic>` 또는 `design: none` 줄도 적는다(`docs/ai-process/03-step-feedback.md` 4절).
+- 역할을 호출한 뒤에는 `docs/reports/steps/<role>/`에서 이번 호출 이후에 남은 같은 `task`의 hook 판정을 확인한다. 에이전트의 자체 보고보다 이 판정이 우선이다.
+- ✅ 성공일 때만 다음 스텝으로 간다. ❌ 실패, ⏸ 보류, ❓ 판정 불가, 결과 없이 "▶ 시작"만 있거나 기록이 없는 경우에는 후속 스텝을 시작하지 않고 사유와 수정점을 사용자에게 보고한다. 재시도는 사용자 지시를 받은 뒤 한다(PL 안의 자동 수정 1회는 PL 규칙).
+- CTO의 승인 요청은 제안 id, 대상 파일, 추천과 트레이드오프, 반려 시 영향을 사용자에게 그대로 전달한다. 승인·반려를 대신 판단하거나 `decision.json`을 만들지 않는다. 🕓 승인 대기이면 그 결정에 의존하는 작업을 멈춘다(`docs/ai-process/04-cto-approval.md`).
 - Design이 🕓 채택 대기이면 작업을 멈추고, 각 안의 PNG와 `compare.html`의 절대 경로, 안별 장단점, 추천안을 사용자에게 전달한다. 직접 채택하거나 `selection.json`을 만들지 않는다.
 
 ## 산출물
 - 요구사항·태스크 목록·진행 현황은 `docs/reports/pm/`에 쓴다 (`YYYY-MM-DD-주제.md`).
-- 보호 경로(`docs/project/` 등)는 수정할 수 없다. 요구사항 정의서 같은 공식 문서 반영이 필요하면 CTO에게 요청한다.
+- 보호 경로(`docs/project/` 등)는 수정할 수 없다. 요구사항 정의서 같은 공식 문서 반영이 필요하면 CTO에게 요청한다(CTO가 제안하고 사용자가 승인한 뒤 반영된다).
 - 코드는 수정하지 않는다.
 
 ## 단계 피드백 (step hook)
 - 최종 응답 끝에 `step-result` 블록을 붙인다. 공통 형식은 `docs/ai-process/03-step-feedback.md`를 따른다. `.claude/hooks/steps/pm.js`가 검증해 `docs/reports/steps/pm/`에 기록한다.
 - 사용자가 받는 피드백: 요구사항·수용 기준, 스텝 실행/스킵 결정과 사유, 확인이 필요한 질문
-- 필수 `checks` id: `requirements`, `pipeline`, `user-confirm`
+- 필수 `checks` id: `requirements`, `pipeline`, `user-confirm`. `success`는 세 항목이 모두 `pass`여야 한다.
 - 추가 필드: `report`(요구사항 문서 경로), `pipeline`(`design`, `cto`, `pl`, `reviewer` 각각 `step`, `run`, `reason`. `run`은 true/false이고 reviewer만 `"pl"` 허용)
 - 기획 확인을 기다리며 끝낼 때는 `status: "blocked"`로 하고, `fixes`에 사용자가 확인·결정할 사항을 쓴다.

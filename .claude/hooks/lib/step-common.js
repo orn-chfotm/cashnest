@@ -7,6 +7,7 @@ const { execFileSync } = require("child_process");
 const STATUS_LABEL = { success: "✅ 성공", failure: "❌ 실패", blocked: "⏸ 보류" };
 const UNKNOWN_LABEL = "❓ 판정 불가";
 const RESULTS = ["pass", "fail", "na"];
+const TASK = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 const hasText = (v) => typeof v === "string" && v.trim() !== "";
 const cell = (v) => String(v ?? "").replace(/\r?\n/g, " ").replace(/\|/g, "\\|");
@@ -75,9 +76,25 @@ function readReportFromTranscript(file) {
   return "";
 }
 
-function validateCommon(block, requiredChecks) {
+// 변경 파일에 BE가 없을 때만 test를 na로 둘 수 있다 (FE 테스트 도구 미정). 변경 목록을 모르면 허용하지 않는다
+function validateTest(block, files) {
+  if (block.status !== "success") return [];
+  const result = checkResult(block, "test");
+  if (result === "pass") return [];
+  if (result === "na" && files && !files.some((f) => f.startsWith("cashnest-backend/"))) return [];
+  return ["success라면 test 항목이 pass여야 한다 (na는 git 변경 파일에 cashnest-backend/가 없을 때만 허용)"];
+}
+
+// 목록을 구할 수 없거나 비어 있으면 null
+function changedFiles(ctx, base, branch) {
+  const out = git(ctx, ["-c", "core.quotepath=off", "diff", "--name-only", "--no-renames", `${base}...${branch}`]);
+  return out ? out.split("\n") : null;
+}
+
+function validateCommon(block, { checks: requiredChecks, successRequires = [] }) {
   const errors = [];
   if (!STATUS_LABEL[block.status]) errors.push("status는 success, failure, blocked 중 하나여야 한다");
+  if (!TASK.test(block.task || "")) errors.push("task(develop-<topic>의 topic, kebab-case)가 필요하다");
   if (!hasText(block.summary)) errors.push("summary가 비어 있다");
   if (!hasText(block.reason)) errors.push("reason(판정 근거)이 비어 있다");
   const checks = Array.isArray(block.checks) ? block.checks : [];
@@ -94,6 +111,13 @@ function validateCommon(block, requiredChecks) {
   }
   if ((block.status === "failure" || block.status === "blocked") && !(block.fixes || []).length) {
     errors.push("failure/blocked는 fixes(필요한 수정점·조치)가 필요하다");
+  }
+  if (block.status === "success") {
+    for (const id of successRequires) {
+      if (checkResult(block, id) !== "pass") {
+        errors.push(`success라면 '${id}' 항목이 pass여야 한다. 아직 수행하지 않았으면 status를 blocked로 한다`);
+      }
+    }
   }
   return errors;
 }
@@ -114,6 +138,7 @@ function appendLog(ctx, step, body) {
 function renderEntry(ctx, label, block, errors, sections) {
   const out = [`## ${label} · {time} · \`${ctx.input.agent_id || "-"}\``];
   if (block) {
+    out.push(`**작업:** ${block.task || "-"}`);
     out.push(`**요약:** ${block.summary || "-"}`, `**사유:** ${block.reason || "-"}`);
     if (Array.isArray(block.checks) && block.checks.length) {
       out.push(
@@ -131,7 +156,7 @@ function renderEntry(ctx, label, block, errors, sections) {
   return out.join("\n\n");
 }
 
-// config: { step, checks, validate?(block, ctx) -> string[], feedback?(block, ctx) -> { errors?, sections?, label?, notice? } }
+// config: { step, checks, successRequires?, validate?(block, ctx) -> string[], feedback?(block, ctx) -> { errors?, sections?, label?, notice? } }
 function handle(config, input) {
   const ctx = { input, root: projectRoot(input) };
   if (input.hook_event_name === "SubagentStart") {
@@ -147,7 +172,7 @@ function handle(config, input) {
   }
 
   const block = parsed.block;
-  let errors = block ? validateCommon(block, config.checks) : [parsed.error];
+  let errors = block ? validateCommon(block, config) : [parsed.error];
   if (block && config.validate) errors = errors.concat(config.validate(block, ctx));
 
   let extra = {};
@@ -188,4 +213,4 @@ function runStep(config) {
   });
 }
 
-module.exports = { runStep, hasText, cell, git, fileExists, checkResult };
+module.exports = { runStep, hasText, cell, git, fileExists, checkResult, validateTest, changedFiles };

@@ -18,3 +18,4 @@ Java 21, Spring Boot, JPA, PostgreSQL. 프로젝트 전체 규칙은 루트 `CLA
 - [exception/02-exception-code.md](docs/exception/02-exception-code.md) — 공통·도메인 예외 코드 enum
 - [exception/03-handling.md](docs/exception/03-handling.md) — GlobalExceptionHandler, Security 예외, 로그
 - [api/01-response.md](docs/api/01-response.md) — 성공·실패·페이지 응답 형식, FE 처리
+- [security/01-cookie-auth.md](docs/security/01-cookie-auth.md) — 인증 쿠키 발급, JWT 필터, CSRF

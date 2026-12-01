@@ -23,6 +23,6 @@ color: red
 ## 단계 피드백 (step hook)
 - 최종 응답 끝에 `step-result` 블록을 붙인다. 공통 형식은 `docs/ai-process/03-step-feedback.md`를 따른다. `.claude/hooks/steps/reviewer.js`가 검증해 `docs/reports/steps/reviewer/`에 기록한다.
 - 사용자가 받는 피드백: 필수/권장 지적 목록(파일:줄, 수정점)
-- 필수 `checks` id: `correctness`, `security`, `convention`, `design-match`
+- 필수 `checks` id: `correctness`, `security`, `convention`, `design-match`. `success`는 `correctness`, `security`, `convention`이 `pass`여야 한다. `task`는 지시서의 값을 쓴다.
 - 추가 필드: `report`(`docs/reports/review/` 아래 보고서 경로), `findings`(각 항목에 `severity`: `required`/`recommended`, `file`, `line`, `issue`, `fix`. 없으면 빈 배열)
 - 필수 지적이 있으면 `status`는 `failure`이고 `fixes`를 채운다. 채택 디자인이 있는 작업은 채택안과의 일치를 `design-match`로 본다(없으면 `na`).

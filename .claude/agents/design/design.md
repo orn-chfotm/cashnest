@@ -37,5 +37,6 @@ color: pink
 - 최종 응답 끝에 `step-result` 블록을 붙인다. 공통 형식은 `docs/ai-process/03-step-feedback.md`를 따른다. `.claude/hooks/steps/design.js`가 검증해 `docs/reports/steps/design/`에 기록한다.
 - 사용자가 받는 피드백: 3안 이상의 PNG, 비교 페이지, 안별 컨셉·장단점, 추천안
 - 필수 `checks` id: `artifacts`, `requirement-fit`, `feasibility`
-- 추가 필드: `topic`(시안 폴더명)
+- 추가 필드: `topic`(시안 폴더명). `task`는 지시서의 태스크 주제이며 `topic`과 다를 수 있다(`-r2` 등).
+- `success`는 `artifacts`, `requirement-fit`이 `pass`여야 한다.
 - 시안이 준비되면 `status: "success"`로 보고한다(hook이 🕓 채택 대기로 기록한다). 정보가 부족해 시안을 못 만들면 `blocked`로 하고 `fixes`에 필요한 정보를 쓴다.

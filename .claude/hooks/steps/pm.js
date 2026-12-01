@@ -7,6 +7,7 @@ const PIPELINE_STEPS = ["design", "cto", "pl", "reviewer"];
 runStep({
   step: "pm",
   checks: ["requirements", "pipeline", "user-confirm"],
+  successRequires: ["requirements", "pipeline", "user-confirm"],
   validate(block, ctx) {
     const errors = [];
     const pipeline = Array.isArray(block.pipeline) ? block.pipeline : [];

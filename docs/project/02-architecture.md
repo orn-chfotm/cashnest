@@ -5,34 +5,34 @@
 ## 1. 시스템 구성
 
 ```
-┌──────────────────────┐        HTTPS / JSON, SSE        ┌───────────────────────────┐
-│  Frontend (React)    │ ──────────────────────────────▶ │  Backend (Spring Boot)    │
-│  - SPA (Vite)        │ ◀────────────────────────────── │  - REST API               │
-│  - 차트/대시보드       │         JWT (Authorization)      │  - Spring Security + JWT  │
-└──────────────────────┘                                 │  - JPA / QueryDSL         │
-          │                                              │  - Scheduler              │
-          │ OAuth2 리다이렉트                              └──────┬─────────┬──────────┘
-          ▼                                                     │         │
-┌──────────────────────┐                                        │         │ HTTPS
-│ Kakao / Naver OAuth  │ ◀──────── 토큰 교환 / 사용자 정보 ────────┘         ▼
-└──────────────────────┘                                  ┌──────────────────────┐
-                                                          │  OpenAI API          │
-┌──────────────────────┐                                  │  - 리포트/챗봇 (텍스트) │
-│  PostgreSQL          │ ◀──────── JPA ──────── Backend    │  - 영수증 (비전)       │
-└──────────────────────┘                                  └──────────────────────┘
-┌──────────────────────┐
+┌────────────┐  화면 / api  ┌────────────────────┐  HTTP (쿠키 전달)  ┌───────────────────────────┐
+│  브라우저    │ ───────────▶ │  Frontend (Next.js) │ ─────────────────▶ │  Backend (Spring Boot)    │
+│  (쿠키 보관) │ ◀─────────── │  - Node 서버 렌더링   │ ◀───────────────── │  - REST API               │
+└────────────┘              │  - /api rewrites     │                    │  - Spring Security + JWT  │
+      │                      └────────────────────┘                    │  - JPA / QueryDSL         │
+      │ OAuth2 리다이렉트                                                  │  - Scheduler              │
+      ▼                                                                 └──────┬─────────┬──────────┘
+┌──────────────────────┐              토큰 교환 / 사용자 정보                       │         │ HTTPS
+│ Kakao / Naver OAuth  │ ◀──────────────────────────────────────────────────────┘         ▼
+└──────────────────────┘                                                 ┌──────────────────────┐
+┌──────────────────────┐                                                 │  OpenAI API          │
+│  PostgreSQL          │ ◀──────── JPA ──────── Backend                    │  - 리포트/챗봇 (텍스트) │
+└──────────────────────┘                                                 │  - 영수증 (비전)       │
+┌──────────────────────┐                                                 └──────────────────────┘
 │  파일 저장소 (로컬 볼륨) │ ◀── 영수증 이미지 / 업로드 파일
 └──────────────────────┘
 ```
 
 - FE와 BE는 분리 배포되는 독립 프로젝트 (모노레포 내 `cashnest-backend/`, `cashnest-frontend/` 디렉터리)
+- 브라우저는 FE 주소 하나로 요청한다. `/api`와 OAuth2 경로는 Next.js가 BE로 전달한다.
+- 첫 화면 데이터는 Next.js의 Node 서버가 사용자의 쿠키를 BE에 전달해 조회한다.
 - 외부 시스템(OpenAI, OAuth 제공자) 호출은 **BE에서만** 수행. FE는 API 키를 갖지 않음
 
 ## 2. 기술 스택
 
 ### 2.1 Backend / 2.2 Frontend
 - BE: Java 21, Spring Boot, JPA, PostgreSQL → [cashnest-backend/docs/01-stack-and-structure.md](../../cashnest-backend/docs/01-stack-and-structure.md)
-- FE: React, Vite, Node → [cashnest-frontend/docs/01-stack-and-structure.md](../../cashnest-frontend/docs/01-stack-and-structure.md)
+- FE: Next.js (React, TypeScript), Node → [cashnest-frontend/docs/01-stack-and-structure.md](../../cashnest-frontend/docs/01-stack-and-structure.md)
 - BE/FE 기술 스택과 내부 구조는 각 폴더의 문서가 관리한다. 이 문서는 공통·연동 내용만 다룬다.
 
 ### 2.3 인프라 (로컬)
@@ -55,19 +55,30 @@ cashnest/
 
 ## 4. 인증 흐름
 
+구현 규칙: [BE 쿠키 인증](../../cashnest-backend/docs/security/01-cookie-auth.md) · [FE 쿠키 인증](../../cashnest-frontend/docs/auth/01-cookie-auth.md)
+
+### 4.0 토큰 저장
+- Access Token(30분)과 Refresh Token(14일)은 BE가 `HttpOnly` + `Secure` + `SameSite=Lax` 쿠키로만 발급한다.
+- 응답 본문, `localStorage`, `sessionStorage`, JavaScript가 읽는 쿠키, JavaScript 메모리에 토큰을 두지 않는다.
+- BE는 Access Token을 쿠키에서 읽고 JWT 서명을 검증한다.
+- Refresh Token은 DB에 저장(해시)하여 로그아웃·탈퇴 시 무효화
+- CSRF: `SameSite=Lax`와 Spring Security CSRF 토큰(`XSRF-TOKEN` 쿠키 → `X-XSRF-TOKEN` 헤더)을 함께 쓴다. 로그인·재발급 요청도 확인한다.
+
 ### 4.1 이메일 로그인
 1. `POST /api/auth/login` → 이메일·비밀번호 검증
-2. Access Token(30분) 응답 본문, Refresh Token(14일) HttpOnly 쿠키로 발급
-3. FE는 Access Token을 메모리에 보관, `Authorization: Bearer` 헤더로 전송
-4. 401 발생 시 `POST /api/auth/refresh`로 재발급 후 원요청 재시도
+2. 204 응답의 `Set-Cookie`로 두 토큰 발급
+3. 이후 요청은 브라우저가 쿠키를 자동으로 전송
 
 ### 4.2 소셜 로그인 (카카오/네이버)
-1. FE → `GET /oauth2/authorization/{kakao|naver}` 이동 (Spring OAuth2 Client)
+1. FE → `GET /oauth2/authorization/{kakao|naver}` 페이지 이동 (Next.js가 BE로 전달, Spring OAuth2 Client)
 2. 제공자 인증 후 BE 콜백에서 사용자 조회/생성 (`provider` + `providerId`로 식별)
-3. BE가 Refresh Token 쿠키 설정 후 FE 콜백 페이지로 리다이렉트
-4. FE 콜백 페이지에서 `/api/auth/refresh` 호출로 Access Token 획득
+3. BE가 두 토큰 쿠키를 설정한 뒤 FE 화면으로 리다이렉트
 
-- Refresh Token은 DB에 저장(해시)하여 로그아웃·탈퇴 시 무효화
+### 4.3 재발급과 로그아웃
+- 화면 요청: Access Token 쿠키가 없으면 Next.js `proxy.ts`가 렌더링 전에 `POST /api/auth/refresh`를 호출해 새 쿠키를 서버 렌더링과 브라우저에 반영
+- 브라우저 API 요청: 401이면 `POST /api/auth/refresh` 후 원요청을 한 번 재시도
+- 재발급 실패 시 로그인 화면으로 이동
+- 로그아웃: BE가 Refresh Token을 무효화하고 두 쿠키를 삭제
 
 ## 5. AI 연동 설계
 
@@ -123,17 +134,19 @@ cashnest/
 ```
 docker compose up -d postgres   # DB만 띄우고
 ./gradlew bootRun               # cashnest-backend (localhost:8080)
-npm run dev                     # cashnest-frontend (localhost:5173, Vite proxy로 /api → 8080)
+npm run dev                     # cashnest-frontend (localhost:3000, Next.js rewrites로 /api → 8080)
 ```
-필요 환경변수: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, `OPENAI_API_KEY`,
+필요 환경변수: `BE_INTERNAL_URL`(FE에서 BE를 호출하는 주소), `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, `OPENAI_API_KEY`,
 `KAKAO_CLIENT_ID`, `KAKAO_CLIENT_SECRET`, `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET`
 
 ## 9. 가정 / 미결 사항
 | # | 내용 | 상태 |
 |---|---|---|
-| 1 | FE는 TypeScript 사용으로 가정 (요청은 React 기준) — FE 문서 참고 | 확인 필요 |
+| 1 | FE는 Next.js(App Router) + TypeScript를 사용 — FE 문서 참고 | 결정 |
 | 2 | OpenAI 연동에 Spring AI 사용 — 직접 HTTP 호출(RestClient) 대비 Tool calling·스트리밍 지원이 장점, 대신 의존성 추가 | 가정 |
 | 3 | 사용할 OpenAI 모델(텍스트/비전)은 비용·품질 비교 후 결정, 설정값으로 교체 가능 | 미정 |
 | 4 | 영수증 이미지 저장은 로컬 볼륨, 클라우드 배포 시 오브젝트 스토리지(S3 등) 전환 | 가정 |
 | 5 | 모노레포(`cashnest-backend/`, `cashnest-frontend/`) 구성 | 가정 |
 | 6 | 클라우드 배포 구성은 범위 외 (추후 별도 문서) | 범위 외 |
+| 7 | 로그아웃·탈퇴 후 남은 Access Token의 처리. 현재 [JWT 필터 설계](../../cashnest-backend/docs/security/01-cookie-auth.md)는 서명·만료만 검증하므로, 복사해 둔 토큰은 만료 전까지 통과한다 | 확인 필요 |
+| 8 | 여러 기기에서 로그인할 때의 Refresh Token 저장·무효화 정책 | 확인 필요 |

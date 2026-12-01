@@ -116,6 +116,7 @@ ${cards}
 runStep({
   step: "design",
   checks: ["artifacts", "requirement-fit", "feasibility"],
+  successRequires: ["artifacts", "requirement-fit"],
   validate(block, ctx) {
     if (block.status !== "success") return [];
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(block.topic || "")) return ["topic(kebab-case)이 필요하다"];

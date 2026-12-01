@@ -2,7 +2,7 @@
 
 > `import`와 규칙에 무관한 코드는 생략했다(`// ...`).
 
-관련 문서: [예외 구조](01-hierarchy.md) · [예외 코드 enum](02-exception-code.md) · [응답 형식](../api/01-response.md) · [입력 검증](../dto/03-validation.md)
+관련 문서: [예외 구조](01-hierarchy.md) · [예외 코드 enum](02-exception-code.md) · [응답 형식](../api/01-response.md) · [입력 검증](../dto/03-validation.md) · [쿠키 인증](../security/01-cookie-auth.md)
 
 ## 핵심 규칙
 1. 예외는 `GlobalExceptionHandler` 한 곳에서 `FailResponse`로 바꾼다.
@@ -133,6 +133,7 @@ public SuccessResponse<TransactionResponse> get(@AuthenticationPrincipal Long us
 
 ## 규칙 2. Security 예외는 Security 처리기가 응답한다
 
+CSRF 확인 실패도 `AccessDeniedHandler`를 거쳐 403 `FORBIDDEN`이 된다.
 Security **필터** 단계의 예외는 `@RestControllerAdvice`에 도달하지 않는다. 같은 `FailResponse`를 쓰도록 처리기를 등록한다.
 JWT 필터는 토큰이 잘못돼도 예외를 던지지 않는다. 인증 정보를 설정하지 않고 다음 필터로 넘기면, 인증이 필요한 요청은 `AuthenticationEntryPoint`가 401로 응답한다.
 

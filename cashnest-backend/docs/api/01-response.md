@@ -9,7 +9,7 @@
 2. 두 응답 모두 `success` 필드를 두지 않는다. **성공 여부는 HTTP 상태 코드로 판단한다.**
 3. 성공은 2xx, 실패는 2xx 이외다. 200에 `FailResponse`를 담지 않는다.
 4. 페이지는 `PageResponse`를 `data`에 담는다. Spring `Page`를 노출하지 않는다.
-5. FE는 2xx를 성공으로 처리하고, 그 외에는 `message`를 alert한다.
+5. FE는 2xx를 성공으로 처리하고, 그 외에는 `message`를 사용자에게 보여준다(alert 또는 화면 표시).
 
 ---
 
@@ -201,55 +201,20 @@ public SuccessResponse<Page<TransactionSummaryResponse>> search(/* ... */) {
 
 ## 규칙 5. FE 처리 방식
 
+BE는 아래 계약만 보장한다. FE의 구현 코드는 FE 문서가 관리한다([오류 처리](../../../cashnest-frontend/docs/error/01-handling.md) · [서버 데이터 조회](../../../cashnest-frontend/docs/data/01-server-fetch.md)).
+
 - 2xx: 성공. `data`를 사용한다(204는 본문이 없다).
-- 그 외: `message`를 alert한다. 화면에 다른 문구가 필요하면 `code`로 분기해 FE 문구를 쓴다.
-- 401: 토큰 재발급(`/api/auth/refresh`)을 먼저 시도한다. 로그인 실패도 401이므로 `/api/auth/` 요청은 재발급 대상에서 뺀다.
-- 응답이 없거나(네트워크 오류) 본문이 `FailResponse` 형식이 아니면 FE 기본 문구를 쓴다.
+- 그 외: `message`는 사용자에게 보여줄 수 있는 문장이다. 화면에 다른 문구가 필요하면 `code`로 분기한다.
+- 400의 `details`: FE 폼은 `field`가 같은 입력창에 `reason`을 표시한다. 그래서 `field`는 요청 DTO의 필드 이름이어야 한다.
+- 401: FE는 토큰 재발급을 시도한다. 로그인 실패도 401이다.
 
 ✅ 올바른 예
-```ts
-// cashnest-frontend/src/api/client.ts
-const DEFAULT_MESSAGE = '일시적인 오류가 발생했습니다. 잠시 후 다시 시도해주세요.';
-
-// FE 문구가 따로 필요한 code만 등록한다
-const MESSAGE_OVERRIDES: Record<string, string> = {};
-
-export const api = axios.create();
-
-api.interceptors.response.use(
-  (response) => response, // 2xx
-  async (error) => {
-    const { response, config } = error;
-    const canRefresh =
-      response?.status === 401 && !config.url?.startsWith('/api/auth/') && !config._retried;
-
-    if (canRefresh) {
-      config._retried = true;
-      // refreshAccessToken은 이 인터셉터가 없는 axios 인스턴스를 사용한다
-      const refreshed = await refreshAccessToken().then(() => true, () => false);
-      if (refreshed) {
-        return api(config);
-      }
-    }
-
-    const code: string | undefined = response?.data?.code;
-    alert((code && MESSAGE_OVERRIDES[code]) || response?.data?.message || DEFAULT_MESSAGE);
-    return Promise.reject(error);
-  },
-);
+```java
+throw new ApplicationException(TransactionExceptionCode.TRANSACTION_NOT_FOUND); // 상태·code·message가 계약대로 나간다
 ```
 
 ❌ 금지 예
-```ts
-// ❌ 본문의 success 값으로 판단: 응답에 success 필드는 없다
-if (!response.data.success) {
-  alert(response.data.message);
-}
-```
-
-```ts
-// ❌ message 문구로 분기: 문구를 고치면 깨진다. code로 분기한다
-if (error.response.data.message === '거래를 찾을 수 없습니다.') {
-  navigate('/transactions');
-}
+```java
+// ❌ 계약에 없는 본문: FE의 공통 처리가 message를 찾지 못한다
+return ResponseEntity.badRequest().body(Map.of("error", "bad request"));
 ```
