@@ -1,0 +1,15 @@
+{
+  "type": "doc",
+  "title": "테스트 계정(admin@cashnest.local)의 local 프로파일 생성 규칙 문서화",
+  "reason": "사용자가 테스트 계정과 생성 방식(@Profile(\"local\"), 없을 때만 BCrypt로 저장, Flyway 제외, 가입 규칙은 로그인에 미적용, local 외 프로파일 미생성 테스트)을 승인했지만 문서에 없다. PA·Reviewer가 따를 기준이 필요하다.\n추가로 정한 점: 계정 생성은 가입과 같은 서비스 메서드를 거친다. 그래야 가입 때 함께 만드는 데이터(기본 카테고리)가 이 계정에도 똑같이 생긴다.\n의존: category-default-provisioning 제안(가입 시 이벤트로 기본 카테고리 생성)을 전제로 '같은 경로' 규칙을 넣었다. 그 제안이 공용 기본 카테고리로 바뀌어도 이 규칙은 그대로 둘 수 있다(같은 경로를 쓰는 것은 손해가 없다).",
+  "evidence": "사용자 결정(지시서 '사용자가 이미 결정한 것'). docs/project/02-architecture.md §8에 테스트 계정 내용이 없다. cashnest-backend/docs/01-stack-and-structure.md §3 '설정 분리: application-local.yml 등 프로파일'.",
+  "change": "[docs/project/02-architecture.md] §8 끝에 '### 테스트 계정 (local 전용)' 추가:\n- 계정: `admin@cashnest.local` / `admin`. 이후 작업의 실행 확인은 이 계정으로 한다.\n- 생성: `@Profile(\"local\")` Bean(`global/config/LocalTestAccountInitializer`, `ApplicationRunner` 구현)이 기동할 때 이 이메일의 회원이 없을 때만 만든다. 비밀번호는 `PasswordEncoder`(BCrypt)로 해시해 저장한다. 이미 있으면 아무것도 바꾸지 않는다(비밀번호를 되돌리지 않는다).\n- 생성 경로: 가입 API와 같은 회원 등록 서비스 메서드를 호출한다(요청 DTO 검증을 거치지 않는 내부 메서드). 가입 때 함께 만드는 데이터(기본 카테고리)가 같은 방식으로 만들어진다.\n- 공통 Flyway 마이그레이션에 넣지 않는다. `local`이 아닌 프로파일(테스트, 이후 배포)에서는 생기지 않는다.\n- 가입 비밀번호 규칙은 로그인 요청에 적용하지 않으므로 `admin`(5자)으로 로그인할 수 있다.\n- 비밀번호를 로그에 남기지 않는다.\n- 필수 테스트: (1) `local`이 아닌 프로파일에서 이 Bean이 등록되지 않고 계정이 생기지 않는다. (2) `local`에서 기동하면 계정이 한 번 생기고, 이미 있으면 중복 생성이나 비밀번호 변경이 없다. (3) 이 계정으로 `POST /api/auth/login`을 보내면 204다.\n\n[cashnest-backend/docs/01-stack-and-structure.md] §4 로컬 실행 아래에 한 줄 추가: '`local` 프로파일에서만 테스트 계정이 생성된다([루트 아키텍처 §8](../../docs/project/02-architecture.md)).'",
+  "files": [
+    "docs/project/02-architecture.md",
+    "cashnest-backend/docs/01-stack-and-structure.md"
+  ],
+  "recommendation": "승인. 사용자가 승인한 생성 방식을 그대로 옮겼고, 가입과 같은 경로를 쓰게 해 기본 카테고리 누락을 막는다.",
+  "alternatives": "(1) local 전용 Flyway 위치(`spring.flyway.locations`에 local 폴더 추가)로 INSERT: 코드가 없지만 SQL에 BCrypt 해시를 고정해야 하고, 기본 카테고리 생성도 SQL로 따로 써야 한다. 사용자가 승인한 방식과 다르다. (2) 생성 Bean이 Repository에 직접 저장: 단순하지만 가입 때 함께 만드는 데이터(기본 카테고리)가 빠질 수 있다. (3) Bean 위치를 user 패키지로: 도메인에 가깝지만 프로파일 전용 설정 코드가 도메인 패키지에 섞인다.",
+  "ifRejected": "테스트 계정 생성 규칙이 문서로 남지 않아 PA 구현과 Reviewer 확인의 기준이 지시서에만 있게 된다.",
+  "blocking": true
+}

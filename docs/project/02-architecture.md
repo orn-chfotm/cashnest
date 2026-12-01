@@ -2,6 +2,8 @@
 
 > 버전: v0.1 (초안) · 작성일: 2026-11-19 · 관련 문서: [요구사항 정의서](./01-requirements.md)
 
+1차 구현 범위는 [요구사항 §7.1](./01-requirements.md). 1차에서는 소셜 로그인(§4.2), AI 연동(§5), 엑셀/CSV 업로드(§6)를 구현하지 않는다.
+
 ## 1. 시스템 구성
 
 ```
@@ -38,8 +40,8 @@
 ### 2.3 인프라 (로컬)
 | 구분 | 선택 |
 |---|---|
-| DB | PostgreSQL 16 (Docker) |
-| 실행 | Docker Compose (postgres, backend, frontend) |
+| DB | PostgreSQL 16 (`postgres:16-alpine`, Docker). 호스트 `127.0.0.1:5433` → 컨테이너 5432 |
+| 실행 | Docker Compose는 postgres만 실행한다. BE·FE는 로컬 프로세스(Gradle, npm)로 실행한다 |
 
 ## 3. 디렉터리 구조
 
@@ -48,7 +50,7 @@ cashnest/
 ├─ CLAUDE.md, docs/       # 전체·공통
 ├─ cashnest-backend/      # CLAUDE.md, docs/, src/
 ├─ cashnest-frontend/     # CLAUDE.md, docs/, src/
-└─ docker-compose.yml
+└─ docker-compose.yml     # postgres만
 ```
 
 - 각 하위 프로젝트 내부 구조는 해당 폴더의 `docs/`를 따른다.
@@ -61,13 +63,45 @@ cashnest/
 - Access Token(30분)과 Refresh Token(14일)은 BE가 `HttpOnly` + `Secure` + `SameSite=Lax` 쿠키로만 발급한다.
 - 응답 본문, `localStorage`, `sessionStorage`, JavaScript가 읽는 쿠키, JavaScript 메모리에 토큰을 두지 않는다.
 - BE는 Access Token을 쿠키에서 읽고 JWT 서명을 검증한다.
-- Refresh Token은 DB에 저장(해시)하여 로그아웃·탈퇴 시 무효화
+- Refresh Token은 보안 난수(`SecureRandom`) 32바이트를 Base64URL(패딩 없음)로 인코딩한 문자열이다. JWT가 아니다.
+- DB(`refresh_tokens`)에는 SHA-256 해시(16진수 64자)만 저장한다. 원문은 쿠키에만 있다.
+- 로그인할 때마다 행을 하나 만든다(기기·브라우저별 세션). 여러 기기에서 동시에 로그인할 수 있고 세션 수 제한은 없다.
+- 만료는 발급 시점부터 14일 고정이다. 재발급으로 연장하지 않는다. 14일이 지나면 다시 로그인한다.
+- 교체(rotation)하지 않는다. 재발급은 Access Token만 새로 발급한다.
 - CSRF: `SameSite=Lax`와 Spring Security CSRF 토큰(`XSRF-TOKEN` 쿠키 → `X-XSRF-TOKEN` 헤더)을 함께 쓴다. 로그인·재발급 요청도 확인한다.
 
 ### 4.1 이메일 로그인
 1. `POST /api/auth/login` → 이메일·비밀번호 검증
 2. 204 응답의 `Set-Cookie`로 두 토큰 발급
 3. 이후 요청은 브라우저가 쿠키를 자동으로 전송
+
+가입 비밀번호 규칙
+- 길이: 12자 이상 16자 이하
+- 허용 문자: 공백을 제외한 ASCII 출력 문자(`!`부터 `~`까지, 0x21~0x7E)만 쓸 수 있다. 한글·공백·탭 같은 그 밖의 문자는 쓸 수 없다.
+- 필수 포함: 영문자(A~Z, a~z) 1개 이상, 숫자(0~9) 1개 이상, 특수문자 1개 이상
+- 특수문자: 허용 문자 중 영문·숫자가 아닌 32자 ``!"#$%&'()*+,-./:;<=>?@[\]^_`{|}~``
+- BCrypt와의 관계: 최대 16자 ASCII는 16바이트라 BCrypt 입력 한도(72바이트) 안이다.
+- BE 가입 DTO(`SignupRequest.password`):
+  - `@NotBlank(message = "비밀번호를 입력해주세요.")`
+  - `@Size(min = 12, max = 16, message = "비밀번호는 {min}자 이상 {max}자 이하로 입력해주세요.")`
+  - `@Pattern(regexp = "^(?=.*[A-Za-z])(?=.*[0-9])(?=.*[^A-Za-z0-9])[!-~]+$", message = "비밀번호는 영문, 숫자, 특수문자를 각각 1개 이상 포함하고 공백·한글 없이 입력해주세요.")`
+  - 길이는 `@Size`, 문자 조건은 `@Pattern`이 검사한다. 위반한 제약마다 details가 하나씩 나간다.
+- FE 가입 폼의 검증 함수는 아래 순서로 확인하고, 처음 실패한 조건의 문구를 BE message와 같은 문장으로 비밀번호 입력창 아래에 표시한다.
+  1. 비어 있음 → "비밀번호를 입력해주세요."
+  2. `value.length < 12 || value.length > 16` → "비밀번호는 12자 이상 16자 이하로 입력해주세요."
+  3. `!/^(?=.*[A-Za-z])(?=.*[0-9])(?=.*[^A-Za-z0-9])[!-~]+$/.test(value)` → "비밀번호는 영문, 숫자, 특수문자를 각각 1개 이상 포함하고 공백·한글 없이 입력해주세요."
+- BE 테스트: 위 경계값(11·12·16·17자, 영문·숫자·특수문자 각각 누락, 공백·한글 포함)으로 DTO 검증 테스트를 만든다. FE 검증 함수도 같은 값으로 테스트한다(FE 테스트 도구가 승인된 경우).
+- 로그인 요청(`LoginRequest.password`)에는 가입 규칙을 적용하지 않는다. `@NotBlank(message = "비밀번호를 입력해주세요.")`, `@Size(max = 64, message = "비밀번호는 {max}자 이하로 입력해주세요.")`만 둔다. 64자 이하의 한글 비밀번호는 72바이트를 넘을 수 있으므로, 그런 값으로 로그인하면 500이 아니라 401 `AUTH_INVALID_CREDENTIALS`인지 테스트한다(BCrypt 비교의 동작은 설치한 Spring Security 버전에서 확인한다).
+- 테스트 계정(`admin`)은 가입을 거치지 않으므로 이 규칙과 무관하며 로그인할 수 있다.
+
+이메일 규칙
+- 정규화: 가입·로그인 요청 모두 이메일의 앞뒤 공백을 지우고 소문자(`Locale.ROOT`)로 바꾼 뒤 처리한다. 요청 DTO의 compact constructor에서 바꾸며 `null`은 그대로 둔다(검증은 제약 어노테이션이 한다).
+- 저장: DB에는 정규화한 값을 저장하고 유일 제약(`uk_users_email`)을 이 값에 건다.
+- 가입 검증: `@NotBlank(message = "이메일을 입력해주세요.")`, `@Email(message = "이메일 형식이 올바르지 않습니다.")`, `@Size(max = 254, message = "이메일은 {max}자 이하로 입력해주세요.")`
+- 로그인 검증: `@NotBlank(message = "이메일을 입력해주세요.")`, `@Size(max = 254, message = "이메일은 {max}자 이하로 입력해주세요.")`. 형식 검사는 하지 않는다.
+- 중복 가입: 409 `USER_EMAIL_DUPLICATED`, message "이미 가입된 이메일입니다." 서비스의 사전 확인과 동시 가입으로 인한 DB 유일 제약 위반 모두 같은 409로 응답한다. FE는 `code`로 분기해 이메일 입력창 아래에 표시할 수 있다.
+- 로그인 실패는 계정 없음과 비밀번호 불일치를 구분하지 않고 401 `AUTH_INVALID_CREDENTIALS`로 응답한다.
+- 알려진 위험: 가입 API로 이메일의 가입 여부를 확인할 수 있다(계정 열거). 1차는 로컬 전용이라 받아들이고, 외부 공개 전에 요청 횟수 제한이나 이메일 인증 기반 가입으로 다시 검토한다.
 
 ### 4.2 소셜 로그인 (카카오/네이버)
 1. FE → `GET /oauth2/authorization/{kakao|naver}` 페이지 이동 (Next.js가 BE로 전달, Spring OAuth2 Client)
@@ -78,7 +112,10 @@ cashnest/
 - 화면 요청: Access Token 쿠키가 없으면 Next.js `proxy.ts`가 렌더링 전에 `POST /api/auth/refresh`를 호출해 새 쿠키를 서버 렌더링과 브라우저에 반영
 - 브라우저 API 요청: 401이면 `POST /api/auth/refresh` 후 원요청을 한 번 재시도
 - 재발급 실패 시 로그인 화면으로 이동
-- 로그아웃: BE가 Refresh Token을 무효화하고 두 쿠키를 삭제
+- 재발급 `POST /api/auth/refresh`: `refresh_token` 쿠키 값의 해시로 행을 찾고 `expires_at`이 지나지 않았으면 새 `access_token` 쿠키만 발급한다(204). 쿠키가 없거나, 행이 없거나, 만료됐으면 401 `AUTH_REFRESH_INVALID`(message "로그인이 만료되었습니다. 다시 로그인해주세요.")와 두 쿠키를 지우는 `Set-Cookie`로 응답한다. 화면 요청의 재발급이 실패하면 proxy.ts가 이 `Set-Cookie`를 브라우저에 전달한다.
+- 로그인: 요청에 `refresh_token` 쿠키가 있으면 그 행을 먼저 삭제한다(같은 브라우저의 이전 세션 정리). 같은 회원의 만료된 행도 삭제한다. 그다음 새 행을 만든다.
+- 로그아웃: 요청 쿠키에 해당하는 행만 삭제한다(현재 기기만 로그아웃). 다른 기기의 세션은 유지된다. 행이나 쿠키가 없어도 204로 응답하고 두 쿠키를 지운다(이미 복사된 Access Token은 만료까지 유효하다. §9-7).
+- 모든 기기 로그아웃은 1차 범위 밖이다.
 
 ## 5. AI 연동 설계
 
@@ -93,7 +130,7 @@ cashnest/
 요청 → statistics 서비스로 월 집계 생성
      (수입/지출/저축 합계, 카테고리별 금액·전월 대비 증감, 상위 지출, 예산·목표 달성률)
      → 집계 JSON + 시스템 프롬프트 → OpenAI
-     → 구조화 응답(요약, 잘한 점, 개선점, 제안) → ai_report 테이블 저장 → 응답
+     → 구조화 응답(요약, 잘한 점, 개선점, 제안) → ai_reports 테이블 저장 → 응답
 ```
 - 원본 거래 전체가 아닌 **집계 데이터** 위주로 전달해 토큰 비용과 노출 정보 최소화
 - 자동 생성(P1)은 `@Scheduled`로 매월 1일 실행
@@ -102,7 +139,7 @@ cashnest/
 - **Function Calling(Tool) 방식**: 모델이 필요한 데이터를 BE에 정의된 도구로 조회
   - 예: `getMonthlySummary(yearMonth)`, `getCategorySpending(from, to, category)`, `searchTransactions(...)`
   - 도구 실행 시 **로그인 사용자 ID를 서버에서 주입** → 다른 사용자 데이터 접근 불가 (모델이 userId를 지정하지 않음)
-- 대화 이력은 `chat_session`, `chat_message`에 저장, 최근 N개 메시지만 컨텍스트로 전달
+- 대화 이력은 `chat_sessions`, `chat_messages`에 저장, 최근 N개 메시지만 컨텍스트로 전달
 - 응답 스트리밍(P1)은 SSE(`text/event-stream`)
 
 ### 5.4 영수증 인식 (P1)
@@ -132,12 +169,24 @@ cashnest/
 
 ## 8. 로컬 개발 환경
 ```
-docker compose up -d postgres   # DB만 띄우고
-./gradlew bootRun               # cashnest-backend (localhost:8080)
-npm run dev                     # cashnest-frontend (localhost:3000, Next.js rewrites로 /api → 8080)
+docker compose up -d postgres                                # 루트. 127.0.0.1:5433
+./gradlew bootRun --args='--spring.profiles.active=local'    # cashnest-backend. 127.0.0.1:8080
+npm run dev                                                  # cashnest-frontend. 127.0.0.1:3000
 ```
-필요 환경변수: `BE_INTERNAL_URL`(FE에서 BE를 호출하는 주소), `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, `OPENAI_API_KEY`,
-`KAKAO_CLIENT_ID`, `KAKAO_CLIENT_SECRET`, `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET`
+- 로컬 전용: 모든 서버는 127.0.0.1에만 연다. BE는 `application-local.yml`의 `server.address: 127.0.0.1`, FE는 package.json dev 스크립트의 `next dev -H 127.0.0.1`, DB는 compose의 `127.0.0.1:5433`.
+- 브라우저 주소는 `http://localhost:3000`이다. 확인 브라우저는 Chrome 또는 Edge다. `Secure` 쿠키의 http://localhost 동작은 [FE 쿠키 인증의 확인 목록](../../cashnest-frontend/docs/auth/01-cookie-auth.md)에서 확인한다.
+- FE가 BE를 부르는 주소는 `BE_INTERNAL_URL=http://127.0.0.1:8080`이다. localhost를 쓰지 않는다: Node가 localhost를 IPv6(::1)로 먼저 해석하면 127.0.0.1에만 연 BE에 연결하지 못할 수 있다.
+- 환경변수 위치: 루트 `.env`는 compose와 BE가 함께 읽는다. BE는 `application-local.yml`의 `spring.config.import: optional:file:../.env[.properties]`로 읽는다(Gradle bootRun의 작업 폴더가 cashnest-backend라는 전제. 동작은 project-setup에서 확인한다). FE는 `cashnest-frontend/.env.local`을 읽는다. 모두 커밋하지 않고 예시는 `.env.example`에 둔다.
+- 1차에 필요한 환경변수: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`(BE), `BE_INTERNAL_URL`(FE). `OPENAI_API_KEY`, `KAKAO_CLIENT_ID`, `KAKAO_CLIENT_SECRET`, `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET`은 해당 기능 착수 때 추가한다. 1차 BE는 이 값 없이 기동해야 한다.
+
+### 테스트 계정 (local 전용)
+- 계정: `admin@cashnest.local` / `admin`. 이후 작업의 실행 확인은 이 계정으로 한다.
+- 생성: `@Profile("local")` Bean(`global/config/LocalTestAccountInitializer`, `ApplicationRunner` 구현)이 기동할 때 이 이메일의 회원이 없을 때만 만든다. 비밀번호는 `PasswordEncoder`(BCrypt)로 해시해 저장한다. 이미 있으면 아무것도 바꾸지 않는다(비밀번호를 되돌리지 않는다).
+- 생성 경로: 가입 API와 같은 회원 등록 서비스 메서드를 호출한다(요청 DTO 검증을 거치지 않는 내부 메서드). 가입 때 함께 만드는 데이터(기본 카테고리)가 같은 방식으로 만들어진다.
+- 공통 Flyway 마이그레이션에 넣지 않는다. `local`이 아닌 프로파일(테스트, 이후 배포)에서는 생기지 않는다.
+- 가입 비밀번호 규칙은 로그인 요청에 적용하지 않으므로 `admin`(5자)으로 로그인할 수 있다.
+- 비밀번호를 로그에 남기지 않는다.
+- 필수 테스트: (1) `local`이 아닌 프로파일에서 이 Bean이 등록되지 않고 계정이 생기지 않는다. (2) `local`에서 기동하면 계정이 한 번 생기고, 이미 있으면 중복 생성이나 비밀번호 변경이 없다. (3) 이 계정으로 `POST /api/auth/login`을 보내면 204다.
 
 ## 9. 가정 / 미결 사항
 | # | 내용 | 상태 |
@@ -148,5 +197,6 @@ npm run dev                     # cashnest-frontend (localhost:3000, Next.js rew
 | 4 | 영수증 이미지 저장은 로컬 볼륨, 클라우드 배포 시 오브젝트 스토리지(S3 등) 전환 | 가정 |
 | 5 | 모노레포(`cashnest-backend/`, `cashnest-frontend/`) 구성 | 가정 |
 | 6 | 클라우드 배포 구성은 범위 외 (추후 별도 문서) | 범위 외 |
-| 7 | 로그아웃·탈퇴 후 남은 Access Token의 처리. 현재 [JWT 필터 설계](../../cashnest-backend/docs/security/01-cookie-auth.md)는 서명·만료만 검증하므로, 복사해 둔 토큰은 만료 전까지 통과한다 | 확인 필요 |
-| 8 | 여러 기기에서 로그인할 때의 Refresh Token 저장·무효화 정책 | 확인 필요 |
+| 7 | 로그아웃 후 남은 Access Token: JWT 필터는 서명·만료만 검증하며 DB를 조회하지 않는다. 복사해 둔 Access Token은 만료(최대 30분)까지 통과한다. 1차(로컬 전용)에서 받아들이는 위험이다. 회원 탈퇴(AUTH-08) 착수 때 삭제된 회원의 토큰 처리와 함께 다시 검토한다 | 결정 |
+| 8 | 여러 기기: 로그인마다 refresh_tokens 행 1개, 로그아웃은 현재 기기만, 교체 없음, 14일 고정 만료 (§4.0·§4.3) | 결정 |
+| 9 | 1차는 로컬 전용(127.0.0.1)이다. 외부 접속·배포 환경의 쿠키 도메인·CORS·HTTPS 설정은 범위 밖 | 결정 |

@@ -1,0 +1,5 @@
+{
+  "status": "applied",
+  "at": "2026-12-01T02:09:10.898Z",
+  "report": "[\"a8ef1146313731a07\",\"ledger-design\",[\"auth-refresh-token-policy-r2\",\"fe-test-tooling-r2\"],[\".claude/agents/pa/pa.md\",\".claude/agents/pl/pl.md\",\".claude/hooks/lib/step-common.js\",\"cashnest-backend/docs/security/01-cookie-auth.md\",\"cashnest-frontend/CLAUDE.md\",\"cashnest-frontend/docs/01-stack-and-structure.md\",\"cashnest-frontend/docs/auth/01-cookie-auth.md\",\"cashnest-frontend/docs/roadmap/01-future-improvements.md\",\"cashnest-frontend/docs/test/01-unit-test.md\",\"docs/README.md\",\"docs/ai-process/02-workflow.md\",\"docs/ai-process/03-step-feedback.md\",\"docs/project/01-requirements.md\",\"docs/project/02-architecture.md\"]]"
+}

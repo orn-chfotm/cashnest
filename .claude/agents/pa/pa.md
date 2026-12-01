@@ -24,7 +24,7 @@ isolation: worktree
 - 사용자가 받는 피드백: 수용 기준별 결과, 변경 파일, 빌드·테스트, 채택안 반영 여부
 - 필수 `checks` id: `acceptance`, `build`, `test`, `scope`, `design-match`, `commit`
 - 추가 필드: `branch`, `commit`(해시). 변경 파일 목록은 hook이 git에서 뽑는다. `task`는 지시서의 값을 쓴다.
-- `success`는 `acceptance`, `build`, `test`, `scope`, `commit`이 `pass`여야 한다. `commit`은 PA 브랜치의 최신 커밋이며 `develop-<topic>`에 없는 새 커밋이어야 한다. `test`는 변경 파일에 `cashnest-backend/`가 없을 때만 `na`를 허용한다(FE는 evidence에 "FE 테스트 도구 미정").
+- `success`는 `acceptance`, `build`, `test`, `scope`, `commit`이 `pass`여야 한다. `commit`은 PA 브랜치의 최신 커밋이며 `develop-<topic>`에 없는 새 커밋이어야 한다. `test`는 변경 파일에 `cashnest-backend/`와 `cashnest-frontend/`가 모두 없을 때만 `na`를 허용한다. FE는 `npm test`, BE는 Gradle 테스트 결과를 쓴다.
 - `build`·`test`의 evidence에는 실행한 명령, 종료 코드, 결과를 쓴다.
 - 지시서에 채택 디자인이 있으면 그 HTML·PNG를 기준으로 구현하고, 일치 여부와 다른 점을 `design-match`에 쓴다. 디자인이 없는 작업은 `na`다.
 - `acceptance`의 evidence에는 수용 기준별 결과를 쓴다. 실행하지 않은 빌드·테스트는 `pass`로 쓰지 않는다.

@@ -14,8 +14,9 @@
 | 차트 | Recharts | Client Component |
 | 스타일·UI | Tailwind CSS, shadcn/ui | |
 | 폼·검증 | React `useState` + 검증 함수 | 폼·검증 라이브러리 없음 |
+| 테스트 | Vitest, React Testing Library, jsdom | 함수·훅·Client Component 단위 테스트 |
 
-테스트 도구는 정하지 않았다. 첫 FE 구현 전에 아래 도입 절차로 검토한다. 그전까지의 성공 판정은 [단계별 피드백](../../docs/ai-process/03-step-feedback.md)의 `test` 예외를 따른다.
+테스트 규칙은 [test/01-unit-test.md](test/01-unit-test.md)를 따른다.
 
 상태 관리·폼 라이브러리는 쓰지 않는다. React와 Axios로 처리한다. FE는 점차 발전시키며, 제외한 도구는 [개선 후보](roadmap/01-future-improvements.md)에 기록해 두고 추후 검토한다.
 
@@ -57,9 +58,12 @@ cashnest-frontend/
 - [form/01-validation.md](form/01-validation.md) — useState 폼, 검증 함수, BE 검증 오류 표시
 - [error/01-handling.md](error/01-handling.md) — 공통 alert, 서버 오류 화면
 - [auth/01-cookie-auth.md](auth/01-cookie-auth.md) — 쿠키 인증, rewrites, proxy.ts, CSRF
+- [test/01-unit-test.md](test/01-unit-test.md) — Vitest 단위 테스트 대상·작성 규칙
 
 ## 4. 로컬 실행
 
 ```
-npm run dev    # localhost:3000, Next.js rewrites로 /api → 8080 (BE_INTERNAL_URL)
+npm run dev    # 127.0.0.1:3000 (next dev -H 127.0.0.1), rewrites로 /api → BE_INTERNAL_URL
 ```
+
+- `BE_INTERNAL_URL=http://127.0.0.1:8080`은 `cashnest-frontend/.env.local`에 둔다. 값은 [루트 아키텍처 §8](../../docs/project/02-architecture.md)을 따른다.

@@ -1,0 +1,4 @@
+{
+  "decision": "revise",
+  "note": "사용자 답변 '승인' (2026-12-01). 확인 질문에서 '제가 적은 추천안대로'를 선택. 수정 요청: files에 docs/ai-process/02-workflow.md를 추가하고, 4절의 'FE의 테스트 예외는 03-step-feedback.md를 따른다'를 'test 예외는 03-step-feedback.md를 따른다'로 바꾼다. 도구 선택과 나머지 내용은 유지"
+}

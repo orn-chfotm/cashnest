@@ -1,0 +1,16 @@
+{
+  "type": "doc",
+  "title": "카테고리 삭제: 거래에 쓰이지 않는 카테고리만 삭제 허용(409 CATEGORY_IN_USE)",
+  "reason": "TXN-04는 카테고리 추가·수정만 명시해 삭제 제공 여부와 사용 중인 카테고리의 처리가 정해지지 않았다. 잘못 만든 카테고리를 지울 방법은 필요하지만, 쓰던 카테고리를 지우면 과거 거래와 통계가 깨진다.\n의존: data-model 제안의 소유 FK(fk_transactions_category)와 인덱스(idx_transactions_category_id_user_id), api-contract 제안의 카테고리 절을 전제로 한다. 이 제안이 반려되면(삭제 없음) api-contract에 DELETE가 추가되지 않는다.",
+  "evidence": "docs/project/01-requirements.md TXN-04 '사용자 정의 카테고리를 추가·수정할 수 있다'(삭제 언급 없음). cashnest-backend/docs/exception/02-exception-code.md 규칙 3(현재 상태와 충돌 = 409).",
+  "change": "[docs/project/04-data-model.md] §4 categories 끝에 '### 삭제' 절 추가:\n- 거래가 하나도 연결되지 않은 카테고리만 삭제(행 삭제)할 수 있다. 기본 카테고리도 같다.\n- 연결된 거래가 있으면 409 `CATEGORY_IN_USE`.\n- 확인과 삭제 사이에 거래가 추가되면 FK(`fk_transactions_category`)가 삭제를 막는다. 이 DB 오류도 409 `CATEGORY_IN_USE`로 응답한다.\n\n[docs/project/03-api-contract.md] 카테고리 절에 추가:\n- `DELETE /api/categories/{id}` (인증 필요, CSRF 필요): 204. 오류: 404 `CATEGORY_NOT_FOUND`(없거나 다른 회원의 카테고리), 409 `CATEGORY_IN_USE`, 401, 403.\n- 오류 코드 표에 `CATEGORY_IN_USE` | 409 | \"거래에 사용 중인 카테고리는 삭제할 수 없습니다.\" 추가.\n\n[docs/project/01-requirements.md] TXN-04를 '기본 카테고리가 제공되며, 사용자 정의 카테고리를 추가·수정할 수 있다. 거래에 쓰이지 않는 카테고리는 삭제할 수 있다'로 바꾼다.",
+  "files": [
+    "docs/project/04-data-model.md",
+    "docs/project/03-api-contract.md",
+    "docs/project/01-requirements.md"
+  ],
+  "recommendation": "(A) 쓰이지 않는 카테고리만 삭제로 승인. 구현이 작고(존재 확인 + 삭제), 과거 거래·통계를 깨뜨리지 않는다. 쓰던 카테고리를 정리하는 기능이 필요해지면 (B)를 추가한다.",
+  "alternatives": "(D) 삭제 기능 없음(TXN-04 그대로, 이름 수정만): 가장 단순하지만 잘못 만든 카테고리를 없앨 수 없다. (B) 삭제할 때 옮길 카테고리를 받아 거래를 옮긴 뒤 삭제: 쓰던 카테고리도 정리할 수 있지만 벌크 수정, 유형 일치 검사, FE의 대상 선택 화면이 추가된다. (C) 숨김(소프트 삭제, deleted_at 컬럼): 과거 거래·통계는 유지되지만 모든 조회에 숨김 조건이 들어가고, 이름 유일 제약을 부분 인덱스로 바꿔야 하며, 숨긴 이름으로 다시 만들 때의 규칙도 필요하다.",
+  "ifRejected": "삭제 API를 제공하지 않는다(대안 D). category topic의 범위가 추가·수정·조회로 줄어든다.",
+  "blocking": true
+}

@@ -1,0 +1,4 @@
+{
+  "decision": "revise",
+  "note": "사용자 답변 '승인' (2026-12-01). 확인 질문에서 '제가 적은 추천안대로'를 선택. 수정 요청: FE 쿠키 인증 규칙 3의 proxy.ts 예제에서 재발급 실패(!refreshed.ok) 때 BE의 Set-Cookie(쿠키 삭제)를 NextResponse.next() 응답에 전달하도록 바꾸는 내용을 추가한다. 이후 화면 처리에서 /login으로 이동할 때도 header가 유지되는지는 실행 확인 전이다. 토큰 정책은 유지"
+}

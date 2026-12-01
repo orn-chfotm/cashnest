@@ -1,0 +1,16 @@
+{
+  "type": "doc",
+  "title": "거래 금액 범위 1원~100억 원, 합계는 long·JSON 숫자",
+  "reason": "요구사항 §8 #9(거래 금액과 집계 값의 상한)가 '확인 필요'다. 상한이 없으면 입력 실수(0을 몇 개 더 누름)를 막지 못하고, JavaScript 숫자의 정확한 정수 한도(2^53−1, 약 9×10^15)를 넘는 값이 들어오면 FE에서 금액이 틀리게 표시될 수 있다.\n계산: 건당 최대 100억(10^10)이면 한 달 합계가 JS 한도를 넘으려면 약 90만 건이 필요하고, long 한도(약 9.2×10^18)는 사실상 넘지 않는다. 그래서 합계도 long으로 계산하고 JSON 숫자로 보낸다.\n의존: data-model 제안의 ck_transactions_amount, api-contract 제안의 거래 절에 상한을 추가한다.",
+  "evidence": "docs/project/01-requirements.md §8 #9 '거래 금액과 집계 값의 상한 | 확인 필요', §4 금액 'KRW 정수'. docs/project/02-architecture.md §7 '금액 long(원 단위), DB BIGINT'. cashnest-backend/docs/dto/03-validation.md 규칙 3(소수 거부 accept-float-as-int: false).",
+  "change": "[docs/project/04-data-model.md] §5 transactions의 amount 제약을 `ck_transactions_amount CHECK (amount BETWEEN 1 AND 10000000000)`로 바꾸고 설명 추가: '건당 1원 이상 100억 원 이하. 합계는 long으로 계산한다.'\n\n[docs/project/03-api-contract.md] 거래 절의 amount 검증에 추가: `@Max(value = 10000000000L, message = \"금액은 100억 원 이하로 입력해주세요.\")`. 공통 규칙의 금액 항목에 '거래 금액은 1~10,000,000,000(정수). 합계·차이 값도 정수이며 JSON 숫자로 보낸다'를 추가한다.\n\n[docs/project/01-requirements.md] §8 #9의 내용을 '거래 금액은 건당 1원~100억 원(10,000,000,000). 집계 값은 long으로 계산하고 JSON 숫자로 보낸다'로, 상태를 '결정'으로 바꾼다.",
+  "files": [
+    "docs/project/04-data-model.md",
+    "docs/project/03-api-contract.md",
+    "docs/project/01-requirements.md"
+  ],
+  "recommendation": "100억 원 상한으로 승인. 부동산·보증금처럼 큰 개인 거래도 기록할 수 있으면서 FE 숫자 정밀도 문제를 막는다.",
+  "alternatives": "(1) 10억 원 상한: 입력 실수를 더 잘 막지만 아파트 매매·전세 보증금 같은 금액을 넣을 수 없다. (2) 1조 원 상한: 여유가 크지만 실수 방지 효과가 거의 없다. (3) 상한 없음(long 최대): 단순하지만 2^53을 넘는 한 건만으로 FE 표시가 틀어질 수 있고, 합계를 문자열로 보내는 등 FE·BE 처리가 복잡해진다.",
+  "ifRejected": "금액 상한이 없거나 다른 값으로 정해야 한다. 상한 없음을 고르면 금액 JSON 형식(숫자/문자열)을 다시 정하는 제안이 필요하다.",
+  "blocking": true
+}

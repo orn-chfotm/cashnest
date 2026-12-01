@@ -56,8 +56,7 @@
 | PA | acceptance, build, test, scope, commit |
 | Reviewer | correctness, security, convention |
 
-- `test` 예외(PL·PA): git 변경 파일에 `cashnest-backend/`가 없으면 `na`를 허용한다. 변경 파일 목록을 구할 수 없으면 허용하지 않는다.
-- FE는 테스트 도구를 정하기 전까지 `test`를 `na`로 하고 evidence에 "FE 테스트 도구 미정"을 쓴다. `build`는 `pass`여야 한다.
+- `test` 예외(PL·PA): git 변경 파일에 `cashnest-backend/`와 `cashnest-frontend/`가 모두 없으면 `na`를 허용한다. 변경 파일 목록을 구할 수 없으면 허용하지 않는다.
 
 ### 검증의 구분
 
