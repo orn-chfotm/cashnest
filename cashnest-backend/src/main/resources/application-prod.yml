@@ -1,0 +1,13 @@
+# Production profile. Secrets come from the server's environment variables; no defaults and no .env import.
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+# Do not expose the API list in production
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

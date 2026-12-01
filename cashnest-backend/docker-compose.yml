@@ -1,3 +1,7 @@
+# Local development database. Run from cashnest-backend so that ./.env is picked up.
+# Keep the project name: it determines the volume name (cashnest_postgres-data) that holds local data.
+name: cashnest
+
 services:
   postgres:
     image: postgres:16-alpine
