@@ -16,6 +16,18 @@
 | 폼·검증 | React `useState` + 검증 함수 | 폼·검증 라이브러리 없음 |
 | 테스트 | Vitest, React Testing Library, jsdom | 함수·훅·Client Component 단위 테스트 |
 
+테스트 규칙은 [test/01-unit-test.md](test/01-unit-test.md)를 따른다.
+
+상태 관리·폼 라이브러리는 쓰지 않는다. React와 Axios로 처리한다. FE는 점차 발전시키며, 제외한 도구는 [개선 후보](roadmap/01-future-improvements.md)에 기록해 두고 추후 검토한다.
+
+shadcn/ui 초기화(`shadcn init`, 스타일 `base-nova`)가 설치한 `@base-ui/react`, `class-variance-authority`, `cn`, `lucide-react`, `shadcn`, `tw-animate-css`는 shadcn/ui의 일부로 본다. 이후 shadcn 컴포넌트가 이 밖의 라이브러리를 설치하면 아래 라이브러리 도입 절차를 거친다.
+
+### 라이브러리 도입 절차
+위 표에 없는 라이브러리(상태 관리, 데이터 조회, 폼·검증 등)는 바로 설치하지 않는다.
+1. 필요한 상황과 지금 방식의 문제를 CTO에게 전달한다.
+2. CTO가 기술 검증을 한다: 해결하려는 문제, 라이브러리 없이 해결하는 방법, 후보와 트레이드오프, 서버 렌더링 호환성, 학습 비용, 바뀌는 문서와 코드.
+3. CTO가 추천안을 사용자에게 보고하고, **사용자가 승인한 뒤** 도입한다.
+
 ### 고른 버전 (project-setup, 2026-12-01)
 
 `package.json`에 범위(`^`) 없이 고정하며 `package-lock.json`과 같다.
@@ -42,18 +54,6 @@
 
 - 확인 환경: Node 24.17.0, npm 11.13.0. jsdom 31은 Node `^22.22.2 || ^24.15.0 || >=26.0.0`이 필요하다.
 - TypeScript: 조사 당시 최신 7.x는 Next.js 16.4.6이 `experimental.useTypeScriptCli` 없이 지원하지 않아 6.0.3을 골랐다(7.x 빌드는 시험하지 않음). 올릴 때 Next.js 지원을 먼저 확인한다.
-
-테스트 규칙은 [test/01-unit-test.md](test/01-unit-test.md)를 따른다.
-
-상태 관리·폼 라이브러리는 쓰지 않는다. React와 Axios로 처리한다. FE는 점차 발전시키며, 제외한 도구는 [개선 후보](roadmap/01-future-improvements.md)에 기록해 두고 추후 검토한다.
-
-shadcn/ui 초기화(`shadcn init`, 스타일 `base-nova`)가 설치한 `@base-ui/react`, `class-variance-authority`, `cn`, `lucide-react`, `shadcn`, `tw-animate-css`는 shadcn/ui의 일부로 본다. 이후 shadcn 컴포넌트가 이 밖의 라이브러리를 설치하면 아래 라이브러리 도입 절차를 거친다.
-
-### 라이브러리 도입 절차
-위 표에 없는 라이브러리(상태 관리, 데이터 조회, 폼·검증 등)는 바로 설치하지 않는다.
-1. 필요한 상황과 지금 방식의 문제를 CTO에게 전달한다.
-2. CTO가 기술 검증을 한다: 해결하려는 문제, 라이브러리 없이 해결하는 방법, 후보와 트레이드오프, 서버 렌더링 호환성, 학습 비용, 바뀌는 문서와 코드.
-3. CTO가 추천안을 사용자에게 보고하고, **사용자가 승인한 뒤** 도입한다.
 
 ## 2. 디렉터리 구조
 
