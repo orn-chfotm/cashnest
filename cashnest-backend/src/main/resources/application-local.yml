@@ -3,7 +3,7 @@ server:
 
 spring:
   config:
-    import: optional:file:../.env[.properties]
+    import: optional:file:.env[.properties] # relative to the working directory: cashnest-backend
   datasource:
     url: ${DB_URL}
     username: ${DB_USERNAME}
