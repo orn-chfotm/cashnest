@@ -35,6 +35,7 @@ Node 서버는 로그인 세션을 보관하지 않는다. 받은 쿠키를 Spri
 - 연속 흐름: 로그인 → CSRF 쿠키 확인 → 재발급 → 서버 조회 → 로그아웃
 - `access_token` 쿠키가 있는데 BE가 401을 반환하는 경우. 현재 예제의 서버 조회는 재발급 없이 `/login`으로 이동하므로 의도한 동작인지 확인한다
 - 재발급 실패(화면 요청, 브라우저 요청)
+- 화면 요청의 재발급 실패 때 proxy.ts가 `NextResponse.next()` 응답에 전달한 쿠키 삭제 `Set-Cookie`가, 이어서 서버 조회가 401을 받아 `/login`으로 이동할 때도 유지돼 브라우저의 `access_token`·`refresh_token` 쿠키가 지워지는지
 - 여러 요청이 동시에 재발급하는 경우(여러 탭 포함)
 
 아래에서 `⚠ 검증 전`이 붙은 규칙은 이 목록을 확인하기 전까지 [검증 상태 표기](../../../docs/README.md)를 따른다.
@@ -104,7 +105,7 @@ const BE = process.env.NEXT_PUBLIC_BE_URL;
 
 ## 규칙 3. 화면 요청의 재발급은 proxy.ts에서
 
-> ⚠ 검증 전: 바꾼 쿠키의 같은 요청 반영, CSRF 확인 통과, 재발급 실패·동시 재발급
+> ⚠ 검증 전: 바꾼 쿠키의 같은 요청 반영, CSRF 확인 통과, 재발급 실패·동시 재발급, 재발급 실패 때 쿠키 삭제 전달과 `/login` 이동 뒤 유지
 
 Server Component는 렌더링 중에 쿠키를 설정할 수 없다. 그래서 화면을 그리기 전에 재발급한다. 새 쿠키는 **두 곳**에 반영해야 한다.
 - 이번 화면을 그리는 서버: 요청 헤더
@@ -131,7 +132,10 @@ export async function proxy(request: NextRequest) {
     cache: 'no-store',
   });
   if (!refreshed.ok) {
-    return NextResponse.next(); // 서버 조회가 401을 받아 로그인 화면으로 보낸다
+    // BE가 보낸 쿠키 삭제 Set-Cookie를 브라우저에 전달한다
+    const response = NextResponse.next();
+    refreshed.headers.getSetCookie().forEach((line) => response.headers.append('set-cookie', line));
+    return response; // 서버 조회가 401을 받아 로그인 화면으로 보낸다
   }
 
   const setCookies = refreshed.headers.getSetCookie();
@@ -154,7 +158,7 @@ export const config = {
 };
 ```
 
-Refresh Token 교체(rotation)는 정하지 않았다. 여러 요청이 동시에 재발급할 수 있으므로, 도입하려면 동시 처리부터 설계한다.
+Refresh Token은 교체하지 않는다([아키텍처 §4.0](../../../docs/project/02-architecture.md)). 동시에 재발급해도 각 요청이 새 Access Token을 받을 뿐 세션은 무효가 되지 않는다. 교체를 도입하려면 동시 처리부터 설계한다.
 
 ❌ 금지 예
 ```ts
@@ -168,6 +172,13 @@ export default async function Page() {
 // ❌ 응답에만 반영: 이번 화면은 만료된 상태로 조회한다
 const response = NextResponse.next();
 response.headers.append('set-cookie', line);
+```
+
+```ts
+// ❌ 재발급 실패 때 BE의 Set-Cookie를 버림: 무효한 refresh_token 쿠키가 남아 화면 요청마다 실패할 재발급을 다시 호출한다
+if (!refreshed.ok) {
+  return NextResponse.next();
+}
 ```
 
 ## 규칙 4. 브라우저 401은 한 번만 재발급한다

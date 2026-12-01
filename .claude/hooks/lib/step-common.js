@@ -76,13 +76,13 @@ function readReportFromTranscript(file) {
   return "";
 }
 
-// 변경 파일에 BE가 없을 때만 test를 na로 둘 수 있다 (FE 테스트 도구 미정). 변경 목록을 모르면 허용하지 않는다
+// 변경 파일에 BE·FE 코드가 없을 때만 test를 na로 둘 수 있다. 변경 목록을 모르면 허용하지 않는다
 function validateTest(block, files) {
   if (block.status !== "success") return [];
   const result = checkResult(block, "test");
   if (result === "pass") return [];
-  if (result === "na" && files && !files.some((f) => f.startsWith("cashnest-backend/"))) return [];
-  return ["success라면 test 항목이 pass여야 한다 (na는 git 변경 파일에 cashnest-backend/가 없을 때만 허용)"];
+  if (result === "na" && files && !files.some((f) => f.startsWith("cashnest-backend/") || f.startsWith("cashnest-frontend/"))) return [];
+  return ["success라면 test 항목이 pass여야 한다 (na는 git 변경 파일에 cashnest-backend/와 cashnest-frontend/가 모두 없을 때만 허용)"];
 }
 
 // 목록을 구할 수 없거나 비어 있으면 null

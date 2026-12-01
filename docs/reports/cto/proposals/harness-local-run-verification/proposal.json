@@ -1,0 +1,15 @@
+{
+  "type": "harness",
+  "title": "통합 브랜치의 로컬 실행 확인(테스트 계정)을 PL 절차에 추가",
+  "reason": "사용자는 이후 작업의 확인에 테스트 계정을 쓰기로 했지만, 실제로 DB·BE·FE를 띄워 그 계정으로 확인하는 단계와 담당이 작업 절차에 없다. PA는 격리된 worktree에서 일하는데 `.env`는 git에 없으므로 worktree에는 DB 접속 정보와 JWT_SECRET이 없다. 그래서 PA는 빌드·테스트(Testcontainers)만 할 수 있고, 로컬 DB로 실행 확인은 할 수 없다. 쿠키 인증 문서의 '첫 구현 때 확인할 것'(로그인 → 재발급 → 로그아웃 연속 흐름 등)도 실행 확인이 필요하다.\n의존: phase1-scope-local-only(실행 명령·환경변수), local-test-account(계정), develop-local-db 브랜치의 docker-compose.yml이 develop에 병합돼 있어야 한다.",
+  "evidence": "사용자 결정 '이후 작업의 확인에 이 계정을 쓴다'. .gitignore의 `.env`, `.env.*`. .claude/agents/pa/pa.md `isolation: worktree`. docs/ai-process/02-workflow.md §1-7 'PL이 ... 병합한 뒤 빌드·테스트를 확인한다'(실행 확인 없음). cashnest-frontend/docs/auth/01-cookie-auth.md·cashnest-backend/docs/security/01-cookie-auth.md의 '첫 구현 때 확인할 것' 목록.",
+  "change": "[docs/ai-process/02-workflow.md] §1의 7번 항목 끝에 추가: 'API·화면 동작이 바뀐 통합에서는 PL이 로컬 실행 확인도 한다. 루트 `.env`가 있는 메인 작업 폴더에서 DB(compose), BE(`local` 프로파일), FE를 실행하고 테스트 계정(`admin@cashnest.local`)으로 수용 기준의 흐름을 HTTP 요청(쿠키·CSRF 헤더 포함)으로 확인한다. PA worktree에는 `.env`가 없으므로 실행 확인을 하지 않는다. 확인한 흐름, 명령, 결과는 `docs/reports/pl/` 최종 보고에 남긴다. 브라우저에서만 확인할 수 있는 항목(쿠키 속성의 브라우저 동작, 화면)은 사용자 검수 항목으로 넘긴다.'\n\n[.claude/agents/pl/pl.md] 책임 7번 끝에 추가: 'API·화면 동작이 바뀐 통합은 메인 작업 폴더에서 로컬 실행 확인(테스트 계정 로그인, 수용 기준 흐름)을 하고 결과를 보고에 남긴다(`docs/ai-process/02-workflow.md` §1-7). 브라우저 확인 항목은 사용자 검수로 넘긴다.'",
+  "files": [
+    "docs/ai-process/02-workflow.md",
+    ".claude/agents/pl/pl.md"
+  ],
+  "recommendation": "승인. auth topic 통합부터 적용한다. 실행 확인 결과는 PL step-result의 별도 check로 강제하지 않고 보고서 기록으로 시작한다(hook 변경 없음).",
+  "alternatives": "(1) 사용자 검수 때만 실행 확인: 절차 변경이 없지만 연동 오류(쿠키, CSRF, rewrites)가 마지막 단계에서야 발견된다. (2) PA worktree에 `.env`를 복사해 PA가 실행 확인: 빨리 발견하지만 비밀값 파일이 여러 폴더에 퍼지고, 여러 PA가 같은 포트·DB를 동시에 쓰면 충돌한다. (3) PL step-result에 `run-check` 항목을 추가해 hook으로 강제: 누락을 막지만 hook·지침 변경이 커진다. 실제로 누락이 반복되면 그때 검토한다.",
+  "ifRejected": "실행 확인은 사용자 검수에서만 이뤄진다. 테스트 계정은 사용자가 직접 확인할 때만 쓰인다.",
+  "blocking": false
+}

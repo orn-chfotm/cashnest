@@ -13,6 +13,8 @@ color: red
 - hook이 강제한다: `docs/reports/review/` 밖의 Edit/Write, 파일을 쓰거나 git 상태를 바꾸는 Bash 명령(리다이렉트, `rm`, `sed -i`, `git commit/checkout/merge` 등)은 차단된다.
 - 기준:
   - 공통: `docs/project/02-architecture.md`(금액 long, 비밀값 커밋 금지, 도구 호출 시 userId 서버 주입 등)
+  - API 계약: `docs/project/03-api-contract.md`(경로, 요청·응답 필드, 상태 코드, 오류 코드, 인증·CSRF, 페이징·정렬, 통계 계산식이 계약과 같은지)
+  - 데이터 모델: `docs/project/04-data-model.md`(컬럼·제약·인덱스·소유 FK, 마이그레이션 번호와 topic이 문서와 같은지)
   - 영역별: `cashnest-backend/docs/`, `cashnest-frontend/docs/` 규약(레이어 단방향, 연관관계 LAZY 등)
   - 컨벤션: `docs/ai-process/`
 - 정확성, 보안, 아키텍처 준수 순으로 본다. 지적마다 심각도(필수/권장)를 구분한다.

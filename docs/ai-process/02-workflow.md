@@ -17,7 +17,7 @@ PL: Reviewer 호출(필수 대상 또는 필요 시) → develop-<topic> 통합 
 4. PL이 `develop`에서 통합 브랜치 `develop-<topic>`을 만들고, PA를 호출한다. 지시서에 목표, 관련 문서 경로, 수용 기준, 공유 파일 주의, 고려점, PA 브랜치명(`develop-<topic>-PA1` …)을 넣는다.
 5. PA가 격리된 worktree에서 구현하고 빌드·테스트 결과와 함께 PL에 보고한다.
 6. PL은 필수 리뷰 대상(6절)이거나 필요하다고 판단하면 Reviewer를 호출한다. 필수 지적이 나오면 7절의 자동 수정 규칙을 따른다.
-7. PL이 병합 전 `git diff`로 보호 경로 변경 여부를 확인하고 PA 브랜치를 `develop-<topic>`에 병합한 뒤 빌드·테스트를 확인한다. PA가 정상 종료(수용 기준 충족, 빌드·테스트 통과, 병합 성공)된 경우에만 해당 PA 브랜치(worktree 포함)를 삭제한다. 결과는 PM에게 보고한다.
+7. PL이 병합 전 `git diff`로 보호 경로 변경 여부를 확인하고 PA 브랜치를 `develop-<topic>`에 병합한 뒤 빌드·테스트를 확인한다. PA가 정상 종료(수용 기준 충족, 빌드·테스트 통과, 병합 성공)된 경우에만 해당 PA 브랜치(worktree 포함)를 삭제한다. 결과는 PM에게 보고한다. API·화면 동작이 바뀐 통합에서는 PL이 로컬 실행 확인도 한다. 루트 `.env`가 있는 메인 작업 폴더에서 DB(compose), BE(`local` 프로파일), FE를 실행하고 테스트 계정(`admin@cashnest.local`)으로 수용 기준의 흐름을 HTTP 요청(쿠키·CSRF 헤더 포함)으로 확인한다. PA worktree에는 `.env`가 없으므로 실행 확인을 하지 않는다. 확인한 흐름, 명령, 결과는 `docs/reports/pl/` 최종 보고에 남긴다. 브라우저에서만 확인할 수 있는 항목(쿠키 속성의 브라우저 동작, 화면)은 사용자 검수 항목으로 넘긴다.
 8. 사용자가 `develop-<topic>`을 검수한 뒤 `develop`에 병합한다. PL은 `develop`에 병합하지 않는다.
 9. `main` 병합 시점은 사용자가 정한다. push는 사용자 확인 후에 한다.
 
@@ -43,7 +43,7 @@ PL: Reviewer 호출(필수 대상 또는 필요 시) → develop-<topic> 통합 
 ## 4. 완료 기준 (PA)
 
 - 수용 기준 충족
-- 빌드 성공, 테스트 통과 (결과를 보고에 첨부). FE의 테스트 예외는 [03-step-feedback.md](03-step-feedback.md)를 따른다
+- 빌드 성공, 테스트 통과 (결과를 보고에 첨부). test 예외는 [03-step-feedback.md](03-step-feedback.md)를 따른다
 - 범위 밖 변경 없음
 
 ## 5. 보고서·산출물

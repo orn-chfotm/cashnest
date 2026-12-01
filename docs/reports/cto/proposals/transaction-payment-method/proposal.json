@@ -1,0 +1,15 @@
+{
+  "type": "doc",
+  "title": "결제수단: 선택 입력 자유 텍스트(최대 30자), 1차에는 필터·통계 없음",
+  "reason": "TXN-01은 거래 항목에 결제수단을 포함하지만 형식(자유 입력, 고정 목록, 별도 관리)이 정해지지 않았다. 1차의 검색(TXN-03)과 통계(STAT-01~04)에는 결제수단이 쓰이지 않으므로, 가장 단순한 형식으로 기록만 하고 구조화는 필요가 생길 때 한다.\n의존: data-model 제안의 transactions 테이블과 api-contract 제안의 거래 절에 이 컬럼·필드를 추가한다.",
+  "evidence": "docs/project/01-requirements.md TXN-01 '(유형, 금액, 날짜, 카테고리, 메모, 결제수단)', TXN-03 필터는 '기간·유형·카테고리·키워드'. docs/project/02-architecture.md §6 업로드 템플릿 컬럼에 결제수단(문자열)이 있다.",
+  "change": "[docs/project/04-data-model.md] §5 transactions 표에 행 추가: '| payment_method | VARCHAR(30) | NULL. 앞뒤 공백 제거, 빈 값은 NULL. 모든 유형에서 선택 입력 |'\n\n[docs/project/03-api-contract.md] 거래 절에 추가:\n- 생성·수정 요청 필드 `paymentMethod`: 문자열, 선택. `@Size(max = 30, message = \"결제수단은 {max}자 이하로 입력해주세요.\")`. 앞뒤 공백 제거, 빈 문자열은 null.\n- `TransactionResponse`(단건·목록 항목)에 `paymentMethod`(string 또는 null) 추가.\n- 1차에는 결제수단으로 필터·정렬·통계를 하지 않는다. 키워드 검색 대상도 아니다(메모만).",
+  "files": [
+    "docs/project/04-data-model.md",
+    "docs/project/03-api-contract.md"
+  ],
+  "recommendation": "(A) 자유 텍스트 선택 입력으로 승인. 1차에 쓰는 곳이 표시뿐이고, 업로드(UPL)의 결제수단 문자열도 그대로 받을 수 있다.",
+  "alternatives": "(B) 고정 enum(CASH, CARD, TRANSFER, ETC): 필터·통계가 쉽지만 카드 이름 같은 구분을 못 하고, 업로드 문자열을 enum으로 바꾸는 규칙이 필요하다. (C) 회원별 결제수단 테이블(카테고리처럼 관리): 정확하지만 관리 API·화면이 추가되어 1차 범위를 넘는다. (A)에서 나중에 (B)·(C)로 바꾸면 자유 텍스트 값을 옮기는 마이그레이션이 필요하다.",
+  "ifRejected": "결제수단 컬럼·필드 없이 진행하게 되어 TXN-01의 결제수단 항목이 빠진다. 다른 형식을 고르면 그 형식으로 새 제안을 올린다.",
+  "blocking": true
+}

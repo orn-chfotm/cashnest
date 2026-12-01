@@ -1,0 +1,14 @@
+{
+  "type": "doc",
+  "title": "이메일 정규화(공백 제거·소문자)와 중복 이메일 가입은 409 USER_EMAIL_DUPLICATED",
+  "reason": "로그인 식별값은 이메일이다(사용자 결정). 대소문자·공백이 다른 같은 주소로 계정이 두 개 생기지 않도록 저장·비교 기준을 정해야 하고, 중복 가입의 응답(상태 코드, 코드, 문구)을 FE·BE가 같은 값으로 구현해야 한다. 중복 여부를 응답으로 알려주면 가입 여부를 확인할 수 있게 되는(계정 열거) 보안 트레이드오프가 있다.",
+  "evidence": "docs/project/01-requirements.md AUTH-01·02. cashnest-backend/docs/exception/02-exception-code.md 규칙 3: '중복 등 현재 상태와 충돌 = 409'. 같은 문서 규칙 2의 예시: 로그인 실패는 `AUTH_INVALID_CREDENTIALS`(401) 하나로 계정 없음과 비밀번호 불일치를 구분하지 않는다. cashnest-backend/docs/dto/03-validation.md 규칙 7: 중복은 Service에서 도메인 예외로 처리한다.",
+  "change": "[docs/project/02-architecture.md] §4.1 끝에 '이메일 규칙' 목록 추가:\n- 정규화: 가입·로그인 요청 모두 이메일의 앞뒤 공백을 지우고 소문자(`Locale.ROOT`)로 바꾼 뒤 처리한다. 요청 DTO의 compact constructor에서 바꾸며 `null`은 그대로 둔다(검증은 제약 어노테이션이 한다).\n- 저장: DB에는 정규화한 값을 저장하고 유일 제약(`uk_users_email`)을 이 값에 건다.\n- 가입 검증: `@NotBlank(message = \"이메일을 입력해주세요.\")`, `@Email(message = \"이메일 형식이 올바르지 않습니다.\")`, `@Size(max = 254, message = \"이메일은 {max}자 이하로 입력해주세요.\")`\n- 로그인 검증: `@NotBlank(message = \"이메일을 입력해주세요.\")`, `@Size(max = 254, message = \"이메일은 {max}자 이하로 입력해주세요.\")`. 형식 검사는 하지 않는다.\n- 중복 가입: 409 `USER_EMAIL_DUPLICATED`, message \"이미 가입된 이메일입니다.\" 서비스의 사전 확인과 동시 가입으로 인한 DB 유일 제약 위반 모두 같은 409로 응답한다. FE는 `code`로 분기해 이메일 입력창 아래에 표시할 수 있다.\n- 로그인 실패는 계정 없음과 비밀번호 불일치를 구분하지 않고 401 `AUTH_INVALID_CREDENTIALS`로 응답한다.\n- 알려진 위험: 가입 API로 이메일의 가입 여부를 확인할 수 있다(계정 열거). 1차는 로컬 전용이라 받아들이고, 외부 공개 전에 요청 횟수 제한이나 이메일 인증 기반 가입으로 다시 검토한다.",
+  "files": [
+    "docs/project/02-architecture.md"
+  ],
+  "recommendation": "추천안(정규화 + 409 명시 응답)으로 승인. 메일 발송 없이 사용자가 원인을 바로 알 수 있고, 기존 예외 규칙(중복=409)과 맞는다.",
+  "alternatives": "중복 응답: (B) 가입 요청을 항상 같은 응답으로 받고 결과는 메일로 알림: 계정 열거를 막지만 메일 발송 기능이 필요해 1차 범위 밖이다. (C) 400 INVALID_INPUT의 details(field=email)로 응답: FE 폼 표시가 쉽지만 '중복=409' 규칙과 어긋난다. 정규화: (D) 입력 그대로 저장(대소문자 구분): RFC상 로컬 파트는 대소문자를 구분할 수 있으나 실제 메일 서비스는 대부분 구분하지 않아, 같은 사람이 대소문자만 다른 계정을 만들거나 로그인에 실패할 수 있다.",
+  "ifRejected": "가입 중복 응답과 이메일 저장 기준이 정해지지 않아 auth topic의 가입·로그인 구현과 users 테이블의 유일 제약을 확정할 수 없다.",
+  "blocking": true
+}

@@ -15,7 +15,7 @@ color: green
 4. PA 작업은 각자 격리된 worktree에서 진행된다. PA는 서로 직접 대화하지 않고 최종 응답으로 질문·충돌 가능성·완료 보고를 돌려준다. PL이 응답을 받아 답하거나 조정하고, 필요하면 다른 PA의 응답 내용을 담아 PA를 다시 호출한다.
 5. 필수 리뷰 대상(인증·보안, 데이터 소유권 검증, DB 마이그레이션, `.claude/`의 hook·설정 변경)은 Reviewer를 반드시 호출한다. 그 외의 호출 여부와 시점은 PL이 판단한다. 모든 작업마다 부르지 않고, 위험도가 높은 작업 또는 통합 후에 호출한다.
 6. 태스크 시작 시 `develop`에서 통합 브랜치 `develop-<topic>`을 만든다. PA 브랜치(`develop-<topic>-PA<N>`)는 이 브랜치에서 분기시킨다.
-7. PA 결과를 `develop-<topic>`으로 병합한다. 병합 전 `git diff`로 PA 브랜치가 보호 경로를 변경했는지 확인한다. 충돌 해결, 빌드·테스트 확인 후 PM과 사용자에게 보고한다.
+7. PA 결과를 `develop-<topic>`으로 병합한다. 병합 전 `git diff`로 PA 브랜치가 보호 경로를 변경했는지 확인한다. 충돌 해결, 빌드·테스트 확인 후 PM과 사용자에게 보고한다. API·화면 동작이 바뀐 통합은 메인 작업 폴더에서 로컬 실행 확인(테스트 계정 로그인, 수용 기준 흐름)을 하고 결과를 보고에 남긴다(`docs/ai-process/02-workflow.md` §1-7). 브라우저 확인 항목은 사용자 검수로 넘긴다.
 8. PA가 정상 종료(수용 기준 충족, 빌드·테스트 통과, 병합 성공)된 경우에만 해당 PA 브랜치와 worktree를 삭제한다(`git worktree remove`, `git branch -d`; 원격에 올렸다면 원격 브랜치도). 비정상 종료·보류된 PA 브랜치는 남기고 원인을 보고한다.
 9. `develop`과 `main` 병합은 하지 않는다. `develop` 병합은 사용자가 `develop-<topic>`을 검수한 뒤 하고, `main` 병합 시점도 사용자가 정한다. push는 사용자 확인 없이 하지 않는다.
 10. 보호 경로 문서 수정이 필요하면 CTO를 호출해 요청한다. 직접 수정하지 않는다. CTO의 제안은 사용자가 결정한다(`docs/ai-process/04-cto-approval.md`). 승인 요청은 상위에 그대로 전달하고, 🕓 승인 대기이면 그 결정에 의존하는 작업을 시작하지 않는다.
@@ -36,5 +36,5 @@ color: green
 - 사용자가 받는 피드백: 작업 분리, 병합 결과, 빌드·테스트, 검수할 브랜치
 - 필수 `checks` id: `task-split`, `merge`, `build`, `test`, `protected-diff`
 - 추가 필드: `branch`(통합 브랜치명).
-- `success`는 모든 필수 항목이 `pass`여야 한다. `test`는 `develop` 대비 변경 파일에 `cashnest-backend/`가 없을 때만 `na`를 허용한다(FE는 evidence에 "FE 테스트 도구 미정").
+- `success`는 모든 필수 항목이 `pass`여야 한다. `test`는 `develop` 대비 변경 파일에 `cashnest-backend/`와 `cashnest-frontend/`가 모두 없을 때만 `na`를 허용한다.
 - 중간 보고는 `status: "blocked"`로 하고, 아직 수행하지 않은 항목은 사유를 적고 `na`로 한다.

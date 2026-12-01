@@ -4,19 +4,26 @@
 
 ## 1. 기술 스택
 
-| 구분 | 선택 | 비고 |
-|---|---|---|
-| 언어 | Java 21 (LTS) | |
-| 프레임워크 | Spring Boot (착수 시점 최신 안정 버전) | Web, Validation, Security, Data JPA |
-| 빌드 | Gradle (Kotlin DSL) | |
-| ORM | Spring Data JPA (Hibernate) | |
-| 동적/통계 쿼리 | QueryDSL | 필터 검색·집계 쿼리 |
-| DB 마이그레이션 | Flyway | 스키마 버전 관리 |
-| 인증 | Spring Security, OAuth2 Client, JWT (jjwt) | |
-| AI 연동 | Spring AI (OpenAI) | 리포트·챗봇·영수증 추출 |
-| 엑셀/CSV 파싱 | Apache POI, Commons CSV | |
-| API 문서 | springdoc-openapi (Swagger UI) | |
-| 테스트 | JUnit 5, Mockito, Testcontainers(PostgreSQL) | |
+| 구분 | 선택 | 비고 | 도입 |
+|---|---|---|---|
+| 언어 | Java 21 (LTS) | | 1차 |
+| 프레임워크 | Spring Boot (착수 시점 최신 안정 버전) | Web, Validation, Security, Data JPA | 1차 |
+| 빌드 | Gradle (Kotlin DSL) | | 1차 |
+| ORM | Spring Data JPA (Hibernate) | | 1차 |
+| DB 드라이버 | PostgreSQL JDBC | | 1차 |
+| 동적/통계 쿼리 | QueryDSL (`io.github.openfeign.querydsl` 포크) | 필터 검색·집계 쿼리 | 1차 |
+| DB 마이그레이션 | Flyway | PostgreSQL 지원 모듈이 따로 필요한지 확인 | 1차 |
+| 인증 | Spring Security, JWT (jjwt) | | 1차 |
+| 소셜 로그인 | Spring Security OAuth2 Client | | 후순위 (AUTH-03·04 착수 때) |
+| AI 연동 | Spring AI (OpenAI) | 1차는 의존성만: `spring-ai-bom` + `org.springframework.ai:spring-ai-openai`(starter 아님). 설정·Bean·AI 코드를 만들지 않고 `OPENAI_API_KEY` 없이 기동한다 | 1차(의존성만) |
+| 엑셀/CSV 파싱 | Apache POI, Commons CSV | | 후순위 (UPL 착수 때) |
+| API 문서 | springdoc-openapi (Swagger UI) | | 1차 |
+| 테스트 | JUnit 5, Mockito, AssertJ(spring-boot-starter-test), spring-security-test, Testcontainers(PostgreSQL) | | 1차 |
+
+- Lombok은 쓰지 않는다(스택 표에 없음. 예제 코드는 생성자·getter를 직접 쓴다).
+- 버전은 project-setup에서 착수 시점 최신 안정 버전을 공식 문서로 확인해 고른다. 고를 때 확인할 것: (1) Spring Boot와 Spring AI BOM의 호환 버전, (2) springdoc-openapi·QueryDSL 포크·Testcontainers·jjwt의 Boot 버전 대응, (3) Boot의 Flyway 자동 설정에 필요한 모듈, (4) Boot 4.x 계열이면 Jackson 3으로 바뀌는지와 BE 문서 예제(`ObjectMapper`, `spring.jackson.deserialization.accept-float-as-int`)가 그대로 동작하는지. 확인 결과와 고른 버전은 PA 보고에 남기고, 이 표에 버전을 기록하는 것과 예제 수정은 별도 제안으로 올린다.
+- Spring AI 기동 확인: `OPENAI_API_KEY` 없이 `@SpringBootTest` 컨텍스트 로딩 테스트가 통과해야 한다.
+- 후순위 의존성은 해당 기능 착수 때 넣는다. 미리 넣지 않는다.
 
 프로젝트를 초기화할 때 선택한 정확한 버전을 이 표에 기록한다.
 
@@ -58,6 +65,9 @@ API 형식(경로, 응답, 페이징, 금액, 날짜)은 루트 아키텍처의 
 ## 4. 로컬 실행
 
 ```
-docker compose up -d postgres   # 루트에서 DB만 실행
-./gradlew bootRun               # localhost:8080
+docker compose up -d postgres                              # 루트에서 DB만 실행 (127.0.0.1:5433)
+./gradlew bootRun --args='--spring.profiles.active=local'  # 127.0.0.1:8080
 ```
+
+- `local` 프로파일(`application-local.yml`): `server.address: 127.0.0.1`, 루트 `.env` import. 값은 [루트 아키텍처 §8](../../docs/project/02-architecture.md)을 따른다.
+- `local` 프로파일에서만 테스트 계정이 생성된다([루트 아키텍처 §8](../../docs/project/02-architecture.md)).

@@ -19,4 +19,5 @@ Next.js (React, TypeScript), Node. 프로젝트 전체 규칙은 루트 `CLAUDE.
 - [form/01-validation.md](docs/form/01-validation.md) — useState 폼, 검증 함수, BE 검증 오류 표시
 - [error/01-handling.md](docs/error/01-handling.md) — 공통 alert, 서버 오류 화면
 - [auth/01-cookie-auth.md](docs/auth/01-cookie-auth.md) — 쿠키 인증, rewrites, proxy.ts, CSRF
+- [test/01-unit-test.md](docs/test/01-unit-test.md) — Vitest 단위 테스트 대상·작성 규칙
 - [roadmap/01-future-improvements.md](docs/roadmap/01-future-improvements.md) — FE 개선 후보와 검토 신호 (구현 규칙 아님)

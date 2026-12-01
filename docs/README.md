@@ -44,6 +44,7 @@
   - [form/01-validation.md](../cashnest-frontend/docs/form/01-validation.md) — useState 폼, 검증 함수, BE 검증 오류 표시
   - [error/01-handling.md](../cashnest-frontend/docs/error/01-handling.md) — 공통 alert, 서버 오류 화면
   - [auth/01-cookie-auth.md](../cashnest-frontend/docs/auth/01-cookie-auth.md) — 쿠키 인증, rewrites, proxy.ts, CSRF
+  - [test/01-unit-test.md](../cashnest-frontend/docs/test/01-unit-test.md) — Vitest 단위 테스트 대상·작성 규칙
   - [roadmap/01-future-improvements.md](../cashnest-frontend/docs/roadmap/01-future-improvements.md) — FE 개선 후보와 검토 신호 (구현 규칙 아님)
 
 ## 규칙 충돌
@@ -73,6 +74,8 @@
 ### project/
 - [01-requirements.md](project/01-requirements.md) — 요구사항 정의서 (기능/비기능, MVP 범위)
 - [02-architecture.md](project/02-architecture.md) — 아키텍처, 기술 스택, 인증·AI 연동 설계
+- [03-api-contract.md](project/03-api-contract.md) — 1차 API 계약 (인증·카테고리·거래·통계의 요청·응답·오류·권한·계산식)
+- [04-data-model.md](project/04-data-model.md) — 테이블·제약·인덱스·소유권·마이그레이션 순서
 
 ### ai-process/
 - [01-roles.md](ai-process/01-roles.md) — 역할(CTO/PM/Design/PL/PA/Reviewer)과 쓰기 권한, 소통 규칙

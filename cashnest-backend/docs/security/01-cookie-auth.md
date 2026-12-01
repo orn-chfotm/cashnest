@@ -8,7 +8,7 @@
 1. Access·Refresh Token은 `HttpOnly`, `Secure`, `SameSite=Lax` 쿠키로만 발급한다.
 2. 응답 본문에 토큰을 넣지 않는다.
 3. JWT 필터는 `access_token` 쿠키를 읽고 서명과 만료를 검증한다.
-4. 로그아웃·탈퇴 때 DB의 Refresh Token을 무효화하고 쿠키를 삭제한다.
+4. 로그아웃·탈퇴 때 요청 쿠키에 해당하는 `refresh_tokens` 행을 삭제하고 쿠키를 삭제한다.
 5. CSRF 보호를 끄지 않는다.
 
 ---
@@ -113,7 +113,7 @@ Long userId = decodeWithoutVerification(cookie.getValue());
 
 ## 규칙 4. 로그아웃은 DB 무효화와 쿠키 삭제
 
-삭제 쿠키는 발급할 때와 같은 이름과 `Path`를 쓴다.
+삭제 쿠키는 발급할 때와 같은 이름과 `Path`를 쓴다. 이미 복사된 Access Token은 만료까지 유효하다([아키텍처 §9-7](../../../docs/project/02-architecture.md) 결정). JWT 필터에 DB 조회를 추가하지 않는다.
 
 ✅ 올바른 예
 ```java
@@ -133,6 +133,27 @@ public ResponseEntity<Void> logout(@CookieValue(name = "refresh_token", required
 return ResponseEntity.noContent()
         .header(HttpHeaders.SET_COOKIE, cookies.expired("refresh_token").toString())
         .build();
+```
+
+### Refresh Token 저장
+
+정책은 [아키텍처 §4.0·§4.3](../../../docs/project/02-architecture.md)을 따른다.
+
+- 생성: `SecureRandom` 32바이트 → Base64URL, 패딩 없음
+- 저장: SHA-256 16진수를 `token_hash`에 저장한다. 원문은 저장하지 않는다.
+- 조회: `token_hash`로 찾은 뒤 `expires_at`이 현재보다 뒤인지 확인한다.
+- 교체 없음: 재발급은 `access_token` 쿠키만 `Set-Cookie`로 보낸다.
+- 로그인 때 이전 쿠키의 행과 같은 회원의 만료 행을 삭제한다.
+
+❌ 금지 예
+```java
+// ❌ 원문 저장: DB가 유출되면 토큰을 그대로 쓸 수 있다
+refreshTokenRepository.save(RefreshToken.create(userId, rawToken, expiresAt));
+```
+
+```java
+// ❌ BCrypt로 해시: 같은 값도 매번 다른 해시가 되어 token_hash로 조회할 수 없다
+String tokenHash = passwordEncoder.encode(rawToken);
 ```
 
 ## 규칙 5. CSRF 보호를 유지한다
