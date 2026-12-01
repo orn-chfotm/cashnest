@@ -1,6 +1,6 @@
 package com.cashnest.global.response;
 
-import com.cashnest.global.error.ExceptionCode;
+import com.cashnest.global.error.code.ExceptionCode;
 import java.util.List;
 
 public record FailResponse(String code, String message, List<Detail> details) {

@@ -1,4 +1,4 @@
-package com.cashnest.global.error;
+package com.cashnest.global.error.code;
 
 import org.springframework.http.HttpStatus;
 

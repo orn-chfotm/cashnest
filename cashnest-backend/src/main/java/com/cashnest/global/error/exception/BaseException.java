@@ -1,4 +1,6 @@
-package com.cashnest.global.error;
+package com.cashnest.global.error.exception;
+
+import com.cashnest.global.error.code.ExceptionCode;
 
 public abstract class BaseException extends RuntimeException {
 
