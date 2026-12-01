@@ -45,7 +45,7 @@ cashnest-frontend/src/
 │     ├─ lib/                        # 상태가 없는 함수
 │     └─ types/
 ├─ shared/                           # 여러 도메인이 함께 쓰는 것
-│  ├─ api/                           # API 클라이언트, 응답 타입, 오류 처리
+│  ├─ api/                           # API 클라이언트, 응답 타입, HTTP 상태 상수, 오류 처리
 │  ├─ hooks/                         # useRequest 등 공통 훅
 │  ├─ lib/
 │  └─ ui/                            # shadcn/ui 컴포넌트

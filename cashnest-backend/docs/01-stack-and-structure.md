@@ -18,6 +18,8 @@
 | API 문서 | springdoc-openapi (Swagger UI) | |
 | 테스트 | JUnit 5, Mockito, Testcontainers(PostgreSQL) | |
 
+프로젝트를 초기화할 때 선택한 정확한 버전을 이 표에 기록한다.
+
 ## 2. 디렉터리 구조
 
 ```

@@ -8,7 +8,7 @@
 
 | 역할 | 책임 | 주 소통 상대 |
 |---|---|---|
-| CTO | 기술 분석, 보호 경로 문서 수정(독점) | 모든 역할(요청 시) |
+| CTO | 기술 분석, 변경 제안, 승인된 보호 경로 수정(역할 중 독점) | 모든 역할(요청 시) |
 | PM | 사용자 요청 분석 → 요구사항 정리, 전체 업무 태스크 진행·추적 | 사용자, Design, CTO, PL |
 | Design | View 디자인, 디자인 산출물 | PM (기술 구현은 CTO와 함께) |
 | PL | 기획 확인 → 작업 분리 → PA 호출, 구현 고려점 전달, 전체 기능 관리, 통합 브랜치 병합, Reviewer 호출 판단 | PM, PA, CTO, Reviewer |
@@ -19,7 +19,8 @@
 
 | 경로 | 수정 가능 |
 |---|---|
-| `docs/project/`, `docs/ai-process/`, `docs/ai-feedback/`, `docs/README.md`, `CLAUDE.md`, `.claude/`, `cashnest-backend/{CLAUDE.md,docs/}`, `cashnest-frontend/{CLAUDE.md,docs/}` | CTO(와 사용자)만. 다른 역할이 시도하면 hook이 차단한다 |
+| `docs/project/`, `docs/ai-process/`, `docs/ai-feedback/`, `docs/README.md`, `CLAUDE.md`, `.claude/`, `cashnest-backend/{CLAUDE.md,docs/}`, `cashnest-frontend/{CLAUDE.md,docs/}` | CTO는 [사용자가 승인한 제안](04-cto-approval.md)의 대상 파일만. 사용자가 직접 지시하면 메인 세션도 수정한다. 다른 역할은 hook이 차단한다 |
+| `docs/reports/cto/proposals/<id>/` | `proposal.json`은 CTO(결정 후 수정 불가), `decision.json`은 사용자의 답을 받은 메인 세션만, `result.json`은 cto 단계 hook만 |
 | `docs/reports/` | 모든 역할 (보고서). `docs/reports/steps/`는 hook이 자동 기록한다 |
 | `docs/artifacts/design/<topic>/selection.json` | 사용자의 답을 받은 메인 세션만. CTO를 포함한 모든 서브에이전트는 hook이 차단한다 |
 | `docs/artifacts/` | 모든 역할 (산출물, 예: `artifacts/design/`) |
@@ -31,16 +32,16 @@
 - BE/FE 기술 내용(스택, 내부 구조, 구현 규약)은 `cashnest-backend/`, `cashnest-frontend/`의 `CLAUDE.md`와 `docs/`에 둔다. 두 폴더는 같은 이름 규칙(`cashnest-<영역>/docs/`)을 쓴다.
 - PA는 작업 전 루트 문서와 담당 영역의 `CLAUDE.md`·`docs/`를 함께 읽는다.
 
-다른 역할이 보호 경로 변경이 필요하면 PL을 통해 CTO에게 요청한다.
+다른 역할이 보호 경로 변경이 필요하면 PL을 통해 CTO에게 요청한다. CTO는 바로 수정하지 않고 제안하며, 결정은 사용자가 한다.
 
 ## 소통 규칙
 
 - 사용자 요청은 PM이 받아 정리한다. 메인 세션이 PM을 호출하고, PM은 Design·CTO·PL을, PL은 PA·Reviewer·CTO를 직접 호출할 수 있다(서브에이전트 중첩 허용, 최대 3단계).
 - 모델: CTO=fable, PM·PL·Reviewer=opus, Design·PA=sonnet (정의 파일의 `model`에서 변경).
-- hook(`.claude/hooks/guard-protected.js`)은 Edit/Write/NotebookEdit와 Bash를 검사한다. Bash는 명령 문자열을 휴리스틱으로 보기 때문에(보호 경로를 대상으로 한 `>`, `rm`, `mv`, `cp`, `sed -i`, `git checkout` 등 탐지) 스크립트 실행이나 변수 조합 같은 우회는 막지 못한다. 최종 방어선은 PL의 병합 전 `git diff` 확인이다.
+- hook(`.claude/hooks/guard-protected.js`)은 Edit/Write/NotebookEdit와 Bash를 검사한다. Bash는 명령 문자열을 휴리스틱으로 보기 때문에(보호 경로를 대상으로 한 `>`, `rm`, `mv`, `cp`, `sed -i`, `git checkout` 등 탐지) 스크립트 실행이나 변수 조합 같은 우회는 막지 못한다. CTO도 Bash로는 보호 경로를 수정할 수 없다. 최종 방어선은 PL의 병합 전 `git diff` 확인이다.
 - Reviewer는 읽기 전용이다. hook이 `docs/reports/review/` 밖의 Edit/Write와, 파일을 쓰거나 git 상태를 바꾸는 Bash 명령(리다이렉트, `rm`, `sed -i`, `git commit/checkout/merge` 등)을 차단한다.
 - PA는 자기 작업 단위만 작업한다. 다른 작업과 충돌 가능성(공유 파일, API 계약, DB 마이그레이션 번호)이 있으면 구현을 멈추고 최종 응답으로 PL에게 알린다. 서브에이전트는 서로 직접 대화하지 않으므로, PA 간 소통은 PL이 한쪽 PA의 응답을 다른 PA의 지시서에 담아 전달하는 방식으로 중계한다. 계약 변경은 PL 승인이 필요하다.
 - PA는 PM에 직접 보고하지 않고 PL과 소통한다. 기획 의문은 PL이 PM에게 중계한다.
-- Reviewer 호출 시점은 PL이 판단한다.
+- Reviewer 호출 시점은 PL이 판단한다. [필수 리뷰 대상](02-workflow.md)은 호출을 생략할 수 없다.
 
 - 단계마다 별도 콜백 hook이 결과를 검증·기록한다. 형식과 확인 방법은 [03-step-feedback.md](03-step-feedback.md)를 따른다.

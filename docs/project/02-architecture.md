@@ -148,3 +148,5 @@ npm run dev                     # cashnest-frontend (localhost:3000, Next.js rew
 | 4 | 영수증 이미지 저장은 로컬 볼륨, 클라우드 배포 시 오브젝트 스토리지(S3 등) 전환 | 가정 |
 | 5 | 모노레포(`cashnest-backend/`, `cashnest-frontend/`) 구성 | 가정 |
 | 6 | 클라우드 배포 구성은 범위 외 (추후 별도 문서) | 범위 외 |
+| 7 | 로그아웃·탈퇴 후 남은 Access Token의 처리. 현재 [JWT 필터 설계](../../cashnest-backend/docs/security/01-cookie-auth.md)는 서명·만료만 검증하므로, 복사해 둔 토큰은 만료 전까지 통과한다 | 확인 필요 |
+| 8 | 여러 기기에서 로그인할 때의 Refresh Token 저장·무효화 정책 | 확인 필요 |

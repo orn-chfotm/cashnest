@@ -13,7 +13,7 @@
 | `reports/` | 모든 역할이 작성하는 보고서 (`reports/<role>/YYYY-MM-DD-주제.md`) | 리뷰 보고서, 작업 완료 보고 |
 | `artifacts/` | 모든 역할이 만드는 산출물 (`artifacts/<role>/...`) | 디자인 시안 |
 
-`project/`, `ai-process/`, `ai-feedback/`, 이 README는 **CTO만 수정**한다(hook으로 강제). `reports/`, `artifacts/`는 모든 역할이 쓸 수 있고 개별 파일을 아래 목록에 등록하지 않는다. 자세한 규칙은 [ai-process/01-roles.md](ai-process/01-roles.md).
+`project/`, `ai-process/`, `ai-feedback/`, 이 README는 역할 중 **CTO만, 사용자가 승인한 범위에서 수정**한다(hook으로 강제, [승인 절차](ai-process/04-cto-approval.md)). `reports/`, `artifacts/`는 모든 역할이 쓸 수 있고(CTO 제안 파일 `reports/cto/proposals/`는 제외) 개별 파일을 아래 목록에 등록하지 않는다. 자세한 규칙은 [ai-process/01-roles.md](ai-process/01-roles.md).
 
 새 성격의 문서가 생기면 폴더를 추가하고 이 표에 한 줄을 더한다.
 
@@ -46,6 +46,22 @@
   - [auth/01-cookie-auth.md](../cashnest-frontend/docs/auth/01-cookie-auth.md) — 쿠키 인증, rewrites, proxy.ts, CSRF
   - [roadmap/01-future-improvements.md](../cashnest-frontend/docs/roadmap/01-future-improvements.md) — FE 개선 후보와 검토 신호 (구현 규칙 아님)
 
+## 규칙 충돌
+
+| 주제 | 기준 문서 |
+|---|---|
+| 프로젝트 공통·FE-BE 연동 | `docs/project/` |
+| BE·FE 구현 | 각 영역의 `docs/` |
+| 작업 절차 | `docs/ai-process/` |
+
+기준 문서끼리 다르거나, 역할 지침(`.claude/agents/`)이 기준 문서와 다르거나, 과거 피드백(`ai-feedback/`)이 현재 규칙과 다르면 임의로 고르지 않고 어느 문서의 어느 부분이 다른지 보고한다.
+
+## 검증 상태 표기
+
+- `⚠ 검증 전`: 동작을 확인하지 못한 설계다. 예제(✅ 포함)를 그대로 구현해도 동작을 확인하기 전에는 완료로 보지 않는다.
+- 해제: 사용한 버전, 확인 방법, 결과를 해당 문서에 남기고 CTO가 표기를 지운다.
+- 표기가 없는 규칙은 확정 규칙이다. 실행 확인을 마쳤다는 뜻은 아니므로 구현 때의 빌드·테스트는 그대로 필요하다.
+
 ## 파일 이름 규칙
 
 - `project/`, `ai-process/`: `NN-주제.md` (NN = 읽는 순서, 예: `03-erd.md`)
@@ -62,6 +78,7 @@
 - [01-roles.md](ai-process/01-roles.md) — 역할(CTO/PM/Design/PL/PA/Reviewer)과 쓰기 권한, 소통 규칙
 - [02-workflow.md](ai-process/02-workflow.md) — 요청→기획→작업 분리→PA 구현→리뷰→통합 흐름, 브랜치 전략
 - [03-step-feedback.md](ai-process/03-step-feedback.md) — 단계별 콜백 hook, 결과 블록 형식, 디자인 시안 채택 절차
+- [04-cto-approval.md](ai-process/04-cto-approval.md) — CTO 변경 제안, 사용자 승인, 승인 범위 수정 규칙
 
 ### ai-feedback/
 - [2026-11-30-split-docs-by-topic.md](ai-feedback/2026-11-30-split-docs-by-topic.md) — 구현 규칙 문서는 주제별로 나누고 예시 코드를 넣는다

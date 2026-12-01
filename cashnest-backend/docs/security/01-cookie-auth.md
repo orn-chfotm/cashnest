@@ -137,6 +137,8 @@ return ResponseEntity.noContent()
 
 ## 규칙 5. CSRF 보호를 유지한다
 
+> ⚠ 검증 전: 아래 설정 예제의 동작. "CSRF 보호를 끄지 않는다"는 확정 규칙이다. 상태 표기는 [검증 상태 표기](../../../docs/README.md)를 따른다.
+
 Spring Security의 SPA 설정을 쓴다. FE는 `XSRF-TOKEN` 쿠키를 읽어 `X-XSRF-TOKEN` 헤더로 보낸다. 로그인과 재발급 요청도 확인 대상이다. 실패하면 `AccessDeniedHandler`를 거쳐 403 `FORBIDDEN`으로 응답한다.
 
 `XSRF-TOKEN` 쿠키는 Refresh Token과 같은 기간 유지해야 한다. 브라우저를 닫을 때 사라지는 기본 쿠키라면, 다시 열었을 때 `proxy.ts`의 재발급이 CSRF 확인에 실패한다.
@@ -154,7 +156,8 @@ http.csrf(csrf -> csrf.spa().csrfTokenRepository(csrfRepository))
         .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
 ```
 
-첫 구현 때 확인할 것:
+첫 구현 때 확인할 것(동작을 확인하기 전에는 완료로 보지 않는다):
+- [FE 쿠키 인증의 확인 목록](../../../cashnest-frontend/docs/auth/01-cookie-auth.md)의 연속 흐름·401·재발급 실패·동시 재발급을 BE와 함께 확인
 - `spa()`와 저장소 설정을 함께 적용했을 때의 동작과 쿠키 속성
 - CSRF 쿠키가 최초로 발급되는 시점, 로그인·로그아웃 뒤 새 쿠키가 발급되는지
 - `STATELESS` 설정에서 OAuth2 로그인의 인가 요청 상태를 보관하는 방법

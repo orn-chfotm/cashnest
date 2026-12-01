@@ -15,6 +15,8 @@
 | 스타일·UI | Tailwind CSS, shadcn/ui | |
 | 폼·검증 | React `useState` + 검증 함수 | 폼·검증 라이브러리 없음 |
 
+테스트 도구는 정하지 않았다. 첫 FE 구현 전에 아래 도입 절차로 검토한다. 그전까지의 성공 판정은 [단계별 피드백](../../docs/ai-process/03-step-feedback.md)의 `test` 예외를 따른다.
+
 상태 관리·폼 라이브러리는 쓰지 않는다. React와 Axios로 처리한다. FE는 점차 발전시키며, 제외한 도구는 [개선 후보](roadmap/01-future-improvements.md)에 기록해 두고 추후 검토한다.
 
 ### 라이브러리 도입 절차
@@ -40,7 +42,7 @@ cashnest-frontend/
 ## 3. FE 구현 규약
 
 - 첫 화면 데이터는 Node 서버에서 조회해 Server Component로 그린다. 상호작용이 필요한 부분만 `'use client'`를 쓴다.
-- 로그인 토큰은 BE가 발급한 `HttpOnly` 쿠키에만 둔다. FE 코드는 토큰을 읽거나 저장하지 않는다.
+- 로그인 토큰은 BE가 발급한 `HttpOnly` 쿠키에만 둔다. 브라우저 JavaScript는 토큰을 읽거나 저장하지 않는다. Next.js 서버 코드의 쿠키 처리 범위는 [쿠키 인증 규칙 1](auth/01-cookie-auth.md)을 따른다.
 - FE는 외부 API 키를 갖지 않는다. 외부 호출은 BE를 통한다.
 - API 응답은 HTTP 상태 코드로 판단한다. 2xx는 성공(`data` 사용)이다. 브라우저 요청의 실패는 공통 함수에서 `message`를 alert하고, 폼의 입력 오류는 입력창 아래에 표시한다.
 

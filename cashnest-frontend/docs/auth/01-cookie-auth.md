@@ -32,12 +32,18 @@ Node 서버는 로그인 세션을 보관하지 않는다. 받은 쿠키를 Spri
 - CSRF 쿠키의 최초 발급, 로그인·로그아웃 뒤 갱신
 - `http://localhost`에서 `Secure` 쿠키 동작 (브라우저별)
 - 소셜 로그인의 redirect URI가 FE 주소로 만들어지는지
+- 연속 흐름: 로그인 → CSRF 쿠키 확인 → 재발급 → 서버 조회 → 로그아웃
+- `access_token` 쿠키가 있는데 BE가 401을 반환하는 경우. 현재 예제의 서버 조회는 재발급 없이 `/login`으로 이동하므로 의도한 동작인지 확인한다
+- 재발급 실패(화면 요청, 브라우저 요청)
+- 여러 요청이 동시에 재발급하는 경우(여러 탭 포함)
+
+아래에서 `⚠ 검증 전`이 붙은 규칙은 이 목록을 확인하기 전까지 [검증 상태 표기](../../../docs/README.md)를 따른다.
 
 ---
 
 ## 규칙 1. 토큰은 HttpOnly 쿠키에만
 
-FE 코드는 로그인 토큰을 읽거나 저장하지 않는다. `HttpOnly`는 JavaScript의 접근을 막는다. 사용자가 개발자 도구에서 값을 바꾸는 것은 막지 못하며, 바뀐 토큰은 BE의 서명 검증이 거부한다. 악성 스크립트(XSS)는 토큰을 읽지 못해도 요청은 보낼 수 있으므로 XSS 방어가 별도로 필요하다.
+브라우저 JavaScript는 로그인 토큰을 읽거나 저장하지 않는다. Next.js 서버 코드(`proxy.ts`, 서버 조회)는 BE에 전달하고 재발급 결과를 반영하는 데 필요한 쿠키 처리만 한다. 토큰 값을 로그에 남기거나 Client Component의 props·응답 본문으로 넘기지 않는다. `HttpOnly`는 JavaScript의 접근을 막는다. 사용자가 개발자 도구에서 값을 바꾸는 것은 막지 못하며, 바뀐 토큰은 BE의 서명 검증이 거부한다. 악성 스크립트(XSS)는 토큰을 읽지 못해도 요청은 보낼 수 있으므로 XSS 방어가 별도로 필요하다.
 
 ✅ 올바른 예
 ```ts
@@ -67,6 +73,8 @@ let accessToken = response.data.data.accessToken;
 
 ## 규칙 2. rewrites로 같은 주소를 사용한다
 
+> ⚠ 검증 전: 헤더·쿠키 전달, 스트리밍·업로드, OAuth redirect URI
+
 ✅ 올바른 예
 ```ts
 // next.config.ts
@@ -95,6 +103,8 @@ const BE = process.env.NEXT_PUBLIC_BE_URL;
 ```
 
 ## 규칙 3. 화면 요청의 재발급은 proxy.ts에서
+
+> ⚠ 검증 전: 바꾼 쿠키의 같은 요청 반영, CSRF 확인 통과, 재발급 실패·동시 재발급
 
 Server Component는 렌더링 중에 쿠키를 설정할 수 없다. 그래서 화면을 그리기 전에 재발급한다. 새 쿠키는 **두 곳**에 반영해야 한다.
 - 이번 화면을 그리는 서버: 요청 헤더
@@ -162,6 +172,8 @@ response.headers.append('set-cookie', line);
 
 ## 규칙 4. 브라우저 401은 한 번만 재발급한다
 
+> ⚠ 검증 전: 재발급 실패·동시 재발급, 재발급 요청의 CSRF 확인
+
 동시에 실패한 요청들은 같은 재발급 결과를 기다린다. 실패하면 오류를 그대로 넘기고, 화면 이동은 [공통 오류 처리](../error/01-handling.md)가 한다. 로그인 실패도 401이므로 `/api/auth/` 요청은 제외한다.
 
 ✅ 올바른 예
@@ -187,7 +199,9 @@ function refreshOnce() {
 api.interceptors.response.use(undefined, async (error) => {
   const config = error.config;
   const canRetry =
-    error.response?.status === 401 && !config?.url?.startsWith('/api/auth/') && !config?._retried;
+    error.response?.status === HttpStatus.UNAUTHORIZED && // shared/api/httpStatus.ts
+    !config?.url?.startsWith('/api/auth/') &&
+    !config?._retried;
 
   if (canRetry && (await refreshOnce())) {
     config._retried = true; // _retried는 Axios 설정 타입에 확장해 선언한다
@@ -200,13 +214,15 @@ api.interceptors.response.use(undefined, async (error) => {
 ❌ 금지 예
 ```ts
 // ❌ 요청마다 재발급 호출, 재시도 제한 없음: 재발급이 몰리거나 무한 반복된다
-if (error.response.status === 401) {
+if (error.response.status === HttpStatus.UNAUTHORIZED) {
   await api.post('/api/auth/refresh');
   return api(error.config);
 }
 ```
 
 ## 규칙 5. 변경 요청에는 CSRF 헤더
+
+> ⚠ 검증 전: CSRF 쿠키의 최초 발급과 로그인·로그아웃 뒤 갱신
 
 POST·PUT·PATCH·DELETE는 `XSRF-TOKEN` 쿠키 값을 `X-XSRF-TOKEN` 헤더로 보낸다. 로그인 요청도 포함한다. Axios 인스턴스 설정으로 처리하므로 호출 함수에는 작성하지 않는다. CSRF 확인에 실패하면 403이다.
 

@@ -7,6 +7,7 @@ const SEVERITY = { required: "필수", recommended: "권장" };
 runStep({
   step: "reviewer",
   checks: ["correctness", "security", "convention", "design-match"],
+  successRequires: ["correctness", "security", "convention"],
   validate(block, ctx) {
     const errors = [];
     if (!Array.isArray(block.findings)) return ["findings 배열이 필요하다 (지적이 없으면 빈 배열)"];

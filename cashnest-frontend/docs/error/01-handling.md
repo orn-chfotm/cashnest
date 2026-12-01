@@ -5,7 +5,7 @@
 관련 문서: [서버 데이터 조회](../data/01-server-fetch.md) · [폼 검증](../form/01-validation.md) · [쿠키 인증](../auth/01-cookie-auth.md)
 
 ## 핵심 규칙
-1. 성공 여부는 HTTP 상태 코드로 판단한다.
+1. 성공 여부는 HTTP 상태 코드로 판단한다. 2xx가 성공이며, 상태 비교에는 `HttpStatus` 상수를 쓴다. 실패 이유는 본문의 `message`, `details`, `code`로 받는다.
 2. 브라우저 요청의 alert는 공통 함수(`handleRequestError`) 한곳에서 띄운다.
 3. 화면에서 직접 처리할 요청은 `useRequest`에 오류 처리 함수를 넘긴다.
 4. 서버 조회 오류는 alert이 아니라 화면으로 처리한다.
@@ -24,12 +24,32 @@
 
 ## 규칙 1. 상태 코드로 판단한다
 
+상태 코드는 HTTP 응답의 상태 코드(status line)로 받는다. 본문에는 `status` 필드가 없다. 성공 여부는 직접 비교하지 않고 Axios의 기본 동작(2xx가 아니면 예외)과 `fetch`의 `response.ok`로 판단한다. 특정 상태를 따로 처리할 때만 `HttpStatus`와 비교한다.
+
 ✅ 올바른 예
+```ts
+// shared/api/httpStatus.ts
+export const HttpStatus = {
+  OK: 200,
+  CREATED: 201,
+  NO_CONTENT: 204,
+  BAD_REQUEST: 400,
+  UNAUTHORIZED: 401,
+  FORBIDDEN: 403,
+  NOT_FOUND: 404,
+  METHOD_NOT_ALLOWED: 405,
+  CONFLICT: 409,
+  TOO_MANY_REQUESTS: 429,
+  INTERNAL_SERVER_ERROR: 500,
+} as const;
+```
+
 ```ts
 // shared/api/errors.ts
 import { isAxiosError, type AxiosError } from 'axios';
+import { HttpStatus } from './httpStatus';
 
-const DEFAULT_MESSAGE = '일시적인 오류가 발생했습니다. 잠시 후 다시 시도해주세요.';
+export const DEFAULT_MESSAGE = '일시적인 오류가 발생했습니다. 잠시 후 다시 시도해주세요.';
 
 // 화면에 다른 문구가 필요한 code만 등록한다
 const MESSAGE_OVERRIDES: Record<string, string> = {};
@@ -47,7 +67,7 @@ export function isFieldError(error: unknown): error is AxiosError<FailResponse> 
 } {
   return (
     isAxiosError<FailResponse>(error) &&
-    error.response?.status === 400 &&
+    error.response?.status === HttpStatus.BAD_REQUEST &&
     (error.response.data?.details?.length ?? 0) > 0
   );
 }
@@ -58,6 +78,20 @@ export function isFieldError(error: unknown): error is AxiosError<FailResponse> 
 // ❌ 본문의 success 값으로 판단: 응답에 success 필드는 없다
 if (!response.data.success) {
   notify(response.data.message);
+}
+```
+
+```ts
+// ❌ 숫자를 직접 비교: 의미가 드러나지 않고 상태 값이 파일마다 흩어진다
+if (error.response?.status === 404) {
+  router.push('/transactions');
+}
+```
+
+```ts
+// ❌ 200만 성공으로 판단: 201(생성)과 204(본문 없음)가 실패가 된다
+if (response.status === HttpStatus.OK) {
+  router.refresh();
 }
 ```
 
@@ -85,14 +119,18 @@ export function notify(message: string) {
 export function handleRequestError(error: unknown) {
   if (isAxiosError(error)) {
     const isAuthRequest = error.config?.url?.startsWith('/api/auth/');
-    if (error.response?.status === 401 && !isAuthRequest) {
+    if (error.response?.status === HttpStatus.UNAUTHORIZED && !isAuthRequest) {
       window.location.assign('/login'); // 재발급까지 실패한 경우
       return;
     }
+  } else {
+    console.error(error); // 요청 오류가 아닌 코드 오류의 원인을 남긴다
   }
   notify(messageOf(error));
 }
 ```
+
+Axios 오류 객체는 로그에 남기지 않는다. 요청 설정과 header, 로그인 요청의 본문이 들어 있을 수 있다.
 
 ```ts
 // 훅: 오류 코드를 따로 쓰지 않아도 실패하면 alert된다
@@ -131,7 +169,7 @@ run(
     setNameMessage('사용할 수 있는 이름입니다.');
   },
   (error) => {
-    if (isAxiosError(error) && error.response?.status === 409) {
+    if (isAxiosError(error) && error.response?.status === HttpStatus.CONFLICT) {
       setNameMessage(messageOf(error)); // 화면에 표시
       return;
     }
@@ -157,7 +195,7 @@ export default async function TransactionDetailPage({ params }: { params: Promis
   const { id } = await params;
   const result = await getTransaction(Number(id));
 
-  if (!result.ok && result.status === 404) {
+  if (!result.ok && result.status === HttpStatus.NOT_FOUND) {
     notFound(); // try/catch로 감싸지 않는다
   }
   if (!result.ok) {
