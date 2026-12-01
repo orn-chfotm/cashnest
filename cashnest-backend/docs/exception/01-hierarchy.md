@@ -19,8 +19,10 @@ RuntimeException
 
 | 위치 | 내용 |
 |---|---|
-| `global/error/` | `BaseException`, `ApplicationException`, `AuthException`, `ExceptionCode`, `SystemExceptionCode` |
-| `<domain>/exception/` | 도메인 예외 enum (`TransactionExceptionCode` 등) |
+| `global/error/code/` | `ExceptionCode`, `SystemExceptionCode` |
+| `global/error/exception/` | `BaseException`, `ApplicationException`, `AuthException` |
+| `global/error/handler/` | `GlobalExceptionHandler` |
+| `<domain>/code/` | 도메인 예외 enum (`TransactionExceptionCode` 등) |
 
 ---
 
@@ -30,7 +32,7 @@ RuntimeException
 
 ✅ 올바른 예
 ```java
-// global/error/BaseException.java
+// global/error/exception/BaseException.java
 public abstract class BaseException extends RuntimeException {
 
     private final ExceptionCode exceptionCode;
@@ -52,7 +54,7 @@ public abstract class BaseException extends RuntimeException {
 ```
 
 ```java
-// global/error/ApplicationException.java
+// global/error/exception/ApplicationException.java
 public class ApplicationException extends BaseException {
 
     public ApplicationException(ExceptionCode exceptionCode) {
@@ -66,7 +68,7 @@ public class ApplicationException extends BaseException {
 ```
 
 ```java
-// global/error/AuthException.java
+// global/error/exception/AuthException.java
 public class AuthException extends BaseException {
 
     public AuthException(ExceptionCode exceptionCode) {

@@ -1,0 +1,5 @@
+{
+  "status": "applied",
+  "at": "2026-12-01T07:03:12.919Z",
+  "report": "[\"a88835a855c32b5b0\",\"project-setup\",[\"be-error-package-split\",\"be-global-domain-package\",\"be-jackson3-examples\",\"be-open-in-view-off\",\"fe-next-agent-rules-off\",\"fe-shadcn-base-nova\",\"pa-blocked-command-rule\",\"setup-versions-and-checks\",\"workflow-pa-base-checkout\"],[\".claude/agents/pa/pa.md\",\".claude/agents/pl/pl.md\",\"cashnest-backend/docs/01-stack-and-structure.md\",\"cashnest-backend/docs/dto/02-conversion.md\",\"cashnest-backend/docs/dto/03-validation.md\",\"cashnest-backend/docs/exception/01-hierarchy.md\",\"cashnest-backend/docs/exception/02-exception-code.md\",\"cashnest-backend/docs/exception/03-handling.md\",\"cashnest-frontend/docs/01-stack-and-structure.md\",\"cashnest-frontend/docs/auth/01-cookie-auth.md\",\"cashnest-frontend/docs/component/03-ui.md\",\"docs/ai-process/02-workflow.md\",\"docs/project/02-architecture.md\"]]"
+}

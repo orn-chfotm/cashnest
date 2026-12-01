@@ -12,7 +12,7 @@
 | 브라우저 HTTP | Axios | CSRF 헤더, 401 재발급 |
 | 상태 관리 | React 기본 기능(`useState`, `useRef`) + 커스텀 훅 | 상태 관리 라이브러리 없음 |
 | 차트 | Recharts | Client Component |
-| 스타일·UI | Tailwind CSS, shadcn/ui | |
+| 스타일·UI | Tailwind CSS, shadcn/ui | shadcn/ui 스타일 base-nova (Base UI 기반) |
 | 폼·검증 | React `useState` + 검증 함수 | 폼·검증 라이브러리 없음 |
 | 테스트 | Vitest, React Testing Library, jsdom | 함수·훅·Client Component 단위 테스트 |
 
@@ -20,11 +20,40 @@
 
 상태 관리·폼 라이브러리는 쓰지 않는다. React와 Axios로 처리한다. FE는 점차 발전시키며, 제외한 도구는 [개선 후보](roadmap/01-future-improvements.md)에 기록해 두고 추후 검토한다.
 
+shadcn/ui 초기화(`shadcn init`, 스타일 `base-nova`)가 설치한 `@base-ui/react`, `class-variance-authority`, `cn`, `lucide-react`, `shadcn`, `tw-animate-css`는 shadcn/ui의 일부로 본다. 이후 shadcn 컴포넌트가 이 밖의 라이브러리를 설치하면 아래 라이브러리 도입 절차를 거친다.
+
 ### 라이브러리 도입 절차
 위 표에 없는 라이브러리(상태 관리, 데이터 조회, 폼·검증 등)는 바로 설치하지 않는다.
 1. 필요한 상황과 지금 방식의 문제를 CTO에게 전달한다.
 2. CTO가 기술 검증을 한다: 해결하려는 문제, 라이브러리 없이 해결하는 방법, 후보와 트레이드오프, 서버 렌더링 호환성, 학습 비용, 바뀌는 문서와 코드.
 3. CTO가 추천안을 사용자에게 보고하고, **사용자가 승인한 뒤** 도입한다.
+
+### 고른 버전 (project-setup, 2026-12-01)
+
+`package.json`에 범위(`^`) 없이 고정하며 `package-lock.json`과 같다.
+
+| 패키지 | 버전 |
+|---|---|
+| next | 16.4.6 |
+| react, react-dom | 19.3.1 |
+| typescript | 6.0.3 |
+| tailwindcss, @tailwindcss/turbopack | 4.3.5 |
+| shadcn | 4.23.1 |
+| @base-ui/react | 1.9.0 |
+| class-variance-authority | 0.7.1 |
+| cn | 0.5.2 |
+| lucide-react | 1.84.0 |
+| tw-animate-css | 1.4.0 |
+| axios | 1.21.1 |
+| server-only | 0.0.1 |
+| vitest | 5.1.2 |
+| @vitejs/plugin-react | 6.3.0 |
+| jsdom | 31.0.1 |
+| @testing-library/react | 16.3.3 |
+| @testing-library/dom | 10.4.2 |
+
+- 확인 환경: Node 24.17.0, npm 11.13.0. jsdom 31은 Node `^22.22.2 || ^24.15.0 || >=26.0.0`이 필요하다.
+- TypeScript: 조사 당시 최신 7.x는 Next.js 16.4.6이 `experimental.useTypeScriptCli` 없이 지원하지 않아 6.0.3을 골랐다(7.x 빌드는 시험하지 않음). 올릴 때 Next.js 지원을 먼저 확인한다.
 
 ## 2. 디렉터리 구조
 
@@ -67,3 +96,6 @@ npm run dev    # 127.0.0.1:3000 (next dev -H 127.0.0.1), rewrites로 /api → BE
 ```
 
 - `BE_INTERNAL_URL=http://127.0.0.1:8080`은 `cashnest-frontend/.env.local`에 둔다. 값은 [루트 아키텍처 §8](../../docs/project/02-architecture.md)을 따른다.
+- `npm run build`에도 `BE_INTERNAL_URL`이 필요하다(`.env.local` 또는 명령의 환경변수). 없으면 빌드가 실패한다(종료 1, `Invalid rewrite found`, 대상 `undefined/api/:path*`). PA worktree처럼 `.env.local`이 없는 곳에서는 `BE_INTERNAL_URL=http://127.0.0.1:8080 npm run build`로 실행한다.
+- rewrites 대상 주소는 빌드 결과(`.next/routes-manifest.json`)에 기록된다. 서버 조회(`serverGet`)는 실행할 때의 `BE_INTERNAL_URL`을 읽으므로 빌드와 실행에 같은 값을 쓴다. 빌드 뒤 값을 바꿔 `next start`할 때의 동작은 확인하지 않았다.
+- `next.config.ts`에 `agentRules: false`를 둔다. 켜져 있으면 `next dev`가 AI 에이전트를 감지할 때 `AGENTS.md`를 만든다. 이 프로젝트의 에이전트 지침은 `CLAUDE.md`와 `docs/`다. 설치된 Next.js 버전의 API는 `node_modules/next/dist/docs/`에서 확인할 수 있다.

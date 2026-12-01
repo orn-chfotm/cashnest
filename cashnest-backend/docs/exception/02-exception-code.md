@@ -6,7 +6,7 @@
 
 ## 핵심 규칙
 1. 모든 예외 enum은 `ExceptionCode` interface를 구현한다.
-2. 시스템 공통 코드는 `global/error/SystemExceptionCode`에, 도메인 코드는 `<domain>/exception/`에 둔다.
+2. 시스템 공통 코드는 `global/error/code/SystemExceptionCode`에, 도메인 코드는 `<domain>/code/`에 둔다.
 3. 값은 `HttpStatus`, `code`, `message`를 가진다.
 4. `code`는 전체에서 고유하며 배포 후에는 바꾸지 않는다. 시스템 공통은 `<REASON>`, 도메인은 `<DOMAIN>_<REASON>` 형식이다. FE에 나가는 값이므로 BE 내부 구성을 드러내지 않는다.
 5. `message`는 FE가 그대로 alert할 수 있는 한국어 문장이다. 내부 정보를 넣지 않는다.
@@ -19,7 +19,7 @@
 
 ✅ 올바른 예
 ```java
-// global/error/ExceptionCode.java
+// global/error/code/ExceptionCode.java
 public interface ExceptionCode {
 
     HttpStatus getHttpStatus();
@@ -44,7 +44,7 @@ public enum BudgetExceptionCode {
 
 ✅ 올바른 예 (시스템 공통)
 ```java
-// global/error/SystemExceptionCode.java
+// global/error/code/SystemExceptionCode.java
 public enum SystemExceptionCode implements ExceptionCode {
 
     INVALID_INPUT(HttpStatus.BAD_REQUEST, "INVALID_INPUT", "입력값을 확인해주세요."),
@@ -84,7 +84,7 @@ public enum SystemExceptionCode implements ExceptionCode {
 
 ✅ 올바른 예 (도메인)
 ```java
-// transaction/exception/TransactionExceptionCode.java
+// transaction/code/TransactionExceptionCode.java
 public enum TransactionExceptionCode implements ExceptionCode {
 
     TRANSACTION_NOT_FOUND(HttpStatus.NOT_FOUND, "TRANSACTION_NOT_FOUND", "거래를 찾을 수 없습니다.");
@@ -106,13 +106,13 @@ public enum TransactionExceptionCode implements ExceptionCode {
 같은 방식으로 작성하는 다른 도메인 enum의 값:
 
 ```java
-// category/exception/CategoryExceptionCode.java
+// category/code/CategoryExceptionCode.java
 CATEGORY_NOT_FOUND(HttpStatus.NOT_FOUND, "CATEGORY_NOT_FOUND", "카테고리를 찾을 수 없습니다.")
 
-// user/exception/AuthExceptionCode.java
+// user/code/AuthExceptionCode.java
 INVALID_CREDENTIALS(HttpStatus.UNAUTHORIZED, "AUTH_INVALID_CREDENTIALS", "이메일 또는 비밀번호가 올바르지 않습니다.")
 
-// upload/exception/UploadExceptionCode.java
+// upload/code/UploadExceptionCode.java
 UPLOAD_FILE_UNREADABLE(HttpStatus.BAD_REQUEST, "UPLOAD_FILE_UNREADABLE", "파일을 읽을 수 없습니다.")
 ```
 

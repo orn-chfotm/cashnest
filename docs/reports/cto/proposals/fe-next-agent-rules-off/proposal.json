@@ -1,0 +1,14 @@
+{
+  "type": "tech",
+  "title": "next.config.ts에 agentRules: false를 두어 next dev의 AGENTS.md 자동 생성을 끈다",
+  "reason": "PL 로컬 실행에서 `npm run dev`(next dev)가 `cashnest-frontend/AGENTS.md`를 만들었다(PL이 삭제). Next.js 16.3부터 `next dev`는 AI 코딩 에이전트를 감지하면 AGENTS.md에 관리 블록을 쓰고, 지우면 다시 만든다. 블록에는 'committing it with your work keeps the tree clean'처럼 커밋을 권하는 문구가 있어, 에이전트가 이를 따라 커밋하면 범위 밖 파일이 브랜치에 들어간다. 이 프로젝트의 에이전트 지침은 `CLAUDE.md`와 `docs/`(CTO만 수정)이므로 별도 지침 파일이 생기는 것을 막는 것이 맞다. 지금은 dev 실행 뒤 `git status`를 사람이 확인해야 한다.",
+  "evidence": "설치된 패키지에서 확인(cashnest-frontend/node_modules/next, 16.4.6): dist/server/config-shared.d.ts의 `agentRules?: boolean` 주석 'When next dev detects an AI coding agent ... auto-generates AGENTS.md ... Set to false to disable this behavior. @default true'. dist/server/config-schema.js `agentRules: z.boolean().optional()`. dist/server/lib/app-info-log.js `syncAgentRulesForDev(dir, enabled)`: false면 `removeAgentRulesFiles`, true면 에이전트 감지 시 `writeAgentFiles`. dist/server/lib/generate-agent-files.js: 다루는 파일은 프로젝트 폴더의 `AGENTS.md`뿐(CLAUDE.md는 건드리지 않음). 번들 문서 dist/docs/01-app/03-api-reference/05-config/01-next-config-js/agentRules.md: v16.3.0에 옵션 추가, v16.4.0부터 false로 두면 다음 next dev가 기존 관리 블록을 지우고 블록만 있던 파일은 삭제. 같은 문서: `experimental.agentFeedback`은 별개 옵션(현재 설정 안 함). PL 보고 6절 8.",
+  "change": "[코드: cashnest-frontend/next.config.ts — 승인 후 PL/PA 또는 사용자가 지시한 메인 세션이 수정]\n`nextConfig` 객체의 첫 속성으로 한 줄 추가:\n```ts\nconst nextConfig: NextConfig = {\n  agentRules: false, // do not generate AGENTS.md on next dev; agent rules live in CLAUDE.md and docs/\n  turbopack: { /* 기존과 같음 */ },\n  async rewrites() { /* 기존과 같음 */ },\n};\n```\n확인: 수정 뒤 `npm run dev` 실행, 종료 후 `git status`에 `cashnest-frontend/AGENTS.md`가 없는지 본다. `npm run build`, `npm test` 종료 0.\n\n[cashnest-frontend/docs/01-stack-and-structure.md]\n§4 로컬 실행의 마지막 항목 뒤에 추가:\n'- `next.config.ts`에 `agentRules: false`를 둔다. 켜져 있으면 `next dev`가 AI 에이전트를 감지할 때 `AGENTS.md`를 만든다. 이 프로젝트의 에이전트 지침은 `CLAUDE.md`와 `docs/`다. 설치된 Next.js 버전의 API는 `node_modules/next/dist/docs/`에서 확인할 수 있다.'",
+  "files": [
+    "cashnest-frontend/docs/01-stack-and-structure.md"
+  ],
+  "recommendation": "승인. 코드는 한 줄이라 사용자가 원하면 develop 병합 전에 이 브랜치에서 반영하고(메인 세션 또는 PL), 아니면 auth topic의 첫 FE 작업에 포함한다. 반영 전까지는 dev 실행 뒤 `git status`로 AGENTS.md를 확인한다.",
+  "alternatives": "(1) `cashnest-frontend/.gitignore`에 `AGENTS.md` 추가: 커밋은 막지만 파일은 계속 생기고, 에이전트가 그 지침(커밋 권유, 별도 문서 참조)을 읽을 수 있다. (2) 그대로 두고 매번 `git status` 확인·삭제: 변경이 없지만 지워도 다음 dev 실행에서 다시 생겨 매번 손이 간다. (3) AGENTS.md를 받아들여 커밋: 설치 버전 문서를 가리키는 장점이 있지만 CTO 관리 밖의 지침 파일이 생기고 Next.js가 내용을 계속 바꾼다. 이 장점은 스택 문서에 문서 위치 한 줄을 적는 것으로 대신한다.",
+  "ifRejected": "에이전트가 next dev를 실행할 때마다 AGENTS.md가 생긴다. PL·PA는 dev 실행 뒤 git status 확인이 필요하고, 실수로 커밋될 수 있다.",
+  "blocking": false
+}

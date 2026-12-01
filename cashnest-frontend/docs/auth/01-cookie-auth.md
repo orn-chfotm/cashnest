@@ -27,7 +27,7 @@ Node 서버는 로그인 세션을 보관하지 않는다. 받은 쿠키를 Spri
 ## 첫 구현 때 확인할 것
 아래는 공식 문서에서 확인하지 못했다. 동작을 확인하기 전에는 완료로 보지 않는다.
 - `proxy.ts`에서 바꾼 요청 쿠키가 **같은 요청의** Server Component에 보이는지
-- rewrites가 `Cookie`, `Set-Cookie`, CSRF 헤더를 그대로 전달하는지, 대상 주소가 빌드 시점에 정해지는지
+- rewrites가 `Cookie`, `Set-Cookie`, CSRF 헤더를 그대로 전달하는지 (대상 주소가 빌드 결과에 기록되는 것과 GET 요청·BE 404 응답 본문 전달은 project-setup에서 확인했다)
 - rewrites를 거친 SSE 스트리밍과 10MB 파일 업로드(크기 제한)
 - CSRF 쿠키의 최초 발급, 로그인·로그아웃 뒤 갱신
 - `http://localhost`에서 `Secure` 쿠키 동작 (브라우저별)
