@@ -1,0 +1,16 @@
+{
+  "type": "harness",
+  "title": "PA 재호출 절차: 실패·보류한 PA의 미완료 커밋, 기존 PA 브랜치에서 이어서 작업, 이전 worktree 제거를 보존 규칙의 예외로 (r2)",
+  "reason": "workflow-pa-recall에 대한 사용자의 수정 요청(2026-12-08)을 반영한다. 요청: (1) 실패·보류로 끝나는 PA도 변경이 있으면 자기 브랜치에 미완료 표시 커밋을 남기고 해시를 보고한다(비밀값 파일 제외, 커밋할 수 없으면 worktree를 보존하고 보고). (2) 재호출 때의 이전 worktree 제거는 pl.md의 'worktree는 보존한다' 규칙에 예외로 적는다.\n원안 이유: PL은 자동 수정 1회, 질문에 대한 답, 보류 뒤 재개 때 PA를 다시 호출하지만, PA 규칙은 첫 호출만 가정한다. 재호출된 PA는 새 worktree에서 이미 있는 develop-<topic>-PA<N>을 새로 만들 수 없고, 이전 worktree가 그 브랜치를 체크아웃하고 있으면 다른 worktree에서 체크아웃할 수 없다. 그사이 다른 PA가 병합되면 'HEAD == develop-<topic>' 확인도 재호출 기준으로 맞지 않는다.\n원안과 다른 점: 실패·보류한 PA가 변경을 커밋으로 남기므로, PL의 '커밋하지 않은 변경 없음' 확인은 PA가 커밋하지 못한 경우만 걸러낸다. 미완료 표시는 커밋 메시지 앞의 `WIP: `로 정한다.",
+  "evidence": ".claude/agents/pa/pa.md 13행(시작 확인 후 '지시서의 브랜치를 만들어 작업'), 26행(완료 때 지시서 브랜치에 커밋). .claude/agents/pl/pl.md 15행 책임 4('필요하면 ... PA를 다시 호출한다'), 26행('결과물과 worktree는 보존한다'), 27행(자동 수정 1회). docs/ai-process/02-workflow.md §1-5, §2('비정상 종료·보류된 PA 브랜치는 삭제하지 않고'), §7 자동 수정. .claude/settings.json `worktree.baseRef: head`. .claude/hooks/steps/pa.js validate: commit이 pass이면 status와 무관하게 브랜치 존재와 커밋 포함만 확인하고, 최신 커밋·새 커밋 조건은 success에만 적용한다(실패·보류 보고에 WIP 커밋 해시를 적어도 hook과 맞는다). .gitignore 3-5행·cashnest-backend/.gitignore 53-55행: `.env`, `.env.*` 무시(`.env.example` 제외). 재호출 절차를 실제로 실행해 보지는 않았다. docs/reports/cto/proposals/workflow-pa-recall/decision.json note.",
+  "change": "[docs/ai-process/02-workflow.md] §1의 5번 항목 끝에 추가:\n'실패·보류로 끝나는 PA도 변경이 있으면 자기 브랜치에 미완료 커밋을 남기고 해시를 보고한다(`.claude/agents/pa/pa.md`). PA를 다시 호출할 때(자동 수정, 질문에 대한 답, 보류 뒤 재개)는 기존 PA 브랜치에서 이어서 작업한다. PL은 이전 worktree에 커밋하지 않은 변경이 없는지 확인하고(`git -C <worktree> status --porcelain`의 출력이 비어 있어야 한다) 그 worktree만 제거한 뒤(브랜치는 남긴다), 지시서에 `resume: develop-<topic>-PA<N> <마지막 커밋>`과 자동 수정 사용 여부를 적는다. 커밋하지 않은 변경이 있으면 다시 호출하지 않고 보고한다. 다시 호출된 PA는 위 시작 확인 대신 그 브랜치를 체크아웃하고 HEAD가 적힌 커밋과 같은지 확인한다.'\n\n[.claude/agents/pl/pl.md]\n(1) 책임 4번 끝에 추가: '다시 호출할 때는 `docs/ai-process/02-workflow.md` §1-5의 재호출 절차를 따른다.'\n(2) 진행 중단 규칙 둘째 항목의 끝 문장 '결과물과 worktree는 보존한다.'를 다음으로 바꾼다: '결과물과 worktree는 보존한다. 예외: PA를 다시 호출할 때는 재호출 절차(§1-5)에 따라 이전 worktree를 제거한다(브랜치는 남긴다).'\n\n[.claude/agents/pa/pa.md]\n(1) 규칙의 첫 항목 끝에 추가: '지시서에 `resume: <브랜치> <커밋>` 줄이 있으면 이 확인 대신 `git checkout <브랜치>`를 실행하고 `git rev-parse HEAD`가 그 커밋과 같은지 확인한다. 다르면 구현하지 말고 두 값을 PL에게 보고한다.'\n(2) '## 완료'의 마지막 항목 다음에 추가: '- 실패·보류로 끝나도 변경이 있으면 지시서의 브랜치에 커밋하고 메시지를 `WIP: `로 시작한다. 파일은 경로를 지정해 add하고 `.env`·키 파일 같은 비밀값 파일은 넣지 않는다. 해시를 `commit`에 적어 보고한다. 커밋할 수 없으면 worktree를 그대로 두고 이유와 `git status --porcelain` 결과를 보고한다.'\n\nhook 코드는 바꾸지 않는다. 이 절차는 에이전트 지시로만 적용되며 hook이 강제하지 않는다.",
+  "files": [
+    "docs/ai-process/02-workflow.md",
+    ".claude/agents/pl/pl.md",
+    ".claude/agents/pa/pa.md"
+  ],
+  "recommendation": "승인. auth topic 착수 전에 적용한다. 첫 재호출 때 PL이 worktree 제거·체크아웃이 문서대로 되는지 보고에 남기고, 다르면 CTO가 고친다.",
+  "alternatives": "(1) 미완료 표시를 커밋 메시지 대신 보고에만 적음: 규칙이 줄지만 브랜치 기록만 보고는 미완료 커밋인지 알 수 없어 PL이 실수로 병합할 수 있다. (2) 실패·보류 때 커밋하지 않고 worktree를 늘 보존(원안): 커밋 규칙은 없지만 PL이 worktree를 제거할 수 없어 재호출이 막히거나, 제거하면 변경을 잃는다. (3) 재호출 때 새 브랜치 PA<N+1>을 만들고 이전 커밋을 cherry-pick: 체크아웃 충돌은 없지만 브랜치가 늘고 병합·삭제 규칙이 복잡해진다.",
+  "ifRejected": "PA 재호출 때 브랜치 생성·체크아웃이 실패하거나 PA가 기준 불일치로 멈춘다. 실패·보류한 PA의 변경은 worktree에만 남는다.",
+  "blocking": false
+}

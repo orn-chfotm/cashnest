@@ -1,0 +1,14 @@
+{
+  "type": "harness",
+  "title": "hook 동작 변경은 통과·차단 사례를 실행해 확인하고, 그 밖의 설정 변경은 효과 확인 방법과 결과를 기록한다 (r2)",
+  "reason": "harness-hook-change-test에 대한 사용자의 수정 요청(2026-12-08)을 반영한다. 요청: 통과·차단 실행 확인은 hook 동작 변경에만 적용한다. worktree.baseRef 같은 그 밖의 설정은 효과 확인 방법과 결과를 기록한다. 검증하지 못하면 완료 처리하지 않는 원칙은 유지한다.\n원안 이유: hook·설정은 보호 경로라 CTO(승인 제안)나 메인 세션(사용자 지시)만 바꾸는데, 두 경로에 실행 확인 규칙이 없다. CTO 단계는 success에 pass가 필요한 항목이 없고, PL 통합도 .claude/만 바뀌면 test를 na로 둘 수 있어 차단 로직이 깨져도 글 리뷰로 끝날 수 있다.\n원안과 다른 점: 사례 실행 대상을 hook 동작(`.claude/hooks/`의 코드와 `.claude/settings.json`의 hook 등록)으로 한정하고, 그 밖의 설정은 효과 확인 방법·결과 기록으로 바꾼다. '확인하지 못하면 applied로 보고하지 않는다'는 두 경우 모두에 적용한다. settings.json의 hook 등록(matcher, command)은 hook 실행 여부를 바꾸므로 hook 동작에 넣었다.",
+  "evidence": ".claude/hooks/lib/step-common.js validateTest(test가 na이고 변경 파일에 cashnest-backend/·cashnest-frontend/가 없으면 통과). .claude/hooks/steps/cto.js(successRequires 없음, applied 보고에 실행 결과 요구 없음). .claude/settings.json: `worktree.baseRef`(hook이 아닌 설정)와 `hooks`(PreToolUse·SubagentStart·SubagentStop의 matcher·command)가 함께 있다. 원안 점검 때 `node .claude/hooks/guard-protected.js < <입력 파일>`로 차단(종료 코드 2)·통과(종료 코드 0)를 실행할 수 있음을 확인했다(docs/reports/cto/proposals/harness-hook-change-test/proposal.json evidence (4)). 이번에는 다시 실행하지 않았다. 적용 위치: 04-cto-approval.md 2절은 cto-approval-cancel-resume 적용 뒤에도 '반려된 제안은 ...'이 마지막 항목이다. docs/reports/cto/proposals/harness-hook-change-test/decision.json note.",
+  "change": "[docs/ai-process/04-cto-approval.md] 2절의 마지막 항목('반려된 제안은 ...') 다음에 아래 4개 항목을 추가한다.\n'- hook 동작(`.claude/hooks/`의 코드, `.claude/settings.json`의 hook 등록)을 바꾸는 제안은 `change`에 확인할 사례를 적는다. 바뀐 동작마다 통과 1건과 차단(또는 보완 요구) 1건 이상이다. 경로 처리를 바꾸면 Windows 경로(`\\`)와 worktree 경로(`.claude/worktrees/<name>/`) 사례를 넣는다. 적용한 뒤 CTO는 사례마다 입력 JSON을 Write로 임시 폴더에 만들고 `node <hook 파일> < <입력 파일>`로 실행한다. step hook은 기록 파일을 쓰므로 `CLAUDE_PROJECT_DIR`을 임시 폴더로 지정한다(이때 git 브랜치·커밋 검사는 확인할 수 없으므로 그렇게 적는다). 명령, 종료 코드, 출력을 `docs` evidence에 쓴다.\n- 그 밖의 설정(예: `.claude/settings.json`의 `worktree.baseRef`)을 바꾸는 제안은 `change`에 효과를 확인할 방법을 적는다. 적용한 뒤 확인한 방법과 결과를 `docs` evidence에 쓴다.\n- 위 확인을 하지 못했거나 결과가 기대와 다르면 `applied`로 보고하지 않는다.\n- 메인 세션이 사용자 지시로 hook·설정을 직접 고칠 때도 같은 확인을 하고 결과를 사용자에게 보여준다.'\n\nhook 코드는 바꾸지 않는다. 이 규칙은 문서와 CTO 지시로만 적용되며 hook이 강제하지 않는다.",
+  "files": [
+    "docs/ai-process/04-cto-approval.md"
+  ],
+  "recommendation": "승인. 다음 hook·설정 변경부터 적용한다.",
+  "alternatives": "(1) settings.json 전체를 '그 밖의 설정'으로 보고 `.claude/hooks/` 코드만 사례 실행: 구분이 단순하지만 hook 등록(matcher·command) 변경이 사례 실행 없이 지나간다. (2) cto.js가 applied 제안의 files에 .claude/hooks/·.claude/settings.json이 있으면 `harness-test` check의 pass를 요구: 누락을 hook이 막지만 hook 변경과 그 리뷰가 필요하다(요청 범위 밖). (3) 설정 변경도 통과·차단 사례 실행(원안): 일관되지만 worktree.baseRef처럼 차단 동작이 없는 설정에는 맞지 않는다.",
+  "ifRejected": "hook·설정 변경은 지금처럼 글 검토(Reviewer)만으로 확인된다. 차단 로직이 깨지면 막혀야 할 수정이 통과한 뒤에야 알게 된다.",
+  "blocking": false
+}

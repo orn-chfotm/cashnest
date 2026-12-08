@@ -1,0 +1,5 @@
+{
+  "status": "applied",
+  "at": "2026-12-08T08:40:05.805Z",
+  "report": "[\"a528afcce0b2d4a0f\",\"harness-docs-review\",[\"be-test-guide\",\"cto-approval-cancel-resume\",\"fe-test-doc-current\",\"reports-point-in-time\"],[\"cashnest-backend/CLAUDE.md\",\"cashnest-backend/docs/test/01-test.md\",\"cashnest-frontend/docs/test/01-unit-test.md\",\"docs/README.md\",\"docs/ai-process/02-workflow.md\",\"docs/ai-process/04-cto-approval.md\"]]"
+}

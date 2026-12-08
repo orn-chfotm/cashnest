@@ -1,0 +1,15 @@
+{
+  "type": "harness",
+  "title": "에이전트 간 승인의 위임 범위를 역할 문서에 적고, API 계약 변경은 CTO 제안 → 사용자 승인으로 바꾼다 (r2)",
+  "reason": "approval-owner-wording에 대한 사용자의 수정 요청(2026-12-08)을 반영한다. 사용자가 정한 원칙: PL·CTO 등 에이전트 간 승인은 위임한다. md 수정, 기술 검토에 따른 변경, 구성 변경은 사용자와 의논한다. API 계약 변경은 사용자와 의논한다. 문서가 바뀌지 않는 구현 판단(native query 등)은 PL·CTO가 승인한다. 위임은 에이전트 간 승인에만 적용하며 기존 사용자 확인 지점은 그대로다.\n원안과 다른 점: (1) 01-roles.md에 위임 범위를 한 항목으로 적는다. (2) 'native query는 CTO 승인'(cashnest-backend/docs/persistence/01-repository.md)은 위임 범위에 들어가므로 바꾸지 않는다. (3) cto.md의 '다른 역할이나 당신의 동의는 승인이 아니다'를 사용자 결정 대상(보호 경로 수정, 기술 채택, 하네스·구조 변경)으로 한정해 위임 범위와 충돌하지 않게 한다.",
+  "evidence": "docs/ai-process/01-roles.md 35행('다른 역할이 보호 경로 변경이 필요하면 PL을 통해 CTO에게 요청한다. CTO는 바로 수정하지 않고 제안하며, 결정은 사용자가 한다.'), 43행 끝 문장 '계약 변경은 PL 승인이 필요하다.'. docs/ai-process/02-workflow.md §3('CTO의 문서 작성·수정은 사용자 승인을 거친다'), §7('성공해도 멈추는 사용자 확인 지점: PM 기획 확인, Design 시안 채택(🕓), CTO 제안 승인, 통합 브랜치 최종 검수', 자동 수정 1회, '그 밖의 재시도는 사용자 지시를 받은 뒤', push·develop·main 병합). .claude/agents/cto/cto.md 12-13행. cashnest-backend/docs/persistence/01-repository.md 146행('native query가 꼭 필요하면(QueryDSL로 표현할 수 없는 경우) CTO 승인을 받는다.'). docs/reports/cto/proposals/approval-owner-wording/decision.json note.",
+  "change": "[docs/ai-process/01-roles.md]\n(1) 35행 '다른 역할이 보호 경로 변경이 필요하면 PL을 통해 CTO에게 요청한다. CTO는 바로 수정하지 않고 제안하며, 결정은 사용자가 한다.' 다음 줄에 문단을 추가한다:\n'에이전트 간 승인은 위임한다. 문서가 바뀌지 않는 구현 판단(예: native query 사용)은 PL·CTO가 승인한다. 문서(md) 수정, 기술 검토에 따른 변경(API 계약 변경 포함), 구성 변경은 CTO가 제안하고 사용자와 의논해 사용자가 승인한다. 위임은 에이전트 간 승인에만 적용하며, PM 기획 확인, 디자인 시안 채택, 통합 브랜치 검수, `develop`·`main` 병합, push, 자동 수정 1회를 넘는 재시도의 사용자 확인은 그대로다.'\n(2) 소통 규칙의 'PA는 자기 작업 단위만 작업한다 ...' 항목 끝 문장 '계약 변경은 PL 승인이 필요하다.'를 다음으로 바꾼다:\n'API 계약 변경이 필요하면 PL을 통해 CTO에게 요청한다. CTO가 제안하고 사용자가 승인한 뒤 문서와 구현에 반영한다.'\n\n[.claude/agents/cto/cto.md] '## 결정 권한'의 둘째 항목 '다른 역할과 의논할 수 있다(호출자를 통해 의견을 주고받는다). 다른 역할이나 당신의 동의는 승인이 아니다.'를 다음으로 바꾼다:\n'다른 역할과 의논할 수 있다(호출자를 통해 의견을 주고받는다). 문서 수정·추가, 기술 채택, 하네스·구조 변경에서 다른 역할이나 당신의 동의는 승인이 아니다. 문서가 바뀌지 않는 구현 판단(예: native query)은 PL·CTO가 승인할 수 있다(`docs/ai-process/01-roles.md`).'\n\ncashnest-backend/docs/persistence/01-repository.md는 바꾸지 않는다. hook 코드는 바꾸지 않는다.",
+  "files": [
+    "docs/ai-process/01-roles.md",
+    ".claude/agents/cto/cto.md"
+  ],
+  "recommendation": "승인. auth topic 착수 전에 적용한다. 위임 문단은 사용자 원칙의 문장을 그대로 옮기고 예시는 native query 하나만 둔다.",
+  "alternatives": "(1) 위임 범위를 04-cto-approval.md 1절에 둠: 승인 절차 문서에 모이지만, 이 문서는 보호 경로 제안 절차라 구현 판단 승인(PL·CTO)까지 넣으면 범위가 섞인다. 역할 간 권한은 01-roles.md가 다룬다. (2) 위임 범위를 pl.md·cto.md 각각에 적음: 역할별로 바로 보이지만 같은 규칙이 여러 곳에 생긴다. 이 안은 cto.md에는 충돌을 없애는 한정만 넣었다. (3) 위임 대상을 목록으로 자세히 나열(쿼리 방식, 패키지 배치, 테스트 구성 등): 판단이 쉬워지지만 사용자가 정하지 않은 항목을 더하게 된다.",
+  "ifRejected": "01-roles.md는 '계약 변경은 PL 승인', cto.md는 '당신의 동의는 승인이 아니다', Repository 문서는 'CTO 승인'으로 남아 승인 주체가 문서마다 다르게 읽힌다.",
+  "blocking": false
+}
