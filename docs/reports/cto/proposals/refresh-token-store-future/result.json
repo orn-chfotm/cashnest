@@ -1,0 +1,5 @@
+{
+  "status": "applied",
+  "at": "2026-12-09T06:43:48.512Z",
+  "report": "[\"a8a3ab3cd41db1fce\",\"harness-docs-review\",[\"approval-owner-wording-r2\",\"refresh-token-reissue-row\",\"refresh-token-store-future\",\"workflow-pa-recall-r2\"],[\".claude/agents/cto/cto.md\",\".claude/agents/pa/pa.md\",\".claude/agents/pl/pl.md\",\"docs/ai-process/01-roles.md\",\"docs/ai-process/02-workflow.md\",\"docs/project/02-architecture.md\",\"docs/project/04-data-model.md\"]]"
+}

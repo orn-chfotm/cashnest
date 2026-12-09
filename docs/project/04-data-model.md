@@ -31,7 +31,7 @@
 | created_at, updated_at | TIMESTAMPTZ | NOT NULL |
 
 - 인덱스 `idx_refresh_tokens_user_id (user_id)`: 로그인 때 같은 회원의 만료 행 삭제.
-- 로그아웃·재발급 실패는 행을 삭제한다(무효 표시 컬럼 없음).
+- 로그아웃은 요청 쿠키의 행을 삭제한다. 만료 행은 같은 회원이 로그인할 때 삭제한다(무효 표시 컬럼 없음).
 
 ## 4. categories
 | 컬럼 | 타입 | 제약 |
