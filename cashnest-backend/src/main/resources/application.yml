@@ -1,5 +1,12 @@
 spring:
+  autoconfigure:
+    # login is checked by AuthService; no default in-memory user with a generated password
+    exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
   jpa:
     open-in-view: false
     hibernate:
       ddl-auto: validate
+
+cashnest:
+  jwt:
+    secret: ${JWT_SECRET}
