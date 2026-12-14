@@ -1,13 +1,20 @@
+import { api } from '@/shared/api/client';
+import type { SuccessResponse } from '@/shared/api/types';
 import type { LoginRequest, SignupRequest, SignupResponse } from '../types/user.types';
+import { ensureCsrfCookie } from './csrf.api';
 
-// skeleton: behavior is implemented after the test review
 export async function signup(values: SignupRequest): Promise<SignupResponse> {
-  void values;
-  return { id: 0, email: '' };
+  await ensureCsrfCookie();
+  const response = await api.post<SuccessResponse<SignupResponse>>('/api/auth/signup', values);
+  return response.data.data;
 }
 
 export async function login(values: LoginRequest): Promise<void> {
-  void values;
+  await ensureCsrfCookie();
+  await api.post('/api/auth/login', values); // 204, tokens are stored by Set-Cookie
 }
 
-export async function logout(): Promise<void> {}
+export async function logout(): Promise<void> {
+  await api.post('/api/auth/logout');
+  window.location.assign('/login');
+}
