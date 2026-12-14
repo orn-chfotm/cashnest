@@ -17,8 +17,9 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtTokenProvider tokenProvider,
                                                    RestAuthenticationEntryPoint entryPoint,
-                                                   RestAccessDeniedHandler accessDeniedHandler) throws Exception {
-        http.csrf(csrf -> csrf.spa().csrfTokenRepository(new CsrfCookieRepository()))
+                                                   RestAccessDeniedHandler accessDeniedHandler,
+                                                   CsrfCookieRepository csrfCookieRepository) throws Exception {
+        http.csrf(csrf -> csrf.spa().csrfTokenRepository(csrfCookieRepository))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)

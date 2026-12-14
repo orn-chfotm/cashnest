@@ -10,6 +10,8 @@ import com.cashnest.user.dto.UserResponse;
 import com.cashnest.user.service.AuthService;
 import com.cashnest.user.service.TokenPair;
 import com.cashnest.user.service.UserService;
+import com.cashnest.global.security.CsrfCookieRepository;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -29,10 +31,14 @@ public class AuthController {
     private final AuthService authService;
     private final AuthCookieFactory cookies;
 
-    public AuthController(UserService userService, AuthService authService, AuthCookieFactory cookies) {
+    private final CsrfCookieRepository csrfCookieRepository;
+
+    public AuthController(UserService userService, AuthService authService, AuthCookieFactory cookies,
+                          CsrfCookieRepository csrfCookieRepository) {
         this.userService = userService;
         this.authService = authService;
         this.cookies = cookies;
+        this.csrfCookieRepository = csrfCookieRepository;
     }
 
     // Reading the token makes Spring Security write the XSRF-TOKEN cookie (the token is deferred until accessed).
@@ -51,11 +57,15 @@ public class AuthController {
     @PostMapping("/api/auth/login")
     public ResponseEntity<Void> login(
             @Valid @RequestBody LoginRequest request,
-            @CookieValue(name = AuthCookieFactory.REFRESH_TOKEN, required = false) String refreshToken) {
+            @CookieValue(name = AuthCookieFactory.REFRESH_TOKEN, required = false) String refreshToken,
+            HttpServletRequest httpRequest) {
         TokenPair tokens = authService.login(request.email(), request.password(), refreshToken);
+        // A fresh CSRF token per login; the cookie attributes come from the same repository as GET /api/auth/csrf.
+        CsrfToken csrfToken = csrfCookieRepository.generateToken(httpRequest);
         return ResponseEntity.noContent()
                 .header(HttpHeaders.SET_COOKIE, cookies.accessToken(tokens.accessToken()).toString())
                 .header(HttpHeaders.SET_COOKIE, cookies.refreshToken(tokens.refreshToken()).toString())
+                .header(HttpHeaders.SET_COOKIE, csrfCookieRepository.cookie(csrfToken).toString())
                 .build();
     }
 

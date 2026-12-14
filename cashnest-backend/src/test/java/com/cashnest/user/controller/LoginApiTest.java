@@ -1,6 +1,7 @@
 package com.cashnest.user.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -24,7 +25,7 @@ class LoginApiTest extends ApiTestSupport {
     }
 
     @Test
-    void loginReturnsNoContentWithTwoTokenCookies() throws Exception {
+    void loginReturnsNoContentWithTokenCookiesAndCsrfCookie() throws Exception {
         String email = uniqueEmail();
         signupAndGetId(email);
 
@@ -38,7 +39,55 @@ class LoginApiTest extends ApiTestSupport {
         SetCookie refresh = SetCookie.find(result.getResponse(), "refresh_token").orElseThrow();
         assertIssuedAuthCookie(access, 1740);
         assertIssuedAuthCookie(refresh, 1209600);
-        assertThat(cookies.stream().map(SetCookie::name)).containsExactlyInAnyOrder("access_token", "refresh_token");
+        assertThat(cookies.stream().map(SetCookie::name))
+                .containsExactlyInAnyOrder("access_token", "refresh_token", "XSRF-TOKEN");
+    }
+
+    /** P1 (W1) */
+    @Test
+    void loginIssuesFreshCsrfCookieWithSameAttributesAsCsrfEndpoint() throws Exception {
+        String email = uniqueEmail();
+        signupAndGetId(email);
+
+        MvcResult result = loginRequest(email, VALID_PASSWORD).andExpect(status().isNoContent()).andReturn();
+
+        SetCookie csrf = SetCookie.find(result.getResponse(), "XSRF-TOKEN").orElseThrow();
+        assertThat(csrf.value()).isNotEmpty();
+        assertThat(csrf.has("HttpOnly")).isFalse();
+        assertThat(csrf.has("Secure")).isTrue();
+        assertThat(csrf.attribute("SameSite")).isEqualTo("Lax");
+        assertThat(csrf.attribute("Path")).isEqualTo("/");
+        assertThat(csrf.attribute("Max-Age")).isEqualTo("1209600");
+        assertThat(csrf.has("Domain")).isFalse();
+    }
+
+    /** P2 (W1) */
+    @Test
+    void refreshWithCsrfTokenIssuedAtLoginIsNotForbidden() throws Exception {
+        String email = uniqueEmail();
+        signupAndGetId(email);
+        MvcResult login = loginOk(email);
+        String csrf = SetCookie.find(login.getResponse(), "XSRF-TOKEN")
+                .orElseThrow(() -> new AssertionError("login did not issue XSRF-TOKEN")).value();
+
+        mockMvc.perform(post("/api/auth/refresh")
+                        .cookie(new Cookie("XSRF-TOKEN", csrf))
+                        .header("X-XSRF-TOKEN", csrf)
+                        .cookie(cookieOf(login, "refresh_token"), cookieOf(login, "access_token")))
+                .andExpect(status().isNoContent());
+    }
+
+    /** P3 (W1), regression guard: currently also satisfied */
+    @Test
+    void failedLoginIssuesNoCsrfCookie() throws Exception {
+        String email = uniqueEmail();
+        signupAndGetId(email);
+
+        MvcResult wrongPassword = loginRequest(email, "Wrong1234!@#$").andExpect(status().isUnauthorized()).andReturn();
+        MvcResult blankEmail = loginRequest("", "admin").andExpect(status().isBadRequest()).andReturn();
+
+        assertThat(SetCookie.find(wrongPassword.getResponse(), "XSRF-TOKEN")).isEmpty();
+        assertThat(SetCookie.find(blankEmail.getResponse(), "XSRF-TOKEN")).isEmpty();
     }
 
     @Test
