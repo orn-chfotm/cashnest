@@ -1,0 +1,14 @@
+{
+  "type": "harness",
+  "title": "승인 취소와 일부만 적용한 뒤 다시 적용하는 방법을 승인 절차에 적는다",
+  "reason": "승인 절차는 '일부만 적용했거나 실패하면 승인이 열린 상태로 남는다'까지만 적혀 있다. 다음 두 경우의 처리가 없다. (1) 다시 적용할 때: CTO가 이미 바뀐 부분을 어떻게 확인하는지, 승인 뒤 다른 변경으로 대상 문장이 달라졌으면 어떻게 하는지. (2) 사용자가 승인을 취소할 때: 누가 무엇을 기록하는지, 이미 수정된 파일은 어떻게 하는지. hook 동작상 메인 세션이 decision.json을 rejected로 바꾸면 다음 CTO 단계에서 resolved로 닫히지만, 이미 바뀐 파일은 그대로 남는다.\n외부 리뷰의 처방 중 자동 원복이나 상태 관리 체계는 넣지 않는다. 기존 도구(git diff, decision.json, -r2 제안)로 처리하는 두 항목만 더한다.",
+  "evidence": "docs/ai-process/04-cto-approval.md 151행('일부만 적용했거나 실패하면 열린 상태로 남는다'), 147행(수정 요청은 -r2). .claude/hooks/lib/proposals.js proposalState: result.json이 없으면 decision.json의 값으로 판정. .claude/hooks/steps/cto.js 122-124행: rejected·revise인 제안은 CTO 단계가 끝날 때 resolved로 기록. guard-protected.js 49행: 메인 세션은 검사하지 않는다(decision.json을 다시 쓸 수 있다). .claude/agents/cto/cto.md 22행('내용이 달라져야 하면 수정하지 말고 새 제안'). 지금까지 취소나 부분 적용이 실제로 일어난 기록은 찾지 못했다(proposals 31개 모두 result.json 있음).",
+  "change": "[docs/ai-process/04-cto-approval.md] 2절의 항목 '승인은 `applied`가 기록될 때까지 유효하다. 일부만 적용했거나 실패하면 열린 상태로 남는다.' 끝에 이어 쓴다:\n'다시 적용할 때 CTO는 대상 파일의 `git diff`로 이미 반영된 부분을 확인하고 남은 부분만 적용한다. 승인 뒤 다른 변경으로 대상 문장이 달라져 승인한 내용을 그대로 적용할 수 없으면 수정하지 않고 `<id>-r2`를 만든다.'\n그 다음에 항목을 추가한다:\n'- 사용자가 승인을 취소하면 메인 세션이 `decision.json`을 `rejected`로 바꾸고 `note`에 취소 사유를 쓴다. 이미 수정된 대상 파일은 `git diff`로 사용자에게 보여주고, 되돌릴지는 사용자가 정한다(되돌리기는 메인 세션이 한다).'\n\nhook 코드는 바꾸지 않는다. 이 규칙은 hook이 강제하지 않는다.",
+  "files": [
+    "docs/ai-process/04-cto-approval.md"
+  ],
+  "recommendation": "승인하되 급하지 않다. auth 착수와 무관하므로 다른 승인과 함께 적용하면 된다. harness-hook-change-test도 같은 파일 2절을 고치므로 함께 승인되면 한 번에 적용한다.",
+  "alternatives": "(1) 외부 리뷰안(취소, 승인 후 다른 작업의 대상 파일 변경, 일부 수정 후 중단, 재개 확인 주체를 모두 상황별로 기술): 빠짐은 적지만 아직 일어난 적 없는 상황을 길게 적게 된다. (2) decision.json에 `cancelled` 값 추가: 취소와 반려를 구분하지만 proposals.js·cto.js 변경과 리뷰가 필요하다. (3) 그대로 둠: 실제로 일어났을 때 사용자에게 묻는다. 변경은 없지만 그때마다 처리 방법을 새로 정해야 한다.",
+  "ifRejected": "취소·부분 적용이 생기면 그때 사용자와 처리 방법을 정한다. 지금 작업에는 영향이 없다.",
+  "blocking": false
+}

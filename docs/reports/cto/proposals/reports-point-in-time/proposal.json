@@ -1,0 +1,14 @@
+{
+  "type": "harness",
+  "title": "보고서는 작성 시점의 기록이며, 과거 보고서의 미결 항목은 현재 상태를 확인한 뒤 진행한다",
+  "reason": "project-setup 진행 현황 보고서는 'T6 CTO 문서 반영: 대기'로 끝나 있지만, 그 뒤 문서 반영 제안이 승인·적용됐다. 보고서를 고치지 않는 것은 문제가 아니지만, 다음 작업의 PM·PL이 이 보고서를 읽고 미결 항목을 다시 수행할 수 있다. 외부 리뷰는 기준 커밋 명시, 종료 상태·후속 링크 갱신, 지정된 진행 현황 문서를 제안했지만, 보고서를 계속 갱신하거나 새 현황 문서를 두는 것은 이 프로젝트에 비해 관리 비용이 크다. 읽는 쪽의 규칙 한 줄로 충분하다.",
+  "evidence": "docs/reports/pm/2026-12-01-project-setup-status.md 8행('다음: ... CTO T6'), 18행('T6 | CTO 문서 반영 제안 | 대기'). 이후 적용된 제안: docs/reports/cto/proposals/setup-versions-and-checks, fe-stack-version-section-order 등(result.json 있음), cashnest-frontend/docs/01-stack-and-structure.md '고른 버전' 절. docs/ai-process/02-workflow.md §5(보고서 위치만 있고 성격 설명 없음).",
+  "change": "[docs/ai-process/02-workflow.md] §5의 마지막 항목 다음에 추가:\n'- 보고서는 작성 시점의 기록이며 나중에 고치지 않아도 된다. 과거 보고서의 대기·미결 항목은 현재 문서와 git 상태로 처리 여부를 확인한 뒤 진행한다.'",
+  "files": [
+    "docs/ai-process/02-workflow.md"
+  ],
+  "recommendation": "승인하되 급하지 않다. workflow-pa-recall도 같은 파일(§1)을 고치므로 함께 승인되면 한 번에 적용한다.",
+  "alternatives": "(1) 외부 리뷰안(보고서에 기준 커밋·작성 시점 명시, 종료 시 완료 표시나 후속 링크, 진행 현황 문서 지정): 상태가 분명해지지만 보고서를 계속 관리해야 하고 새 문서가 생긴다. (2) PM이 topic을 닫을 때 현황 보고서 끝에 '종료' 한 줄을 남기도록 pm.md에 추가: 비용은 작지만 이미 끝난 보고서에는 적용되지 않는다. (3) 그대로 둠: 영향은 작지만 오래된 '대기'를 다시 수행할 위험이 남는다.",
+  "ifRejected": "과거 보고서의 미결 항목을 다시 수행하는지는 각 역할의 판단에 맡겨진다. 영향은 작다.",
+  "blocking": false
+}

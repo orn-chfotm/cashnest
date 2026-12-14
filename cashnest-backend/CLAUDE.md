@@ -19,3 +19,4 @@ Java 21, Spring Boot, JPA, PostgreSQL. 프로젝트 전체 규칙은 루트 `CLA
 - [exception/03-handling.md](docs/exception/03-handling.md) — GlobalExceptionHandler, Security 예외, 로그
 - [api/01-response.md](docs/api/01-response.md) — 성공·실패·페이지 응답 형식, FE 처리
 - [security/01-cookie-auth.md](docs/security/01-cookie-auth.md) — 인증 쿠키 발급, JWT 필터, CSRF
+- [test/01-test.md](docs/test/01-test.md) — 테스트 실행, 실제 DB, 필수 대상, 보안 필터 적용

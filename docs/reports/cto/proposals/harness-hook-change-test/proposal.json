@@ -1,0 +1,14 @@
+{
+  "type": "harness",
+  "title": "hook·설정을 바꿀 때 적용한 쪽이 hook을 직접 실행해 확인한다",
+  "reason": "hook(.claude/hooks/)은 보호 경로라 PA는 바꿀 수 없고, 실제로는 CTO(승인 제안) 또는 메인 세션(사용자 지시)이 바꾼다. 그런데 이 두 경로에는 실행 확인 규칙이 없다. CTO 단계는 success에 pass가 필요한 항목이 없고(03-step-feedback.md 2절 표), PL을 거치더라도 변경 파일이 .claude/뿐이면 test를 na로 둘 수 있다. 그래서 차단 로직이 깨져도(예: 막아야 할 쓰기를 통과시킴) 리뷰 글 읽기만으로 끝날 수 있다.\n외부 리뷰는 허용·거부, 승인 없음, 잘못된 입력, 기록 누락, Windows·worktree 경로를 모든 변경에 필수로 제안했지만, 이 프로젝트의 hook 변경 빈도에 비해 과하다. 바뀐 동작에 대해서만 통과 1건·차단 1건을 실행하고, 경로 처리를 바꿀 때만 Windows·worktree 경로를 넣는다. 별도 테스트 스크립트나 테스트 폴더는 만들지 않는다.",
+  "evidence": "(1) .claude/hooks/lib/step-common.js 79-86행 validateTest: test가 na이고 변경 파일에 cashnest-backend/·cashnest-frontend/가 없으면 통과. .claude/만 바뀐 PL 통합은 test na가 허용된다.\n(2) .claude/hooks/steps/cto.js: successRequires가 없고, applied 보고에 실행 결과를 요구하지 않는다.\n(3) .claude/hooks/lib/proposals.js 23행: .claude/는 보호 경로. guard-protected.js 127행이 CTO 외 서브에이전트의 수정을 막는다.\n(4) 이번 점검에서 실행 가능성을 확인했다. 입력 JSON을 Write로 임시 폴더에 만들고 `node .claude/hooks/guard-protected.js < deny.json`은 종료 코드 2와 차단 메시지, `< allow.json`은 종료 코드 0. `CLAUDE_PROJECT_DIR=<임시 폴더> node .claude/hooks/steps/pa.js < start.json`은 기록을 임시 폴더에만 썼다. 같은 Bash 명령에 mkdir 같은 쓰기 명령과 .claude/ 경로를 함께 쓰면 guard가 차단했다(입력 파일은 Write로 따로 만들어야 한다).",
+  "change": "[docs/ai-process/04-cto-approval.md] 2절의 마지막 항목('반려된 제안은 ...') 다음에 아래 3개 항목을 추가한다.\n'- `.claude/hooks/`나 `.claude/settings.json`을 바꾸는 제안은 `change`에 확인할 사례를 적는다. 바뀐 동작마다 통과 1건과 차단(또는 보완 요구) 1건 이상이다. 경로 처리를 바꾸면 Windows 경로(`\\`)와 worktree 경로(`.claude/worktrees/<name>/`) 사례를 넣는다.\n- 적용한 뒤 CTO는 사례마다 입력 JSON을 Write로 임시 폴더에 만들고 `node <hook 파일> < <입력 파일>`로 실행한다. step hook은 기록 파일을 쓰므로 `CLAUDE_PROJECT_DIR`을 임시 폴더로 지정한다(이때 git 브랜치·커밋 검사는 확인할 수 없으므로 그렇게 적는다). 명령, 종료 코드, 출력을 `docs` evidence에 쓴다. 실행하지 못했거나 결과가 기대와 다르면 `applied`로 보고하지 않는다.\n- 메인 세션이 사용자 지시로 hook·설정을 직접 고칠 때도 같은 사례를 실행해 결과를 사용자에게 보여준다.'\n\nhook 코드는 바꾸지 않는다. 이 규칙은 문서와 CTO 지시로만 적용되며 hook이 강제하지 않는다.",
+  "files": [
+    "docs/ai-process/04-cto-approval.md"
+  ],
+  "recommendation": "승인. 다음 hook 변경부터 적용한다. hook 강제(아래 대안 2)는 이 규칙이 실제로 빠지는 일이 생기면 그때 검토한다.",
+  "alternatives": "(1) 외부 리뷰안 그대로(모든 hook 변경에 5가지 사례 필수, 실패 시 완료 처리 금지): 빠짐이 적지만 작은 수정에도 비용이 크다. (2) cto.js가 applied 제안의 files에 .claude/hooks/·.claude/settings.json이 있으면 `harness-test` check의 pass를 요구: 누락을 hook이 막지만 hook 변경과 그 변경의 Reviewer 리뷰가 필요하다. (3) .claude/hooks/test/에 사례 스크립트를 두고 `node`로 일괄 실행: 회귀 확인이 쉬워지지만 새 파일·관리 대상이 생기고 PA 금지 규칙(스크립트로 감싸기)과 헷갈릴 수 있다. (4) 03-step-feedback.md의 test 예외에서 .claude/ 변경을 빼기: PL·PA는 .claude/를 바꾸지 못하므로 실제 변경 경로(CTO·메인 세션)를 잡지 못한다.",
+  "ifRejected": "hook 변경은 지금처럼 글 검토(Reviewer)만으로 확인된다. 차단 로직이 깨지면 다음 작업에서 막혀야 할 수정이 통과한 뒤에야 알게 된다.",
+  "blocking": false
+}

@@ -1,0 +1,14 @@
+{
+  "type": "doc",
+  "title": "FE 테스트 문서에서 project-setup 착수 전 문구를 현재 상태로 정리",
+  "reason": "FE 테스트 문서에 project-setup 전에 쓴 문구 두 개가 남아 있다. '버전은 project-setup에서 확인해 고른다'는 이미 버전을 골라 스택 문서에 적었고, 'project-setup에서 테스트를 1개 이상 만든다(테스트 파일이 없을 때 종료 코드는 확인 필요)'는 이미 테스트가 생겨 더 이상 할 일이 아니다. 남겨 두면 다음 PA가 버전을 다시 고르거나 끝난 확인을 다시 할 수 있다.",
+  "evidence": "cashnest-frontend/docs/test/01-unit-test.md 3행·14행. cashnest-frontend/docs/01-stack-and-structure.md '### 고른 버전 (project-setup, 2026-12-01)'(vitest 5.1.2, jsdom 31.0.1, @testing-library/react 16.3.3, @testing-library/dom 10.4.2). cashnest-frontend/package.json의 같은 버전과 \"test\": \"vitest run\". cashnest-frontend/src에 useRequest.test.ts가 있다. docs/reports/pl/2026-12-01-project-setup.md AC5 `npm test` 종료 0, Tests 3 passed.",
+  "change": "[cashnest-frontend/docs/test/01-unit-test.md]\n(1) 3행 '버전은 project-setup에서 확인해 고른다.'를 '버전은 [스택 문서의 고른 버전](../01-stack-and-structure.md)을 따른다.'로 바꾼다.\n(2) 14행 '- project-setup에서 설정과 함께 테스트를 1개 이상 만든다(테스트 파일이 없을 때 `vitest run`의 종료 코드는 확인 필요).'를 지운다.",
+  "files": [
+    "cashnest-frontend/docs/test/01-unit-test.md"
+  ],
+  "recommendation": "승인. 급하지 않으므로 다른 승인과 함께 적용하면 된다.",
+  "alternatives": "(1) 14행을 지우지 않고 '(project-setup에서 완료)'를 덧붙임: 기록은 남지만 규칙 문서에 이력이 쌓인다. 이력은 git과 보고서에 있다. (2) 그대로 둠: 변경이 없지만 오래된 지시가 남는다.",
+  "ifRejected": "끝난 착수 지시가 규칙처럼 남는다. 영향은 작다.",
+  "blocking": false
+}

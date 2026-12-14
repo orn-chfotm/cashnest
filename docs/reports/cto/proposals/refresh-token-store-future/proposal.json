@@ -1,0 +1,14 @@
+{
+  "type": "doc",
+  "title": "아키텍처 §9에 'Refresh Token 저장은 1차에 DB, Redis 등 별도 저장 구성은 추후 검토' 행을 추가한다",
+  "reason": "Refresh Token을 DB(refresh_tokens)에 저장한다는 내용은 §4.0과 데이터 모델에 있지만, 별도 저장소(Redis 등)를 쓰지 않는다는 판단과 나중에 다시 볼 항목이라는 점은 어디에도 없다. 사용자가 확정한 방침(Access Token은 단기 JWT, Refresh Token은 JWT가 아닌 14일 임의 문자열, 둘 다 Secure HttpOnly 쿠키, 서버는 refresh_tokens DB 유지)을 가정·미결 표에 남겨 auth 작업에서 저장소 선택을 다시 논의하지 않게 한다.",
+  "evidence": "docs/project/02-architecture.md §4.0(62-69행: 쿠키 발급, Refresh Token은 SecureRandom 32바이트 Base64URL로 JWT가 아님, refresh_tokens에 SHA-256 해시 저장, 14일 고정), §9 표(1-9행, 마지막 9행 '1차는 로컬 전용'). docs/project/04-data-model.md §3 refresh_tokens. 스택(루트 CLAUDE.md, 02-architecture.md)에 Redis가 없다. Grep 'Redis'로 보호 경로 문서에서 찾지 못했다.",
+  "change": "[docs/project/02-architecture.md] §9 표의 마지막 행(9) 다음에 행을 추가한다:\n'| 10 | Refresh Token 저장은 1차에 DB(`refresh_tokens`)를 쓴다(§4.0). Redis 등 별도 저장 구성은 추후 검토한다 | 결정 |'",
+  "files": [
+    "docs/project/02-architecture.md"
+  ],
+  "recommendation": "승인. 급하지 않으므로 refresh-token-reissue-row와 함께 적용하면 된다.",
+  "alternatives": "(1) 상태를 '가정'으로 둠: 다시 볼 항목이라는 뜻은 강해지지만 1차 저장 방식은 이미 결정이라 표의 다른 '결정' 행(7·8)과 맞지 않는다. (2) §4.0에 한 줄 추가: 인증 설계 옆에 보이지만 '추후 검토'는 미결 사항이라 §9가 맞는 자리다. (3) 그대로 둠: 변경은 없지만 저장소 선택이 auth 작업에서 다시 제기될 수 있다.",
+  "ifRejected": "1차 저장 방식은 §4.0으로 유지되고, 별도 저장소 검토 여부는 기록되지 않는다.",
+  "blocking": false
+}

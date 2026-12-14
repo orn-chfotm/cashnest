@@ -33,6 +33,7 @@
   - [exception/03-handling.md](../cashnest-backend/docs/exception/03-handling.md) — GlobalExceptionHandler, Security 예외, 로그
   - [api/01-response.md](../cashnest-backend/docs/api/01-response.md) — 성공·실패·페이지 응답 형식, FE 처리
   - [security/01-cookie-auth.md](../cashnest-backend/docs/security/01-cookie-auth.md) — 인증 쿠키 발급, JWT 필터, CSRF
+  - [test/01-test.md](../cashnest-backend/docs/test/01-test.md) — BE 테스트 실행, 실제 DB, 필수 대상, 보안 필터 적용
 - [cashnest-frontend/docs/01-stack-and-structure.md](../cashnest-frontend/docs/01-stack-and-structure.md) — FE 스택, 디렉터리 구조, 구현 규약
   - [structure/01-directory.md](../cashnest-frontend/docs/structure/01-directory.md) — app·features·shared 구조, route group
   - [structure/02-naming.md](../cashnest-frontend/docs/structure/02-naming.md) — 파일·폴더·코드 이름 규칙

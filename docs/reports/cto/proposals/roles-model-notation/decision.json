@@ -1,0 +1,4 @@
+{
+  "decision": "revise",
+  "note": "사용자 선택(2026-12-14): A안(문서 표기를 현재 값으로 고침)으로 진행. 제안서의 change는 B안(추천)이므로, A안 문장으로 -r2를 새로 작성한다. A안 문장: '- 모델: CTO·PM·PL·Reviewer=opus, Design·PA=sonnet (정의 파일의 `model`에서 변경).'"
+}
