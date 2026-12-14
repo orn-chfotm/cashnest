@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>auth A - 중앙 카드</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:1440px;height:900px;overflow:hidden;background:#e9ece9;font:14px/1.5 system-ui,"Malgun Gothic",sans-serif;color:#18211c;padding:14px 20px}
+h1{font-size:15px;margin-bottom:8px}h1 span{font-weight:400;color:#5b6a60;margin-left:8px;font-size:13px}
+.g{display:grid;grid-template-columns:repeat(3,456px);gap:12px 14px}
+.lab{font-size:12px;color:#5b6a60;margin-bottom:3px}
+.f{position:relative;height:392px;background:#f5f7f5;border:1px solid #cdd4cf;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.card{width:340px;background:#fff;border:1px solid #dde3df;border-radius:12px;padding:22px 24px;box-shadow:0 1px 3px #0001}
+.logo{font-weight:700;color:#0f7a4f;font-size:15px;margin-bottom:12px}
+.card h2{font-size:19px;margin-bottom:2px}.sub{color:#6b7a70;font-size:12px;margin-bottom:14px}
+label{display:block;font-size:12px;font-weight:600;margin:10px 0 4px}
+.in{height:36px;border:1px solid #cdd4cf;border-radius:6px;padding:7px 10px;font-size:13px;background:#fff;color:#18211c}
+.in.ph{color:#9aa69e}.in.err{border-color:#d03a3a;box-shadow:0 0 0 3px #d03a3a22}
+.hint{font-size:11.5px;color:#6b7a70;margin-top:4px}.msg{font-size:11.5px;color:#c02f2f;margin-top:4px}
+.btn{margin-top:16px;height:38px;border-radius:6px;background:#0f7a4f;color:#fff;font-weight:600;text-align:center;line-height:38px}
+.btn.dis{background:#7fb59d}.sp{display:inline-block;width:12px;height:12px;border:2px solid #fff8;border-top-color:#fff;border-radius:50%;vertical-align:-2px;margin-right:6px}
+.alt{text-align:center;font-size:12px;color:#6b7a70;margin-top:12px}.alt b{color:#0f7a4f}
+.dim{position:absolute;inset:0;background:#0004;display:flex;align-items:flex-start;justify-content:center}
+.nat{margin-top:20px;width:300px;background:#fff;border-radius:8px;padding:14px 16px;box-shadow:0 4px 20px #0005;font-size:13px}
+.nat small{color:#666;display:block;margin-bottom:6px;font-size:11px}.nat .ok{margin:12px 0 0 auto;width:60px;text-align:center;background:#1a73e8;color:#fff;border-radius:14px;padding:3px 0}
+.av{width:48px;height:48px;border-radius:50%;background:#d8efe4;color:#0f7a4f;font-weight:700;font-size:20px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
+.home{text-align:center}.home .em{font-weight:600;font-size:16px}.out{margin-top:16px;border:1px solid #cdd4cf;border-radius:6px;height:34px;line-height:32px}
+.m{width:260px;height:392px}.m .card{width:236px;padding:16px}
+</style></head><body>
+<h1>A. 중앙 카드 <span>화면마다 전용 페이지, 회색 배경 위 한 장의 카드. 도움말은 항상 입력창 아래에 두고 오류가 나면 그 자리를 오류 문구로 교체</span></h1>
+<div class="g">
+<div><div class="lab">/login · 기본</div><div class="f"><div class="card"><div class="logo">CashNest</div><h2>로그인</h2><div class="sub">이메일과 비밀번호를 입력하세요.</div>
+<label>이메일</label><div class="in ph">name@example.com</div><label>비밀번호</label><div class="in ph">••••••••</div>
+<div class="btn">로그인</div><div class="alt">계정이 없나요? <b>회원가입</b></div></div></div></div>
+
+<div><div class="lab">/signup · 입력 오류 (이메일 형식 BE 메시지, 비밀번호 FE 검증)</div><div class="f"><div class="card"><div class="logo">CashNest</div><h2>회원가입</h2><div class="sub">이메일과 비밀번호로 시작합니다.</div>
+<label>이메일</label><div class="in err">user@</div><div class="msg">이메일 형식이 올바르지 않습니다.</div>
+<label>비밀번호</label><div class="in err">••••••••</div><div class="msg">비밀번호는 12자 이상 16자 이하로 입력해주세요.</div>
+<div class="btn">가입하기</div><div class="alt">이미 계정이 있나요? <b>로그인</b></div></div></div></div>
+
+<div><div class="lab">/ · 임시 홈 (서버 조회 결과)</div><div class="f"><div class="card home" style="width:300px"><div class="av">A</div><div class="sub" style="margin-bottom:2px">로그인한 계정</div><div class="em">admin@cashnest.local</div><div class="out">로그아웃</div></div></div></div>
+
+<div><div class="lab">/login · 401 서버 오류 alert (공통 alert 위에 폼 유지)</div><div class="f"><div class="card"><div class="logo">CashNest</div><h2>로그인</h2><div class="sub">이메일과 비밀번호를 입력하세요.</div>
+<label>이메일</label><div class="in">admin@cashnest.local</div><label>비밀번호</label><div class="in">••••</div><div class="btn">로그인</div></div>
+<div class="dim"><div class="nat"><small>localhost:3000 내용</small>이메일 또는 비밀번호가 올바르지 않습니다.<div class="ok">확인</div></div></div></div></div>
+
+<div><div class="lab">/signup · 중복 이메일 409 + 제출 중 + 비밀번호 규칙 안내</div><div class="f"><div class="card"><div class="logo">CashNest</div><h2>회원가입</h2>
+<label>이메일</label><div class="in err">user@example.com</div><div class="msg">이미 가입된 이메일입니다.</div>
+<label>비밀번호</label><div class="in">••••••••••••</div><div class="hint">12자 이상 16자 이하, 영문, 숫자, 특수문자를 각각 1개 이상 포함하고 공백·한글 없이 입력해주세요.</div>
+<div class="btn dis"><span class="sp"></span>가입 중...</div></div></div></div>
+
+<div><div class="lab">모바일 390 · 로그인 / 가입(규칙 안내)</div><div style="display:flex;gap:10px">
+<div class="f m"><div class="card"><div class="logo">CashNest</div><h2>로그인</h2><label>이메일</label><div class="in ph">name@example.com</div><label>비밀번호</label><div class="in ph">••••••••</div><div class="btn">로그인</div><div class="alt">계정이 없나요? <b>회원가입</b></div></div></div>
+<div class="f m"><div class="card"><h2>회원가입</h2><label>이메일</label><div class="in ph">name@example.com</div><label>비밀번호</label><div class="in ph">••••••••</div><div class="hint">12자 이상 16자 이하, 영문, 숫자, 특수문자를 각각 1개 이상 포함하고 공백·한글 없이 입력해주세요.</div><div class="btn">가입하기</div></div></div></div></div>
+</div></body></html>
