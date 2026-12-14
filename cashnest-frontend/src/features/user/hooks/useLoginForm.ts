@@ -1,19 +1,45 @@
 'use client';
 
-import type { ChangeEvent, FormEvent } from 'react';
+import { useRouter } from 'next/navigation';
+import { useState, type ChangeEvent, type FormEvent } from 'react';
+import { handleFormError } from '@/shared/api/handleFormError';
+import { useRequest } from '@/shared/hooks/useRequest';
 import type { FormErrors } from '@/shared/lib/formErrors';
-import type { LoginFormInput } from '../schemas/loginForm.schema';
+import { login } from '../api/auth.api';
+import { validateLoginForm, type LoginFormInput } from '../schemas/loginForm.schema';
 
-// skeleton: behavior is implemented in the implement step
+const INITIAL: LoginFormInput = { email: '', password: '' };
+const FIELDS = ['email', 'password'] as const;
+
 export function useLoginForm() {
-  const values: LoginFormInput = { email: '', password: '' };
-  const errors: FormErrors<LoginFormInput> = {};
+  const router = useRouter();
+  const [values, setValues] = useState(INITIAL);
+  const [errors, setErrors] = useState<FormErrors<LoginFormInput>>({});
+  const { run, isPending } = useRequest();
+
   const onChange = (event: ChangeEvent<HTMLInputElement>) => {
-    void event;
-  };
-  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
-    void event;
+    const { name, value } = event.target;
+    setValues((current) => ({ ...current, [name]: value }));
+    setErrors((current) => ({ ...current, [name]: undefined }));
   };
 
-  return { values, errors, onChange, onSubmit, isPending: false };
+  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    const found = validateLoginForm(values);
+    setErrors(found);
+    if (Object.keys(found).length > 0) {
+      return;
+    }
+
+    run(
+      async () => {
+        await login(values);
+        router.push('/');
+      },
+      (error) => handleFormError(error, FIELDS, setErrors),
+    );
+  };
+
+  return { values, errors, onChange, onSubmit, isPending };
 }
