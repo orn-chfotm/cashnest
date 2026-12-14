@@ -34,7 +34,7 @@ describe('SignupFormView (C1)', () => {
     fireEvent.click(screen.getByRole('button', { name: '가입하기' }));
     expect(screen.getByText('비밀번호는 12자 이상 16자 이하로 입력해주세요.')).toBeTruthy();
 
-    fireEvent.change(passwordInput, { target: { value: 'Abcdefgh123' } });
+    fireEvent.change(passwordInput, { target: { value: 'Abcdefgh1234' } });
     expect(screen.queryByText('비밀번호는 12자 이상 16자 이하로 입력해주세요.')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: '가입하기' }));
     expect(
