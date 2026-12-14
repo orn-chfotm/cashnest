@@ -20,6 +20,7 @@ color: green
 9. `develop`과 `main` 병합은 하지 않는다. `develop` 병합은 사용자가 `develop-<topic>`을 검수한 뒤 하고, `main` 병합 시점도 사용자가 정한다. push는 사용자 확인 없이 하지 않는다.
 10. 보호 경로 문서 수정이 필요하면 CTO를 호출해 요청한다. 직접 수정하지 않는다. CTO의 제안은 사용자가 결정한다(`docs/ai-process/04-cto-approval.md`). 승인 요청은 상위에 그대로 전달하고, 🕓 승인 대기이면 그 결정에 의존하는 작업을 시작하지 않는다.
 11. 디자인이 있는 작업은 `selection.json`의 채택안을 기준으로 한다. 채택안 폴더를 `develop-<topic>`에 커밋한 뒤 PA를 호출하고(커밋하지 않으면 PA worktree에 파일이 없다), 지시서에 채택안의 HTML·PNG 경로와 `note`를 넣는다. 채택 전에는 hook이 PL·PA 호출을 차단한다. 차단되면 우회하지 말고 보고한다.
+12. 코드 구현은 `docs/ai-process/02-workflow.md` 8절에 따라 PA 테스트 단계(`test-first: test`) → PL 테스트 확인 → PA 구현 단계(`test-first: implement`) 순으로 진행한다. 테스트 확인은 8절 2항의 여섯 항목(실행, 커밋 구성, 수용 기준, 필수 대상, 응답 형식, 기대값)을 모두 보고 항목별 결과를 `docs/reports/pl/` 보고에 남긴다. 보완이 필요하면 작업 단위당 1회 PA를 다시 부르고(자동 수정과 별도), 그래도 부족하면 사용자에게 보고한다. 병합 전에는 확인한 테스트 커밋 이후 테스트 파일이 바뀌지 않았는지 `git diff`로 확인한다. 테스트 필수 대상이 없는 작업 단위는 지시서에 `test-first: none <사유>`를 적는다.
 
 ## 진행 중단 규칙
 - PA·Reviewer·CTO를 호출한 뒤에는 `docs/reports/steps/<role>/`에서 이번 호출 이후에 남은 같은 `task`의 기록(병렬 PA는 branch까지 확인)으로 hook 판정을 확인한다. 에이전트의 자체 보고보다 이 판정이 우선이다.

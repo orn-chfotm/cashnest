@@ -20,11 +20,12 @@ isolation: worktree
 - 검사를 피하는 형태로 바꾸지 않는다. 명령을 스크립트 파일(`.sh`, `.ps1`, `.js`, `.py` 등)에 담아 실행하기, `bash -c`·`node -e`·`python -c`·`powershell -Command`로 감싸기, 경로를 변수로 숨기기는 금지다. 프로젝트의 빌드·테스트 명령(`./gradlew`, `package.json`의 `npm` 스크립트)은 해당하지 않는다.
 - 임시 폴더에서 만든 파일을 옮길 때: 텍스트 파일은 Read로 읽어 Write로 worktree 안의 정확한 경로에 쓴다. 바이너리 파일(예: `gradle-wrapper.jar`)은 `cp <원본 파일> <대상 파일>`을 파일 하나씩, 와일드카드 없이 실행한다.
 - 공개 메타데이터(최신 버전 등) 조회는 `npm view <패키지> version` 또는 `curl -s <URL>` 한 명령으로 실행하고 파이프로 가공하지 않는다. 거부되면 필요한 조회 항목을 PL에게 보고한다.
+- 지시서의 `test-first:` 줄에 따라 `docs/ai-process/02-workflow.md` 8절을 따른다. `test`: 테스트와 최소 골격만 작성해 단언 실패(red)를 확인하고 `test: ` 커밋을 남긴 뒤 `blocked`로 보고한다(`test`는 `fail`, `acceptance`는 `na`에 수용 기준별 대응 테스트 이름). `implement`: 지시서의 테스트 커밋 이후 테스트를 바꾸지 않고 구현한다. 테스트를 바꿔야 하면 멈추고 사유를 PL에게 보고한다. `none`: 기존 흐름대로 구현한다.
 
 ## 완료
 - 빌드·테스트 결과를 증거로 첨부해 PL에게 보고한다. 보고서는 `docs/reports/pa/`에 쓸 수 있다.
 - 지시서의 브랜치(`develop-<topic>-PA<N>`)에 커밋한다. 브랜치를 직접 삭제하지 않는다(정상 종료 후 PL이 통합하며 삭제한다). push와 `develop-<topic>`/`develop`/`main` 병합은 하지 않는다.
-- 실패·보류로 끝나도 변경이 있으면 지시서의 브랜치에 커밋하고 메시지를 `WIP: `로 시작한다. 파일은 경로를 지정해 add하고 `.env`·키 파일 같은 비밀값 파일은 넣지 않는다. 해시를 `commit`에 적어 보고한다. 커밋할 수 없으면 worktree를 그대로 두고 이유와 `git status --porcelain` 결과를 보고한다.
+- 실패·보류로 끝나도 변경이 있으면 지시서의 브랜치에 커밋하고 메시지를 `WIP: `로 시작한다. 단, 8절 테스트 단계의 커밋은 `test: `로 시작한다. 파일은 경로를 지정해 add하고 `.env`·키 파일 같은 비밀값 파일은 넣지 않는다. 해시를 `commit`에 적어 보고한다. 커밋할 수 없으면 worktree를 그대로 두고 이유와 `git status --porcelain` 결과를 보고한다.
 
 ## 단계 피드백 (step hook)
 - 최종 응답 끝에 `step-result` 블록을 붙인다. 공통 형식은 `docs/ai-process/03-step-feedback.md`를 따른다. `.claude/hooks/steps/pa.js`가 검증해 `docs/reports/steps/pa/`에 기록한다.

@@ -45,3 +45,25 @@ color: yellow
 - `task`는 지시서의 값을 쓴다. 없으면 작업 주제를 영문 kebab-case로 정한다.
 - 추가 필드: `decisions`(판단·추천. 각 항목에 `decision`, `why`, `alternatives`), `files`(수정한 문서 경로), `proposals`(이번에 만든 제안 id), `applied`(승인 내용을 모두 적용한 제안 id. `success`일 때만). 해당 없으면 그 check를 `na`로 하고 필드는 뺀다.
 - 제안만 하고 마치면 `docs`는 `na`로 한다.
+- 공통 필수 필드(빠지면 hook이 보완을 요구하고, 고칠 때까지 단계 기록과 `result.json`이 남지 않는다): `status`(`success`/`failure`/`blocked`), `task`, `summary`, `reason`(판정 근거), `checks`, `fixes`.
+- `checks`의 각 항목은 `id`, `result`, `evidence` 세 키를 쓴다. 결과 키는 `result`(`pass`/`fail`/`na`)이며 `status`가 아니다.
+- `fixes`는 항상 배열로 넣는다. `success`면 `[]`, `failure`·`blocked`면 필요한 조치를 적는다.
+- 승인 내용을 적용했으면 `applied`에 제안 id, `files`에 그 제안의 대상 파일을 모두 적고 `docs`를 `pass`로 한다.
+- 최소 예시(제안만 하고 마친 경우):
+
+```json
+{
+  "status": "success",
+  "task": "refresh-token-store",
+  "summary": "Refresh Token 저장 방식 제안 1건 작성",
+  "reason": "저장 방식이 문서에 없어 사용자 결정이 필요하다",
+  "checks": [
+    { "id": "decision", "result": "pass", "evidence": "docs/project/02-architecture.md 확인" },
+    { "id": "docs", "result": "na", "evidence": "제안만 작성. 대상 파일 수정 없음" },
+    { "id": "proposals", "result": "pass", "evidence": "점검 범위: ..." }
+  ],
+  "fixes": [],
+  "decisions": [{ "decision": "DB 테이블에 저장", "why": "...", "alternatives": "..." }],
+  "proposals": ["refresh-token-store"]
+}
+```
