@@ -48,6 +48,15 @@
   - [test/01-unit-test.md](../cashnest-frontend/docs/test/01-unit-test.md) — Vitest 단위 테스트 대상·작성 규칙
   - [roadmap/01-future-improvements.md](../cashnest-frontend/docs/roadmap/01-future-improvements.md) — FE 개선 후보와 검토 신호 (구현 규칙 아님)
 
+## 작업 전 읽기 기준
+
+- 공통: 루트 `CLAUDE.md`, 이 인덱스, `ai-process/01-roles.md`, `02-workflow.md`, `03-step-feedback.md`, 자기 역할 지침. 보호 경로 변경을 다루는 역할은 `04-cto-approval.md`도 읽는다.
+- PM·PL: 해당 기능의 요구사항·API 계약·데이터 모델과 기존 승인·진행 보고를 확인한다. 과거 보고의 미결 항목은 현재 상태로 확인한다.
+- PA: 담당 영역 `CLAUDE.md`와 스택 문서, PL이 지정한 관련 계약·구현 규칙·테스트 문서를 읽는다. 변경 범위가 늘면 해당 주제 문서를 추가한다.
+- Reviewer: 변경 diff와 관련 계약·구현·테스트 규칙, 검증 증거를 확인한다. CTO·Design도 요청 범위에 해당하는 설계·기술 문서를 선택한다.
+- `ai-feedback/`는 인덱스에서 작업과 관련된 항목을 골라 확인한다. 같은 세션에서 이미 읽었고 변경되지 않은 문서는 재독하지 않는다. 새 세션에는 기준 커밋·필수 문서 경로·결정·남은 작업을 전달하고 관련 내용을 확인한다.
+- 읽기 범위를 줄이는 것은 규칙 생략이 아니다. 관련 규칙을 찾을 수 없거나 충돌하면 해당 부분을 확인한다.
+
 ## 규칙 충돌
 
 | 주제 | 기준 문서 |
