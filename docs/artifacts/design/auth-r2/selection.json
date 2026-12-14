@@ -1,1 +1,1 @@
-{ "selected": "B3", "note": "사용자 채택(2026-12-14): B3 슬레이트 틸. B 분할 화면 레이아웃 유지, 색은 globals.css의 shadcn 변수(--primary 등)로 적용. 이전 B의 흐린 placeholder·입력 테두리를 진하게 올린 값을 따른다." }
+{ "selected": "B1", "note": "사용자 채택(2026-12-14): B1 네이비 블루. B 분할 화면 레이아웃 유지, 색은 globals.css의 shadcn 변수(--primary 등)로 적용(primary #1e3a8a). 이전 B의 흐린 placeholder·입력 테두리를 진하게 올린 값을 따른다. 처음 채택한 B3는 사용자가 B1로 바꿨다." }
