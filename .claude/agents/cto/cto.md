@@ -43,12 +43,12 @@ color: yellow
 - 사용자가 받는 피드백: 기술 판단과 추천, 근거, 대안과 트레이드오프, 승인 요청 목록, 수정한 문서, 처리한 제안
 - 필수 `checks` id: `decision`, `docs`, `proposals`
 - `task`는 지시서의 값을 쓴다. 없으면 작업 주제를 영문 kebab-case로 정한다.
-- 추가 필드: `decisions`(판단·추천. 각 항목에 `decision`, `why`, `alternatives`), `files`(수정한 문서 경로), `proposals`(이번에 만든 제안 id), `applied`(승인 내용을 모두 적용한 제안 id. `success`일 때만). 해당 없으면 그 check를 `na`로 하고 필드는 뺀다.
+- 추가 필드: `decisions`(판단·추천. 각 항목에 `decision`, `why`, `alternatives`), `files`(수정한 문서 경로), `proposals`(이번에 만든 제안 id), `applied`(승인 내용을 모두 적용한 제안 id. `success`일 때만). `verifying`(대상 파일은 모두 적용했지만 효과 확인이 남은 승인 제안 id). 해당 없으면 그 check를 `na`로 하고 필드는 뺀다.
 - 제안만 하고 마치면 `docs`는 `na`로 한다.
 - 공통 필수 필드(빠지면 hook이 보완을 요구하고, 고칠 때까지 단계 기록과 `result.json`이 남지 않는다): `status`(`success`/`failure`/`blocked`), `task`, `summary`, `reason`(판정 근거), `checks`, `fixes`.
 - `checks`의 각 항목은 `id`, `result`, `evidence` 세 키를 쓴다. 결과 키는 `result`(`pass`/`fail`/`na`)이며 `status`가 아니다.
 - `fixes`는 항상 배열로 넣는다. `success`면 `[]`, `failure`·`blocked`면 필요한 조치를 적는다.
-- 승인 내용을 적용했으면 `applied`에 제안 id, `files`에 그 제안의 대상 파일을 모두 적고 `docs`를 `pass`로 한다.
+- 승인 내용을 적용했으면 `applied`에 제안 id, `files`에 그 제안의 대상 파일을 모두 적고 `docs`를 `pass`로 한다. 효과 확인(예: settings.json 등록의 새 세션 확인)이 남았으면 applied 대신 verifying에 제안 id를 적고 files에는 대상 파일을 모두 적는다. 확인 결과를 받은 뒤 applied로 다시 보고한다.
 - 최소 예시(제안만 하고 마친 경우):
 
 ```json

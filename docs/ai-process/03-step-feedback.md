@@ -21,6 +21,8 @@
 | 🕓 채택 대기 | Design 시안이 준비됨. 사용자 채택 필요 |
 | 🕓 승인 대기 | CTO의 제안 중 현재 작업이 의존하는 것이 있음. [사용자 결정](04-cto-approval.md) 필요 |
 | ❓ 판정 불가 | 보완을 요구한 뒤에도 결과 블록을 읽을 수 없음 |
+| ⚠ 보완 요구 | hook이 결과 보고의 보완을 요구함. 같은 agent id의 판정이 뒤에 없으면 보고가 실패한 것이다. SubagentHandback으로 끝난 실행은 보완 요구를 받아도 이어지지 않으므로 호출자가 2절의 보고 복구를 적용한다 |
+| ❓ hook 오류 | hook 실행 중 오류가 나서 판정하지 못함. 결과물은 보존하고 CTO에 hook 점검을 요청한다 |
 
 ## 2. 결과 블록
 
@@ -43,7 +45,7 @@
 - `task`: `develop-<topic>`의 `<topic>`(영문 kebab-case). 호출자가 지시서에 적는다. 지시서에 없으면 역할이 작업 주제로 정한다.
 - `success`에는 `fail` 항목이 없어야 하고, 아래 표의 항목이 모두 `pass`여야 한다. `failure`·`blocked`는 `fixes`가 필요하다.
 - 필수 검증을 아직 하지 않은 중간 보고는 `success`가 아니라 `blocked`다.
-- 형식이 어긋나면 hook이 한 번 보완을 요구하고, 그래도 어긋나면 ❌ 또는 ❓로 기록한다.
+- 형식이 어긋나면 hook이 `⚠ 보완 요구`를 기록하고 한 번 보완을 요구한다. 다시 보고해도 어긋나면 ❌ 또는 ❓로 기록한다.
 
 ### 제출 전 확인과 보고 복구
 
@@ -51,7 +53,8 @@
 - 호출자는 형식 오류·결과 기록 누락이 발생하면 기존 최종 응답, hook 오류, 브랜치·커밋·증거 파일을 확인한다. 코드 검증 실패와 보고 실패를 별도로 기록한다.
 - 보고만 잘못됐으면 같은 역할을 이어서 호출해 올바른 결과 블록을 제출하게 한다(원래 실패한 호출당 1회, 복구 호출에 새 한도를 부여하지 않음). 같은 세션 재개가 불가능하면 PA는 작업 흐름 §1-5의 격리 절차를 따르고 다른 역할은 원래 역할·권한으로 재호출한다. 지시서에는 기존 커밋·증거 경로·잘못된 필드를 적고 코드 수정이나 새 커밋을 요구하지 않는다.
 - 증거 재사용은 작업 흐름 §9의 조건을 충족해야 한다. 형식 수정 때문에 빌드·테스트를 반복하지 않는다. 재제출 후에는 새 hook 판정을 확인한다. 기존 성공 로그를 새 호출의 판정으로 대체하거나 hook 로그를 직접 작성하지 않는다.
-- 최초 형식 오류에서 hook이 기록을 남기지 않고 보완만 요청할 수 있다. 복구 후에도 기록이 없거나 재개·격리 재호출을 모두 할 수 없으면 해당 작업을 보류하고 원인을 보고한다. 이 문서 변경이 hook의 오류 기록 기능을 추가하지는 않는다.
+- 결과 기록이 없거나 `⚠ 보완 요구`만 있고, 그 실행의 transcript에 SubagentHandback으로 전달된 결과 블록이 있으면, 그 역할을 호출한 쪽(메인 세션 또는 PL)은 재호출 전에 같은 단계 hook을 다시 실행해 판정을 받을 수 있다. 입력 JSON은 Write로 임시 폴더에 만든다. 필드는 `hook_event_name: "SubagentStop"`, `agent_type`, `agent_id`, `agent_transcript_path`(`~/.claude/projects/<프로젝트>/<세션>/subagents/agent-<id>.jsonl`), `last_assistant_message: ""`, `cwd`(그 실행의 작업 위치)다. 실행 명령은 `node .claude/hooks/steps/<role>.js < <입력 파일>`다. transcript와 보고 내용은 고치지 않는다. 판정 시각과 git 검사(브랜치·커밋·변경 파일)는 재실행 시점 기준이므로, 보고에 재실행으로 받은 판정임을 적는다. 결과가 `⚠ 보완 요구`·❌·❓이면 위의 보고 복구를 적용한다.
+- 보완 요구 뒤 같은 agent id의 판정이 없으면 보고 복구를 적용한다. 복구 후에도 판정이 없거나 재개·격리 재호출을 모두 할 수 없으면 해당 작업을 보류하고 원인을 보고한다.
 
 ### success에 `pass`가 필요한 항목
 
@@ -84,7 +87,7 @@
 |---|---|---|---|---|
 | PM | requirements, pipeline, user-confirm | report, pipeline | 요구사항 문서 존재, design·cto·pl·reviewer의 실행 여부와 사유 | 요구사항, 스텝 결정 / 기획 확인 |
 | Design | artifacts, requirement-fit, feasibility | topic | 3안 이상, id·내용 중복, 외부 리소스, PNG 생성 | 시안 PNG, 비교 페이지, 장단점, 추천 / 1안 채택 또는 수정 요청 |
-| CTO | decision, docs, proposals | decisions, files, proposals, applied | 판단의 근거·대안, 수정 문서 존재, 제안서 형식, 보호 문서 수정과 승인의 대응 | 판단·추천, 승인 요청, 처리한 제안 / 제안별 승인·반려·수정 요청 |
+| CTO | decision, docs, proposals | decisions, files, proposals, applied, verifying | 판단의 근거·대안, 수정 문서 존재, 제안서 형식, 보호 문서 수정과 승인의 대응 | 판단·추천, 승인 요청, 처리한 제안 / 제안별 승인·반려·수정 요청 |
 | PL | task-split, merge, build, test, protected-diff | branch | 통합 브랜치 존재와 이름, HEAD 커밋·변경 파일(git) | 통합 결과, 검수할 브랜치 / 최종 검수 |
 | PA | acceptance, build, test, scope, design-match, commit | branch, commit | `commit`이 `develop-<task>-PA<N>`의 최신 커밋이며 통합 브랜치에 없는 새 커밋, 변경 파일(git) | 구현 결과 / 실패 시 확인 |
 | Reviewer | correctness, security, convention, design-match | report, findings | 보고서 존재, 지적 형식, 필수 지적과 성공의 모순 | 필수/권장 지적과 수정점 / 실패 시 확인 |
