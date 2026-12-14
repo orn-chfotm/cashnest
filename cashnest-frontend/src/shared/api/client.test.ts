@@ -57,6 +57,7 @@ describe('api 401 refresh', () => {
 
     const pending = Promise.all([api.get('/api/a'), api.get('/api/b'), api.get('/api/c')]);
     await vi.waitFor(() => expect(apiAdapter).toHaveBeenCalledTimes(3));
+    await vi.waitFor(() => expect(refreshAdapter).toHaveBeenCalledTimes(1));
     finishRefresh();
     const responses = await pending;
 
