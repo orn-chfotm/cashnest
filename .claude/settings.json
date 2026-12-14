@@ -21,6 +21,15 @@
             "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/gate-design.js\""
           }
         ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-commit-signature.js\""
+          }
+        ]
       }
     ],
     "SubagentStart": [

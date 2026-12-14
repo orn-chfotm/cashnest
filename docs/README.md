@@ -95,3 +95,4 @@
 
 ### ai-feedback/
 - [2026-11-30-split-docs-by-topic.md](ai-feedback/2026-11-30-split-docs-by-topic.md) — 구현 규칙 문서는 주제별로 나누고 예시 코드를 넣는다
+- [2026-12-14-no-commit-signature.md](ai-feedback/2026-12-14-no-commit-signature.md) — 커밋 메시지·PR 본문에 AI 서명(Co-Authored-By 등)을 넣지 않는다

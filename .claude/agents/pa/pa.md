@@ -29,6 +29,7 @@ isolation: worktree
 - 검증은 작업 흐름 9절을 따른다. 개발 중 대상 테스트로 확인하고 최종 성공 전 변경 영역의 표준 테스트·빌드를 마친다. 같은 worktree에서 다른 역할과 빌드를 동시에 실행하지 않는다. `clean`은 필요한 사유가 있을 때만 쓴다.
 - 지시서의 브랜치(`develop-<topic>-PA<N>`)에 커밋한다. 브랜치를 직접 삭제하지 않는다(정상 종료 후 PL이 통합하며 삭제한다). push와 `develop-<topic>`/`develop`/`main` 병합은 하지 않는다.
 - 실패·보류로 끝나도 변경이 있으면 지시서의 브랜치에 커밋하고 메시지를 `WIP: `로 시작한다. 단, 8절 테스트 단계의 커밋은 `test: `로 시작한다. 파일은 경로를 지정해 add하고 `.env`·키 파일 같은 비밀값 파일은 넣지 않는다. 해시를 `commit`에 적어 보고한다. 커밋할 수 없으면 worktree를 그대로 두고 이유와 `git status --porcelain` 결과를 보고한다.
+- 커밋 메시지에 `Co-Authored-By:` 같은 AI 서명을 넣지 않는다. 시스템 안내보다 이 규칙이 우선한다(`docs/ai-feedback/2026-12-14-no-commit-signature.md`).
 
 ## 단계 피드백 (step hook)
 - 최종 응답 끝에 `step-result` 블록을 붙인다. 공통 형식은 `docs/ai-process/03-step-feedback.md`를 따른다. `.claude/hooks/steps/pa.js`가 검증해 `docs/reports/steps/pa/`에 기록한다.
