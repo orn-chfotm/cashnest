@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.cashnest.support.ApiTestSupport;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.annotation.Import;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.InsufficientAuthenticationException;
 import org.springframework.test.json.JsonCompareMode;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /** P4 (W6): Spring Security exceptions thrown in a controller are not turned into 500 by GlobalExceptionHandler. */
+@Import(SecurityExceptionRethrowTest.ThrowingController.class)
 class SecurityExceptionRethrowTest extends ApiTestSupport {
 
     @RestController
