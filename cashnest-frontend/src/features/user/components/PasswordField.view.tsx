@@ -43,6 +43,7 @@ export function PasswordFieldView({
         />
         <button
           type="button"
+          aria-label={`${label} ${visible ? '숨기기' : '보기'}`}
           onClick={() => setVisible((current) => !current)}
           className="absolute inset-y-0 right-2 text-xs text-muted-foreground"
         >
