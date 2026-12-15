@@ -9,7 +9,7 @@ import type { FailResponse } from '@/shared/api/types';
 import { useRequest } from '@/shared/hooks/useRequest';
 import type { FormErrors } from '@/shared/lib/formErrors';
 import { login, signup } from '../api/auth.api';
-import { validateSignupForm, type SignupFormInput } from '../schemas/signupForm.schema';
+import { toSignupRequest, validateSignupForm, type SignupFormInput } from '../schemas/signupForm.schema';
 
 const INITIAL: SignupFormInput = { email: '', password: '', passwordConfirm: '' };
 const FIELDS = ['email', 'password'] as const;
@@ -48,8 +48,9 @@ export function useSignupForm() {
     }
 
     run(async () => {
-      await signup(values);
-      await login(values);
+      const request = toSignupRequest(values);
+      await signup(request);
+      await login(request);
       router.push('/');
     }, onError);
   };
