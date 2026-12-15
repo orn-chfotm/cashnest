@@ -37,6 +37,12 @@ describe('LoginFormView (C1)', () => {
     expect(screen.getByText('비밀번호를 입력해주세요.')).toBeTruthy();
   });
 
+  it('names the visibility toggle after the password field', () => {
+    render(<LoginFormView />);
+
+    expect(screen.getAllByRole('button', { name: '비밀번호 보기' })).toHaveLength(1);
+  });
+
   it('has a link to the signup page', () => {
     render(<LoginFormView />);
 

@@ -51,6 +51,33 @@ describe('SignupFormView (C1)', () => {
     expect(screen.queryByText('비밀번호가 일치하지 않습니다.')).toBeNull();
   });
 
+  it('gives the two visibility toggles distinct accessible names', () => {
+    render(<SignupFormView />);
+
+    expect(screen.getAllByRole('button', { name: '비밀번호 보기' })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: '비밀번호 확인 보기' })).toHaveLength(1);
+  });
+
+  it('toggles the confirm field visibility independently of the password field', () => {
+    render(<SignupFormView />);
+
+    fireEvent.click(screen.getByRole('button', { name: '비밀번호 확인 보기' }));
+
+    expect(screen.getByRole('button', { name: '비밀번호 확인 숨기기' })).toBeTruthy();
+    expect(screen.getByLabelText('비밀번호 확인').getAttribute('type')).toBe('text');
+    expect(screen.getByLabelText('비밀번호').getAttribute('type')).toBe('password');
+  });
+
+  it('toggles the password field visibility independently of the confirm field', () => {
+    render(<SignupFormView />);
+
+    fireEvent.click(screen.getByRole('button', { name: '비밀번호 보기' }));
+
+    expect(screen.getByRole('button', { name: '비밀번호 숨기기' })).toBeTruthy();
+    expect(screen.getByLabelText('비밀번호').getAttribute('type')).toBe('text');
+    expect(screen.getByLabelText('비밀번호 확인').getAttribute('type')).toBe('password');
+  });
+
   it('changes the password message when the value is corrected', () => {
     render(<SignupFormView />);
     const passwordInput = screen.getByLabelText('비밀번호');
