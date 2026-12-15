@@ -8,3 +8,13 @@ spring:
     url: ${DB_URL}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
+  jpa:
+    properties:
+      hibernate:
+        format_sql: true # multi-line SQL
+
+logging:
+  level:
+    org.hibernate.SQL: debug # SQL statements
+    org.hibernate.orm.jdbc.bind: trace # bound parameter values (local only: includes password/token hashes)
+    org.springframework.web.servlet.DispatcherServlet: debug # one line per request
