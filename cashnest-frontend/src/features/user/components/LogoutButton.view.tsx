@@ -1,14 +1,13 @@
 'use client';
 
-import { useRequest } from '@/shared/hooks/useRequest';
 import { Button } from '@/shared/ui/button';
-import { logout } from '../api/auth.api';
+import { useLogout } from '../hooks/useLogout';
 
 export function LogoutButtonView() {
-  const { run, isPending } = useRequest();
+  const { onLogout, isPending } = useLogout();
 
   return (
-    <Button type="button" variant="outline" size="sm" disabled={isPending} onClick={() => run(logout)}>
+    <Button type="button" variant="outline" size="sm" disabled={isPending} onClick={onLogout}>
       로그아웃
     </Button>
   );
