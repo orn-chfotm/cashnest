@@ -12,7 +12,7 @@
 
 ## 핵심 규칙
 1. 폼은 검증(schema 파일), 훅(상태·제출), view(화면)로 나눈다.
-2. 입력 상태는 문자열로 보관하고, 제출할 때 BE 요청 타입으로 바꾼다.
+2. 입력 상태는 문자열로 보관하고, 제출할 때 BE 요청 타입으로 바꾼다. BE에 보내지 않는 FE 전용 입력란은 이때 뺀다.
 3. FE 규칙과 문구는 BE 검증과 맞춘다. **FE 검증이 있어도 BE 검증은 필요하다.**
 4. 입력 오류는 입력창 아래에 표시한다.
 5. BE의 `details`도 해당 입력창 아래에 표시하고, 대응하는 입력창이 없으면 alert한다.
@@ -108,7 +108,7 @@ export function TransactionFormView({ categories }: { categories: CategoryOption
 }
 ```
 
-입력창의 `name`은 상태의 필드 이름, BE 요청의 필드 이름과 같게 한다.
+입력창의 `name`은 상태의 필드 이름, BE 요청의 필드 이름과 같게 한다. 예외로 BE에 보내지 않는 FE 전용 입력란(예: 가입 폼의 비밀번호 확인 `passwordConfirm`)은 상태의 필드 이름만 따르고, 요청 변환 함수(규칙 2)에서 빼며, 규칙 5의 `FIELDS`에도 넣지 않는다.
 
 ❌ 금지 예
 ```tsx
@@ -194,6 +194,61 @@ export function toTransactionRequest(values: TransactionFormInput): TransactionC
 ```ts
 // ❌ 입력할 때 숫자로 변환: 칸을 비우면 0이 되고, "입력하지 않음"과 구별할 수 없다
 setValues({ ...values, amount: Number(event.target.value) });
+```
+
+### FE 전용 입력란
+
+요청 변환 함수는 요청 필드만 골라 새 객체를 만든다. 상태를 펼쳐(`...values`) 만들거나 상태를 그대로 보내면 FE 전용 값이 요청 본문에 실린다. 모든 상태 필드가 요청 필드일 때만 위 `toTransactionRequest`처럼 펼칠 수 있다.
+
+✅ 올바른 예
+```ts
+// features/user/schemas/signupForm.schema.ts
+export interface SignupFormInput {
+  email: string;
+  password: string;
+  passwordConfirm: string; // FE 전용. 요청에 보내지 않는다
+}
+
+export function toSignupRequest(values: SignupFormInput): SignupRequest {
+  return { email: values.email, password: values.password };
+}
+```
+
+❌ 금지 예
+```ts
+// ❌ 상태를 그대로 보냄: passwordConfirm이 요청 본문에 실린다
+await signup(values);
+```
+
+### 두 입력을 비교하는 검증
+
+비밀번호 확인처럼 다른 칸과 비교하는 검증은 비교 대상 칸의 검증과 따로 수행하고, 결과를 자기 칸의 오류로 넣는다. 비교 대상 칸이 틀려도 건너뛰지 않으므로 제출 한 번에 고칠 칸이 모두 표시된다. 값은 앞뒤 공백 제거나 대소문자 변환 없이 그대로 비교한다. BE에 대응 제약이 없으므로 문구는 [아키텍처 4.1절](../../../docs/project/02-architecture.md)을 따른다.
+
+✅ 올바른 예
+```ts
+export function validateSignupPasswordConfirm(password: string, passwordConfirm: string) {
+  if (passwordConfirm === '') {
+    return '비밀번호 확인을 입력해주세요.';
+  }
+  if (passwordConfirm !== password) {
+    return '비밀번호가 일치하지 않습니다.';
+  }
+  return undefined;
+}
+
+// validateSignupForm 안
+const passwordConfirm = validateSignupPasswordConfirm(values.password, values.passwordConfirm);
+if (passwordConfirm) {
+  errors.passwordConfirm = passwordConfirm; // password 오류 여부와 관계없이 확인한다
+}
+```
+
+❌ 금지 예
+```ts
+// ❌ 비밀번호 칸이 통과해야만 확인 칸을 검사: 두 칸이 모두 틀려도 한 칸만 표시돼 다시 제출해야 한다
+if (!errors.password && values.passwordConfirm !== values.password) {
+  // ...
+}
 ```
 
 ## 규칙 3. BE 검증과 맞춘다

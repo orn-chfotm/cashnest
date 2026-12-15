@@ -40,4 +40,28 @@ isolation: worktree
 - `build`·`test`의 evidence에는 실행 주체·시각·커밋, 명령, 종료 코드, 결과 경로를 쓴다. 동일 상태의 증거를 재사용하면 원본을 인용하고 재실행한 것처럼 쓰지 않는다.
 - 지시서에 채택 디자인이 있으면 그 HTML·PNG를 기준으로 구현하고, 일치 여부와 다른 점을 `design-match`에 쓴다. 디자인이 없는 작업은 `na`다.
 - `acceptance`의 evidence에는 수용 기준별 결과를 쓴다. 실행하지 않은 빌드·테스트는 `pass`로 쓰지 않는다.
-- 제출 전 필수 checks, `result` 키, `failure`·`blocked`의 비어 있지 않은 `fixes`, `step-result` 코드 블록을 확인한다. 보고만 보정할 때는 기존 커밋과 유효한 증거를 재사용하며, 복구 절차는 `03-step-feedback.md` 2절을 따른다.
+- 공통 필수 필드(빠지거나 비면 hook이 `⚠ 보완 요구`를 기록하고 복구 호출이 필요해진다): `status`(`success`/`failure`/`blocked`), `task`, `summary`(한 일 한 줄), `reason`(판정 근거, 빈 문자열 금지), `checks`, `fixes`. `test-first: test` 단계의 `blocked` 보고도 `summary`·`reason`을 채운다.
+- 최상위 판정 키는 `status`다. `checks`의 각 항목은 `id`, `result`(`pass`/`fail`/`na`), `evidence` 세 키를 쓴다. 최상위에 `result`를 쓰지 않는다.
+- `fixes`는 항상 배열로 넣는다. `success`면 `[]`, `failure`·`blocked`면 실제 조치를 적는다.
+- 제출 전 위 필드, 필수 checks 6개, `step-result` 코드 블록을 확인한다. 보고만 보정할 때는 기존 커밋과 유효한 증거를 재사용하며, 복구 절차는 `03-step-feedback.md` 2절을 따른다.
+- 최소 예시(구현 단계 성공):
+
+```json
+{
+  "status": "success",
+  "task": "auth",
+  "summary": "회원가입 비밀번호 확인 검증과 요청 변환 구현",
+  "reason": "수용 기준 테스트가 모두 통과하고 build 종료 코드 0, 테스트 커밋 이후 테스트 diff 없음",
+  "checks": [
+    { "id": "acceptance", "result": "pass", "evidence": "수용 기준별 결과 ..." },
+    { "id": "build", "result": "pass", "evidence": "PA, 커밋 024bfdb, npm --prefix cashnest-frontend run build, 종료 코드 0" },
+    { "id": "test", "result": "pass", "evidence": "PA, 커밋 024bfdb, npm --prefix cashnest-frontend test, 종료 코드 0, 66 passed" },
+    { "id": "scope", "result": "pass", "evidence": "변경 파일 ..." },
+    { "id": "design-match", "result": "na", "evidence": "새 시안 없음" },
+    { "id": "commit", "result": "pass", "evidence": "024bfdb, 서명 없음" }
+  ],
+  "fixes": [],
+  "branch": "develop-auth-PA6",
+  "commit": "024bfdb"
+}
+```
