@@ -11,7 +11,7 @@ import type { FormErrors } from '@/shared/lib/formErrors';
 import { login, signup } from '../api/auth.api';
 import { validateSignupForm, type SignupFormInput } from '../schemas/signupForm.schema';
 
-const INITIAL: SignupFormInput = { email: '', password: '' };
+const INITIAL: SignupFormInput = { email: '', password: '', passwordConfirm: '' };
 const FIELDS = ['email', 'password'] as const;
 
 export function useSignupForm() {

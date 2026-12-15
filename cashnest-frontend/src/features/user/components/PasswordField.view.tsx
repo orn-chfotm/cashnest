@@ -10,20 +10,29 @@ interface PasswordFieldViewProps {
   error?: string;
   onChange: (event: ChangeEvent<HTMLInputElement>) => void;
   autoComplete: string;
+  name?: string;
+  label?: string;
 }
 
-export function PasswordFieldView({ value, error, onChange, autoComplete }: PasswordFieldViewProps) {
+export function PasswordFieldView({
+  value,
+  error,
+  onChange,
+  autoComplete,
+  name = 'password',
+  label = '비밀번호',
+}: PasswordFieldViewProps) {
   const [visible, setVisible] = useState(false);
 
   return (
     <div>
-      <Label htmlFor="password" className="mb-1 text-xs font-semibold">
-        비밀번호
+      <Label htmlFor={name} className="mb-1 text-xs font-semibold">
+        {label}
       </Label>
       <div className="relative">
         <Input
-          id="password"
-          name="password"
+          id={name}
+          name={name}
           type={visible ? 'text' : 'password'}
           value={value}
           onChange={onChange}

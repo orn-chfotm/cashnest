@@ -21,13 +21,20 @@ function failure(status: number, data: object) {
   } as AxiosResponse);
 }
 
-function fill(result: { current: ReturnType<typeof useSignupForm> }, values: typeof VALID) {
+function change(result: { current: ReturnType<typeof useSignupForm> }, name: string, value: string) {
   act(() => {
-    result.current.onChange({ target: { name: 'email', value: values.email } } as ChangeEvent<HTMLInputElement>);
+    result.current.onChange({ target: { name, value } } as ChangeEvent<HTMLInputElement>);
   });
-  act(() => {
-    result.current.onChange({ target: { name: 'password', value: values.password } } as ChangeEvent<HTMLInputElement>);
-  });
+}
+
+function fill(
+  result: { current: ReturnType<typeof useSignupForm> },
+  values: typeof VALID,
+  passwordConfirm: string = values.password,
+) {
+  change(result, 'email', values.email);
+  change(result, 'password', values.password);
+  change(result, 'passwordConfirm', passwordConfirm);
 }
 
 async function submit(result: { current: ReturnType<typeof useSignupForm> }) {
@@ -66,6 +73,61 @@ describe('useSignupForm (H1)', () => {
       vi.mocked(login).mock.invocationCallOrder[0],
     );
     expect(push).toHaveBeenCalledWith('/');
+  });
+
+  it('does not request when the confirm field is empty', async () => {
+    const { result } = renderHook(() => useSignupForm());
+    fill(result, VALID, '');
+
+    await submit(result);
+
+    expect(signup).not.toHaveBeenCalled();
+    expect(result.current.errors.passwordConfirm).toBe('비밀번호 확인을 입력해주세요.');
+  });
+
+  it('does not request when the confirm field differs', async () => {
+    const { result } = renderHook(() => useSignupForm());
+    fill(result, VALID, 'Abcdefgh123?');
+
+    await submit(result);
+
+    expect(signup).not.toHaveBeenCalled();
+    expect(login).not.toHaveBeenCalled();
+    expect(result.current.errors.passwordConfirm).toBe('비밀번호가 일치하지 않습니다.');
+  });
+
+  it('sends only email and password to signup and login', async () => {
+    vi.mocked(signup).mockResolvedValue({ id: 1, email: 'user@example.com' });
+    vi.mocked(login).mockResolvedValue();
+    const { result } = renderHook(() => useSignupForm());
+    fill(result, VALID);
+
+    await submit(result);
+
+    expect(signup).toHaveBeenCalledWith({ email: 'user@example.com', password: 'Abcdefgh123!' });
+    expect(login).toHaveBeenCalledWith({ email: 'user@example.com', password: 'Abcdefgh123!' });
+  });
+
+  it('keeps the confirm error when the password changes', async () => {
+    const { result } = renderHook(() => useSignupForm());
+    fill(result, VALID, 'Abcdefgh123?');
+    await submit(result);
+
+    change(result, 'password', 'Abcdefgh1234!');
+
+    expect(result.current.errors.passwordConfirm).toBe('비밀번호가 일치하지 않습니다.');
+  });
+
+  it('clears only the confirm error when the confirm field changes', async () => {
+    const { result } = renderHook(() => useSignupForm());
+    fill(result, { email: '', password: 'Abcdefgh123!' }, 'Abcdefgh123?');
+    await submit(result);
+    expect(result.current.errors.email).toBe('이메일을 입력해주세요.');
+
+    change(result, 'passwordConfirm', 'Abcdefgh123!');
+
+    expect(result.current.errors.passwordConfirm).toBeUndefined();
+    expect(result.current.errors.email).toBe('이메일을 입력해주세요.');
   });
 
   it('shows 400 details under the matching field', async () => {

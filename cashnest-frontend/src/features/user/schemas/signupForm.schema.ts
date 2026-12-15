@@ -3,6 +3,14 @@ import type { FormErrors } from '@/shared/lib/formErrors';
 export interface SignupFormInput {
   email: string;
   password: string;
+  passwordConfirm: string;
+}
+
+// skeleton: implemented in the next step
+export function validateSignupPasswordConfirm(password: string, passwordConfirm: string): string | undefined {
+  void password;
+  void passwordConfirm;
+  return undefined;
 }
 
 const EMAIL_MAX = 254;

@@ -26,6 +26,31 @@ describe('SignupFormView (C1)', () => {
     expect(isBelow(passwordInput, passwordMessage)).toBe(true);
   });
 
+  it('shows the confirm message below the confirm input and after the password message', () => {
+    render(<SignupFormView />);
+
+    fireEvent.click(screen.getByRole('button', { name: '가입하기' }));
+
+    const passwordMessage = screen.getByText('비밀번호를 입력해주세요.');
+    const confirmInput = screen.getByLabelText('비밀번호 확인');
+    const confirmMessage = screen.getByText('비밀번호 확인을 입력해주세요.');
+    expect(isBelow(passwordMessage, confirmInput)).toBe(true);
+    expect(isBelow(confirmInput, confirmMessage)).toBe(true);
+  });
+
+  it('shows a mismatch message and removes it when the confirm value is edited', () => {
+    render(<SignupFormView />);
+
+    fireEvent.change(screen.getByLabelText('이메일'), { target: { value: 'user@example.com' } });
+    fireEvent.change(screen.getByLabelText('비밀번호'), { target: { value: 'Abcdefgh123!' } });
+    fireEvent.change(screen.getByLabelText('비밀번호 확인'), { target: { value: 'Abcdefgh123?' } });
+    fireEvent.click(screen.getByRole('button', { name: '가입하기' }));
+    expect(screen.getByText('비밀번호가 일치하지 않습니다.')).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText('비밀번호 확인'), { target: { value: 'Abcdefgh123!' } });
+    expect(screen.queryByText('비밀번호가 일치하지 않습니다.')).toBeNull();
+  });
+
   it('changes the password message when the value is corrected', () => {
     render(<SignupFormView />);
     const passwordInput = screen.getByLabelText('비밀번호');

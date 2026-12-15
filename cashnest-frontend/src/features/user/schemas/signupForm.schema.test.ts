@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { validateSignupEmail, validateSignupForm, validateSignupPassword } from './signupForm.schema';
+import {
+  validateSignupEmail,
+  validateSignupForm,
+  validateSignupPassword,
+  validateSignupPasswordConfirm,
+} from './signupForm.schema';
 
 const EMPTY_PASSWORD = '비밀번호를 입력해주세요.';
 const LENGTH_PASSWORD = '비밀번호는 12자 이상 16자 이하로 입력해주세요.';
@@ -63,17 +68,57 @@ describe('validateSignupEmail (V2)', () => {
   });
 });
 
-describe('validateSignupForm (V1, V2)', () => {
+describe('validateSignupPasswordConfirm (V3)', () => {
+  it('rejects an empty value', () => {
+    expect(validateSignupPasswordConfirm('Abcdefgh123!', '')).toBe('비밀번호 확인을 입력해주세요.');
+  });
+
+  it('rejects a different value', () => {
+    expect(validateSignupPasswordConfirm('Abcdefgh123!', 'Abcdefgh123?')).toBe(
+      '비밀번호가 일치하지 않습니다.',
+    );
+  });
+
+  it('treats a whitespace difference as a mismatch', () => {
+    expect(validateSignupPasswordConfirm('Abcdefgh123!', 'Abcdefgh123! ')).toBe(
+      '비밀번호가 일치하지 않습니다.',
+    );
+  });
+
+  it('treats a case difference as a mismatch', () => {
+    expect(validateSignupPasswordConfirm('Abcdefgh123!', 'abcdefgh123!')).toBe(
+      '비밀번호가 일치하지 않습니다.',
+    );
+  });
+
+  it('accepts an identical value', () => {
+    expect(validateSignupPasswordConfirm('Abcdefgh123!', 'Abcdefgh123!')).toBeUndefined();
+  });
+});
+
+describe('validateSignupForm (V1, V2, V3)', () => {
   it('returns errors only for the failed fields', () => {
-    expect(validateSignupForm({ email: '', password: 'Abcdefgh123!' })).toEqual({
+    expect(
+      validateSignupForm({ email: '', password: 'Abcdefgh123!', passwordConfirm: 'Abcdefgh123!' }),
+    ).toEqual({
       email: '이메일을 입력해주세요.',
     });
-    expect(validateSignupForm({ email: 'a@b.c', password: '' })).toEqual({
+    expect(validateSignupForm({ email: 'a@b.c', password: '', passwordConfirm: '' })).toEqual({
       password: EMPTY_PASSWORD,
+      passwordConfirm: '비밀번호 확인을 입력해주세요.',
     });
   });
 
-  it('returns no errors for valid values', () => {
-    expect(validateSignupForm({ email: 'a@b.c', password: 'Abcdefgh123!' })).toEqual({});
+  it('validates the confirm field independently of the password field', () => {
+    expect(validateSignupForm({ email: 'a@b.c', password: 'abc', passwordConfirm: 'abd' })).toEqual({
+      password: LENGTH_PASSWORD,
+      passwordConfirm: '비밀번호가 일치하지 않습니다.',
+    });
+  });
+
+  it('returns no errors for valid matching values', () => {
+    expect(
+      validateSignupForm({ email: 'a@b.c', password: 'Abcdefgh123!', passwordConfirm: 'Abcdefgh123!' }),
+    ).toEqual({});
   });
 });
