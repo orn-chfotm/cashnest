@@ -1,0 +1,5 @@
+{
+  "status": "applied",
+  "at": "2026-12-15T08:51:08.237Z",
+  "report": "[\"ab7ed765d0493edcb\",\"category-redesign-apply\",[\"category-color-icon-r2\",\"category-flat-custom-r2\",\"category-query-enum-error\",\"category-request-example-sync-r3\",\"fe-category-picker-structure-r2\",\"saving-concept-removal\",\"transaction-form-category-flow-r2\",\"transaction-tags-r2\"],[\"cashnest-backend/docs/dto/01-record.md\",\"cashnest-backend/docs/dto/03-validation.md\",\"cashnest-backend/docs/exception/03-handling.md\",\"cashnest-frontend/docs/form/01-validation.md\",\"cashnest-frontend/docs/structure/01-directory.md\",\"docs/project/01-requirements.md\",\"docs/project/02-architecture.md\",\"docs/project/03-api-contract.md\",\"docs/project/04-data-model.md\"]]"
+}

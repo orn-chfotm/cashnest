@@ -173,7 +173,7 @@ public record CategorySpendingResponse(
 
 ```java
 // transaction/repository/TransactionQueryRepositoryImpl.java
-// 설명용 집계 예시. STAT-02의 실제 기준(커스텀은 상위 기본 카테고리로 합산, 저축 카테고리 제외)은 docs/project/03-api-contract.md §5를 따른다
+// 설명용 집계 예시. STAT-02의 실제 기준(정렬, 비율, 0원 제외)은 docs/project/03-api-contract.md §5를 따른다
 @Override
 public List<CategorySpendingResponse> sumExpenseByCategory(Long userId, LocalDate from, LocalDate to) {
     return queryFactory
