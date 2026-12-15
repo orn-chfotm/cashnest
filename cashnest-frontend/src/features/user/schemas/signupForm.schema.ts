@@ -1,8 +1,24 @@
 import type { FormErrors } from '@/shared/lib/formErrors';
+import type { SignupRequest } from '../types/user.types';
 
 export interface SignupFormInput {
   email: string;
   password: string;
+  passwordConfirm: string;
+}
+
+export function validateSignupPasswordConfirm(password: string, passwordConfirm: string): string | undefined {
+  if (passwordConfirm === '') {
+    return '비밀번호 확인을 입력해주세요.';
+  }
+  if (passwordConfirm !== password) {
+    return '비밀번호가 일치하지 않습니다.';
+  }
+  return undefined;
+}
+
+export function toSignupRequest(values: SignupFormInput): SignupRequest {
+  return { email: values.email, password: values.password };
 }
 
 const EMAIL_MAX = 254;
@@ -47,6 +63,10 @@ export function validateSignupForm(values: SignupFormInput): FormErrors<SignupFo
   }
   if (password) {
     errors.password = password;
+  }
+  const passwordConfirm = validateSignupPasswordConfirm(values.password, values.passwordConfirm);
+  if (passwordConfirm) {
+    errors.passwordConfirm = passwordConfirm;
   }
   return errors;
 }
