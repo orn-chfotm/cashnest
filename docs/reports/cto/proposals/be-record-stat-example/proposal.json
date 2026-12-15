@@ -1,0 +1,14 @@
+{
+  "type": "doc",
+  "title": "BE dto/01-record.md 규칙 4의 카테고리별 지출 집계 예시에 실제 통계 기준(상위 기본 카테고리 합산, 저축 제외) 안내 추가",
+  "reason": "BE 문서 dto/01-record.md 규칙 4의 올바른 예 `sumExpenseByCategory`는 STAT-02(카테고리별 지출)와 이름·모양이 거의 같다. 그런데 이 예시는 거래의 카테고리 그대로 groupBy하고 EXPENSE 전체를 합산한다. 계약은 커스텀을 상위 기본 카테고리로 합산하고(category-default-and-custom), 저축 카테고리 거래를 뺀다(type-income-expense-only). 파일 머리말에 '예시의 필드는 설명용'이 있지만, 이 예시는 필드가 아니라 집계 기준 자체가 계약과 달라 dashboard topic에서 그대로 옮겨 쓰면 STAT-02 값이 틀린다.",
+  "evidence": "cashnest-backend/docs/dto/01-record.md 3행 머리말 '예시의 필드는 설명용이며 API 명세를 확정하지 않는다', 160~193행 CategorySpendingResponse·sumExpenseByCategory(.where transaction.type.eq(TransactionType.EXPENSE), .groupBy(category.id, category.name)). docs/project/03-api-contract.md §5 '저축 거래: EXPENSE 거래 중 기준 카테고리(...)가 저축 카테고리(categories.is_saving = TRUE)인 거래', STAT-02 '커스텀 카테고리의 거래는 부모(parent_category_id)로 합산', '소비 지출만(저축 거래 제외)'. docs/project/04-data-model.md 필수 테스트 (6). 이전 제안 category-default-and-custom의 evidence는 dto/02-conversion.md, dto/03-validation.md 예시를 '설명용'으로 제외했지만 dto/01-record.md 이 예시는 다루지 않았다. 반려 이력 없음.",
+  "change": "[cashnest-backend/docs/dto/01-record.md 규칙 4 올바른 예]\n- `// transaction/repository/TransactionQueryRepositoryImpl.java` 주석 줄 다음에 한 줄 추가: '// 설명용 집계 예시. STAT-02의 실제 기준(커스텀은 상위 기본 카테고리로 합산, 저축 카테고리 제외)은 docs/project/03-api-contract.md §5를 따른다'\n- 코드와 규칙 문장은 바꾸지 않는다.",
+  "files": [
+    "cashnest-backend/docs/dto/01-record.md"
+  ],
+  "recommendation": "change대로 주석 한 줄 추가를 권한다. 규칙 4의 요점(@QueryProjection을 쓰는 상황)은 그대로이고, 예시를 통계 구현의 근거로 오해하는 일만 막는다. dashboard topic 착수 전에 반영하면 된다.",
+  "alternatives": "(b) 예시 쿼리를 계약 기준으로 바꾼다(parent 조인, COALESCE(상위, 자신), is_saving 조건). 장점: 그대로 써도 맞다. 단점: 규칙 4 설명과 무관한 조인·조건이 늘어 예시가 길어지고, 통계 쿼리 설계를 BE 규칙 문서가 미리 정하게 된다. (c) 그대로 둔다. 장점: 수정 없음. 단점: 머리말만으로는 집계 기준 차이를 알아채기 어렵다. Reviewer가 계약 기준으로 잡아야 한다.",
+  "ifRejected": "dashboard topic 구현 때 예시를 따라 쓰면 STAT-02·04가 커스텀을 따로 나열하고 저축을 소비 지출에 넣는다. 04 필수 테스트 (6)과 Reviewer 확인으로만 잡힌다.",
+  "blocking": false
+}

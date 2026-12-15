@@ -79,20 +79,19 @@ export function TransactionFormView({ categories }: { categories: CategoryOption
 
   return (
     <form onSubmit={onSubmit} noValidate>
+      <select name="type" value={values.type} onChange={onChange}>
+        <option value="EXPENSE">지출</option>
+        <option value="INCOME">수입</option>
+      </select>
+      <FieldErrorView message={errors.type} />
+
       <select name="categoryId" value={values.categoryId} onChange={onChange}>
         <option value="">카테고리 선택</option>
-        {categories.map((category) => (
+        {categories.filter((category) => category.type === values.type).map((category) => (
           <option key={category.id} value={category.id}>{category.name}</option>
         ))}
       </select>
       <FieldErrorView message={errors.categoryId} />
-
-      <select name="type" value={values.type} onChange={onChange}>
-        <option value="EXPENSE">지출</option>
-        <option value="INCOME">수입</option>
-        <option value="SAVING">저축</option>
-      </select>
-      <FieldErrorView message={errors.type} />
 
       <Input name="amount" type="number" inputMode="numeric" value={values.amount} onChange={onChange} />
       <FieldErrorView message={errors.amount} />

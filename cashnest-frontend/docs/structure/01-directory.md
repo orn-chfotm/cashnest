@@ -99,6 +99,7 @@ export default async function NewTransactionPage() {
 export interface CategoryOption {
   id: number;
   name: string;
+  type: TransactionType;
 }
 ```
 
