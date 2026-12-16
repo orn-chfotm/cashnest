@@ -1,6 +1,7 @@
 package com.cashnest.category.domain;
 
-// Test-phase skeleton: only the value the tests reference by name. The full list of 36 is added in the implement phase.
 public enum CategoryIcon {
-    TAG
+    UTENSILS, COFFEE, BUS, HOUSE, SHOPPING_BASKET, HEART_PULSE, CLAPPERBOARD, SHOPPING_BAG, BOOK_OPEN, GIFT,
+    PIGGY_BANK, ELLIPSIS, WALLET, BRIEFCASE, HAND_COINS, LANDMARK, CAR, FUEL, TRAIN, PLANE, SMARTPHONE, WIFI,
+    SHIRT, SCISSORS, GAMEPAD, MUSIC, DUMBBELL, PILL, BABY, DOG, BEER, PIZZA, RECEIPT, CREDIT_CARD, COINS, TAG
 }
