@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>category-r2 B - 제목 위 작은 경로 (2단 헤더)</title>
+<style>
+:root{--pri:#1e3a8a;--pg1:#1e40af;--pg2:#0f1f4d;--acc:#93c5fd;--tint:#dbeafe;--surf:#f8fafc;--page:#0b1530;--text:#0f172a;--muted:#475569;--bd:#8493a8;--line:#e2e8f0;--ptxt:#c7d7f5}
+*{box-sizing:border-box;margin:0}
+body{width:1440px;height:900px;overflow:hidden;background:var(--page);font:13px/1.45 system-ui,"Malgun Gothic",sans-serif;color:var(--text);padding:14px 20px}
+h1{font-size:16px;color:#fff;margin-bottom:4px}.sub{color:var(--ptxt);font-size:12.5px;margin-bottom:10px}
+.row{display:flex;gap:18px;align-items:flex-start}.lab{font-size:12px;color:var(--ptxt);margin-bottom:3px}
+.f{background:var(--surf);border-radius:8px;overflow:hidden;position:relative}
+.d{width:760px;height:560px}.m{width:360px;height:560px}.n{width:320px;height:560px}
+.top{height:36px;background:linear-gradient(90deg,var(--pg1),var(--pg2));color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:12px}.top b{font-size:13px}.top .r{display:flex;gap:10px;align-items:center}.top .on{font-weight:700;border-bottom:2px solid var(--acc)}.top .lo{border:1px solid #ffffff88;border-radius:6px;padding:1px 8px;font-size:11px}
+/* 2단 헤더: 가운데 정렬 스택(작은 경로 위 / 제목 아래), 좌측 < 세로 중앙 */
+.hd{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;min-height:64px;background:#fff;border-bottom:1px solid var(--line);padding:6px 8px}
+.ttl{text-align:center}.ttl nav{font-size:11.5px;color:var(--muted);line-height:1.3}.ttl nav a{color:var(--pri);text-decoration:underline}
+.ttl h2{font-size:18px;white-space:nowrap;line-height:1.3}
+.back{width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--pri);font-size:24px;font-weight:700;line-height:1}
+.back.focus{outline:2px solid var(--pri);outline-offset:-2px;background:var(--tint)}
+.pg{padding:14px 16px}.cnt{color:var(--muted);font-size:12px;margin-bottom:10px;text-align:center}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tile{height:64px;background:#fff;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px}
+.tile i{width:26px;height:26px;border-radius:50%;display:block}.tile.add{border:1.5px dashed var(--bd);color:var(--pri);background:transparent;font-weight:600}
+.m .tiles,.n .tiles{grid-template-columns:1fr 1fr;gap:6px}.m .pg,.n .pg{padding:10px}
+.n .ttl h2{font-size:16px}
+.sp{margin-top:12px;font-size:11.5px;color:var(--ptxt);line-height:1.6;max-width:760px}.sp b{color:#fff}
+.ann{position:absolute;right:10px;bottom:8px;font-size:11px;color:var(--muted);background:#eff6ff;border-radius:6px;padding:4px 8px}
+</style></head><body>
+<h1>B. 제목 위 작은 경로 (2단 헤더) <span style="font-weight:400;font-size:12.5px;color:var(--ptxt)">가운데 정렬 스택: 작은 '설정 › ' 경로 위, 큰 제목 아래, 좌측 '&lt;'는 세로 중앙</span></h1>
+<div class="sub">수입 화면 기준 · 지출 화면은 가운데 제목만 '지출 카테고리'로 바뀌고 나머지는 동일 · 편집 모달/하단 시트(640px 기준)·마지막 1개·목록 상태는 변경 없음 · 색은 auth-r2 B1</div>
+<div class="row">
+<div><div class="lab">데스크톱 1440 (/settings/categories/income)</div><div class="f d">
+<div class="top"><b>CashNest</b><div class="r"><span class="on">설정</span><span>admin@cashnest.local</span><span class="lo">로그아웃</span></div></div>
+<div class="hd"><a class="back focus" aria-label="설정으로 돌아가기">‹</a><div class="ttl"><nav aria-label="경로"><a>설정</a> › <span aria-current="page">수입 카테고리</span></nav><h2>수입 카테고리</h2></div><span></span></div>
+<div class="pg"><div class="cnt">4개 · 타일을 눌러 수정</div><div class="tiles">
+<div class="tile"><i style="background:#2563eb"></i>월급</div><div class="tile"><i style="background:#16a34a"></i>용돈</div><div class="tile"><i style="background:#ca8a04"></i>부수입</div><div class="tile"><i style="background:#0d9488"></i>이자</div><div class="tile add">＋ 새 카테고리</div></div></div>
+<div class="ann">'‹' 포커스 링 예시 (키보드)</div></div></div>
+<div><div class="lab">모바일 360</div><div class="f m">
+<div class="top"><b>CashNest</b><span>설정 ›</span></div>
+<div class="hd"><a class="back" aria-label="설정으로 돌아가기">‹</a><div class="ttl"><nav aria-label="경로"><a>설정</a> › <span aria-current="page">수입 카테고리</span></nav><h2>수입 카테고리</h2></div><span></span></div>
+<div class="pg"><div class="cnt">4개</div><div class="tiles"><div class="tile"><i style="background:#2563eb"></i>월급</div><div class="tile"><i style="background:#16a34a"></i>용돈</div><div class="tile"><i style="background:#ca8a04"></i>부수입</div><div class="tile"><i style="background:#0d9488"></i>이자</div><div class="tile add">＋ 새 카테고리</div></div></div></div></div>
+<div><div class="lab">초소형 320 (지출 제목)</div><div class="f n">
+<div class="top"><b>CashNest</b><span>설정 ›</span></div>
+<div class="hd"><a class="back" aria-label="설정으로 돌아가기">‹</a><div class="ttl"><nav aria-label="경로"><a>설정</a> › <span aria-current="page">지출 카테고리</span></nav><h2>지출 카테고리</h2></div><span></span></div>
+<div class="pg"><div class="cnt">12개</div><div class="tiles"><div class="tile"><i style="background:#ea580c"></i>식비</div><div class="tile"><i style="background:#ca8a04"></i>카페·간식</div><div class="tile add">＋ 새 카테고리</div></div></div></div></div>
+</div>
+<div class="sp"><b>구조</b> 헤더가 한 덩어리(약 64px)로 경로와 제목이 같은 중심축에 놓여 시선 이동이 가장 짧음. 3열 그리드(44/1fr/44)로 320px에서도 제목 232px 확보. 별도 줄이 없어 목록 시작 위치가 가장 높음. 경로 텍스트가 제목과 중복되므로 모바일에서는 경로의 현재 항목을 생략하고 '설정 ›'만 표시해도 됨(스크린리더용 aria-current는 유지).<br><b>접근성</b> '‹' aria-label="설정으로 돌아가기"(/settings 이동). 경로 &lt;nav aria-label="경로"&gt;, 현재 항목 aria-current="page". 경로 글자가 11.5px로 작아 링크 터치 영역은 패딩으로 최소 32px 높이 확보 필요.</div>
+</body></html>
