@@ -12,7 +12,7 @@ import {
   validateCategoryForm,
   type CategoryFormInput,
 } from '../schemas/categoryForm.schema';
-import type { Category, CategoryColor, CategoryIcon, CategoryType } from '../types/category.types';
+import type { Category, CategoryIcon, CategoryType } from '../types/category.types';
 
 const FIELDS = ['name', 'color', 'icon'] as const;
 
@@ -37,8 +37,9 @@ export function useCategoryForm({ type, category, onDone }: UseCategoryFormOptio
     setErrors((current) => ({ ...current, name: undefined }));
   };
 
-  const onSelectColor = (color: CategoryColor) => {
-    setValues((current) => ({ ...current, color }));
+  // The native color picker returns lowercase #rrggbb: keep the state uppercase.
+  const onSelectColor = (color: string) => {
+    setValues((current) => ({ ...current, color: color.toUpperCase() }));
     setErrors((current) => ({ ...current, color: undefined }));
   };
 

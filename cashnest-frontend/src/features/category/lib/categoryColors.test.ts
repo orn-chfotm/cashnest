@@ -1,31 +1,50 @@
 import { describe, expect, it } from 'vitest';
-import { CATEGORY_COLORS } from './categoryColors';
+import { CATEGORY_PALETTE, getIconColorOn } from './categoryColors';
 
-// docs/project/04-data-model.md section 4 color codes (12)
-const DOCUMENTED_COLORS = [
-  'RED',
-  'ORANGE',
-  'YELLOW',
-  'LIME',
-  'GREEN',
-  'TEAL',
-  'SKY',
-  'BLUE',
-  'INDIGO',
-  'PURPLE',
-  'PINK',
-  'GRAY',
+// docs/project/04-data-model.md section 4 palette (12): name and HEX
+const DOCUMENTED_PALETTE = [
+  ['RED', '#EF4444'],
+  ['ORANGE', '#F97316'],
+  ['YELLOW', '#EAB308'],
+  ['LIME', '#84CC16'],
+  ['GREEN', '#22C55E'],
+  ['TEAL', '#14B8A6'],
+  ['SKY', '#0EA5E9'],
+  ['BLUE', '#3B82F6'],
+  ['INDIGO', '#6366F1'],
+  ['PURPLE', '#A855F7'],
+  ['PINK', '#EC4899'],
+  ['GRAY', '#6B7280'],
 ];
 
-describe('CATEGORY_COLORS (F10, D4)', () => {
-  it('has exactly the 12 documented color codes in the documented order', () => {
-    expect(Object.keys(CATEGORY_COLORS)).toEqual(DOCUMENTED_COLORS);
+describe('CATEGORY_PALETTE (F10)', () => {
+  it('has exactly the 12 documented names and uppercase HEX values in the documented order', () => {
+    expect(CATEGORY_PALETTE.map((color) => [color.name, color.hex])).toEqual(DOCUMENTED_PALETTE);
   });
 
-  it('maps every code to a non-empty class string and no two codes share one', () => {
-    const values = Object.values(CATEGORY_COLORS);
+  it('has a non-empty Korean label for every color', () => {
+    CATEGORY_PALETTE.forEach((color) => expect(color.label.trim().length).toBeGreaterThan(0));
+  });
+});
 
-    values.forEach((value) => expect(value.trim().length).toBeGreaterThan(0));
-    expect(new Set(values).size).toBe(DOCUMENTED_COLORS.length);
+describe('getIconColorOn (C7)', () => {
+  it('returns dark on white', () => {
+    expect(getIconColorOn('#FFFFFF')).toBe('dark');
+  });
+
+  it('returns light on black', () => {
+    expect(getIconColorOn('#000000')).toBe('light');
+  });
+
+  it('returns light on blue (#3B82F6)', () => {
+    expect(getIconColorOn('#3B82F6')).toBe('light');
+  });
+
+  it('returns dark on yellow (#EAB308)', () => {
+    expect(getIconColorOn('#EAB308')).toBe('dark');
+  });
+
+  it('is case-insensitive', () => {
+    expect(getIconColorOn('#eab308')).toBe('dark');
   });
 });

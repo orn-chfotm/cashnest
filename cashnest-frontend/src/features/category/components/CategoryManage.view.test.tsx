@@ -16,9 +16,9 @@ vi.mock('../api/category.api', () => ({
 }));
 vi.mock('@/shared/api/handleRequestError', () => ({ handleRequestError: vi.fn() }));
 
-const SHOPPING: Category = { id: 1, type: 'EXPENSE', name: '쇼핑', color: 'PINK', icon: 'SHOPPING_BAG' };
-const FOOD: Category = { id: 2, type: 'EXPENSE', name: '식비', color: 'ORANGE', icon: 'UTENSILS' };
-const SALARY: Category = { id: 3, type: 'INCOME', name: '월급', color: 'BLUE', icon: 'WALLET' };
+const SHOPPING: Category = { id: 1, type: 'EXPENSE', name: '쇼핑', color: '#EC4899', icon: 'SHOPPING_BAG' };
+const FOOD: Category = { id: 2, type: 'EXPENSE', name: '식비', color: '#F97316', icon: 'UTENSILS' };
+const SALARY: Category = { id: 3, type: 'INCOME', name: '월급', color: '#3B82F6', icon: 'WALLET' };
 
 function failure(status: number, data: object) {
   return new AxiosError('failed', 'ERR_BAD_REQUEST', undefined, undefined, { status, data } as AxiosResponse);

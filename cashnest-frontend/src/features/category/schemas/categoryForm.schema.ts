@@ -1,6 +1,5 @@
 import type { FormErrors } from '@/shared/lib/formErrors';
 import type {
-  CategoryColor,
   CategoryCreateRequest,
   CategoryIcon,
   CategoryType,
@@ -9,11 +8,12 @@ import type {
 
 export interface CategoryFormInput {
   name: string;
-  color: CategoryColor | ''; // '' = not selected
+  color: string; // #RRGGBB, '' = not selected
   icon: CategoryIcon | '';
 }
 
 const NAME_MAX = 20; // BE: @Size(max = 20) on the trimmed name
+const COLOR_PATTERN = /^#[0-9A-F]{6}$/;
 
 export function validateCategoryForm(values: CategoryFormInput): FormErrors<CategoryFormInput> {
   const errors: FormErrors<CategoryFormInput> = {};
@@ -26,6 +26,8 @@ export function validateCategoryForm(values: CategoryFormInput): FormErrors<Cate
   }
   if (values.color === '') {
     errors.color = '색상을 선택해주세요.';
+  } else if (!COLOR_PATTERN.test(values.color.toUpperCase())) {
+    errors.color = '색상 형식이 올바르지 않습니다.';
   }
   if (values.icon === '') {
     errors.icon = '아이콘을 선택해주세요.';
@@ -41,7 +43,7 @@ export function toCategoryCreateRequest(type: CategoryType, values: CategoryForm
 export function toCategoryUpdateRequest(values: CategoryFormInput): CategoryUpdateRequest {
   return {
     name: values.name.trim(),
-    color: values.color as CategoryColor,
+    color: values.color.toUpperCase(),
     icon: values.icon as CategoryIcon,
   };
 }
