@@ -4,14 +4,18 @@ import com.cashnest.category.domain.CategoryIcon;
 import com.cashnest.category.domain.CategoryUpdate;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+
+import java.util.Locale;
 
 public record CategoryUpdateRequest(
         @NotBlank(message = "카테고리 이름을 입력해주세요.")
         @Size(max = 20, message = "카테고리 이름은 {max}자 이하로 입력해주세요.")
         String name,
 
-        @NotNull(message = "색상을 선택해주세요.")
+        @NotBlank(message = "색상을 선택해주세요.")
+        @Pattern(regexp = "^#[0-9A-F]{6}$", message = "색상 형식이 올바르지 않습니다.")
         String color,
 
         @NotNull(message = "아이콘을 선택해주세요.")
@@ -19,6 +23,7 @@ public record CategoryUpdateRequest(
 ) {
     public CategoryUpdateRequest {
         name = name == null ? null : name.trim();
+        color = color == null ? null : color.strip().toUpperCase(Locale.ROOT);
     }
 
     public CategoryUpdate toUpdate() {
