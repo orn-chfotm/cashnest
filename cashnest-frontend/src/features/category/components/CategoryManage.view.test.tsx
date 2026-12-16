@@ -39,6 +39,15 @@ describe('CategoryManageView list (F2)', () => {
     expect(names).toEqual(['식비', '식비', '쇼핑']);
   });
 
+  it('does not show HEX text or icon color explanation in the list for an off-palette color (C11, C12)', () => {
+    const custom = { ...FOOD, id: 9, color: '#7A3E9D' };
+    const { container } = render(<CategoryManageView type="EXPENSE" categories={[custom, SHOPPING]} />);
+
+    expect(container.textContent).not.toMatch(/#[0-9A-Fa-f]{3,6}/);
+    expect(screen.queryByText(/#7A3E9D/i)).toBeNull();
+    expect(container.textContent).not.toMatch(/아이콘\s*색|대비/);
+  });
+
   it('shows the screen type in the title', () => {
     render(<CategoryManageView type="INCOME" categories={[SALARY]} />);
 
