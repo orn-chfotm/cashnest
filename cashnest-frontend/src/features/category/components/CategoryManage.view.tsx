@@ -3,7 +3,8 @@
 import { ChevronLeft, Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import Link from 'next/link';
-import { Button } from '@/shared/ui/button';
+import { cn } from 'cn';
+import { buttonVariants } from '@/shared/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/shared/ui/dialog';
 import type { Category, CategoryType } from '../types/category.types';
 import { CategoryDeleteConfirmView } from './CategoryDeleteConfirm.view';
@@ -27,15 +28,13 @@ export function CategoryManageView({ type, categories }: CategoryManageProps) {
   return (
     <div className="mx-auto w-full max-w-3xl pb-4">
       <div className="grid h-13 grid-cols-[44px_1fr_44px] items-center border-b bg-background px-2">
-        <Button
-          variant="ghost"
-          nativeButton={false}
-          role="link"
-          render={<Link href="/settings" aria-label="설정으로 돌아가기" />}
-          className="size-10 text-primary"
+        <Link
+          href="/settings"
+          aria-label="설정으로 돌아가기"
+          className={cn(buttonVariants({ variant: 'ghost' }), 'size-10 p-0 text-primary hover:text-primary')}
         >
           <ChevronLeft className="size-6" aria-hidden="true" />
-        </Button>
+        </Link>
         <h1 className="text-center text-base font-bold whitespace-nowrap sm:text-lg">{label} 카테고리</h1>
         <span aria-hidden="true" />
       </div>
