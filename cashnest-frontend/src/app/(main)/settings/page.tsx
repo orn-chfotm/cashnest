@@ -7,14 +7,14 @@ const ITEMS = [
     href: '/settings/categories/income',
     title: '수입 카테고리 관리',
     description: '수입 항목의 이름·색·아이콘을 바꿉니다',
-    color: 'BLUE',
+    color: '#3B82F6',
     icon: 'WALLET',
   },
   {
     href: '/settings/categories/expense',
     title: '지출 카테고리 관리',
     description: '지출 항목의 이름·색·아이콘을 바꿉니다',
-    color: 'ORANGE',
+    color: '#F97316',
     icon: 'RECEIPT',
   },
 ] as const;

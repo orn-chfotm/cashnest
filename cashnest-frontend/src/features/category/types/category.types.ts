@@ -1,19 +1,5 @@
 export type CategoryType = 'INCOME' | 'EXPENSE';
 
-export type CategoryColor =
-  | 'RED'
-  | 'ORANGE'
-  | 'YELLOW'
-  | 'LIME'
-  | 'GREEN'
-  | 'TEAL'
-  | 'SKY'
-  | 'BLUE'
-  | 'INDIGO'
-  | 'PURPLE'
-  | 'PINK'
-  | 'GRAY';
-
 export type CategoryIcon =
   | 'UTENSILS'
   | 'COFFEE'
@@ -56,19 +42,19 @@ export interface Category {
   id: number;
   type: CategoryType;
   name: string;
-  color: CategoryColor;
+  color: string; // #RRGGBB uppercase HEX
   icon: CategoryIcon;
 }
 
 export interface CategoryCreateRequest {
   type: CategoryType;
   name: string;
-  color: CategoryColor;
+  color: string;
   icon: CategoryIcon;
 }
 
 export interface CategoryUpdateRequest {
   name: string;
-  color: CategoryColor;
+  color: string;
   icon: CategoryIcon;
 }

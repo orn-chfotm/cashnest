@@ -1,31 +1,20 @@
 'use client';
 
 import { Check } from 'lucide-react';
-import { useId } from 'react';
+import { useId, useRef } from 'react';
 import { cn } from '@/shared/lib/utils';
 import { Button } from '@/shared/ui/button';
 import { FieldErrorView } from '@/shared/ui/FieldError.view';
 import { Input } from '@/shared/ui/input';
 import { useCategoryForm } from '../hooks/useCategoryForm';
-import { CATEGORY_COLORS } from '../lib/categoryColors';
+import { CATEGORY_PALETTE, getIconColorOn, isSameColor } from '../lib/categoryColors';
 import { CATEGORY_ICONS } from '../lib/categoryIcons';
-import type { Category, CategoryColor, CategoryIcon, CategoryType } from '../types/category.types';
+import type { Category, CategoryIcon, CategoryType } from '../types/category.types';
 import { CategoryIconView } from './CategoryIcon.view';
 
-const COLOR_LABELS: Record<CategoryColor, string> = {
-  RED: '빨강',
-  ORANGE: '주황',
-  YELLOW: '노랑',
-  LIME: '연두',
-  GREEN: '초록',
-  TEAL: '청록',
-  SKY: '하늘',
-  BLUE: '파랑',
-  INDIGO: '남색',
-  PURPLE: '보라',
-  PINK: '분홍',
-  GRAY: '회색',
-};
+const DEFAULT_PREVIEW_COLOR = '#6B7280';
+const NATIVE_PICKER_FALLBACK = '#000000';
+const HEX_PATTERN = /^#[0-9A-Fa-f]{6}$/;
 
 const LAST_IN_TYPE_GUIDE = '유형마다 카테고리가 하나 이상 있어야 합니다.';
 
@@ -45,11 +34,14 @@ export function CategoryEditorView({ type, category, onClose, onDelete, deleteDi
     onDone: onClose,
   });
   const guideId = useId();
+  const pickerRef = useRef<HTMLInputElement>(null);
+  const validColor = HEX_PATTERN.test(values.color);
+  const isCustom = values.color !== '' && !CATEGORY_PALETTE.some((color) => isSameColor(color.hex, values.color));
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-3">
       <div className="flex items-start gap-3">
-        <CategoryIconView color={values.color || 'GRAY'} icon={values.icon || 'TAG'} className="size-9 rounded-xl" />
+        <CategoryIconView color={validColor ? values.color : DEFAULT_PREVIEW_COLOR} icon={values.icon || 'TAG'} className="size-9 rounded-xl" />
         <div className="min-w-0 flex-1">
           <Input
             name="name"
@@ -65,28 +57,63 @@ export function CategoryEditorView({ type, category, onClose, onDelete, deleteDi
 
       <div role="group" aria-label="색상">
         <p className="mb-1 text-xs font-semibold">색상</p>
-        <div className="grid grid-cols-6 gap-1.5 sm:grid-cols-12">
-          {(Object.keys(CATEGORY_COLORS) as CategoryColor[]).map((color) => {
-            const selected = values.color === color;
+        <div className="grid grid-cols-6 gap-1.5">
+          {CATEGORY_PALETTE.map((color) => {
+            const selected = isSameColor(color.hex, values.color);
             return (
               <button
-                key={color}
+                key={color.name}
                 type="button"
-                aria-label={`색상 ${COLOR_LABELS[color]}`}
+                aria-label={`색상 ${color.label}`}
                 aria-pressed={selected}
-                onClick={() => onSelectColor(color)}
+                onClick={() => onSelectColor(color.hex)}
+                style={{ backgroundColor: color.hex }}
                 className={cn(
-                  'flex size-7 items-center justify-center rounded-full ring-1 ring-slate-300',
-                  CATEGORY_COLORS[color],
-                  selected && 'ring-2 ring-primary',
+                  'flex h-7 w-full items-center justify-center rounded-full ring-1 ring-slate-900/20',
+                  getIconColorOn(color.hex) === 'light' ? 'text-white' : 'text-slate-900',
+                  selected && 'ring-2 ring-primary ring-offset-2',
                 )}
               >
-                <span className="flex size-5 items-center justify-center rounded-full bg-current">
-                  {selected && <Check className="size-3 text-white" aria-hidden="true" />}
-                </span>
+                {selected && <Check className="size-3.5" aria-hidden="true" />}
               </button>
             );
           })}
+        </div>
+        <div
+          className={cn(
+            'relative mt-1.5 flex items-center gap-2 rounded-lg border px-2 py-1 text-xs font-semibold',
+            isCustom ? 'border-primary ring-1 ring-primary' : 'border-input',
+          )}
+        >
+          <button
+            type="button"
+            aria-label="색상 직접 선택"
+            aria-pressed={isCustom}
+            onClick={() => pickerRef.current?.click()}
+            className="absolute inset-0 rounded-lg"
+          />
+          <span
+            aria-hidden="true"
+            style={isCustom && validColor ? { backgroundColor: values.color } : undefined}
+            className={cn(
+              'flex size-6 shrink-0 items-center justify-center rounded-full ring-1 ring-slate-900/20',
+              !(isCustom && validColor) &&
+                'bg-[conic-gradient(#ef4444,#eab308,#22c55e,#0ea5e9,#a855f7,#ec4899,#ef4444)]',
+              isCustom && validColor && (getIconColorOn(values.color) === 'light' ? 'text-white' : 'text-slate-900'),
+            )}
+          >
+            {isCustom && <Check className="size-3.5" />}
+          </span>
+          <span aria-hidden="true">직접 선택</span>
+          <input
+            ref={pickerRef}
+            type="color"
+            tabIndex={-1}
+            aria-hidden="true"
+            value={validColor ? values.color.toLowerCase() : NATIVE_PICKER_FALLBACK}
+            onChange={(event) => onSelectColor(event.target.value)}
+            className="sr-only"
+          />
         </div>
         <FieldErrorView message={errors.color} />
       </div>
