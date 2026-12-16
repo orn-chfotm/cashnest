@@ -24,6 +24,7 @@ public class CategoryQueryRepositoryImpl implements CategoryQueryRepository {
         return queryFactory
                 .selectFrom(category)
                 .where(category.userId.eq(userId), typeEq(type))
+                // type is stored as an enum string, so 'EXPENSE' < 'INCOME' puts EXPENSE first when no type filter is given.
                 .orderBy(category.type.asc(), category.sortOrder.asc(), category.id.asc())
                 .fetch();
     }
