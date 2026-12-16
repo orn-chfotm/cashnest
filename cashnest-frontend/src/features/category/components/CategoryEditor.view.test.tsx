@@ -37,6 +37,31 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
+describe('CategoryEditorView name label', () => {
+  it('connects a visible label to the name input through htmlFor and id', () => {
+    const { container } = render(<CategoryEditorView type="EXPENSE" onClose={vi.fn()} />);
+
+    const label = container.querySelector('label') as HTMLLabelElement;
+    const input = screen.getByRole('textbox', { name: '카테고리 이름' });
+
+    expect(label.textContent).toBe('카테고리 이름');
+    expect(label.htmlFor).not.toBe('');
+    expect(input.id).toBe(label.htmlFor);
+    expect(screen.getByLabelText('카테고리 이름')).toBe(input);
+    expect(input.hasAttribute('aria-label')).toBe(false);
+  });
+
+  it('puts the preview above the name label', () => {
+    const { container } = render(<CategoryEditorView type="EXPENSE" onClose={vi.fn()} />);
+
+    const label = container.querySelector('label') as HTMLLabelElement;
+    const preview = container.querySelector('form > :first-child') as HTMLElement;
+
+    expect(preview.contains(label)).toBe(false);
+    expect(preview.compareDocumentPosition(label) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+});
+
 describe('CategoryEditorView color palette (C6)', () => {
   it('shows the 12 palette swatches in order with Korean accessible names', () => {
     render(<CategoryEditorView type="EXPENSE" onClose={vi.fn()} />);

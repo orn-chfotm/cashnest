@@ -34,25 +34,29 @@ export function CategoryEditorView({ type, category, onClose, onDelete, deleteDi
     onDone: onClose,
   });
   const guideId = useId();
+  const nameId = useId();
   const pickerRef = useRef<HTMLInputElement>(null);
   const validColor = HEX_PATTERN.test(values.color);
   const isCustom = values.color !== '' && !CATEGORY_PALETTE.some((color) => isSameColor(color.hex, values.color));
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-3">
-      <div className="flex items-start gap-3">
+      <div className="flex justify-center">
         <CategoryIconView color={validColor ? values.color : DEFAULT_PREVIEW_COLOR} icon={values.icon || 'TAG'} className="size-9 rounded-xl" />
-        <div className="min-w-0 flex-1">
-          <Input
-            name="name"
-            aria-label="카테고리 이름"
-            placeholder="카테고리 이름"
-            value={values.name}
-            onChange={onChange}
-            aria-invalid={errors.name ? true : undefined}
-          />
-          <FieldErrorView message={errors.name} />
-        </div>
+      </div>
+
+      <div>
+        <label htmlFor={nameId} className="mb-1 block text-xs font-semibold">
+          카테고리 이름
+        </label>
+        <Input
+          id={nameId}
+          name="name"
+          value={values.name}
+          onChange={onChange}
+          aria-invalid={errors.name ? true : undefined}
+        />
+        <FieldErrorView message={errors.name} />
       </div>
 
       <div role="group" aria-label="색상">
