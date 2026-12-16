@@ -3,6 +3,7 @@
 import { isAxiosError } from 'axios';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { messageOf } from '@/shared/api/errors';
 import { handleRequestError } from '@/shared/api/handleRequestError';
 import { HttpStatus } from '@/shared/api/httpStatus';
 import type { FailResponse } from '@/shared/api/types';
@@ -29,7 +30,7 @@ export function useCategoryDelete(categoryId: number, onDone: () => void) {
           error.response?.status === HttpStatus.CONFLICT &&
           SHOWN_CODES.includes(error.response.data?.code ?? '')
         ) {
-          setMessage(error.response.data.message); // shown in the dialog, list is reloaded
+          setMessage(messageOf(error)); // shown in the dialog, list is reloaded
           router.refresh();
           return;
         }
