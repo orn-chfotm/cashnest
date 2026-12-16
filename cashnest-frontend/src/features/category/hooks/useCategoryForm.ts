@@ -1,0 +1,74 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { useState, type ChangeEvent, type FormEvent } from 'react';
+import { handleFormError } from '@/shared/api/handleFormError';
+import { useRequest } from '@/shared/hooks/useRequest';
+import type { FormErrors } from '@/shared/lib/formErrors';
+import { createCategory, updateCategory } from '../api/category.api';
+import {
+  toCategoryCreateRequest,
+  toCategoryUpdateRequest,
+  validateCategoryForm,
+  type CategoryFormInput,
+} from '../schemas/categoryForm.schema';
+import type { Category, CategoryColor, CategoryIcon, CategoryType } from '../types/category.types';
+
+const FIELDS = ['name', 'color', 'icon'] as const;
+
+interface UseCategoryFormOptions {
+  type: CategoryType; // screen type: used for create only, an update never changes the type
+  category?: Category; // present = edit
+  onDone: () => void;
+}
+
+export function useCategoryForm({ type, category, onDone }: UseCategoryFormOptions) {
+  const router = useRouter();
+  const [values, setValues] = useState<CategoryFormInput>({
+    name: category?.name ?? '',
+    color: category?.color ?? '',
+    icon: category?.icon ?? '',
+  });
+  const [errors, setErrors] = useState<FormErrors<CategoryFormInput>>({});
+  const { run, isPending } = useRequest();
+
+  const onChange = (event: ChangeEvent<HTMLInputElement>) => {
+    setValues((current) => ({ ...current, name: event.target.value }));
+    setErrors((current) => ({ ...current, name: undefined }));
+  };
+
+  const onSelectColor = (color: CategoryColor) => {
+    setValues((current) => ({ ...current, color }));
+    setErrors((current) => ({ ...current, color: undefined }));
+  };
+
+  const onSelectIcon = (icon: CategoryIcon) => {
+    setValues((current) => ({ ...current, icon }));
+    setErrors((current) => ({ ...current, icon: undefined }));
+  };
+
+  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    const found = validateCategoryForm(values);
+    setErrors(found);
+    if (Object.keys(found).length > 0) {
+      return;
+    }
+
+    run(
+      async () => {
+        if (category) {
+          await updateCategory(category.id, toCategoryUpdateRequest(values));
+        } else {
+          await createCategory(toCategoryCreateRequest(type, values));
+        }
+        router.refresh();
+        onDone();
+      },
+      (error) => handleFormError(error, FIELDS, setErrors),
+    );
+  };
+
+  return { values, errors, onChange, onSelectColor, onSelectIcon, onSubmit, isPending };
+}
