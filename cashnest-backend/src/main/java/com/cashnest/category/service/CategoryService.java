@@ -38,8 +38,7 @@ public class CategoryService {
     @Transactional
     public CategoryResponse create(Long userId, CategoryCreateRequest request) {
         int sortOrder = categoryQueryRepository.findMaxSortOrder(userId, request.type()).orElse(0) + 1;
-        Category saved = categoryRepository.save(Category.create(
-                userId, request.type(), request.name(), request.color(), request.icon(), sortOrder));
+        Category saved = categoryRepository.save(request.toEntity(userId, sortOrder));
         return CategoryResponse.from(saved);
     }
 

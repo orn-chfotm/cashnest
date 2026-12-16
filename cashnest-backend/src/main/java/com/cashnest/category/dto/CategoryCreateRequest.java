@@ -1,5 +1,6 @@
 package com.cashnest.category.dto;
 
+import com.cashnest.category.domain.Category;
 import com.cashnest.category.domain.CategoryColor;
 import com.cashnest.category.domain.CategoryIcon;
 import com.cashnest.category.domain.CategoryType;
@@ -23,5 +24,9 @@ public record CategoryCreateRequest(
 ) {
     public CategoryCreateRequest {
         name = name == null ? null : name.trim();
+    }
+
+    public Category toEntity(Long userId, int sortOrder) {
+        return Category.create(userId, type, name, color, icon, sortOrder);
     }
 }
