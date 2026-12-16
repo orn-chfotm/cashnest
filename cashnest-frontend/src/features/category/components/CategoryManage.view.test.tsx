@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { AxiosError, type AxiosResponse } from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { handleRequestError } from '@/shared/api/handleRequestError';
@@ -43,6 +43,27 @@ describe('CategoryManageView list (F2)', () => {
     render(<CategoryManageView type="INCOME" categories={[SALARY]} />);
 
     expect(screen.getByRole('heading', { name: '수입 카테고리' })).toBeTruthy();
+  });
+
+  it('has a single heading for the expense screen', () => {
+    render(<CategoryManageView type="EXPENSE" categories={[FOOD]} />);
+
+    expect(screen.getAllByRole('heading', { name: '지출 카테고리' })).toHaveLength(1);
+  });
+
+  it('links back to /settings with an accessible name', () => {
+    render(<CategoryManageView type="INCOME" categories={[SALARY]} />);
+
+    expect(screen.getByRole('link', { name: '설정으로 돌아가기' }).getAttribute('href')).toBe('/settings');
+  });
+
+  it('shows a breadcrumb with a settings link and the current page', () => {
+    render(<CategoryManageView type="INCOME" categories={[SALARY]} />);
+
+    const nav = screen.getByRole('navigation', { name: '경로' });
+    expect(within(nav).getByRole('link', { name: '설정' }).getAttribute('href')).toBe('/settings');
+    const current = nav.querySelector('[aria-current="page"]');
+    expect(current?.textContent).toBe('수입 카테고리');
   });
 });
 
