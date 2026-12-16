@@ -48,8 +48,8 @@ class CategoryDeleteApiTest extends CategoryApiTestSupport {
         deleteCategory(member, idOf(member.id(), "INCOME", "월급")).andExpect(status().isNoContent());
 
         assertThat(rowsOf(member.id()).stream().filter(row -> row.startsWith("INCOME|")).toList()).containsExactly(
-                "INCOME|부수입|TEAL|BRIEFCASE|2", "INCOME|용돈|PINK|HAND_COINS|3",
-                "INCOME|금융수입|GREEN|LANDMARK|4", "INCOME|기타|GRAY|ELLIPSIS|5");
+                "INCOME|부수입|#14B8A6|BRIEFCASE|2", "INCOME|용돈|#EC4899|HAND_COINS|3",
+                "INCOME|금융수입|#22C55E|LANDMARK|4", "INCOME|기타|#6B7280|ELLIPSIS|5");
     }
 
     /** X1, delete required test 2: two left of the type is enough, whatever the other type has. */

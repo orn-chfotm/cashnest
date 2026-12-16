@@ -49,14 +49,14 @@ class CategoryListApiTest extends CategoryApiTestSupport {
     @Test
     void orderIsSortOrderThenId() throws Exception {
         Member member = newMember();
-        long lowest = insertRow(member.id(), "INCOME", "맨앞", "RED", "TAG", 0);
-        long tieWithThird = insertRow(member.id(), "INCOME", "용돈동순위", "RED", "TAG", 3);
+        long lowest = insertRow(member.id(), "INCOME", "맨앞", "#EF4444", "TAG", 0);
+        long tieWithThird = insertRow(member.id(), "INCOME", "용돈동순위", "#EF4444", "TAG", 3);
         List<Long> base = idsOf(member.id(), "INCOME");
         // base order by (sort_order, id): lowest, 월급, 부수입, 용돈, 용돈동순위, 금융수입, 기타
         List<Long> expectedIds = List.of(lowest, base.get(1), base.get(2), base.get(3), tieWithThird,
                 base.get(5), base.get(6));
-        List<String> expectedRows = List.of("INCOME|맨앞|RED|TAG|0", INCOME_ROWS.get(0), INCOME_ROWS.get(1),
-                INCOME_ROWS.get(2), "INCOME|용돈동순위|RED|TAG|3", INCOME_ROWS.get(3), INCOME_ROWS.get(4));
+        List<String> expectedRows = List.of("INCOME|맨앞|#EF4444|TAG|0", INCOME_ROWS.get(0), INCOME_ROWS.get(1),
+                INCOME_ROWS.get(2), "INCOME|용돈동순위|#EF4444|TAG|3", INCOME_ROWS.get(3), INCOME_ROWS.get(4));
 
         getCategories(member, "?type=INCOME")
                 .andExpect(status().isOk())

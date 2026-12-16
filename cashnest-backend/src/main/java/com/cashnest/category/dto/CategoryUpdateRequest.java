@@ -1,6 +1,5 @@
 package com.cashnest.category.dto;
 
-import com.cashnest.category.domain.CategoryColor;
 import com.cashnest.category.domain.CategoryIcon;
 import com.cashnest.category.domain.CategoryUpdate;
 import jakarta.validation.constraints.NotBlank;
@@ -13,7 +12,7 @@ public record CategoryUpdateRequest(
         String name,
 
         @NotNull(message = "색상을 선택해주세요.")
-        CategoryColor color,
+        String color,
 
         @NotNull(message = "아이콘을 선택해주세요.")
         CategoryIcon icon

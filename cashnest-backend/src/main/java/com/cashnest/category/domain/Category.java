@@ -28,9 +28,8 @@ public class Category extends BaseTimeEntity {
     @Column(nullable = false, length = 20)
     private String name;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
-    private CategoryColor color;
+    @Column(nullable = false, length = 7)
+    private String color;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
@@ -42,7 +41,7 @@ public class Category extends BaseTimeEntity {
     protected Category() {
     }
 
-    private Category(Long userId, CategoryType type, String name, CategoryColor color, CategoryIcon icon,
+    private Category(Long userId, CategoryType type, String name, String color, CategoryIcon icon,
                      int sortOrder) {
         this.userId = userId;
         this.type = type;
@@ -52,7 +51,7 @@ public class Category extends BaseTimeEntity {
         this.sortOrder = sortOrder;
     }
 
-    public static Category create(Long userId, CategoryType type, String name, CategoryColor color,
+    public static Category create(Long userId, CategoryType type, String name, String color,
                                   CategoryIcon icon, int sortOrder) {
         return new Category(userId, type, name, color, icon, sortOrder);
     }
@@ -79,7 +78,7 @@ public class Category extends BaseTimeEntity {
         return name;
     }
 
-    public CategoryColor getColor() {
+    public String getColor() {
         return color;
     }
 

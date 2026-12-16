@@ -18,23 +18,23 @@ public abstract class CategoryApiTestSupport extends ApiTestSupport {
 
     /** Data model section 4 default list: EXPENSE 12 then INCOME 5, in sort_order (copied letter by letter). */
     protected static final List<String> DEFAULT_ROWS = List.of(
-            "EXPENSE|식비|ORANGE|UTENSILS|1",
-            "EXPENSE|카페·간식|YELLOW|COFFEE|2",
-            "EXPENSE|교통|BLUE|BUS|3",
-            "EXPENSE|주거·통신|TEAL|HOUSE|4",
-            "EXPENSE|생활용품|LIME|SHOPPING_BASKET|5",
-            "EXPENSE|의료·건강|RED|HEART_PULSE|6",
-            "EXPENSE|문화·여가|PURPLE|CLAPPERBOARD|7",
-            "EXPENSE|쇼핑|PINK|SHOPPING_BAG|8",
-            "EXPENSE|교육|INDIGO|BOOK_OPEN|9",
-            "EXPENSE|경조사|SKY|GIFT|10",
-            "EXPENSE|저축|GREEN|PIGGY_BANK|11",
-            "EXPENSE|기타|GRAY|ELLIPSIS|12",
-            "INCOME|월급|BLUE|WALLET|1",
-            "INCOME|부수입|TEAL|BRIEFCASE|2",
-            "INCOME|용돈|PINK|HAND_COINS|3",
-            "INCOME|금융수입|GREEN|LANDMARK|4",
-            "INCOME|기타|GRAY|ELLIPSIS|5");
+            "EXPENSE|식비|#F97316|UTENSILS|1",
+            "EXPENSE|카페·간식|#EAB308|COFFEE|2",
+            "EXPENSE|교통|#3B82F6|BUS|3",
+            "EXPENSE|주거·통신|#14B8A6|HOUSE|4",
+            "EXPENSE|생활용품|#84CC16|SHOPPING_BASKET|5",
+            "EXPENSE|의료·건강|#EF4444|HEART_PULSE|6",
+            "EXPENSE|문화·여가|#A855F7|CLAPPERBOARD|7",
+            "EXPENSE|쇼핑|#EC4899|SHOPPING_BAG|8",
+            "EXPENSE|교육|#6366F1|BOOK_OPEN|9",
+            "EXPENSE|경조사|#0EA5E9|GIFT|10",
+            "EXPENSE|저축|#22C55E|PIGGY_BANK|11",
+            "EXPENSE|기타|#6B7280|ELLIPSIS|12",
+            "INCOME|월급|#3B82F6|WALLET|1",
+            "INCOME|부수입|#14B8A6|BRIEFCASE|2",
+            "INCOME|용돈|#EC4899|HAND_COINS|3",
+            "INCOME|금융수입|#22C55E|LANDMARK|4",
+            "INCOME|기타|#6B7280|ELLIPSIS|5");
 
     protected static final String CATEGORY_NOT_FOUND_BODY = """
             {"code":"CATEGORY_NOT_FOUND","message":"카테고리를 찾을 수 없습니다.","details":[]}""";
@@ -107,7 +107,7 @@ public abstract class CategoryApiTestSupport extends ApiTestSupport {
     }
 
     protected static String validCreateBody() {
-        return createBody("EXPENSE", "배달", "RED", "PIZZA");
+        return createBody("EXPENSE", "배달", "#EF4444", "PIZZA");
     }
 
     /** Rows of the user as "TYPE|name|COLOR|ICON|sort_order", ordered by type, sort_order, id. */

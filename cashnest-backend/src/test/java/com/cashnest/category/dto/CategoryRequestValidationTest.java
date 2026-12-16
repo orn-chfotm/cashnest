@@ -2,7 +2,6 @@ package com.cashnest.category.dto;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.cashnest.category.domain.CategoryColor;
 import com.cashnest.category.domain.CategoryIcon;
 import com.cashnest.category.domain.CategoryType;
 import jakarta.validation.ConstraintViolation;
@@ -13,6 +12,7 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /** P4, U1: DTO boundary values and the contract messages (the name is checked after trimming). */
 class CategoryRequestValidationTest {
@@ -23,11 +23,11 @@ class CategoryRequestValidationTest {
     private final Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
 
     private static CategoryCreateRequest create(String name) {
-        return new CategoryCreateRequest(CategoryType.EXPENSE, name, CategoryColor.GRAY, CategoryIcon.TAG);
+        return new CategoryCreateRequest(CategoryType.EXPENSE, name, "#6B7280", CategoryIcon.TAG);
     }
 
     private static CategoryUpdateRequest update(String name) {
-        return new CategoryUpdateRequest(name, CategoryColor.GRAY, CategoryIcon.TAG);
+        return new CategoryUpdateRequest(name, "#6B7280", CategoryIcon.TAG);
     }
 
     private static List<String> descriptions(Set<? extends ConstraintViolation<?>> violations) {
@@ -82,20 +82,53 @@ class CategoryRequestValidationTest {
         assertThat(descriptions(validator.validate(update(null)))).containsExactly("name: " + NAME_REQUIRED);
     }
 
+    /** P7: not #RRGGBB (after normalization) gives the format message; the old codes are rejected too. */
+    @ParameterizedTest
+    @ValueSource(strings = {"#FFF", "red", "RED", "#GGGGGG", "#A1B2C3FF"})
+    void malformedColorGivesTheFormatMessage(String color) {
+        assertThat(descriptions(validator.validate(
+                new CategoryCreateRequest(CategoryType.EXPENSE, "배달", color, CategoryIcon.TAG))))
+                .containsExactly("color: 색상 형식이 올바르지 않습니다.");
+        assertThat(descriptions(validator.validate(new CategoryUpdateRequest("배달", color, CategoryIcon.TAG))))
+                .containsExactly("color: 색상 형식이 올바르지 않습니다.");
+    }
+
+    /** P6: the compact constructor strips and upper-cases the color. */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {"#a1b2c3|#A1B2C3", "' #ef4444 '|#EF4444","#7A3E9D|#7A3E9D"})
+    void colorIsNormalizedAndAccepted(String input, String expected) {
+        CategoryCreateRequest created = new CategoryCreateRequest(CategoryType.EXPENSE, "배달", input, CategoryIcon.TAG);
+        CategoryUpdateRequest updated = new CategoryUpdateRequest("배달", input, CategoryIcon.TAG);
+
+        assertThat(validator.validate(created)).isEmpty();
+        assertThat(validator.validate(updated)).isEmpty();
+        assertThat(created.color()).isEqualTo(expected);
+        assertThat(updated.color()).isEqualTo(expected);
+    }
+
+    @Test
+    void emptyColorIncludesTheRequiredMessage() {
+        assertThat(descriptions(validator.validate(
+                new CategoryCreateRequest(CategoryType.EXPENSE, "배달", "", CategoryIcon.TAG))))
+                .contains("color: 색상을 선택해주세요.");
+        assertThat(descriptions(validator.validate(new CategoryUpdateRequest("배달", "", CategoryIcon.TAG))))
+                .contains("color: 색상을 선택해주세요.");
+    }
+
     @Test
     void nullTypeColorAndIconGiveTheContractMessages() {
         assertThat(descriptions(validator.validate(
-                new CategoryCreateRequest(null, "배달", CategoryColor.GRAY, CategoryIcon.TAG))))
+                new CategoryCreateRequest(null, "배달", "#6B7280", CategoryIcon.TAG))))
                 .containsExactly("type: 카테고리 유형을 선택해주세요.");
         assertThat(descriptions(validator.validate(
                 new CategoryCreateRequest(CategoryType.EXPENSE, "배달", null, CategoryIcon.TAG))))
                 .containsExactly("color: 색상을 선택해주세요.");
         assertThat(descriptions(validator.validate(
-                new CategoryCreateRequest(CategoryType.EXPENSE, "배달", CategoryColor.GRAY, null))))
+                new CategoryCreateRequest(CategoryType.EXPENSE, "배달", "#6B7280", null))))
                 .containsExactly("icon: 아이콘을 선택해주세요.");
         assertThat(descriptions(validator.validate(new CategoryUpdateRequest("배달", null, CategoryIcon.TAG))))
                 .containsExactly("color: 색상을 선택해주세요.");
-        assertThat(descriptions(validator.validate(new CategoryUpdateRequest("배달", CategoryColor.GRAY, null))))
+        assertThat(descriptions(validator.validate(new CategoryUpdateRequest("배달", "#6B7280", null))))
                 .containsExactly("icon: 아이콘을 선택해주세요.");
     }
 }
