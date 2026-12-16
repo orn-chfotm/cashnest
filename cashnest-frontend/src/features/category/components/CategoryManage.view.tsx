@@ -1,8 +1,9 @@
 'use client';
 
-import { Plus, X } from 'lucide-react';
+import { ChevronLeft, Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import Link from 'next/link';
+import { Button } from '@/shared/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/shared/ui/dialog';
 import type { Category, CategoryType } from '../types/category.types';
 import { CategoryDeleteConfirmView } from './CategoryDeleteConfirm.view';
@@ -24,19 +25,29 @@ export function CategoryManageView({ type, categories }: CategoryManageProps) {
   const label = TYPE_LABEL[type];
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-4">
-      <nav aria-label="경로" className="text-xs text-muted-foreground">
-        <Link href="/settings" className="hover:underline">
+    <div className="mx-auto w-full max-w-3xl pb-4">
+      <div className="grid h-13 grid-cols-[44px_1fr_44px] items-center border-b bg-background px-2">
+        <Button
+          variant="ghost"
+          nativeButton={false}
+          role="link"
+          render={<Link href="/settings" aria-label="설정으로 돌아가기" />}
+          className="size-10 text-primary"
+        >
+          <ChevronLeft className="size-6" aria-hidden="true" />
+        </Button>
+        <h1 className="text-center text-base font-bold whitespace-nowrap sm:text-lg">{label} 카테고리</h1>
+        <span aria-hidden="true" />
+      </div>
+      <nav aria-label="경로" className="border-b bg-background px-4 py-2 text-xs text-muted-foreground">
+        <Link href="/settings" className="text-primary underline">
           설정
         </Link>{' '}
-        › <b className="text-foreground">{label} 카테고리 관리</b>
+        › <b aria-current="page" className="text-foreground">{label} 카테고리</b>
       </nav>
-      <div className="mt-1 mb-3 flex items-baseline justify-between">
-        <h1 className="text-xl font-bold">{label} 카테고리</h1>
-        <small className="text-xs text-muted-foreground">{categories.length}개 · 타일을 눌러 수정</small>
-      </div>
+      <p className="mt-3 mb-2.5 px-4 text-center text-xs text-muted-foreground">{categories.length}개 · 타일을 눌러 수정</p>
 
-      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+      <ul className="grid grid-cols-2 gap-2 px-4 sm:grid-cols-3">
         {categories.map((category) => (
           <li key={category.id}>
             <button
