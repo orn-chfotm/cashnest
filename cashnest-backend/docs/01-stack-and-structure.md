@@ -76,6 +76,8 @@ cashnest-backend/
 
 - **도메인별 패키지** 구조. 레이어는 `controller → service → repository` 단방향 의존
 - 도메인의 `code/`에는 예외 코드 enum(`TransactionExceptionCode` 등)만 둔다. 예외 클래스는 `global/error/exception/`의 것을 쓰고 도메인에 만들지 않는다([예외 구조](exception/01-hierarchy.md)).
+- 도메인 사이 의존은 한 방향이다. `transaction`은 `category`를 참조한다(거래의 카테고리 FK·연관관계, 카테고리 조회). `category`는 `transaction`의 클래스(Entity, Repository, Service, enum)를 import하지 않는다. 두 도메인이 함께 쓰는 유형 enum은 `category` 쪽에 둔다. `category`가 거래를 다뤄야 하면 `category`가 interface를 선언하고 `transaction`이 구현한다. 예: 카테고리 삭제의 거래 처리는 `category/service/CategoryUsageHandler`(`long countTransactions(Long userId, Long categoryId)`, `long moveTransactions(Long userId, Long fromCategoryId, Category toCategory)`, `long deleteTransactions(Long userId, Long categoryId)`)를 `transaction/service/TransactionCategoryUsageHandler`가 `TransactionRepository`·`TransactionQueryRepository`로 구현한다([데이터 모델 §4 삭제](../../docs/project/04-data-model.md)). 구현체가 없으면 Bean 주입이 실패하므로 interface는 구현과 같은 topic에서 만든다.
+- `global`은 도메인 패키지를 import하지 않는다. DB 제약 위반을 도메인 오류 코드로 바꾸는 일(예: 카테고리 삭제의 `fk_transactions_category` 위반 → 409 `CATEGORY_IN_USE`)은 그 요청을 처리하는 도메인 서비스가 한다. 서비스는 변경을 flush해 위반을 그 자리에서 받고, 제약 이름과 단계로 구별해 `ApplicationException`으로 바꾼다.
 
 ## 3. BE 구현 규약
 

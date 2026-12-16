@@ -97,9 +97,23 @@ ORDER BY u.id, d.type, d.sort_order;
 - 필수 테스트: (1) V3 적용 후 default_categories가 유형별 목록·순서대로 있다. (2) 가입하면 그 회원에게 템플릿과 같은 type·name·sort_order의 행이 생기고 다른 회원의 행은 바뀌지 않는다. (3) V2까지 적용한 DB에 회원 2명을 넣고 V3를 적용하면 두 회원 모두 복사본을 갖는다(Flyway target 버전 지정). (4) 복사가 실패하면 회원도 저장되지 않는다. (5) 복사된 기본 카테고리도 이름을 바꿀 수 있다. (6) 같은 유형에 이미 있는 이름으로 만들어도 201이다. (7) 다른 회원의 카테고리는 GET 목록에 없고, PUT·DELETE와 거래 지정은 404 `CATEGORY_NOT_FOUND`다. (8) 새 카테고리의 sort_order는 그 유형의 최댓값 + 1이다. (9) 복사된 행의 color·icon이 템플릿과 같다. (10) 목록에 없는 color·icon으로 만들거나 수정하면 400 `BAD_REQUEST`이고 행이 바뀌지 않는다. (11) 이름·색상·아이콘이 모두 같은 카테고리를 두 번 만들어도 201이다.
 
 ### 삭제
-- 거래가 하나도 연결되지 않은 카테고리만 삭제(행 삭제)할 수 있다. 가입 때 복사된 기본 카테고리도 같다.
-- 연결된 거래가 있으면 409 `CATEGORY_IN_USE`.
-- 확인과 삭제 사이에 거래가 추가되면 FK(`fk_transactions_category`)가 삭제를 막는다. 이 DB 오류도 409 `CATEGORY_IN_USE`로 응답한다.
+- 내 카테고리는 삭제(행 삭제)할 수 있다. 가입 때 복사된 기본 카테고리도 같다.
+- 회원의 같은 유형 카테고리가 1개뿐이면 삭제할 수 없다(409 `CATEGORY_LAST_IN_TYPE`). 거래 입력 폼이 진입할 때 그 유형의 첫 카테고리를 자동 선택하므로 유형마다 1개 이상 있어야 한다. 처리 방법을 지정해도 같다.
+- 거래가 쓰는 카테고리는 처리 방법(`transactionAction`, [API 계약 §3](./03-api-contract.md))을 지정하지 않으면 삭제하지 않는다(409 `CATEGORY_IN_USE`). 처리 방법:
+  - `MOVE`: 그 카테고리를 쓰는 내 거래를 모두 `targetCategoryId`(같은 유형의 내 다른 카테고리)로 옮긴 뒤 카테고리를 삭제한다. 옮긴 거래의 updated_at도 바꾼다(벌크 UPDATE의 SET에 직접 넣는다, [Repository 규칙 8](../../cashnest-backend/docs/persistence/01-repository.md)). 태그 연결은 그대로다.
+  - `DELETE`: 그 카테고리를 쓰는 내 거래를 모두 삭제한 뒤 카테고리를 삭제한다. 되돌릴 수 없다. 벌크 삭제는 JPA orphanRemoval을 거치지 않으므로 그 거래들의 transaction_tags 행을 먼저 지우고 거래를 지운다. tags 행은 남는다(§5 태그).
+  - 쓰는 거래가 없으면 처리 방법과 관계없이 카테고리만 삭제한다.
+- 검사 순서: 쿼리 값(400 `INVALID_INPUT`) → 소유(404 `CATEGORY_NOT_FOUND`) → 마지막 1개(409 `CATEGORY_LAST_IN_TYPE`) → `MOVE`이면 대상 소유(404 `CATEGORY_MOVE_TARGET_NOT_FOUND`)와 같은 유형의 다른 카테고리인지(400 `CATEGORY_MOVE_TARGET_INVALID`) → 처리 방법이 없으면 거래 사용 여부(409 `CATEGORY_IN_USE`).
+- 트랜잭션: 거래 이동·삭제와 카테고리 삭제는 CategoryService의 `@Transactional` 메서드 하나에서 한다. 어느 단계가 실패하면 옮기거나 지운 거래도 모두 되돌린다. 거래 이동·삭제는 그 카테고리의 거래 전체를 벌크 문으로 한 번에 처리한다(건수 제한 없음, Repository 규칙 8의 flush/clear). 카테고리 삭제는 바로 flush해 FK 위반을 그 자리에서 받는다.
+- 동시성: 잠금을 두지 않는다([요구사항 §8](./01-requirements.md)의 '마지막 저장 우선'과 같은 기준. 같은 회원의 여러 탭에서만 생긴다).
+  - 처리 중 다른 요청이 그 카테고리로 거래를 저장하면 카테고리 삭제 flush에서 `fk_transactions_category` 위반이 나고 409 `CATEGORY_IN_USE`로 응답한다. 옮기거나 지운 거래도 되돌려진다.
+  - `MOVE` 대상이 처리 중 삭제되면 이동 UPDATE의 `fk_transactions_category` 위반을 404 `CATEGORY_MOVE_TARGET_NOT_FOUND`로 응답한다.
+  - 확인 창에 보인 건수와 실제 처리 건수가 다를 수 있다(확인 뒤 다른 탭에서 거래를 추가·삭제한 경우). 실행 시점에 그 카테고리를 쓰는 거래 전체를 처리한다.
+  - 카테고리 삭제가 먼저 커밋된 뒤 거래 생성·수정이 그 카테고리를 참조하면, 거래 저장의 `fk_transactions_category` 위반을 transaction 서비스가 404 `CATEGORY_NOT_FOUND`로 바꾼다.
+  - 같은 회원이 여러 탭에서 같은 유형의 마지막 2개를 동시에 지우면 0개가 될 수 있다. 이때 거래 입력 폼은 선택 화면의 등록으로 안내한다([API 계약 §4](./03-api-contract.md)).
+- 의존 방향: category는 transaction의 클래스를 import하지 않는다. 거래 건수 조회·이동·삭제는 category가 선언한 `CategoryUsageHandler`를 transaction이 구현한다([BE 구조 §2](../../cashnest-backend/docs/01-stack-and-structure.md)). 제약 위반의 409·404 변환은 CategoryService가 한다.
+- 구현 순서: category topic에는 transactions 테이블(V4)이 없다. category topic은 처리 방법 없는 삭제, 마지막 1개 검사, 카테고리 삭제 flush의 `fk_transactions_category` 위반 → 409 `CATEGORY_IN_USE` 변환만 넣는다(`transactionAction`·`targetCategoryId` 쿼리는 아직 받지 않는다). 거래 건수 조회 API, `transactionAction` 처리, `CategoryUsageHandler`와 구현, 삭제 전 거래 사용 확인, FE의 처리 방법 선택 창은 transaction topic의 수용 기준이다.
+- 필수 테스트: (1) 유형에 1개 남은 카테고리를 DELETE하면(처리 방법을 줘도) 409 `CATEGORY_LAST_IN_TYPE`이고 행이 남는다. (2) 같은 유형에 2개 이상 있고 거래가 없으면 204다. 다른 유형의 개수와는 관계없다. (3) 다른 회원의 카테고리를 DELETE·건수 조회하면 404 `CATEGORY_NOT_FOUND`다. 이하 transaction topic: (4) 거래가 쓰는 카테고리를 처리 방법 없이 DELETE하면 409 `CATEGORY_IN_USE`이고 카테고리·거래가 그대로다. (5) `MOVE`면 204이고 그 카테고리의 내 거래가 모두 대상 카테고리로 바뀌며 태그 연결은 그대로다. 다른 카테고리·다른 회원의 거래는 바뀌지 않는다. (6) `DELETE`면 204이고 그 카테고리의 거래와 그 거래들의 transaction_tags 행이 없고 tags 행은 남는다. 다른 카테고리의 거래는 그대로다. (7) `MOVE` 대상이 없거나 다른 회원의 것이면 404 `CATEGORY_MOVE_TARGET_NOT_FOUND`, 다른 유형이거나 자기 자신이면 400 `CATEGORY_MOVE_TARGET_INVALID`이고 아무것도 바뀌지 않는다. (8) 알 수 없는 transactionAction, `MOVE`인데 targetCategoryId 없음, `MOVE`가 아닌데 targetCategoryId 있음은 400 `INVALID_INPUT` + details다. (9) 거래 처리 뒤 카테고리 삭제가 실패하면(테스트에서 FK 위반을 흉내 냄) 409 `CATEGORY_IN_USE`이고 옮기거나 지운 거래가 되돌려진다. (10) 건수 조회는 그 카테고리를 쓰는 내 거래 수를 돌려준다.
 
 ## 5. transactions
 | 컬럼 | 타입 | 제약 |
@@ -116,7 +130,7 @@ ORDER BY u.id, d.type, d.sort_order;
 
 - 카테고리 FK: `fk_transactions_category (category_id, user_id) REFERENCES categories (id, user_id)`(소유 복합 FK). 다른 회원의 카테고리로 거래를 저장하면 DB가 막는다. 서비스는 그 전에 카테고리를 id와 회원 id로 찾고, 없으면 404 `CATEGORY_NOT_FOUND`로 응답한다. JPA는 `category_id`를 `@ManyToOne(LAZY)` + `@JoinColumn`으로, `user_id`를 `Long userId`로 쓴다(복합 FK는 DB에만 있다).
 - 인덱스 `idx_transactions_user_id_date (user_id, transaction_date DESC, id DESC)`: 목록 기본 정렬과 월 범위 통계.
-- 인덱스 `idx_transactions_category_id_user_id (category_id, user_id)`: 카테고리 삭제 때의 FK 확인, 커스텀 카테고리 사용 여부 확인.
+- 인덱스 `idx_transactions_category_id_user_id (category_id, user_id)`: 카테고리 삭제 때의 FK 확인, 카테고리를 쓰는 거래의 건수 조회와 일괄 이동·삭제.
 - 메모 키워드 검색(부분 일치)은 인덱스를 쓰지 않는다. 느려지면 pg_trgm을 검토한다.
 - 동시 수정: 버전 컬럼을 두지 않는다. 같은 거래를 두 곳에서 수정하면 나중에 저장한 값이 남는다. 이미 삭제된 거래를 수정하면 404 `TRANSACTION_NOT_FOUND`. 카테고리 수정도 같다(삭제된 카테고리는 404 `CATEGORY_NOT_FOUND`).
 

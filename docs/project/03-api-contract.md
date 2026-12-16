@@ -41,7 +41,9 @@
 - `GET /api/categories?type=EXPENSE`: 내 카테고리를 반환한다. type 선택(없으면 두 유형 모두). 200 `{ "data": [CategoryResponse, ...] }`. 페이징 없음. 순서: type을 주면 sort_order 오름차순, 같으면 id 오름차순. type이 없으면 EXPENSE 먼저, 유형 안에서는 같은 순서.
 - `POST /api/categories`: 내 카테고리를 만든다. 요청 `{ "type": "EXPENSE", "name": "배달", "color": "RED", "icon": "PIZZA" }`. type `@NotNull(message = "카테고리 유형을 선택해주세요.")`, name `@NotBlank(message = "카테고리 이름을 입력해주세요.")` `@Size(max = 20, message = "카테고리 이름은 {max}자 이하로 입력해주세요.")`(공백 제거 후 검사); color `@NotNull(message = "색상을 선택해주세요.")`, icon `@NotNull(message = "아이콘을 선택해주세요.")`. 목록에 없는 코드는 본문 enum 값 오류로 400 `BAD_REQUEST`. 이름·색상·아이콘이 같은 카테고리가 있어도 만든다. 새 카테고리는 그 유형의 맨 뒤에 놓인다. 201 `CategoryResponse`. 오류: 400, 401, 403.
 - `PUT /api/categories/{id}` 요청 `{ "name": "외식", "color": "ORANGE", "icon": "UTENSILS" }`(모두 필수, 검증은 생성과 같음): 내 카테고리(가입 때 복사된 기본 카테고리 포함)의 이름·색상·아이콘을 바꾼다. 유형은 바꿀 수 없다. 과거 거래의 목록·통계에도 새 이름이 보인다. 동시에 수정하면 마지막 저장이 남는다(버전 검사 없음). 200 `CategoryResponse`. 오류: 400, 404 `CATEGORY_NOT_FOUND`(없거나 다른 회원의 카테고리), 401, 403.
-- `DELETE /api/categories/{id}`: 내 카테고리를 삭제한다(가입 때 복사된 기본 카테고리 포함). 204. 오류: 404 `CATEGORY_NOT_FOUND`(없거나 다른 회원의 카테고리), 409 `CATEGORY_IN_USE`(거래에 쓰이는 카테고리), 401, 403.
+- `GET /api/categories/{id}/transaction-count`: 그 카테고리를 쓰는 내 거래 수. 200 `{ "data": { "transactionCount": 30 } }`. 오류: 404 `CATEGORY_NOT_FOUND`(없거나 다른 회원의 카테고리), 401.
+- `DELETE /api/categories/{id}`, `DELETE /api/categories/{id}?transactionAction=MOVE&targetCategoryId=7`, `DELETE /api/categories/{id}?transactionAction=DELETE`: 내 카테고리를 삭제한다(가입 때 복사된 기본 카테고리 포함). 쿼리는 그 카테고리를 쓰는 거래의 처리 방법이다: 없음(거래가 있으면 삭제하지 않음), `MOVE`(거래를 모두 targetCategoryId로 옮긴 뒤 삭제), `DELETE`(거래를 모두 삭제한 뒤 삭제, 되돌릴 수 없음). targetCategoryId는 `MOVE`일 때만 필수이고 같은 유형의 내 다른 카테고리여야 한다. 두 쿼리는 record로 받는다(BE 입력 검증 규칙 7). 거래 처리와 카테고리 삭제는 함께 성공하거나 함께 실패한다. 204. 오류: 400 `INVALID_INPUT`(transactionAction 값 오류, `MOVE`인데 targetCategoryId 없음, `MOVE`가 아닌데 targetCategoryId 있음. details field는 쿼리 이름), 400 `CATEGORY_MOVE_TARGET_INVALID`(대상이 다른 유형이거나 삭제할 카테고리 자신), 404 `CATEGORY_NOT_FOUND`(없거나 다른 회원의 카테고리), 404 `CATEGORY_MOVE_TARGET_NOT_FOUND`(대상이 없거나 다른 회원의 카테고리, 처리 중 삭제됨), 409 `CATEGORY_LAST_IN_TYPE`(그 유형의 마지막 카테고리), 409 `CATEGORY_IN_USE`(처리 방법 없이 거래가 쓰는 카테고리를 삭제하려 함, 또는 처리 중 그 카테고리로 거래가 추가됨), 401, 403. 검사 순서·트랜잭션·동시성은 [데이터 모델 §4 삭제](./04-data-model.md).
+- 삭제 흐름(FE, 설정의 수입·지출 카테고리 관리 화면): 그 유형의 카테고리가 1개뿐이면 삭제 버튼을 비활성화하고 '유형마다 카테고리가 하나 이상 있어야 합니다.'를 보인다. 삭제를 누르면 건수 조회 API를 부른다. 0건이면 ''쇼핑' 카테고리를 삭제할까요?' 확인 뒤 쿼리 없이 DELETE한다. 1건 이상이면 처리 방법 선택 창을 연다: ''쇼핑' 카테고리를 쓰는 거래가 30건 있습니다.' 아래 두 선택지 (1) '거래 30건을 다른 카테고리로 옮기고 삭제'(기본 선택. 같은 유형의 다른 카테고리 목록에서 대상을 고르며 첫 항목이 미리 선택됨, 실행 버튼 '옮기고 삭제') (2) '거래 30건도 함께 삭제'(실행 버튼 '거래 30건과 함께 삭제', 파괴적 동작 스타일). (2)의 실행 버튼을 누르면 한 번 더 확인한다: '거래 30건이 영구 삭제되며 되돌릴 수 없습니다. 삭제할까요?'. 409 `CATEGORY_IN_USE`, 404 `CATEGORY_MOVE_TARGET_NOT_FOUND`를 받으면 message를 보이고 목록과 건수를 다시 불러와 처음부터 진행한다. 성공하면 목록을 갱신한다.
 
 ## 4. 거래 (인증 필요)
 `TransactionResponse`(단건과 목록 항목이 같은 형태): `{ "id": 10, "type": "EXPENSE", "amount": 12000, "transactionDate": "2026-12-01", "categoryId": 1, "categoryName": "식비", "categoryColor": "ORANGE", "categoryIcon": "UTENSILS", "memo": "점심", "paymentMethod": "카드", "tags": [{ "id": 3, "name": "점심" }, { "id": 7, "name": "회사" }] }`(memo, paymentMethod는 null 가능. categoryColor·categoryIcon은 거래 카테고리의 color·icon. tags는 태그가 없으면 빈 배열, 이름 오름차순)
@@ -100,6 +102,9 @@
 | AUTH_REFRESH_INVALID | 401 | 로그인이 만료되었습니다. 다시 로그인해주세요. |
 | USER_EMAIL_DUPLICATED | 409 | 이미 가입된 이메일입니다. |
 | CATEGORY_NOT_FOUND | 404 | 카테고리를 찾을 수 없습니다. |
-| CATEGORY_IN_USE | 409 | 거래에 사용 중인 카테고리는 삭제할 수 없습니다. |
+| CATEGORY_IN_USE | 409 | 이 카테고리를 쓰는 거래가 있습니다. 거래를 옮기거나 함께 삭제해주세요. |
+| CATEGORY_LAST_IN_TYPE | 409 | 유형마다 카테고리가 하나 이상 있어야 합니다. |
+| CATEGORY_MOVE_TARGET_NOT_FOUND | 404 | 거래를 옮길 카테고리를 찾을 수 없습니다. |
+| CATEGORY_MOVE_TARGET_INVALID | 400 | 거래는 같은 유형의 다른 카테고리로만 옮길 수 있습니다. |
 | TRANSACTION_NOT_FOUND | 404 | 거래를 찾을 수 없습니다. |
 | TRANSACTION_CATEGORY_TYPE_MISMATCH | 400 | 거래 유형과 카테고리 유형이 다릅니다. |

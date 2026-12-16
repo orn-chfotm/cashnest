@@ -1,0 +1,12 @@
+{
+  "type": "doc",
+  "title": "데이터 모델 §5 transactions 표의 category_id 행 FK 표기를 소유 복합 FK로 맞추기",
+  "reason": "04-data-model.md §5 transactions 표의 category_id 행이 '`fk_transactions_category` → categories(id)'(단순 FK)로 남아 있다. 바로 아래 '카테고리 FK' 문장은 category-flat-custom-r2(승인·적용)로 '`fk_transactions_category (category_id, user_id) REFERENCES categories (id, user_id)`(소유 복합 FK)'로 바뀌었고, §4의 `uk_categories_id_user_id`도 이 복합 FK를 위해 있다. 같은 문서 안에서 표와 본문이 다른 FK를 말해 V4를 작성하는 PA가 표만 보고 단순 FK를 만들 수 있다. category-flat-custom-r2와 category-delete-rules-r2의 change에는 이 표 행이 들어 있지 않아 승인 범위 밖이므로 따로 제안한다(내용은 이미 승인된 결정의 표기 정리이며 새 결정은 없다).",
+  "evidence": "docs/project/04-data-model.md §5 표 category_id 행('NOT NULL, `fk_transactions_category` → categories(id)'), 같은 절 '- 카테고리 FK: `fk_transactions_category (category_id, user_id) REFERENCES categories (id, user_id)`(소유 복합 FK)…' 문장, §4 '- 유일 `uk_categories_id_user_id` UNIQUE (id, user_id): 거래의 소유 복합 FK(§5)가 참조한다.' category-flat-custom-r2 proposal.json change 7)은 본문 문장만 바꿨다. docs/reports/pm/2026-12-15-category-resume.md §4.1 '이 제안에 함께 처리할 정정'에 이 행이 올라 있다.",
+  "change": "[docs/project/04-data-model.md] §5 transactions 표의 category_id 행 제약 칸\n- 현재: 'NOT NULL, `fk_transactions_category` → categories(id)'\n- 변경: 'NOT NULL, `fk_transactions_category` (category_id, user_id) → categories(id, user_id). 소유 복합 FK(아래)'",
+  "files": ["docs/project/04-data-model.md"],
+  "recommendation": "표 행을 본문과 같은 복합 FK 표기로 바꾼다. 새 결정 없이 승인된 내용을 한 곳에 맞추는 정리다.",
+  "alternatives": "(A, 추천) 표 칸에 복합 FK를 적는다. 장점: 표만 봐도 V4의 FK 정의가 맞다. 단점: 표 칸이 조금 길어진다.\n(B) 표 칸에서 FK 대상 표기를 빼고 '`fk_transactions_category`(아래 소유 복합 FK)'만 남긴다. 장점: 정의가 본문 한 곳에만 있다. 단점: 다른 행(user_id 등)은 표에 대상까지 적는 형식이라 모양이 다르다.\n(C) 그대로 둔다. 단점: 표와 본문이 다른 FK를 말해 V4 작성 때 단순 FK로 잘못 만들 수 있다.",
+  "ifRejected": "표와 본문의 FK 표기가 어긋난 채 남고, Reviewer가 V4를 볼 때 어느 쪽이 기준인지 따로 확인해야 한다.",
+  "blocking": false
+}
