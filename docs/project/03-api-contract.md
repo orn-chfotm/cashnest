@@ -35,18 +35,18 @@
 - FE의 401 재발급·재시도는 `/api/auth/` 경로를 제외한다(FE 쿠키 인증 규칙 4). `/api/users/me`는 재시도 대상이다.
 
 ## 3. 카테고리 (인증 필요)
-`CategoryResponse`: `{ "id": 1, "type": "EXPENSE", "name": "식비", "color": "ORANGE", "icon": "UTENSILS" }`
-- 가입 때 복사된 기본 카테고리와 회원이 만든 카테고리는 응답이 같다(구별 필드 없음). 이름이 같은 카테고리가 여러 개일 수 있으므로 FE는 id로 구별한다. color·icon은 앱 고정 목록의 코드다([데이터 모델 §4 색상·아이콘](./04-data-model.md)). 실제 색·그림은 FE가 코드로 정한다.
+`CategoryResponse`: `{ "id": 1, "type": "EXPENSE", "name": "식비", "color": "#F97316", "icon": "UTENSILS" }`
+- 가입 때 복사된 기본 카테고리와 회원이 만든 카테고리는 응답이 같다(구별 필드 없음). 이름이 같은 카테고리가 여러 개일 수 있으므로 FE는 id로 구별한다. color는 `#RRGGBB` 대문자 HEX다(팔레트 색도 HEX). icon은 앱 고정 목록의 코드이고 그림은 FE가 코드로 정한다([데이터 모델 §4 색상·아이콘](./04-data-model.md)).
 
 - `GET /api/categories?type=EXPENSE`: 내 카테고리를 반환한다. type 선택(없으면 두 유형 모두). 200 `{ "data": [CategoryResponse, ...] }`. 페이징 없음. 순서: type을 주면 sort_order 오름차순, 같으면 id 오름차순. type이 없으면 EXPENSE 먼저, 유형 안에서는 같은 순서.
-- `POST /api/categories`: 내 카테고리를 만든다. 요청 `{ "type": "EXPENSE", "name": "배달", "color": "RED", "icon": "PIZZA" }`. type `@NotNull(message = "카테고리 유형을 선택해주세요.")`, name `@NotBlank(message = "카테고리 이름을 입력해주세요.")` `@Size(max = 20, message = "카테고리 이름은 {max}자 이하로 입력해주세요.")`(공백 제거 후 검사); color `@NotNull(message = "색상을 선택해주세요.")`, icon `@NotNull(message = "아이콘을 선택해주세요.")`. 목록에 없는 코드는 본문 enum 값 오류로 400 `BAD_REQUEST`. 이름·색상·아이콘이 같은 카테고리가 있어도 만든다. 새 카테고리는 그 유형의 맨 뒤에 놓인다. 201 `CategoryResponse`. 오류: 400, 401, 403.
-- `PUT /api/categories/{id}` 요청 `{ "name": "외식", "color": "ORANGE", "icon": "UTENSILS" }`(모두 필수, 검증은 생성과 같음): 내 카테고리(가입 때 복사된 기본 카테고리 포함)의 이름·색상·아이콘을 바꾼다. 유형은 바꿀 수 없다. 과거 거래의 목록·통계에도 새 이름이 보인다. 동시에 수정하면 마지막 저장이 남는다(버전 검사 없음). 200 `CategoryResponse`. 오류: 400, 404 `CATEGORY_NOT_FOUND`(없거나 다른 회원의 카테고리), 401, 403.
+- `POST /api/categories`: 내 카테고리를 만든다. 요청 `{ "type": "EXPENSE", "name": "배달", "color": "#EF4444", "icon": "PIZZA" }`. type `@NotNull(message = "카테고리 유형을 선택해주세요.")`, name `@NotBlank(message = "카테고리 이름을 입력해주세요.")` `@Size(max = 20, message = "카테고리 이름은 {max}자 이하로 입력해주세요.")`(공백 제거 후 검사); color `@NotBlank(message = "색상을 선택해주세요.")` `@Pattern(regexp = "^#[0-9A-F]{6}$", message = "색상 형식이 올바르지 않습니다.")`(앞뒤 공백 제거·대문자 변환 후 검사, 대문자로 저장), icon `@NotNull(message = "아이콘을 선택해주세요.")`. 형식이 틀린 color는 400 `INVALID_INPUT` + details, 목록에 없는 icon 코드는 본문 enum 값 오류로 400 `BAD_REQUEST`. 이름·색상·아이콘이 같은 카테고리가 있어도 만든다. 새 카테고리는 그 유형의 맨 뒤에 놓인다. 201 `CategoryResponse`. 오류: 400, 401, 403.
+- `PUT /api/categories/{id}` 요청 `{ "name": "외식", "color": "#F97316", "icon": "UTENSILS" }`(모두 필수, 검증은 생성과 같음): 내 카테고리(가입 때 복사된 기본 카테고리 포함)의 이름·색상·아이콘을 바꾼다. 유형은 바꿀 수 없다. 과거 거래의 목록·통계에도 새 이름이 보인다. 동시에 수정하면 마지막 저장이 남는다(버전 검사 없음). 200 `CategoryResponse`. 오류: 400, 404 `CATEGORY_NOT_FOUND`(없거나 다른 회원의 카테고리), 401, 403.
 - `GET /api/categories/{id}/transaction-count`: 그 카테고리를 쓰는 내 거래 수. 200 `{ "data": { "transactionCount": 30 } }`. 오류: 404 `CATEGORY_NOT_FOUND`(없거나 다른 회원의 카테고리), 401.
 - `DELETE /api/categories/{id}`, `DELETE /api/categories/{id}?transactionAction=MOVE&targetCategoryId=7`, `DELETE /api/categories/{id}?transactionAction=DELETE`: 내 카테고리를 삭제한다(가입 때 복사된 기본 카테고리 포함). 쿼리는 그 카테고리를 쓰는 거래의 처리 방법이다: 없음(거래가 있으면 삭제하지 않음), `MOVE`(거래를 모두 targetCategoryId로 옮긴 뒤 삭제), `DELETE`(거래를 모두 삭제한 뒤 삭제, 되돌릴 수 없음). targetCategoryId는 `MOVE`일 때만 필수이고 같은 유형의 내 다른 카테고리여야 한다. 두 쿼리는 record로 받는다(BE 입력 검증 규칙 7). 거래 처리와 카테고리 삭제는 함께 성공하거나 함께 실패한다. 204. 오류: 400 `INVALID_INPUT`(transactionAction 값 오류, `MOVE`인데 targetCategoryId 없음, `MOVE`가 아닌데 targetCategoryId 있음. details field는 쿼리 이름), 400 `CATEGORY_MOVE_TARGET_INVALID`(대상이 다른 유형이거나 삭제할 카테고리 자신), 404 `CATEGORY_NOT_FOUND`(없거나 다른 회원의 카테고리), 404 `CATEGORY_MOVE_TARGET_NOT_FOUND`(대상이 없거나 다른 회원의 카테고리, 처리 중 삭제됨), 409 `CATEGORY_LAST_IN_TYPE`(그 유형의 마지막 카테고리), 409 `CATEGORY_IN_USE`(처리 방법 없이 거래가 쓰는 카테고리를 삭제하려 함, 또는 처리 중 그 카테고리로 거래가 추가됨), 401, 403. 검사 순서·트랜잭션·동시성은 [데이터 모델 §4 삭제](./04-data-model.md).
 - 삭제 흐름(FE, 설정의 수입·지출 카테고리 관리 화면): 그 유형의 카테고리가 1개뿐이면 삭제 버튼을 비활성화하고 '유형마다 카테고리가 하나 이상 있어야 합니다.'를 보인다. 삭제를 누르면 건수 조회 API를 부른다. 0건이면 ''쇼핑' 카테고리를 삭제할까요?' 확인 뒤 쿼리 없이 DELETE한다. 1건 이상이면 처리 방법 선택 창을 연다: ''쇼핑' 카테고리를 쓰는 거래가 30건 있습니다.' 아래 두 선택지 (1) '거래 30건을 다른 카테고리로 옮기고 삭제'(기본 선택. 같은 유형의 다른 카테고리 목록에서 대상을 고르며 첫 항목이 미리 선택됨, 실행 버튼 '옮기고 삭제') (2) '거래 30건도 함께 삭제'(실행 버튼 '거래 30건과 함께 삭제', 파괴적 동작 스타일). (2)의 실행 버튼을 누르면 한 번 더 확인한다: '거래 30건이 영구 삭제되며 되돌릴 수 없습니다. 삭제할까요?'. 409 `CATEGORY_IN_USE`, 404 `CATEGORY_MOVE_TARGET_NOT_FOUND`를 받으면 message를 보이고 목록과 건수를 다시 불러와 처음부터 진행한다. 성공하면 목록을 갱신한다.
 
 ## 4. 거래 (인증 필요)
-`TransactionResponse`(단건과 목록 항목이 같은 형태): `{ "id": 10, "type": "EXPENSE", "amount": 12000, "transactionDate": "2026-12-01", "categoryId": 1, "categoryName": "식비", "categoryColor": "ORANGE", "categoryIcon": "UTENSILS", "memo": "점심", "paymentMethod": "카드", "tags": [{ "id": 3, "name": "점심" }, { "id": 7, "name": "회사" }] }`(memo, paymentMethod는 null 가능. categoryColor·categoryIcon은 거래 카테고리의 color·icon. tags는 태그가 없으면 빈 배열, 이름 오름차순)
+`TransactionResponse`(단건과 목록 항목이 같은 형태): `{ "id": 10, "type": "EXPENSE", "amount": 12000, "transactionDate": "2026-12-01", "categoryId": 1, "categoryName": "식비", "categoryColor": "#F97316", "categoryIcon": "UTENSILS", "memo": "점심", "paymentMethod": "카드", "tags": [{ "id": 3, "name": "점심" }, { "id": 7, "name": "회사" }] }`(memo, paymentMethod는 null 가능. categoryColor·categoryIcon은 거래 카테고리의 color·icon. tags는 태그가 없으면 빈 배열, 이름 오름차순)
 
 - 생성·수정 요청 `{ "type": "EXPENSE", "categoryId": 1, "amount": 12000, "transactionDate": "2026-12-01", "memo": "점심", "paymentMethod": "카드", "tags": ["점심", "회사"] }`
   - type `@NotNull(message = "거래 유형을 선택해주세요.")`
@@ -77,7 +77,7 @@
   - balance = income − expense. 음수가 될 수 있다.
   - 거래가 없으면 모두 0.
 - `GET /api/statistics/category-expenses` (STAT-02)
-  `{ "data": { "yearMonth": "2026-12", "totalExpense": 1700000, "items": [{ "categoryId": 1, "categoryName": "식비", "color": "ORANGE", "icon": "UTENSILS", "amount": 400000, "ratio": 23.5 }] } }`
+  `{ "data": { "yearMonth": "2026-12", "totalExpense": 1700000, "items": [{ "categoryId": 1, "categoryName": "식비", "color": "#F97316", "icon": "UTENSILS", "amount": 400000, "ratio": 23.5 }] } }`
   - 카테고리는 거래에 지정된 카테고리(id) 기준으로 합산한다. items의 categoryId·categoryName은 그 카테고리의 현재 값이다. 이름이 같은 카테고리가 여럿이면 항목도 따로 나온다. AI 리포트는 이 통계 결과를 쓰므로 같은 기준을 따른다(회원마다 분류가 다를 수 있음: [요구사항 §8](./01-requirements.md)).
   - EXPENSE 거래 전체. totalExpense는 STAT-01의 expense와 같다. 금액이 0보다 큰 카테고리만, amount 내림차순, 같으면 categoryId 오름차순.
   - ratio = amount ÷ totalExpense × 100(HALF_UP 1자리). 반올림 때문에 합이 100이 아닐 수 있다. totalExpense가 0이면 items는 빈 배열.
@@ -86,7 +86,7 @@
   `{ "data": { "items": [{ "yearMonth": "2026-07", "income": 0, "expense": 0 }] } }`
   - income·expense의 정의는 STAT-01과 같다. 기준 월(yearMonth)을 포함한 최근 months개월을 오래된 달부터 보낸다. 거래가 없는 달도 0으로 포함한다.
 - `GET /api/statistics/category-expense-changes` (STAT-04)
-  `{ "data": { "yearMonth": "2026-12", "previousYearMonth": "2026-11", "items": [{ "categoryId": 1, "categoryName": "식비", "color": "ORANGE", "icon": "UTENSILS", "currentAmount": 400000, "previousAmount": 300000, "diff": 100000, "changeRate": 33.3 }] } }`
+  `{ "data": { "yearMonth": "2026-12", "previousYearMonth": "2026-11", "items": [{ "categoryId": 1, "categoryName": "식비", "color": "#F97316", "icon": "UTENSILS", "currentAmount": 400000, "previousAmount": 300000, "diff": 100000, "changeRate": 33.3 }] } }`
   - 카테고리는 거래에 지정된 카테고리(id) 기준으로 합산한다. items의 categoryId·categoryName은 그 카테고리의 현재 값이다. 이름이 같은 카테고리가 여럿이면 항목도 따로 나온다. AI 리포트는 이 통계 결과를 쓰므로 같은 기준을 따른다(회원마다 분류가 다를 수 있음: [요구사항 §8](./01-requirements.md)).
   - EXPENSE 거래 전체. 두 달 중 한 달이라도 금액이 있는 카테고리를 넣는다.
   - diff = currentAmount − previousAmount.

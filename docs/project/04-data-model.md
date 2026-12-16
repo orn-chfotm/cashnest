@@ -40,7 +40,7 @@
 | user_id | BIGINT | NOT NULL, `fk_categories_user` → users(id). 모든 카테고리는 회원 소유다 |
 | type | VARCHAR(20) | NOT NULL, `ck_categories_type` CHECK (type IN ('INCOME','EXPENSE')) |
 | name | VARCHAR(20) | NOT NULL. 앞뒤 공백 제거 후 1~20자. 유일 제약 없음 |
-| color | VARCHAR(20) | NOT NULL, `ck_categories_color` CHECK (color IN (아래 색상 코드)). 앱 고정 목록의 코드 |
+| color | VARCHAR(7) | NOT NULL, `ck_categories_color` CHECK (color ~ '^#[0-9A-F]{6}$'). `#RRGGBB` 대문자 HEX |
 | icon | VARCHAR(30) | NOT NULL, `ck_categories_icon` CHECK (icon IN (아래 아이콘 코드)). 앱 고정 목록의 코드 |
 | sort_order | INT | NOT NULL. 같은 회원·같은 유형 안의 표시 순서 |
 | created_at, updated_at | TIMESTAMPTZ | NOT NULL |
@@ -55,12 +55,13 @@
 - 위험(감수, [요구사항 §8](./01-requirements.md)): 상위로 묶는 장치가 없고 회원이 이름을 바꾸거나 지울 수 있어 같은 성격의 지출이 회원마다 다른 카테고리로 갈린다. 카테고리별 통계와 AI의 카테고리 해석은 회원마다 다른 분류를 쓴다.
 
 ### 색상·아이콘
-- 앱이 정한 고정 목록에서 고른다. 회원이 새 값을 만들 수 없다. 필수다. 같은 색·아이콘(이름까지 같아도)을 여러 카테고리가 써도 된다(유일 제약 없음).
-- BE는 Java enum(`CategoryColor`, `CategoryIcon`, category 패키지)으로, FE는 코드 → 실제 색·아이콘 대응표(상수)로 같은 목록을 가진다. DB CHECK도 같은 목록이다. 실제 색(hex·Tailwind 클래스)과 그림(lucide-react 아이콘)은 FE가 코드로 정한다.
-- 색상 코드(12): RED, ORANGE, YELLOW, LIME, GREEN, TEAL, SKY, BLUE, INDIGO, PURPLE, PINK, GRAY
+- 색상은 `#RRGGBB` 대문자 HEX로 저장한다. 회원은 앱 팔레트 12색에서 고르거나 직접 선택(임의 색)한다. 팔레트 색도 HEX로 저장하며, 저장 값으로 팔레트 색과 직접 선택을 구별하지 않는다. 아이콘은 앱이 정한 고정 목록에서 고르고 회원이 새 값을 만들 수 없다. 둘 다 필수다. 같은 색·아이콘(이름까지 같아도)을 여러 카테고리가 써도 된다(유일 제약 없음).
+- BE는 아이콘을 Java enum(`CategoryIcon`, category 패키지)으로, 색상을 문자열(형식 검증)로 받는다. FE는 팔레트 12색 상수와 아이콘 코드 → lucide-react 대응표를 가진다. 아이콘 DB CHECK는 enum과 같은 목록이다.
+- 팔레트(12, 이름 HEX): RED #EF4444, ORANGE #F97316, YELLOW #EAB308, LIME #84CC16, GREEN #22C55E, TEAL #14B8A6, SKY #0EA5E9, BLUE #3B82F6, INDIGO #6366F1, PURPLE #A855F7, PINK #EC4899, GRAY #6B7280. 이름은 FE 상수와 이 문서의 기본 목록 설명에만 쓰고 저장하지 않는다. 팔레트를 바꿔도 이미 저장된 색은 바뀌지 않는다.
 - 아이콘 코드(36): UTENSILS, COFFEE, BUS, HOUSE, SHOPPING_BASKET, HEART_PULSE, CLAPPERBOARD, SHOPPING_BAG, BOOK_OPEN, GIFT, PIGGY_BANK, ELLIPSIS, WALLET, BRIEFCASE, HAND_COINS, LANDMARK, CAR, FUEL, TRAIN, PLANE, SMARTPHONE, WIFI, SHIRT, SCISSORS, GAMEPAD, MUSIC, DUMBBELL, PILL, BABY, DOG, BEER, PIZZA, RECEIPT, CREDIT_CARD, COINS, TAG
 - 코드는 lucide-react 아이콘 이름을 대문자 snake_case로 쓴 것이다(예: HEART_PULSE ↔ `HeartPulse`). 아이콘 라이브러리가 바뀌어도 코드는 바꾸지 않고 FE 대응표만 바꾼다. FE 구현 때 각 이름이 설치된 버전에 있는지 확인한다.
-- 목록 변경: 값 추가·삭제는 새 마이그레이션(두 테이블의 CHECK 교체)과 BE enum·FE 대응표를 함께 바꾼다. 지우는 값을 쓰는 행이 있으면 그 마이그레이션에서 대체 값을 정한다.
+- 아이콘 목록 변경: 값 추가·삭제는 새 마이그레이션(두 테이블의 CHECK 교체)과 BE enum·FE 대응표를 함께 바꾼다. 지우는 값을 쓰는 행이 있으면 그 마이그레이션에서 대체 값을 정한다. 팔레트 변경은 FE 상수만 바꾼다(기본 목록 템플릿의 색까지 바꾸려면 새 마이그레이션).
+- 아이콘 표시는 FE `CategoryIconView` 한 곳에서만 한다. 나중에 회원 업로드 이미지 아이콘을 넣게 되면 이 컴포넌트와 icon 저장 형식을 함께 정한다(1차 범위 아님).
 
 ### 기본 카테고리 (가입 때 복사)
 - 방식: 앱이 정한 기본 목록(템플릿)을 회원마다 categories 행으로 복사한다. 복사한 뒤에는 회원의 다른 카테고리와 같다. 템플릿을 바꿔도 이미 복사된 회원의 카테고리는 바뀌지 않는다.
@@ -71,7 +72,7 @@
 | id | BIGINT identity | PK |
 | type | VARCHAR(20) | NOT NULL, `ck_default_categories_type` CHECK (type IN ('INCOME','EXPENSE')) |
 | name | VARCHAR(20) | NOT NULL |
-| color | VARCHAR(20) | NOT NULL, `ck_default_categories_color` CHECK (color IN (아래 색상 코드)). 앱 고정 목록의 코드 |
+| color | VARCHAR(7) | NOT NULL, `ck_default_categories_color` CHECK (color ~ '^#[0-9A-F]{6}$'). `#RRGGBB` 대문자 HEX |
 | icon | VARCHAR(30) | NOT NULL, `ck_default_categories_icon` CHECK (icon IN (아래 아이콘 코드)). 앱 고정 목록의 코드 |
 | sort_order | INT | NOT NULL. 유형별 1부터. `uk_default_categories_type_sort_order` UNIQUE (type, sort_order) |
 | created_at, updated_at | TIMESTAMPTZ | NOT NULL |
@@ -79,7 +80,7 @@
 - 목록(유형별, 이 순서가 sort_order):
   - EXPENSE: 식비, 카페·간식, 교통, 주거·통신, 생활용품, 의료·건강, 문화·여가, 쇼핑, 교육, 경조사, 저축, 기타
   - INCOME: 월급, 부수입, 용돈, 금융수입, 기타
-- 기본 목록의 색상·아이콘(이름: 색상/아이콘): EXPENSE 식비 ORANGE/UTENSILS, 카페·간식 YELLOW/COFFEE, 교통 BLUE/BUS, 주거·통신 TEAL/HOUSE, 생활용품 LIME/SHOPPING_BASKET, 의료·건강 RED/HEART_PULSE, 문화·여가 PURPLE/CLAPPERBOARD, 쇼핑 PINK/SHOPPING_BAG, 교육 INDIGO/BOOK_OPEN, 경조사 SKY/GIFT, 저축 GREEN/PIGGY_BANK, 기타 GRAY/ELLIPSIS. INCOME 월급 BLUE/WALLET, 부수입 TEAL/BRIEFCASE, 용돈 PINK/HAND_COINS, 금융수입 GREEN/LANDMARK, 기타 GRAY/ELLIPSIS.
+- 기본 목록의 색상·아이콘(이름: 색상/아이콘): EXPENSE 식비 ORANGE/UTENSILS, 카페·간식 YELLOW/COFFEE, 교통 BLUE/BUS, 주거·통신 TEAL/HOUSE, 생활용품 LIME/SHOPPING_BASKET, 의료·건강 RED/HEART_PULSE, 문화·여가 PURPLE/CLAPPERBOARD, 쇼핑 PINK/SHOPPING_BAG, 교육 INDIGO/BOOK_OPEN, 경조사 SKY/GIFT, 저축 GREEN/PIGGY_BANK, 기타 GRAY/ELLIPSIS. INCOME 월급 BLUE/WALLET, 부수입 TEAL/BRIEFCASE, 용돈 PINK/HAND_COINS, 금융수입 GREEN/LANDMARK, 기타 GRAY/ELLIPSIS. 색상 이름은 위 팔레트의 HEX로 저장된다(V3는 코드로 넣고 V4가 HEX로 바꾼다).
 - 신규 회원: 회원 등록 서비스가 같은 트랜잭션 안에서 발행하는 `UserRegisteredEvent(userId)`를 category 패키지의 동기 `@EventListener`가 받아 템플릿을 그 회원의 categories 행으로 복사한다. 복사가 실패하면 가입도 롤백된다. user 패키지는 category 패키지를 import하지 않는다. 테스트 계정도 같은 등록 메서드를 거치므로 복사된다([아키텍처 §8](./02-architecture.md)).
 - 기존 회원(V3 전에 생긴 계정, local 테스트 계정 포함): V3가 같은 파일에서 한 번 복사한다.
 
@@ -92,9 +93,22 @@ ORDER BY u.id, d.type, d.sort_order;
 ```
 
 - 생성: `V3__create_categories.sql`이 default_categories를 만들고 위 목록을 넣은 뒤, categories를 만들고 기존 회원에게 복사한다.
-- 변경: 관리자 기능은 없다. 템플릿을 바꾸려면 새 마이그레이션(V5 이후 PL 배정)으로 한다. 기존 회원에게도 적용할지는 그 마이그레이션에서 정한다.
+- 색상 HEX 전환: `V4__change_category_color_to_hex.sql`이 두 테이블에서 color CHECK를 지우고, 팔레트 코드를 HEX로 바꾸고(UPDATE … CASE, ELSE 없음: 모르는 값은 NULL이 되어 NOT NULL로 마이그레이션이 실패한다), 컬럼을 VARCHAR(7)로 줄인 뒤 HEX CHECK를 건다. V3는 고치지 않는다(§1).
+
+```sql
+ALTER TABLE categories DROP CONSTRAINT ck_categories_color;
+UPDATE categories SET color = CASE color
+    WHEN 'RED' THEN '#EF4444' WHEN 'ORANGE' THEN '#F97316' WHEN 'YELLOW' THEN '#EAB308' WHEN 'LIME' THEN '#84CC16'
+    WHEN 'GREEN' THEN '#22C55E' WHEN 'TEAL' THEN '#14B8A6' WHEN 'SKY' THEN '#0EA5E9' WHEN 'BLUE' THEN '#3B82F6'
+    WHEN 'INDIGO' THEN '#6366F1' WHEN 'PURPLE' THEN '#A855F7' WHEN 'PINK' THEN '#EC4899' WHEN 'GRAY' THEN '#6B7280' END;
+ALTER TABLE categories ALTER COLUMN color TYPE VARCHAR(7);
+ALTER TABLE categories ADD CONSTRAINT ck_categories_color CHECK (color ~ '^#[0-9A-F]{6}$');
+-- default_categories도 같은 순서(제약 이름 ck_default_categories_color)
+```
+
+- 변경: 관리자 기능은 없다. 템플릿을 바꾸려면 새 마이그레이션(V6 이후 PL 배정)으로 한다. 기존 회원에게도 적용할지는 그 마이그레이션에서 정한다.
 - V3의 목록은 이 문서의 목록과 같아야 한다(Reviewer 확인 항목).
-- 필수 테스트: (1) V3 적용 후 default_categories가 유형별 목록·순서대로 있다. (2) 가입하면 그 회원에게 템플릿과 같은 type·name·sort_order의 행이 생기고 다른 회원의 행은 바뀌지 않는다. (3) V2까지 적용한 DB에 회원 2명을 넣고 V3를 적용하면 두 회원 모두 복사본을 갖는다(Flyway target 버전 지정). (4) 복사가 실패하면 회원도 저장되지 않는다. (5) 복사된 기본 카테고리도 이름을 바꿀 수 있다. (6) 같은 유형에 이미 있는 이름으로 만들어도 201이다. (7) 다른 회원의 카테고리는 GET 목록에 없고, PUT·DELETE와 거래 지정은 404 `CATEGORY_NOT_FOUND`다. (8) 새 카테고리의 sort_order는 그 유형의 최댓값 + 1이다. (9) 복사된 행의 color·icon이 템플릿과 같다. (10) 목록에 없는 color·icon으로 만들거나 수정하면 400 `BAD_REQUEST`이고 행이 바뀌지 않는다. (11) 이름·색상·아이콘이 모두 같은 카테고리를 두 번 만들어도 201이다.
+- 필수 테스트: (1) V3 적용 후 default_categories가 유형별 목록·순서대로 있다. (2) 가입하면 그 회원에게 템플릿과 같은 type·name·sort_order의 행이 생기고 다른 회원의 행은 바뀌지 않는다. (3) V2까지 적용한 DB에 회원 2명을 넣고 V3를 적용하면 두 회원 모두 복사본을 갖는다(Flyway target 버전 지정). (4) 복사가 실패하면 회원도 저장되지 않는다. (5) 복사된 기본 카테고리도 이름을 바꿀 수 있다. (6) 같은 유형에 이미 있는 이름으로 만들어도 201이다. (7) 다른 회원의 카테고리는 GET 목록에 없고, PUT·DELETE와 거래 지정은 404 `CATEGORY_NOT_FOUND`다. (8) 새 카테고리의 sort_order는 그 유형의 최댓값 + 1이다. (9) 복사된 행의 color·icon이 템플릿과 같다. (10) 형식이 틀린 color(예: `#FFF`, `red`, `#GGGGGG`, 빈 값)로 만들거나 수정하면 400 `INVALID_INPUT` + details(field `color`), 목록에 없는 icon이면 400 `BAD_REQUEST`이고 행이 바뀌지 않는다. (11) 이름·색상·아이콘이 모두 같은 카테고리를 두 번 만들어도 201이다. (12) 소문자 HEX(`#a1b2c3`)로 만들거나 수정하면 대문자(`#A1B2C3`)로 저장·응답한다. (13) V3까지 적용한 DB에 회원과 코드 색상 행을 넣고 V4를 적용하면 두 테이블의 color가 모두 팔레트 HEX로 바뀐다(Flyway target 버전 지정).
 
 ### 삭제
 - 내 카테고리는 삭제(행 삭제)할 수 있다. 가입 때 복사된 기본 카테고리도 같다.
@@ -112,7 +126,7 @@ ORDER BY u.id, d.type, d.sort_order;
   - 카테고리 삭제가 먼저 커밋된 뒤 거래 생성·수정이 그 카테고리를 참조하면, 거래 저장의 `fk_transactions_category` 위반을 transaction 서비스가 404 `CATEGORY_NOT_FOUND`로 바꾼다.
   - 같은 회원이 여러 탭에서 같은 유형의 마지막 2개를 동시에 지우면 0개가 될 수 있다. 이때 거래 입력 폼은 선택 화면의 등록으로 안내한다([API 계약 §4](./03-api-contract.md)).
 - 의존 방향: category는 transaction의 클래스를 import하지 않는다. 거래 건수 조회·이동·삭제는 category가 선언한 `CategoryUsageHandler`를 transaction이 구현한다([BE 구조 §2](../../cashnest-backend/docs/01-stack-and-structure.md)). 제약 위반의 409·404 변환은 CategoryService가 한다.
-- 구현 순서: category topic에는 transactions 테이블(V4)이 없다. category topic은 처리 방법 없는 삭제, 마지막 1개 검사, 카테고리 삭제 flush의 `fk_transactions_category` 위반 → 409 `CATEGORY_IN_USE` 변환만 넣는다(`transactionAction`·`targetCategoryId` 쿼리는 아직 받지 않는다). 거래 건수 조회 API, `transactionAction` 처리, `CategoryUsageHandler`와 구현, 삭제 전 거래 사용 확인, FE의 처리 방법 선택 창은 transaction topic의 수용 기준이다.
+- 구현 순서: category topic에는 transactions 테이블(V5)이 없다. category topic은 처리 방법 없는 삭제, 마지막 1개 검사, 카테고리 삭제 flush의 `fk_transactions_category` 위반 → 409 `CATEGORY_IN_USE` 변환만 넣는다(`transactionAction`·`targetCategoryId` 쿼리는 아직 받지 않는다). 거래 건수 조회 API, `transactionAction` 처리, `CategoryUsageHandler`와 구현, 삭제 전 거래 사용 확인, FE의 처리 방법 선택 창은 transaction topic의 수용 기준이다.
 - 필수 테스트: (1) 유형에 1개 남은 카테고리를 DELETE하면(처리 방법을 줘도) 409 `CATEGORY_LAST_IN_TYPE`이고 행이 남는다. (2) 같은 유형에 2개 이상 있고 거래가 없으면 204다. 다른 유형의 개수와는 관계없다. (3) 다른 회원의 카테고리를 DELETE·건수 조회하면 404 `CATEGORY_NOT_FOUND`다. 이하 transaction topic: (4) 거래가 쓰는 카테고리를 처리 방법 없이 DELETE하면 409 `CATEGORY_IN_USE`이고 카테고리·거래가 그대로다. (5) `MOVE`면 204이고 그 카테고리의 내 거래가 모두 대상 카테고리로 바뀌며 태그 연결은 그대로다. 다른 카테고리·다른 회원의 거래는 바뀌지 않는다. (6) `DELETE`면 204이고 그 카테고리의 거래와 그 거래들의 transaction_tags 행이 없고 tags 행은 남는다. 다른 카테고리의 거래는 그대로다. (7) `MOVE` 대상이 없거나 다른 회원의 것이면 404 `CATEGORY_MOVE_TARGET_NOT_FOUND`, 다른 유형이거나 자기 자신이면 400 `CATEGORY_MOVE_TARGET_INVALID`이고 아무것도 바뀌지 않는다. (8) 알 수 없는 transactionAction, `MOVE`인데 targetCategoryId 없음, `MOVE`가 아닌데 targetCategoryId 있음은 400 `INVALID_INPUT` + details다. (9) 거래 처리 뒤 카테고리 삭제가 실패하면(테스트에서 FK 위반을 흉내 냄) 409 `CATEGORY_IN_USE`이고 옮기거나 지운 거래가 되돌려진다. (10) 건수 조회는 그 카테고리를 쓰는 내 거래 수를 돌려준다.
 
 ## 5. transactions
@@ -167,6 +181,7 @@ transaction_tags: 거래와 태그의 연결
 | V1__create_users.sql | auth |
 | V2__create_refresh_tokens.sql | auth |
 | V3__create_categories.sql (default_categories, categories, 기존 회원 복사) | category |
-| V4__create_transactions.sql (transactions, tags, transaction_tags) | transaction |
+| V4__change_category_color_to_hex.sql (categories·default_categories color 코드 → HEX) | category |
+| V5__create_transactions.sql (transactions, tags, transaction_tags) | transaction |
 
-- 위 번호는 topic별로 고정한다. 그 밖의 마이그레이션이 필요하면 PL이 V5부터 순서대로 배정한다.
+- 위 번호는 topic별로 고정한다. 그 밖의 마이그레이션이 필요하면 PL이 V6부터 순서대로 배정한다. Flyway 기본 설정은 이미 적용된 버전보다 낮은 번호를 나중에 추가하면 기동 검증에서 실패하므로, 번호는 적용 순서대로 매기고 비워 두지 않는다.

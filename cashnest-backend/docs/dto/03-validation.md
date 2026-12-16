@@ -35,14 +35,16 @@ public record CategoryCreateRequest(
         @Size(max = 20, message = "카테고리 이름은 {max}자 이하로 입력해주세요.")
         String name,
 
-        @NotNull(message = "색상을 선택해주세요.")
-        CategoryColor color,                          // 앱 고정 목록 enum. 목록 밖 값은 400 BAD_REQUEST
+        @NotBlank(message = "색상을 선택해주세요.")
+        @Pattern(regexp = "^#[0-9A-F]{6}$", message = "색상 형식이 올바르지 않습니다.")
+        String color,                                 // #RRGGBB. 대문자로 바꾼 뒤 검사
 
         @NotNull(message = "아이콘을 선택해주세요.")
         CategoryIcon icon
 ) {
     public CategoryCreateRequest {
         name = name == null ? null : name.strip();    // 공백 제거 후 검사(규칙 3)
+        color = color == null ? null : color.strip().toUpperCase(Locale.ROOT);    // 대문자 통일 후 검사
     }
 }
 ```
@@ -312,7 +314,7 @@ private final Validator validator = Validation.buildDefaultValidatorFactory().ge
 @CsvSource({"1, true", "20, true", "21, false"})
 void categoryNameLength(int length, boolean valid) {
     CategoryCreateRequest request =
-            new CategoryCreateRequest(CategoryType.EXPENSE, "가".repeat(length), CategoryColor.GRAY, CategoryIcon.TAG);
+            new CategoryCreateRequest(CategoryType.EXPENSE, "가".repeat(length), "#6B7280", CategoryIcon.TAG);
 
     assertThat(validator.validate(request).isEmpty()).isEqualTo(valid);
 }
@@ -321,7 +323,7 @@ void categoryNameLength(int length, boolean valid) {
 void categoryNameIsCheckedAfterStrip() {
     // 앞뒤 공백 포함 22자, 제거 후 20자 → 허용
     CategoryCreateRequest request = new CategoryCreateRequest(
-            CategoryType.EXPENSE, " " + "가".repeat(20) + " ", CategoryColor.GRAY, CategoryIcon.TAG);
+            CategoryType.EXPENSE, " " + "가".repeat(20) + " ", "#6B7280", CategoryIcon.TAG);
 
     assertThat(validator.validate(request)).isEmpty();
     assertThat(request.name()).isEqualTo("가".repeat(20));
