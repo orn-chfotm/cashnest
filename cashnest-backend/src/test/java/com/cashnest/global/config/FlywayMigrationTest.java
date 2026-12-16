@@ -41,7 +41,8 @@ class FlywayMigrationTest extends ApiTestSupport {
                 "SELECT version || ' ' || description || ' ' || success FROM flyway_schema_history ORDER BY installed_rank",
                 String.class);
 
-        assertThat(history).containsExactly("1 create users true", "2 create refresh tokens true");
+        assertThat(history).containsExactly(
+                "1 create users true", "2 create refresh tokens true", "3 create categories true");
     }
 
     @Test
