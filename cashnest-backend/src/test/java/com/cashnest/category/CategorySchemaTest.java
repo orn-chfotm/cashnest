@@ -14,8 +14,6 @@ import org.springframework.dao.DataIntegrityViolationException;
 /** D1, D2, D4 (data model section 4 default-category required test 1). */
 class CategorySchemaTest extends CategoryApiTestSupport {
 
-    static final List<String> COLORS = List.of("RED", "ORANGE", "YELLOW", "LIME", "GREEN", "TEAL", "SKY", "BLUE",
-            "INDIGO", "PURPLE", "PINK", "GRAY");
     static final List<String> ICONS = List.of("UTENSILS", "COFFEE", "BUS", "HOUSE", "SHOPPING_BASKET", "HEART_PULSE",
             "CLAPPERBOARD", "SHOPPING_BAG", "BOOK_OPEN", "GIFT", "PIGGY_BANK", "ELLIPSIS", "WALLET", "BRIEFCASE",
             "HAND_COINS", "LANDMARK", "CAR", "FUEL", "TRAIN", "PLANE", "SMARTPHONE", "WIFI", "SHIRT", "SCISSORS",
@@ -65,7 +63,7 @@ class CategorySchemaTest extends CategoryApiTestSupport {
                 "user_id bigint NOT NULL",
                 "type character varying(20) NOT NULL",
                 "name character varying(20) NOT NULL",
-                "color character varying(20) NOT NULL",
+                "color character varying(7) NOT NULL",
                 "icon character varying(30) NOT NULL",
                 "sort_order integer NOT NULL",
                 "created_at timestamp with time zone NOT NULL",
@@ -80,7 +78,7 @@ class CategorySchemaTest extends CategoryApiTestSupport {
         // only the (id, user_id) unique: no unique on the name
         assertThat(constraints("categories", "u")).containsExactly("uk_categories_id_user_id UNIQUE (id, user_id)");
         assertThat(constraints("categories", "c").stream().map(def -> def.substring(0, def.indexOf(' '))).toList())
-                .containsExactlyInAnyOrder("ck_categories_type", "ck_categories_color", "ck_categories_icon");
+                .containsExactlyInAnyOrder("ck_categories_type", "ck_categories_icon");
         assertThat(jdbc.queryForList("SELECT indexdef FROM pg_indexes WHERE schemaname = 'public' "
                 + "AND indexname = 'idx_categories_user_id_type_sort_order'", String.class)).containsExactly(
                 "CREATE INDEX idx_categories_user_id_type_sort_order ON public.categories "
@@ -93,7 +91,7 @@ class CategorySchemaTest extends CategoryApiTestSupport {
                 "id bigint NOT NULL IDENTITY BY DEFAULT",
                 "type character varying(20) NOT NULL",
                 "name character varying(20) NOT NULL",
-                "color character varying(20) NOT NULL",
+                "color character varying(7) NOT NULL",
                 "icon character varying(30) NOT NULL",
                 "sort_order integer NOT NULL",
                 "created_at timestamp with time zone NOT NULL",
@@ -105,19 +103,16 @@ class CategorySchemaTest extends CategoryApiTestSupport {
                 .containsExactly("uk_default_categories_type_sort_order UNIQUE (type, sort_order)");
         assertThat(constraints("default_categories", "c").stream()
                 .map(def -> def.substring(0, def.indexOf(' '))).toList())
-                .containsExactlyInAnyOrder("ck_default_categories_type", "ck_default_categories_color",
+                .containsExactlyInAnyOrder("ck_default_categories_type",
                         "ck_default_categories_icon");
     }
 
     @Test
     void checkConstraintsListExactlyTheFixedCodes() {
         assertThat(codesIn(checkOf("categories", "ck_categories_type"))).containsExactlyInAnyOrder("INCOME", "EXPENSE");
-        assertThat(codesIn(checkOf("categories", "ck_categories_color"))).containsExactlyInAnyOrderElementsOf(COLORS);
         assertThat(codesIn(checkOf("categories", "ck_categories_icon"))).containsExactlyInAnyOrderElementsOf(ICONS);
         assertThat(codesIn(checkOf("default_categories", "ck_default_categories_type")))
                 .containsExactlyInAnyOrder("INCOME", "EXPENSE");
-        assertThat(codesIn(checkOf("default_categories", "ck_default_categories_color")))
-                .containsExactlyInAnyOrderElementsOf(COLORS);
         assertThat(codesIn(checkOf("default_categories", "ck_default_categories_icon")))
                 .containsExactlyInAnyOrderElementsOf(ICONS);
     }
@@ -131,23 +126,23 @@ class CategorySchemaTest extends CategoryApiTestSupport {
                 """, String.class);
 
         assertThat(rows).containsExactly(
-                "EXPENSE|식비|ORANGE|UTENSILS|1",
-                "EXPENSE|카페·간식|YELLOW|COFFEE|2",
-                "EXPENSE|교통|BLUE|BUS|3",
-                "EXPENSE|주거·통신|TEAL|HOUSE|4",
-                "EXPENSE|생활용품|LIME|SHOPPING_BASKET|5",
-                "EXPENSE|의료·건강|RED|HEART_PULSE|6",
-                "EXPENSE|문화·여가|PURPLE|CLAPPERBOARD|7",
-                "EXPENSE|쇼핑|PINK|SHOPPING_BAG|8",
-                "EXPENSE|교육|INDIGO|BOOK_OPEN|9",
-                "EXPENSE|경조사|SKY|GIFT|10",
-                "EXPENSE|저축|GREEN|PIGGY_BANK|11",
-                "EXPENSE|기타|GRAY|ELLIPSIS|12",
-                "INCOME|월급|BLUE|WALLET|1",
-                "INCOME|부수입|TEAL|BRIEFCASE|2",
-                "INCOME|용돈|PINK|HAND_COINS|3",
-                "INCOME|금융수입|GREEN|LANDMARK|4",
-                "INCOME|기타|GRAY|ELLIPSIS|5");
+                "EXPENSE|식비|#F97316|UTENSILS|1",
+                "EXPENSE|카페·간식|#EAB308|COFFEE|2",
+                "EXPENSE|교통|#3B82F6|BUS|3",
+                "EXPENSE|주거·통신|#14B8A6|HOUSE|4",
+                "EXPENSE|생활용품|#84CC16|SHOPPING_BASKET|5",
+                "EXPENSE|의료·건강|#EF4444|HEART_PULSE|6",
+                "EXPENSE|문화·여가|#A855F7|CLAPPERBOARD|7",
+                "EXPENSE|쇼핑|#EC4899|SHOPPING_BAG|8",
+                "EXPENSE|교육|#6366F1|BOOK_OPEN|9",
+                "EXPENSE|경조사|#0EA5E9|GIFT|10",
+                "EXPENSE|저축|#22C55E|PIGGY_BANK|11",
+                "EXPENSE|기타|#6B7280|ELLIPSIS|12",
+                "INCOME|월급|#3B82F6|WALLET|1",
+                "INCOME|부수입|#14B8A6|BRIEFCASE|2",
+                "INCOME|용돈|#EC4899|HAND_COINS|3",
+                "INCOME|금융수입|#22C55E|LANDMARK|4",
+                "INCOME|기타|#6B7280|ELLIPSIS|5");
     }
 
     private void assertCategoryInsertRejected(long userId, String type, String color, String icon, String constraint) {
@@ -159,11 +154,10 @@ class CategorySchemaTest extends CategoryApiTestSupport {
     @Test
     void categoriesCheckRejectsValuesOutsideTheLists() throws Exception {
         long userId = signupAndGetId(uniqueEmail());
-        insertRow(userId, "EXPENSE", "정상", "RED", "TAG", 99); // a valid row passes, so the failures below are the CHECKs
+        insertRow(userId, "EXPENSE", "정상", "#EF4444", "TAG", 99); // a valid row passes, so the failures below are the CHECKs
 
-        assertCategoryInsertRejected(userId, "SAVING", "RED", "TAG", "ck_categories_type");
-        assertCategoryInsertRejected(userId, "EXPENSE", "MAGENTA", "TAG", "ck_categories_color");
-        assertCategoryInsertRejected(userId, "EXPENSE", "RED", "ROCKET", "ck_categories_icon");
+        assertCategoryInsertRejected(userId, "SAVING", "#EF4444", "TAG", "ck_categories_type");
+        assertCategoryInsertRejected(userId, "EXPENSE", "#EF4444", "ROCKET", "ck_categories_icon");
     }
 
     /** D4: the CHECK constraints of default_categories reject codes outside the fixed lists. */
@@ -172,13 +166,10 @@ class CategorySchemaTest extends CategoryApiTestSupport {
         String sql = "INSERT INTO default_categories (type, name, color, icon, sort_order, created_at, updated_at) "
                 + "VALUES (?, '검사', ?, ?, 999, now(), now())";
         try {
-            assertThatThrownBy(() -> jdbc.update(sql, "SAVING", "RED", "TAG"))
+            assertThatThrownBy(() -> jdbc.update(sql, "SAVING", "#EF4444", "TAG"))
                     .isInstanceOf(DataIntegrityViolationException.class)
                     .hasMessageContaining("ck_default_categories_type");
-            assertThatThrownBy(() -> jdbc.update(sql, "EXPENSE", "MAGENTA", "TAG"))
-                    .isInstanceOf(DataIntegrityViolationException.class)
-                    .hasMessageContaining("ck_default_categories_color");
-            assertThatThrownBy(() -> jdbc.update(sql, "EXPENSE", "RED", "ROCKET"))
+            assertThatThrownBy(() -> jdbc.update(sql, "EXPENSE", "#EF4444", "ROCKET"))
                     .isInstanceOf(DataIntegrityViolationException.class)
                     .hasMessageContaining("ck_default_categories_icon");
         } finally {
@@ -191,8 +182,8 @@ class CategorySchemaTest extends CategoryApiTestSupport {
     void sameNameColorAndIconCanBeStoredTwice() throws Exception {
         long userId = signupAndGetId(uniqueEmail());
 
-        insertRow(userId, "EXPENSE", "같은이름", "RED", "TAG", 98);
-        insertRow(userId, "EXPENSE", "같은이름", "RED", "TAG", 98);
+        insertRow(userId, "EXPENSE", "같은이름", "#EF4444", "TAG", 98);
+        insertRow(userId, "EXPENSE", "같은이름", "#EF4444", "TAG", 98);
 
         assertThat(jdbc.queryForObject("SELECT count(*) FROM categories WHERE user_id = ? AND name = '같은이름'",
                 Integer.class, userId)).isEqualTo(2);

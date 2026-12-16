@@ -5,19 +5,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 
-/** D4: BE enums equal the fixed lists of data model section 4 (12 colors, 36 icons, 2 types). */
+/** D4: BE enums equal the fixed lists of data model section 4 (36 icons, 2 types). */
 class CategoryEnumTest {
 
     @Test
     void typeHasIncomeAndExpenseOnly() {
         assertThat(Arrays.stream(CategoryType.values()).map(Enum::name).toList())
                 .containsExactlyInAnyOrder("INCOME", "EXPENSE");
-    }
-
-    @Test
-    void colorHasTheTwelveCodes() {
-        assertThat(Arrays.stream(CategoryColor.values()).map(Enum::name).toList()).containsExactly(
-                "RED", "ORANGE", "YELLOW", "LIME", "GREEN", "TEAL", "SKY", "BLUE", "INDIGO", "PURPLE", "PINK", "GRAY");
     }
 
     @Test

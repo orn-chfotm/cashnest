@@ -28,9 +28,8 @@ public class DefaultCategory extends BaseTimeEntity {
     @Column(nullable = false, length = 20)
     private String name;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
-    private CategoryColor color;
+    @Column(nullable = false, length = 7)
+    private String color;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
@@ -54,7 +53,7 @@ public class DefaultCategory extends BaseTimeEntity {
         return name;
     }
 
-    public CategoryColor getColor() {
+    public String getColor() {
         return color;
     }
 
