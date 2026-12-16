@@ -120,7 +120,7 @@ ORDER BY u.id, d.type, d.sort_order;
 |---|---|---|
 | id | BIGINT identity | PK |
 | user_id | BIGINT | NOT NULL, `fk_transactions_user` → users(id) |
-| category_id | BIGINT | NOT NULL, `fk_transactions_category` → categories(id) |
+| category_id | BIGINT | NOT NULL, `fk_transactions_category` (category_id, user_id) → categories(id, user_id). 소유 복합 FK(아래) |
 | type | VARCHAR(20) | NOT NULL, `ck_transactions_type` CHECK (type IN ('INCOME','EXPENSE')) |
 | amount | BIGINT | NOT NULL, `ck_transactions_amount` CHECK (amount BETWEEN 1 AND 10000000000). 건당 1원 이상 100억 원 이하. 합계는 long으로 계산한다 |
 | transaction_date | DATE | NOT NULL |
