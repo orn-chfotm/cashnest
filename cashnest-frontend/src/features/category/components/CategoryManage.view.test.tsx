@@ -1,0 +1,145 @@
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { AxiosError, type AxiosResponse } from 'axios';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { handleRequestError } from '@/shared/api/handleRequestError';
+import { deleteCategory } from '../api/category.api';
+import type { Category } from '../types/category.types';
+import { CategoryManageView } from './CategoryManage.view';
+
+const refresh = vi.fn();
+
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }));
+vi.mock('../api/category.api', () => ({
+  createCategory: vi.fn(),
+  updateCategory: vi.fn(),
+  deleteCategory: vi.fn(),
+}));
+vi.mock('@/shared/api/handleRequestError', () => ({ handleRequestError: vi.fn() }));
+
+const SHOPPING: Category = { id: 1, type: 'EXPENSE', name: '쇼핑', color: 'PINK', icon: 'SHOPPING_BAG' };
+const FOOD: Category = { id: 2, type: 'EXPENSE', name: '식비', color: 'ORANGE', icon: 'UTENSILS' };
+const SALARY: Category = { id: 3, type: 'INCOME', name: '월급', color: 'BLUE', icon: 'WALLET' };
+
+function failure(status: number, data: object) {
+  return new AxiosError('failed', 'ERR_BAD_REQUEST', undefined, undefined, { status, data } as AxiosResponse);
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+});
+afterEach(cleanup);
+
+describe('CategoryManageView list (F2)', () => {
+  it('shows same-named categories as separate tiles in response order', () => {
+    const twin = { ...FOOD, id: 5 };
+    render(<CategoryManageView type="EXPENSE" categories={[FOOD, twin, SHOPPING]} />);
+
+    const names = screen.getAllByRole('button', { name: /^(식비|쇼핑)$/ }).map((b) => b.textContent);
+
+    expect(names).toEqual(['식비', '식비', '쇼핑']);
+  });
+
+  it('shows the screen type in the title', () => {
+    render(<CategoryManageView type="INCOME" categories={[SALARY]} />);
+
+    expect(screen.getByRole('heading', { name: '수입 카테고리' })).toBeTruthy();
+  });
+});
+
+describe('CategoryManageView delete button (F5)', () => {
+  it('disables delete with the guide linked by aria-describedby when only one remains', () => {
+    render(<CategoryManageView type="INCOME" categories={[SALARY]} />);
+
+    fireEvent.click(screen.getByRole('button', { name: '월급' }));
+
+    const button = screen.getByRole('button', { name: '삭제' }) as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+    const guide = document.getElementById(button.getAttribute('aria-describedby') ?? '');
+    expect(guide?.textContent).toContain('유형마다 카테고리가 하나 이상 있어야 합니다.');
+  });
+
+  it('enables delete when two or more exist', () => {
+    render(<CategoryManageView type="EXPENSE" categories={[SHOPPING, FOOD]} />);
+
+    fireEvent.click(screen.getByRole('button', { name: '쇼핑' }));
+
+    expect((screen.getByRole('button', { name: '삭제' }) as HTMLButtonElement).disabled).toBe(false);
+    expect(screen.queryByText('유형마다 카테고리가 하나 이상 있어야 합니다.')).toBeNull();
+  });
+});
+
+describe('CategoryManageView delete flow (F6, F7)', () => {
+  function openDeleteConfirm() {
+    render(<CategoryManageView type="EXPENSE" categories={[SHOPPING, FOOD]} />);
+    fireEvent.click(screen.getByRole('button', { name: '쇼핑' }));
+    fireEvent.click(screen.getByRole('button', { name: '삭제' }));
+  }
+
+  it('asks for confirmation and does not call DELETE before confirming', () => {
+    openDeleteConfirm();
+
+    expect(screen.getByText("'쇼핑' 카테고리를 삭제할까요?")).toBeTruthy();
+    expect(deleteCategory).not.toHaveBeenCalled();
+  });
+
+  it('does not call DELETE when cancelled', () => {
+    openDeleteConfirm();
+
+    fireEvent.click(screen.getByRole('button', { name: '취소' }));
+
+    expect(deleteCategory).not.toHaveBeenCalled();
+    expect(screen.queryByText("'쇼핑' 카테고리를 삭제할까요?")).toBeNull();
+  });
+
+  it('calls DELETE with the id and refreshes after confirming', async () => {
+    vi.mocked(deleteCategory).mockResolvedValue();
+    openDeleteConfirm();
+
+    fireEvent.click(screen.getByRole('button', { name: '삭제' }));
+
+    await waitFor(() => expect(refresh).toHaveBeenCalledTimes(1));
+    expect(deleteCategory).toHaveBeenCalledWith(1);
+    expect(screen.queryByText("'쇼핑' 카테고리를 삭제할까요?")).toBeNull();
+  });
+
+  it('shows the BE message of 409 CATEGORY_LAST_IN_TYPE and refreshes the list', async () => {
+    vi.mocked(deleteCategory).mockRejectedValue(
+      failure(409, { code: 'CATEGORY_LAST_IN_TYPE', message: '유형마다 카테고리가 하나 이상 있어야 합니다.', details: [] }),
+    );
+    openDeleteConfirm();
+
+    fireEvent.click(screen.getByRole('button', { name: '삭제' }));
+
+    expect((await screen.findByRole('alert')).textContent).toBe('유형마다 카테고리가 하나 이상 있어야 합니다.');
+    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(handleRequestError).not.toHaveBeenCalled();
+  });
+
+  it('shows the BE message of 409 CATEGORY_IN_USE', async () => {
+    vi.mocked(deleteCategory).mockRejectedValue(
+      failure(409, {
+        code: 'CATEGORY_IN_USE',
+        message: '이 카테고리를 쓰는 거래가 있습니다. 거래를 옮기거나 함께 삭제해주세요.',
+        details: [],
+      }),
+    );
+    openDeleteConfirm();
+
+    fireEvent.click(screen.getByRole('button', { name: '삭제' }));
+
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      '이 카테고리를 쓰는 거래가 있습니다. 거래를 옮기거나 함께 삭제해주세요.',
+    );
+  });
+
+  it('sends other errors to the common handler', async () => {
+    const error = failure(500, { code: 'COMMON_INTERNAL_ERROR', message: 'x', details: [] });
+    vi.mocked(deleteCategory).mockRejectedValue(error);
+    openDeleteConfirm();
+
+    fireEvent.click(screen.getByRole('button', { name: '삭제' }));
+
+    await waitFor(() => expect(handleRequestError).toHaveBeenCalledWith(error));
+    expect(refresh).not.toHaveBeenCalled();
+  });
+});
