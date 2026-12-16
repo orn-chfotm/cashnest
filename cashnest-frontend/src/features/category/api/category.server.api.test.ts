@@ -7,7 +7,7 @@ vi.mock('@/shared/api/server', () => ({ serverGet: vi.fn() }));
 
 const result = {
   ok: true as const,
-  data: [{ id: 1, type: 'EXPENSE' as const, name: 'food', color: 'ORANGE' as const, icon: 'UTENSILS' as const }],
+  data: [{ id: 1, type: 'EXPENSE' as const, name: 'food', color: '#F97316', icon: 'UTENSILS' as const }],
 };
 
 describe('getCategories', () => {
