@@ -2,6 +2,9 @@ spring:
   autoconfigure:
     # login is checked by AuthService; no default in-memory user with a generated password
     exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
+  jackson:
+    deserialization:
+      accept-float-as-int: false # a decimal amount is a 400, not cut to an integer
   jpa:
     open-in-view: false
     hibernate:
