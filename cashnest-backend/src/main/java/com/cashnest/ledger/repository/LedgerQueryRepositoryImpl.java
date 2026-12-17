@@ -1,0 +1,32 @@
+package com.cashnest.ledger.repository;
+
+import static com.cashnest.category.domain.QCategory.category;
+import static com.cashnest.ledger.domain.QLedger.ledger;
+import static com.cashnest.ledger.domain.QLedgerTag.ledgerTag;
+import static com.cashnest.ledger.domain.QTag.tag;
+
+import com.cashnest.ledger.domain.Ledger;
+import com.querydsl.jpa.impl.JPAQueryFactory;
+import java.util.Optional;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public class LedgerQueryRepositoryImpl implements LedgerQueryRepository {
+
+    private final JPAQueryFactory queryFactory;
+
+    public LedgerQueryRepositoryImpl(JPAQueryFactory queryFactory) {
+        this.queryFactory = queryFactory;
+    }
+
+    @Override
+    public Optional<Ledger> findOwnedWithDetails(Long userId, Long id) {
+        return Optional.ofNullable(queryFactory
+                .selectFrom(ledger)
+                .join(ledger.category, category).fetchJoin()
+                .leftJoin(ledger.tagLinks, ledgerTag).fetchJoin()
+                .leftJoin(ledgerTag.tag, tag).fetchJoin()
+                .where(ledger.id.eq(id), ledger.userId.eq(userId))
+                .fetchOne());
+    }
+}
