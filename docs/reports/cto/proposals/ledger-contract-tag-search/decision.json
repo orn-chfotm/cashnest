@@ -1,0 +1,4 @@
+{
+  "decision": "approved",
+  "note": "사용자가 (a)(b) 모두 승인: (a) GET /api/tags에서 검색어와 같은 이름 태그(거래에 1건 이상 붙은 것)를 첫 항목에 넣고 전체 최대 20개, (b) GET /api/ledgers keyword의 %·_를 글자 그대로 검색."
+}

@@ -84,16 +84,16 @@ public enum SystemExceptionCode implements ExceptionCode {
 
 ✅ 올바른 예 (도메인)
 ```java
-// transaction/code/TransactionExceptionCode.java
-public enum TransactionExceptionCode implements ExceptionCode {
+// ledger/code/LedgerExceptionCode.java
+public enum LedgerExceptionCode implements ExceptionCode {
 
-    TRANSACTION_NOT_FOUND(HttpStatus.NOT_FOUND, "TRANSACTION_NOT_FOUND", "거래를 찾을 수 없습니다.");
+    LEDGER_NOT_FOUND(HttpStatus.NOT_FOUND, "LEDGER_NOT_FOUND", "거래를 찾을 수 없습니다.");
 
     private final HttpStatus httpStatus;
     private final String code;
     private final String message;
 
-    TransactionExceptionCode(HttpStatus httpStatus, String code, String message) {
+    LedgerExceptionCode(HttpStatus httpStatus, String code, String message) {
         this.httpStatus = httpStatus;
         this.code = code;
         this.message = message;
@@ -121,7 +121,7 @@ UPLOAD_FILE_UNREADABLE(HttpStatus.BAD_REQUEST, "UPLOAD_FILE_UNREADABLE", "파일
 // ❌ 도메인 코드를 공통 enum에 추가: 공통 파일이 모든 도메인의 수정 지점이 된다
 public enum SystemExceptionCode implements ExceptionCode {
     INVALID_INPUT(/* ... */),
-    TRANSACTION_NOT_FOUND(/* ... */),
+    LEDGER_NOT_FOUND(/* ... */),
     CATEGORY_NOT_FOUND(/* ... */);
 }
 ```
@@ -142,13 +142,13 @@ FE는 2xx만 성공으로 처리한다([응답 형식](../api/01-response.md)). 
 
 ✅ 올바른 예
 ```java
-TRANSACTION_NOT_FOUND(HttpStatus.NOT_FOUND, "TRANSACTION_NOT_FOUND", "거래를 찾을 수 없습니다.")
+LEDGER_NOT_FOUND(HttpStatus.NOT_FOUND, "LEDGER_NOT_FOUND", "거래를 찾을 수 없습니다.")
 ```
 
 ❌ 금지 예
 ```java
 // ❌ 예외에 200 지정: FE가 성공으로 처리해 message가 표시되지 않는다
-TRANSACTION_NOT_FOUND(HttpStatus.OK, "TRANSACTION_NOT_FOUND", "거래를 찾을 수 없습니다.")
+LEDGER_NOT_FOUND(HttpStatus.OK, "LEDGER_NOT_FOUND", "거래를 찾을 수 없습니다.")
 ```
 
 ## 규칙 4. code는 고유하고 바꾸지 않는다

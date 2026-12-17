@@ -29,16 +29,16 @@ cashnest-frontend/src/
 ├─ app/                              # 주소
 │  ├─ (auth)/login/page.tsx          # /login
 │  ├─ (main)/layout.tsx              # 메뉴가 있는 공통 레이아웃
-│  ├─ (main)/transactions/
-│  │  ├─ page.tsx                    # /transactions
+│  ├─ (main)/ledgers/
+│  │  ├─ page.tsx                    # /ledgers
 │  │  ├─ loading.tsx
 │  │  ├─ error.tsx
 │  │  └─ [id]/
-│  │     ├─ page.tsx                 # /transactions/1
+│  │     ├─ page.tsx                 # /ledgers/1
 │  │     └─ not-found.tsx
 │  └─ layout.tsx
 ├─ features/                         # 도메인 (BE 패키지 이름과 맞춘다)
-│  └─ transaction/
+│  └─ ledger/
 │     ├─ api/                        # BE 호출 함수
 │     ├─ components/                 # view
 │     ├─ hooks/                      # 상태·이벤트 로직
@@ -58,17 +58,17 @@ cashnest-frontend/src/
 ❌ 금지 예
 ```
 // ❌ 도메인 코드가 app에 섞임: 다른 화면에서 재사용할 위치가 애매해진다
-src/app/transactions/
+src/app/ledgers/
 ├─ page.tsx
-├─ TransactionList.tsx
-└─ transactionApi.ts
+├─ LedgerList.tsx
+└─ ledgerApi.ts
 ```
 
 ## 규칙 2. 의존은 한 방향이다
 
 ✅ 올바른 예
 ```ts
-// features/transaction/components/TransactionList.view.tsx
+// features/ledger/components/LedgerList.view.tsx
 import { Button } from '@/shared/ui/button';
 ```
 
@@ -76,7 +76,7 @@ import { Button } from '@/shared/ui/button';
 ```ts
 // ❌ shared가 도메인을 안다: 공통 코드가 특정 도메인에 묶인다
 // shared/lib/format.ts
-import type { TransactionType } from '@/features/transaction/types/transaction.types';
+import type { LedgerType } from '@/features/ledger/types/ledger.types';
 ```
 
 ## 규칙 3. 도메인끼리는 app에서 조립한다
@@ -85,44 +85,44 @@ import type { TransactionType } from '@/features/transaction/types/transaction.t
 
 ✅ 올바른 예
 ```tsx
-// app/(main)/transactions/new/page.tsx
-export default async function NewTransactionPage() {
+// app/(main)/ledgers/new/page.tsx
+export default async function NewLedgerPage() {
   const result = await getCategories(); // features/category
   if (!result.ok) {
     return <p>{result.error.message}</p>;
   }
-  return <TransactionFormView categories={result.data} />; // features/transaction
+  return <LedgerFormView categories={result.data} />; // features/ledger
 }
 ```
 
 ```ts
-// features/transaction/types/transaction.types.ts
+// features/ledger/types/ledger.types.ts
 export interface CategoryOption {
   id: number;
   name: string;
   color: string;
   icon: string;
-  type: TransactionType;
+  type: LedgerType;
 }
 ```
 
 ❌ 금지 예
 ```tsx
 // ❌ 거래 도메인이 카테고리 도메인을 직접 import
-// features/transaction/components/TransactionForm.view.tsx
+// features/ledger/components/LedgerForm.view.tsx
 import { getCategories } from '@/features/category/api/category.server.api';
 ```
 
 ### 예외: 카테고리 선택 화면과 아이콘 표시
 
-거래 입력 폼은 입력 흐름 안에서 카테고리 선택 화면을 열고, 고른 카테고리를 콜백으로 돌려받는다. 서버 컴포넌트인 `page.tsx`는 함수를 넘길 수 없어 `app/`에서 조립할 수 없다. 카테고리 아이콘(코드 → lucide 아이콘·색)은 거래 목록·통계 차트도 그린다. 그래서 다른 도메인은 `features/category/components`의 두 컴포넌트만 import한다.
+거래 입력 폼은 입력 흐름 안에서 카테고리 선택 화면을 열고, 고른 카테고리를 콜백으로 돌려받는다. 서버 컴포넌트인 `page.tsx`는 함수를 넘길 수 없어 `app/`에서 조립할 수 없다. 카테고리 아이콘(아이콘 코드 → lucide 아이콘, HEX 색)은 거래 목록·통계 차트도 그린다. 그래서 다른 도메인은 `features/category/components`의 두 컴포넌트만 import한다.
 - `CategoryPickerView`: 탭 유형의 내 카테고리를 아이콘 목록으로 보여 주고 고르기·새 카테고리 등록만 한다. 열릴 때 `GET /api/categories?type=`으로 목록을 받는다(브라우저 조회, useRequest). 등록하면 그 카테고리를 `onSelect`로 돌려준다.
-- `CategoryIconView`: color·icon 코드를 받아 아이콘을 그린다. 코드 대응표(`CATEGORY_COLORS`, `CATEGORY_ICONS`)는 `features/category/lib`에 둔다.
+- `CategoryIconView`: color(HEX)·icon 코드를 받아 아이콘을 그린다. 배경은 color, 아이콘 색은 배경과의 대비로 정한다([UI 규칙 3 예외](../component/03-ui.md)). 팔레트(`CATEGORY_PALETTE`), 아이콘 대응표(`CATEGORY_ICONS`), 대비색 함수(`getIconColorOn`)는 `features/category/lib`에 둔다. 카테고리 아이콘 표시는 이 컴포넌트 한 곳에서만 한다.
 카테고리 API 호출과 관리 화면은 모두 `features/category` 안에 둔다. 반대 방향(`category` → 다른 도메인) import는 금지한다. 유형 타입은 `features/category/types`의 `CategoryType = 'INCOME' | 'EXPENSE'`를 쓰거나 같은 모양을 자기 타입으로 선언한다.
 
 ✅ 올바른 예
 ```tsx
-// features/transaction/components/TransactionForm.view.tsx
+// features/ledger/components/LedgerForm.view.tsx
 import { CategoryPickerView } from '@/features/category/components/CategoryPicker.view';
 import { CategoryIconView } from '@/features/category/components/CategoryIcon.view';
 ```
@@ -152,7 +152,7 @@ import { getCategories } from '@/features/category/api/category.api';
 ✅ 올바른 예
 ```
 app/(auth)/login/page.tsx        →  /login          메뉴 없는 레이아웃
-app/(main)/transactions/page.tsx →  /transactions   메뉴 있는 레이아웃
+app/(main)/ledgers/page.tsx →  /ledgers   메뉴 있는 레이아웃
 ```
 
 ❌ 금지 예
@@ -168,18 +168,18 @@ app/(main)/settings/page.tsx
 
 ✅ 올바른 예
 ```tsx
-// app/(main)/transactions/page.tsx
-export default async function TransactionsPage({
+// app/(main)/ledgers/page.tsx
+export default async function LedgersPage({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const condition = parseTransactionSearch(await searchParams);
+  const condition = parseLedgerSearch(await searchParams);
 
   return (
     <>
-      <TransactionFilterView condition={condition} />
-      <TransactionListView condition={condition} />
+      <LedgerFilterView condition={condition} />
+      <LedgerListView condition={condition} />
     </>
   );
 }
@@ -190,10 +190,10 @@ export default async function TransactionsPage({
 // ❌ page에 조회, 화면, 이벤트를 모두 작성
 'use client';
 
-export default function TransactionsPage() {
+export default function LedgersPage() {
   const [items, setItems] = useState([]);
   useEffect(() => {
-    fetch('/api/transactions').then(/* ... */);
+    fetch('/api/ledgers').then(/* ... */);
   }, []);
   return <table>{/* ... */}</table>;
 }

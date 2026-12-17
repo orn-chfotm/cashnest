@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>category-r2 시안 비교</title>
+<style>body{font-family:sans-serif;margin:24px;background:#f5f5f5;color:#222}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:20px}section{background:#fff;border-radius:8px;padding:16px}img{width:100%;border:1px solid #ddd}</style></head>
+<body><h1>category-r2 시안 비교</h1>
+<p><b>추천 A안:</b> 요청한 '경로 표시 + &lt; 버튼 + 설정 링크'를 모두 문자 그대로 충족하면서 좁은 폭에서도 제목이 안전하고 접근성(nav 라벨, 버튼 이름) 구현이 가장 명확함. 화면 높이를 아끼려면 B, 최대 단순함은 C.</p>
+<main>
+<section><h2>A. 헤더 아래 breadcrumb 줄 <mark>추천</mark></h2><p>제목 줄은 좌측 '&lt;'와 가운데 제목만 두고, 경로 '설정 &gt; 수입 카테고리'는 헤더 바로 아래 독립 nav 줄로 배치. 지출은 제목 문구만 다름.</p>
+<a href="A.html"><img src="A.png" alt="A안 시안"></a>
+<h3>장점</h3><ul><li>제목이 한 줄이라 320px에서도 잘림 없음</li><li>경로가 전통적 breadcrumb 형태로 명확</li><li>구현 단순(헤더+nav 분리)</li></ul><h3>단점</h3><ul><li>세로로 약 30px 추가 사용</li><li>제목과 경로 문구 중복</li></ul></section>
+<section><h2>B. 제목 위 작은 경로 (2단 헤더)</h2><p>가운데 정렬 스택으로 작은 '설정 &gt; ' 경로를 제목 위에 얹고, 좌측 '&lt;'는 세로 중앙. 헤더 한 덩어리로 경로·제목을 묶음.</p>
+<a href="B.html"><img src="B.png" alt="B안 시안"></a>
+<h3>장점</h3><ul><li>세로 공간 절약, 한 덩어리 헤더</li><li>경로와 제목이 같은 축이라 위치 인식이 빠름</li></ul><h3>단점</h3><ul><li>경로 글자가 작아 터치/가독성 부담</li><li>헤더 높이가 가장 높아 모바일에서 압박</li></ul></section>
+<section><h2>C. 좌측 '&lt; 설정' 라벨 버튼</h2><p>'&lt;'와 '설정' 링크를 하나의 좌측 컨트롤('&lt; 설정')로 합치고 가운데 제목. 별도 breadcrumb 줄 없음. 두 곳 모두 /settings 이동.</p>
+<a href="C.html"><img src="C.png" alt="C안 시안"></a>
+<h3>장점</h3><ul><li>가장 단순하고 모바일 친화적</li><li>탭 정지 1개, 터치 영역 넓음</li><li>높이 증가 없음</li></ul><h3>단점</h3><ul><li>'설정 &gt; 수입 카테고리' 형태의 계층 표시는 사라짐</li><li>요청한 breadcrumb nav 라벨 요소가 없음</li></ul></section>
+</main></body></html>

@@ -108,7 +108,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 @GetMapping("/{id}")
 public ResponseEntity<?> get(@AuthenticationPrincipal Long userId, @PathVariable Long id) {
     try {
-        return ResponseEntity.ok(SuccessResponse.of(transactionService.get(userId, id)));
+        return ResponseEntity.ok(SuccessResponse.of(ledgerService.get(userId, id)));
     } catch (ApplicationException e) {
         return ResponseEntity.status(404).body(Map.of("error", e.getMessage()));
     }
@@ -126,8 +126,8 @@ public ResponseEntity<FailResponse> handle(Exception e) {
 ✅ Controller는 예외를 처리하지 않는다
 ```java
 @GetMapping("/{id}")
-public SuccessResponse<TransactionResponse> get(@AuthenticationPrincipal Long userId, @PathVariable Long id) {
-    return SuccessResponse.of(transactionService.get(userId, id));
+public SuccessResponse<LedgerResponse> get(@AuthenticationPrincipal Long userId, @PathVariable Long id) {
+    return SuccessResponse.of(ledgerService.get(userId, id));
 }
 ```
 
@@ -231,8 +231,8 @@ if (status.is5xxServerError()) {
 ❌ 금지 예
 ```java
 // ❌ 던지기 전에 로그를 남김: 같은 오류가 두 번 기록되고 404도 ERROR가 된다
-log.error("거래 없음 id={}", transactionId);
-throw new ApplicationException(TransactionExceptionCode.TRANSACTION_NOT_FOUND);
+log.error("거래 없음 id={}", ledgerId);
+throw new ApplicationException(LedgerExceptionCode.LEDGER_NOT_FOUND);
 ```
 
 ## 규칙 4. 단건 없음은 404, 목록 0건은 200
@@ -242,20 +242,20 @@ throw new ApplicationException(TransactionExceptionCode.TRANSACTION_NOT_FOUND);
 ✅ 올바른 예
 ```java
 // 단건: 없으면 예외 → 404
-return transactionQueryRepository.findDetail(transactionId, userId)
-        .map(TransactionResponse::from)
-        .orElseThrow(() -> new ApplicationException(TransactionExceptionCode.TRANSACTION_NOT_FOUND));
+return ledgerQueryRepository.findDetail(ledgerId, userId)
+        .map(LedgerResponse::from)
+        .orElseThrow(() -> new ApplicationException(LedgerExceptionCode.LEDGER_NOT_FOUND));
 ```
 
 ```java
 // 목록: 0건이어도 그대로 반환 → 200, items: []
-return PageResponse.from(transactionQueryRepository.search(userId, condition, pageable));
+return PageResponse.from(ledgerQueryRepository.search(userId, condition, pageable));
 ```
 
 ❌ 금지 예
 ```java
 // ❌ 빈 목록을 예외로 처리: 검색 결과가 없을 때마다 FE에 alert가 뜬다
 if (result.isEmpty()) {
-    throw new ApplicationException(TransactionExceptionCode.TRANSACTION_NOT_FOUND);
+    throw new ApplicationException(LedgerExceptionCode.LEDGER_NOT_FOUND);
 }
 ```

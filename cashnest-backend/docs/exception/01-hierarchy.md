@@ -22,7 +22,7 @@ RuntimeException
 | `global/error/code/` | `ExceptionCode`, `SystemExceptionCode` |
 | `global/error/exception/` | `BaseException`, `ApplicationException`, `AuthException` |
 | `global/error/handler/` | `GlobalExceptionHandler` |
-| `<domain>/code/` | 도메인 예외 enum (`TransactionExceptionCode` 등) |
+| `<domain>/code/` | 도메인 예외 enum (`LedgerExceptionCode` 등) |
 
 ---
 
@@ -92,7 +92,7 @@ public class BudgetException extends RuntimeException {
 
 ✅ 올바른 예
 ```java
-throw new ApplicationException(TransactionExceptionCode.TRANSACTION_NOT_FOUND);
+throw new ApplicationException(LedgerExceptionCode.LEDGER_NOT_FOUND);
 
 throw new ApplicationException(CategoryExceptionCode.CATEGORY_NOT_FOUND);
 
@@ -101,14 +101,14 @@ throw new AuthException(AuthExceptionCode.INVALID_CREDENTIALS);
 
 ```java
 // Optional과 함께
-Transaction target = transactionRepository.findByIdAndUserId(transactionId, userId)
-        .orElseThrow(() -> new ApplicationException(TransactionExceptionCode.TRANSACTION_NOT_FOUND));
+Ledger target = ledgerRepository.findByIdAndUserId(ledgerId, userId)
+        .orElseThrow(() -> new ApplicationException(LedgerExceptionCode.LEDGER_NOT_FOUND));
 ```
 
 ❌ 금지 예
 ```java
 // ❌ 코드마다 예외 클래스를 만듦: 클래스가 계속 늘어난다
-public class TransactionNotFoundException extends ApplicationException {
+public class LedgerNotFoundException extends ApplicationException {
     // ...
 }
 ```

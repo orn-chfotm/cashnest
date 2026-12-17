@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>category-r2 C - 좌측 '‹ 설정' 라벨 버튼</title>
+<style>
+:root{--pri:#1e3a8a;--pg1:#1e40af;--pg2:#0f1f4d;--acc:#93c5fd;--tint:#dbeafe;--surf:#f8fafc;--page:#0b1530;--text:#0f172a;--muted:#475569;--bd:#8493a8;--line:#e2e8f0;--ptxt:#c7d7f5}
+*{box-sizing:border-box;margin:0}
+body{width:1440px;height:900px;overflow:hidden;background:var(--page);font:13px/1.45 system-ui,"Malgun Gothic",sans-serif;color:var(--text);padding:14px 20px}
+h1{font-size:16px;color:#fff;margin-bottom:4px}.sub{color:var(--ptxt);font-size:12.5px;margin-bottom:10px}
+.row{display:flex;gap:18px;align-items:flex-start}.lab{font-size:12px;color:var(--ptxt);margin-bottom:3px}
+.f{background:var(--surf);border-radius:8px;overflow:hidden;position:relative}
+.d{width:760px;height:560px}.m{width:360px;height:560px}.n{width:320px;height:560px}
+.top{height:36px;background:linear-gradient(90deg,var(--pg1),var(--pg2));color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:12px}.top b{font-size:13px}.top .r{display:flex;gap:10px;align-items:center}.top .on{font-weight:700;border-bottom:2px solid var(--acc)}.top .lo{border:1px solid #ffffff88;border-radius:6px;padding:1px 8px;font-size:11px}
+/* 좌: ‹ 설정(라벨 버튼), 중: 제목, 우: 대칭 슬롯. 좌우 슬롯 동일 폭 88px -> 제목 정중앙 */
+.hd{display:grid;grid-template-columns:88px 1fr 88px;align-items:center;height:52px;background:#fff;border-bottom:1px solid var(--line);padding:0 8px}
+.hd h2{text-align:center;font-size:17px;white-space:nowrap}
+.back{height:40px;min-width:44px;border-radius:8px;display:inline-flex;align-items:center;gap:2px;color:var(--pri);font-weight:700;font-size:13px;padding:0 8px 0 4px}
+.back s{text-decoration:none;font-size:24px;line-height:1;margin-top:-2px}
+.back.focus{outline:2px solid var(--pri);outline-offset:-2px;background:var(--tint)}
+.pg{padding:14px 16px}.cnt{color:var(--muted);font-size:12px;margin-bottom:10px;text-align:center}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tile{height:64px;background:#fff;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px}
+.tile i{width:26px;height:26px;border-radius:50%;display:block}.tile.add{border:1.5px dashed var(--bd);color:var(--pri);background:transparent;font-weight:600}
+.m .tiles,.n .tiles{grid-template-columns:1fr 1fr;gap:6px}.m .pg,.n .pg{padding:10px}
+.n .hd{grid-template-columns:72px 1fr 72px}.n .hd h2{font-size:15px}
+.sp{margin-top:12px;font-size:11.5px;color:var(--ptxt);line-height:1.6;max-width:760px}.sp b{color:#fff}
+.ann{position:absolute;right:10px;bottom:8px;font-size:11px;color:var(--muted);background:#eff6ff;border-radius:6px;padding:4px 8px}
+</style></head><body>
+<h1>C. 좌측 '‹ 설정' 라벨 버튼 <span style="font-weight:400;font-size:12.5px;color:var(--ptxt)">'‹'와 경로 '설정'을 한 컨트롤로 합침. 별도 breadcrumb 줄 없음(iOS 스타일)</span></h1>
+<div class="sub">수입 화면 기준 · 지출 화면은 가운데 제목만 '지출 카테고리'로 바뀌고 나머지는 동일 · 편집 모달/하단 시트(640px 기준)·마지막 1개·목록 상태는 변경 없음 · 색은 auth-r2 B1</div>
+<div class="row">
+<div><div class="lab">데스크톱 1440 (/settings/categories/income)</div><div class="f d">
+<div class="top"><b>CashNest</b><div class="r"><span class="on">설정</span><span>admin@cashnest.local</span><span class="lo">로그아웃</span></div></div>
+<div class="hd"><a class="back focus" aria-label="설정으로 돌아가기"><s>‹</s>설정</a><h2>수입 카테고리</h2><span></span></div>
+<div class="pg"><div class="cnt">4개 · 타일을 눌러 수정</div><div class="tiles">
+<div class="tile"><i style="background:#2563eb"></i>월급</div><div class="tile"><i style="background:#16a34a"></i>용돈</div><div class="tile"><i style="background:#ca8a04"></i>부수입</div><div class="tile"><i style="background:#0d9488"></i>이자</div><div class="tile add">＋ 새 카테고리</div></div></div>
+<div class="ann">'‹ 설정' 포커스 링 예시 (키보드)</div></div></div>
+<div><div class="lab">모바일 360</div><div class="f m">
+<div class="top"><b>CashNest</b><span>설정 ›</span></div>
+<div class="hd"><a class="back" aria-label="설정으로 돌아가기"><s>‹</s>설정</a><h2>수입 카테고리</h2><span></span></div>
+<div class="pg"><div class="cnt">4개</div><div class="tiles"><div class="tile"><i style="background:#2563eb"></i>월급</div><div class="tile"><i style="background:#16a34a"></i>용돈</div><div class="tile"><i style="background:#ca8a04"></i>부수입</div><div class="tile"><i style="background:#0d9488"></i>이자</div><div class="tile add">＋ 새 카테고리</div></div></div></div></div>
+<div><div class="lab">초소형 320 (지출 제목)</div><div class="f n">
+<div class="top"><b>CashNest</b><span>설정 ›</span></div>
+<div class="hd"><a class="back" aria-label="설정으로 돌아가기"><s>‹</s>설정</a><h2>지출 카테고리</h2><span></span></div>
+<div class="pg"><div class="cnt">12개</div><div class="tiles"><div class="tile"><i style="background:#ea580c"></i>식비</div><div class="tile"><i style="background:#ca8a04"></i>카페·간식</div><div class="tile add">＋ 새 카테고리</div></div></div></div></div>
+</div>
+<div class="sp"><b>구조</b> 좌측 슬롯 88px(320px에서는 72px)과 동일한 우측 빈 슬롯으로 제목을 정중앙 유지, 320px에서 제목 176px 확보(15px 글자 '지출 카테고리' 약 90px라 여유). 요청한 '‹' 버튼과 '설정' 링크가 한 덩어리라 두 곳 모두 /settings로 이동하며 탭 정지도 1개. 단, 경로를 'A &gt; B' 계층으로 보여주는 breadcrumb 형태는 사라지고 현재 위치는 제목이 담당.<br><b>접근성</b> 컨트롤 하나에 aria-label="설정으로 돌아가기"(보이는 '설정' 텍스트가 이름에 포함됨). breadcrumb nav를 쓰지 않으므로 경로 라벨이 필요하면 숨김 nav(aria-label="경로")를 추가할 수 있음. 터치 영역 44px 이상.</div>
+</body></html>

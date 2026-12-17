@@ -1,0 +1,4 @@
+{
+  "decision": "approved",
+  "note": "사용자가 승인: 도메인 이름 transaction→ledger. 세부 확정: 거래일 ledgerDate/ledger_date(추천), FE 화면 주소 /ledgers(추천), 유형 enum은 CategoryType 유지(LedgerType 변경안은 사용자가 검토 후 철회, 코드 변경 없음). 문서 예시의 TransactionType은 BE 문서에서 CategoryType으로, FE 예시는 LedgerType으로(proposal 추천대로)."
+}

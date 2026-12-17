@@ -35,14 +35,16 @@ public record CategoryCreateRequest(
         @Size(max = 20, message = "카테고리 이름은 {max}자 이하로 입력해주세요.")
         String name,
 
-        @NotNull(message = "색상을 선택해주세요.")
-        CategoryColor color,                          // 앱 고정 목록 enum. 목록 밖 값은 400 BAD_REQUEST
+        @NotBlank(message = "색상을 선택해주세요.")
+        @Pattern(regexp = "^#[0-9A-F]{6}$", message = "색상 형식이 올바르지 않습니다.")
+        String color,                                 // #RRGGBB. 대문자로 바꾼 뒤 검사
 
         @NotNull(message = "아이콘을 선택해주세요.")
         CategoryIcon icon
 ) {
     public CategoryCreateRequest {
         name = name == null ? null : name.strip();    // 공백 제거 후 검사(규칙 3)
+        color = color == null ? null : color.strip().toUpperCase(Locale.ROOT);    // 대문자 통일 후 검사
     }
 }
 ```
@@ -85,28 +87,28 @@ public record CategoryCreateRequest(String name) {
 
 ✅ 올바른 예
 ```java
-// transaction/controller/TransactionController.java
+// ledger/controller/LedgerController.java
 @PostMapping
 @ResponseStatus(HttpStatus.CREATED)
-public SuccessResponse<TransactionResponse> create(
-        @AuthenticationPrincipal Long userId, @Valid @RequestBody TransactionCreateRequest request) {
-    return SuccessResponse.of(transactionService.create(userId, request));
+public SuccessResponse<LedgerResponse> create(
+        @AuthenticationPrincipal Long userId, @Valid @RequestBody LedgerCreateRequest request) {
+    return SuccessResponse.of(ledgerService.create(userId, request));
 }
 
 @GetMapping
-public SuccessResponse<PageResponse<TransactionSummaryResponse>> search(
+public SuccessResponse<PageResponse<LedgerSummaryResponse>> search(
         @AuthenticationPrincipal Long userId,
-        @Valid @ModelAttribute TransactionSearchCondition condition,
+        @Valid @ModelAttribute LedgerSearchCondition condition,
         Pageable pageable) {
-    return SuccessResponse.of(transactionService.search(userId, condition, pageable));
+    return SuccessResponse.of(ledgerService.search(userId, condition, pageable));
 }
 ```
 
 ❌ 금지 예
 ```java
 // ❌ @Valid 누락: record에 선언한 제약이 하나도 실행되지 않는다
-public SuccessResponse<TransactionResponse> create(
-        @AuthenticationPrincipal Long userId, @RequestBody TransactionCreateRequest request) {
+public SuccessResponse<LedgerResponse> create(
+        @AuthenticationPrincipal Long userId, @RequestBody LedgerCreateRequest request) {
     // ...
 }
 ```
@@ -131,20 +133,20 @@ public SuccessResponse<TransactionResponse> create(
 
 ✅ 올바른 예
 ```java
-// transaction/dto/TransactionCreateRequest.java
-public record TransactionCreateRequest(
+// ledger/dto/LedgerCreateRequest.java
+public record LedgerCreateRequest(
         @NotNull(message = "카테고리를 선택해주세요.")
         Long categoryId,
 
         @NotNull(message = "거래 유형을 선택해주세요.")
-        TransactionType type,
+        CategoryType type,
 
         @NotNull(message = "금액을 입력해주세요.")
         @Positive(message = "금액은 0원보다 커야 합니다.")
         Long amount,                                  // 필수: @NotNull + 범위
 
         @NotNull(message = "거래일을 입력해주세요.")
-        LocalDate transactionDate,
+        LocalDate ledgerDate,
 
         @Size(max = 200, message = "메모는 {max}자 이하로 입력해주세요.")
         String memo                                   // 선택: 범위 제약만
@@ -175,13 +177,13 @@ public record TransactionCreateRequest(
 
 ✅ 올바른 예
 ```java
-// transaction/dto/TransactionBulkCreateRequest.java
-public record TransactionBulkCreateRequest(
+// ledger/dto/LedgerBulkCreateRequest.java
+public record LedgerBulkCreateRequest(
         @NotEmpty(message = "등록할 거래가 없습니다.")
         @Size(max = 1000, message = "한 번에 {max}건까지 등록할 수 있습니다.")
-        List<@Valid @NotNull(message = "비어 있는 거래가 있습니다.") TransactionCreateRequest> items
+        List<@Valid @NotNull(message = "비어 있는 거래가 있습니다.") LedgerCreateRequest> items
 ) {
-    public TransactionBulkCreateRequest {
+    public LedgerBulkCreateRequest {
         items = items == null ? null : List.copyOf(items);
     }
 }
@@ -192,8 +194,8 @@ public record TransactionBulkCreateRequest(
 ❌ 금지 예
 ```java
 // ❌ @Valid 누락: 목록 크기만 검사하고 각 거래의 금액·날짜는 검사하지 않는다
-public record TransactionBulkCreateRequest(
-        @NotEmpty List<TransactionCreateRequest> items
+public record LedgerBulkCreateRequest(
+        @NotEmpty List<LedgerCreateRequest> items
 ) {
 }
 ```
@@ -228,11 +230,11 @@ String name
 
 ✅ 올바른 예
 ```java
-// transaction/dto/TransactionSearchCondition.java
-public record TransactionSearchCondition(
+// ledger/dto/LedgerSearchCondition.java
+public record LedgerSearchCondition(
         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
-        TransactionType type,
+        CategoryType type,
         Long categoryId,
         @Size(max = 50, message = "검색어는 {max}자 이하로 입력해주세요.") String keyword
 ) {
@@ -267,24 +269,24 @@ public boolean checkDateRange() {
 
 ✅ 올바른 예
 ```java
-// transaction/service/TransactionService.java
+// ledger/service/LedgerService.java
 // 카테고리 존재·소유와 유형 일치는 DB를 조회해야 알 수 있으므로 Service에서 검사한다
 Category category = categoryRepository.findByIdAndUserId(request.categoryId(), userId)
         .orElseThrow(() -> new ApplicationException(CategoryExceptionCode.CATEGORY_NOT_FOUND));
 if (category.getType() != request.type()) {
-    throw new ApplicationException(TransactionExceptionCode.TRANSACTION_CATEGORY_TYPE_MISMATCH);
+    throw new ApplicationException(LedgerExceptionCode.LEDGER_CATEGORY_TYPE_MISMATCH);
 }
 ```
 
 ```java
-// transaction/code/TransactionExceptionCode.java
-TRANSACTION_CATEGORY_TYPE_MISMATCH(HttpStatus.BAD_REQUEST, "TRANSACTION_CATEGORY_TYPE_MISMATCH", "거래 유형과 카테고리 유형이 다릅니다.")
+// ledger/code/LedgerExceptionCode.java
+LEDGER_CATEGORY_TYPE_MISMATCH(HttpStatus.BAD_REQUEST, "LEDGER_CATEGORY_TYPE_MISMATCH", "거래 유형과 카테고리 유형이 다릅니다.")
 ```
 
 ❌ 금지 예
 ```java
 // ❌ DB를 조회하는 커스텀 제약: DTO 검증이 repository에 의존한다
-public record TransactionCreateRequest(@ExistingCategory Long categoryId /* ... */) {
+public record LedgerCreateRequest(@ExistingCategory Long categoryId /* ... */) {
 }
 ```
 
@@ -312,7 +314,7 @@ private final Validator validator = Validation.buildDefaultValidatorFactory().ge
 @CsvSource({"1, true", "20, true", "21, false"})
 void categoryNameLength(int length, boolean valid) {
     CategoryCreateRequest request =
-            new CategoryCreateRequest(CategoryType.EXPENSE, "가".repeat(length), CategoryColor.GRAY, CategoryIcon.TAG);
+            new CategoryCreateRequest(CategoryType.EXPENSE, "가".repeat(length), "#6B7280", CategoryIcon.TAG);
 
     assertThat(validator.validate(request).isEmpty()).isEqualTo(valid);
 }
@@ -321,7 +323,7 @@ void categoryNameLength(int length, boolean valid) {
 void categoryNameIsCheckedAfterStrip() {
     // 앞뒤 공백 포함 22자, 제거 후 20자 → 허용
     CategoryCreateRequest request = new CategoryCreateRequest(
-            CategoryType.EXPENSE, " " + "가".repeat(20) + " ", CategoryColor.GRAY, CategoryIcon.TAG);
+            CategoryType.EXPENSE, " " + "가".repeat(20) + " ", "#6B7280", CategoryIcon.TAG);
 
     assertThat(validator.validate(request)).isEmpty();
     assertThat(request.name()).isEqualTo("가".repeat(20));

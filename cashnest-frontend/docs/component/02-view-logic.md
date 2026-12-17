@@ -28,10 +28,10 @@
 
 ✅ 올바른 예
 ```ts
-// features/transaction/hooks/useDeleteTransaction.ts
+// features/ledger/hooks/useDeleteLedger.ts
 'use client';
 
-export function useDeleteTransaction(transactionId: number) {
+export function useDeleteLedger(ledgerId: number) {
   const router = useRouter();
   const { run, isPending } = useRequest(); // data/02-client-request.md
 
@@ -40,7 +40,7 @@ export function useDeleteTransaction(transactionId: number) {
       return;
     }
     run(async () => {
-      await deleteTransaction(transactionId);
+      await deleteLedger(ledgerId);
       router.refresh();
     });
   };
@@ -50,11 +50,11 @@ export function useDeleteTransaction(transactionId: number) {
 ```
 
 ```tsx
-// features/transaction/components/DeleteTransactionButton.view.tsx
+// features/ledger/components/DeleteLedgerButton.view.tsx
 'use client';
 
-export function DeleteTransactionButtonView({ transactionId }: { transactionId: number }) {
-  const { onDelete, isPending } = useDeleteTransaction(transactionId);
+export function DeleteLedgerButtonView({ ledgerId }: { ledgerId: number }) {
+  const { onDelete, isPending } = useDeleteLedger(ledgerId);
 
   return (
     <Button variant="ghost" disabled={isPending} onClick={onDelete}>
@@ -67,11 +67,11 @@ export function DeleteTransactionButtonView({ transactionId }: { transactionId: 
 ❌ 금지 예
 ```tsx
 // ❌ view에 API 호출과 처리 로직이 섞임
-export function DeleteTransactionButtonView({ transactionId }: { transactionId: number }) {
+export function DeleteLedgerButtonView({ ledgerId }: { ledgerId: number }) {
   const router = useRouter();
   const onClick = async () => {
     try {
-      await axios.delete(`/api/transactions/${transactionId}`);
+      await axios.delete(`/api/ledgers/${ledgerId}`);
       router.refresh();
     } catch (e) {
       alert('삭제 실패');
@@ -85,10 +85,10 @@ export function DeleteTransactionButtonView({ transactionId }: { transactionId: 
 
 ✅ 올바른 예 (간단한 상태는 view에 둔다)
 ```tsx
-// features/transaction/components/TransactionMemo.view.tsx
+// features/ledger/components/LedgerMemo.view.tsx
 'use client';
 
-export function TransactionMemoView({ memo }: { memo: string }) {
+export function LedgerMemoView({ memo }: { memo: string }) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -115,10 +115,10 @@ React 상태나 다른 훅을 쓰지 않으면 훅으로 만들지 않는다. �
 
 ✅ 올바른 예
 ```ts
-// features/transaction/lib/parseTransactionSearch.ts
-export function parseTransactionSearch(
+// features/ledger/lib/parseLedgerSearch.ts
+export function parseLedgerSearch(
   params: Record<string, string | string[] | undefined>,
-): TransactionSearch {
+): LedgerSearch {
   const first = (value: string | string[] | undefined) =>
     Array.isArray(value) ? value[0] : value;
   const page = Number(first(params.page) ?? 0);
@@ -136,7 +136,7 @@ export function parseTransactionSearch(
 ❌ 금지 예
 ```ts
 // ❌ 상태가 없는데 훅으로 만듦: Server Component에서 쓸 수 없는 것처럼 보인다
-export function useParseTransactionSearch(params: URLSearchParams) {
+export function useParseLedgerSearch(params: URLSearchParams) {
   // ...
 }
 ```

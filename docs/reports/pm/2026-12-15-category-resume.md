@@ -77,3 +77,11 @@
 - 승인된 문서 수정은 CTO만, 제안 → 사용자 승인 → 적용 순서(`docs/ai-process/04-cto-approval.md`).
 - 커밋·푸시는 사용자 지시 때만. 커밋 메시지에 AI 서명을 넣지 않는다.
 - 로컬 실행은 `cashnest-backend`가 작업 폴더여야 `.env`가 읽힌다. FE는 `cashnest-frontend`에서 `npm ci`, dev 서버가 켜져 있을 때 메인 폴더에서 `npm ci`를 실행하지 않는다.
+
+---
+
+## 2026-12-16 갱신 (이 절이 위 내용보다 우선)
+
+- category topic은 `develop-category`에 구현·커밋 완료(PL 1~4차: 보고서 `docs/reports/pl/2026-12-16-category*.md`). 위 3·4절의 "승인 대기"(`category-delete-rules-r2` 포함)는 모두 승인·반영됐다.
+- 최신 설계·수용 기준은 `docs/reports/pm/2026-12-15-category.md`(색 HEX 직접 선택, V3 HEX 시드, transactions V4·그 밖 V5~)를 따른다.
+- 다음: 사용자가 로컬 DB를 재생성(`docker compose down -v` → `docker compose up -d postgres` → 8080 BE 재시작)하고 브라우저 검수 → 남은 선택(R2·R3·아이콘 한국어 라벨·404 갱신) 결정 → `develop` 병합(develop-auth 먼저, develop-category 나중) → transaction topic PM 기획.

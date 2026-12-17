@@ -48,32 +48,32 @@ public record FailResponse(String code, String message, List<Detail> details) {
 ```
 
 ```java
-// transaction/controller/TransactionController.java
+// ledger/controller/LedgerController.java
 @RestController
-@RequestMapping("/api/transactions")
-public class TransactionController {
+@RequestMapping("/api/ledgers")
+public class LedgerController {
 
-    private final TransactionService transactionService;
+    private final LedgerService ledgerService;
 
     // 생성자 ...
 
     @GetMapping("/{id}")
-    public SuccessResponse<TransactionResponse> get(
+    public SuccessResponse<LedgerResponse> get(
             @AuthenticationPrincipal Long userId, @PathVariable Long id) {
-        return SuccessResponse.of(transactionService.get(userId, id));
+        return SuccessResponse.of(ledgerService.get(userId, id));
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public SuccessResponse<TransactionResponse> create(
-            @AuthenticationPrincipal Long userId, @Valid @RequestBody TransactionCreateRequest request) {
-        return SuccessResponse.of(transactionService.create(userId, request));
+    public SuccessResponse<LedgerResponse> create(
+            @AuthenticationPrincipal Long userId, @Valid @RequestBody LedgerCreateRequest request) {
+        return SuccessResponse.of(ledgerService.create(userId, request));
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT) // 본문이 없으면 204
     public void delete(@AuthenticationPrincipal Long userId, @PathVariable Long id) {
-        transactionService.delete(userId, id);
+        ledgerService.delete(userId, id);
     }
 }
 ```
@@ -92,8 +92,8 @@ public ResponseEntity<Resource> downloadTemplate() {
 ```java
 // ❌ 감싸지 않고 DTO를 바로 반환
 @GetMapping("/{id}")
-public TransactionResponse get(@AuthenticationPrincipal Long userId, @PathVariable Long id) {
-    return transactionService.get(userId, id);
+public LedgerResponse get(@AuthenticationPrincipal Long userId, @PathVariable Long id) {
+    return ledgerService.get(userId, id);
 }
 ```
 
@@ -108,7 +108,7 @@ public TransactionResponse get(@AuthenticationPrincipal Long userId, @PathVariab
     "id": 1,
     "type": "EXPENSE",
     "amount": 12000,
-    "transactionDate": "2026-11-30",
+    "ledgerDate": "2026-11-30",
     "categoryName": "식비",
     "memo": "점심"
   }
@@ -118,7 +118,7 @@ public TransactionResponse get(@AuthenticationPrincipal Long userId, @PathVariab
 ✅ 결과 없음 (404)
 ```json
 {
-  "code": "TRANSACTION_NOT_FOUND",
+  "code": "LEDGER_NOT_FOUND",
   "message": "거래를 찾을 수 없습니다.",
   "details": []
 }
@@ -149,13 +149,13 @@ public record SuccessResponse<T>(boolean success, T data) {
 ✅ 올바른 예
 ```java
 // 실패는 예외를 던진다. 핸들러가 enum의 상태 코드와 FailResponse로 응답한다
-throw new ApplicationException(TransactionExceptionCode.TRANSACTION_NOT_FOUND);
+throw new ApplicationException(LedgerExceptionCode.LEDGER_NOT_FOUND);
 ```
 
 ❌ 금지 예
 ```java
 // ❌ 200에 실패를 담음: FE가 성공으로 처리해 message가 표시되지 않는다
-return ResponseEntity.ok(FailResponse.of(TransactionExceptionCode.TRANSACTION_NOT_FOUND));
+return ResponseEntity.ok(FailResponse.of(LedgerExceptionCode.LEDGER_NOT_FOUND));
 ```
 
 ## 규칙 4. 페이지는 PageResponse로
@@ -177,13 +177,13 @@ public record PageResponse<T>(List<T> items, int page, int size, long totalEleme
 ```
 
 ```java
-// transaction/controller/TransactionController.java
+// ledger/controller/LedgerController.java
 @GetMapping
-public SuccessResponse<PageResponse<TransactionSummaryResponse>> search(
+public SuccessResponse<PageResponse<LedgerSummaryResponse>> search(
         @AuthenticationPrincipal Long userId,
-        @Valid @ModelAttribute TransactionSearchCondition condition,
+        @Valid @ModelAttribute LedgerSearchCondition condition,
         Pageable pageable) {
-    return SuccessResponse.of(transactionService.search(userId, condition, pageable));
+    return SuccessResponse.of(ledgerService.search(userId, condition, pageable));
 }
 ```
 
@@ -194,7 +194,7 @@ public SuccessResponse<PageResponse<TransactionSummaryResponse>> search(
 ❌ 금지 예
 ```java
 // ❌ Spring Page 노출: 응답 구조가 프레임워크 내부 형식에 묶인다
-public SuccessResponse<Page<TransactionSummaryResponse>> search(/* ... */) {
+public SuccessResponse<Page<LedgerSummaryResponse>> search(/* ... */) {
     // ...
 }
 ```
@@ -210,7 +210,7 @@ BE는 아래 계약만 보장한다. FE의 구현 코드는 FE 문서가 관리�
 
 ✅ 올바른 예
 ```java
-throw new ApplicationException(TransactionExceptionCode.TRANSACTION_NOT_FOUND); // 상태·code·message가 계약대로 나간다
+throw new ApplicationException(LedgerExceptionCode.LEDGER_NOT_FOUND); // 상태·code·message가 계약대로 나간다
 ```
 
 ❌ 금지 예

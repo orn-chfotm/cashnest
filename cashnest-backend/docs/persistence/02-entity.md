@@ -17,9 +17,9 @@ Entity는 JPA 특성상 불변 객체로 만들 수 없다. 대신 **상태를 �
 
 ✅ 올바른 예
 ```java
-// transaction/domain/Transaction.java
+// ledger/domain/Ledger.java
 @Entity
-public class Transaction extends BaseTimeEntity {
+public class Ledger extends BaseTimeEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -34,17 +34,17 @@ public class Transaction extends BaseTimeEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private TransactionType type;
+    private CategoryType type;
 
     @Column(nullable = false)
     private long amount;
 
     @Column(nullable = false)
-    private LocalDate transactionDate;
+    private LocalDate ledgerDate;
 
     private String memo;
 
-    protected Transaction() {
+    protected Ledger() {
     }
 
     // 생성자, 정적 팩토리(규칙 2), 수정 메서드(규칙 3)
@@ -62,7 +62,7 @@ public class Transaction extends BaseTimeEntity {
 // ❌ @Setter, @Data: 어디서든 상태를 바꿀 수 있어 변경 지점을 추적할 수 없다
 @Entity
 @Data
-public class Transaction {
+public class Ledger {
     // ...
 }
 ```
@@ -80,27 +80,27 @@ public void setAmount(long amount) {
 
 ✅ 올바른 예
 ```java
-// transaction/domain/Transaction.java
-private Transaction(Long userId, Category category, TransactionType type,
-                    long amount, LocalDate transactionDate, String memo) {
+// ledger/domain/Ledger.java
+private Ledger(Long userId, Category category, CategoryType type,
+                    long amount, LocalDate ledgerDate, String memo) {
     this.userId = userId;
     this.category = category;
     this.type = type;
     this.amount = amount;
-    this.transactionDate = transactionDate;
+    this.ledgerDate = ledgerDate;
     this.memo = memo;
 }
 
-public static Transaction create(Long userId, Category category, TransactionType type,
-                                 long amount, LocalDate transactionDate, String memo) {
-    return new Transaction(userId, category, type, amount, transactionDate, memo);
+public static Ledger create(Long userId, Category category, CategoryType type,
+                                 long amount, LocalDate ledgerDate, String memo) {
+    return new Ledger(userId, category, type, amount, ledgerDate, memo);
 }
 ```
 
 ❌ 금지 예
 ```java
 // ❌ 빈 객체를 만든 뒤 값을 채움: 필수 값이 빠진 객체가 존재할 수 있다
-Transaction entity = new Transaction();
+Ledger entity = new Ledger();
 entity.setUserId(userId);
 entity.setAmount(amount);
 ```
@@ -111,30 +111,30 @@ entity.setAmount(amount);
 
 ✅ 올바른 예
 ```java
-// transaction/domain/TransactionUpdate.java
-public record TransactionUpdate(
+// ledger/domain/LedgerUpdate.java
+public record LedgerUpdate(
         Category category,
-        TransactionType type,
+        CategoryType type,
         long amount,
-        LocalDate transactionDate,
+        LocalDate ledgerDate,
         String memo
 ) {
 }
 ```
 
 ```java
-// transaction/domain/Transaction.java
-public void update(TransactionUpdate changes) {
+// ledger/domain/Ledger.java
+public void update(LedgerUpdate changes) {
     this.category = changes.category();
     this.type = changes.type();
     this.amount = changes.amount();
-    this.transactionDate = changes.transactionDate();
+    this.ledgerDate = changes.ledgerDate();
     this.memo = changes.memo();
 }
 ```
 
 ```java
-// transaction/service/TransactionService.java  (@Transactional 메서드 안)
+// ledger/service/LedgerService.java  (@Transactional 메서드 안)
 target.update(request.toUpdate(category)); // save() 호출 없이 dirty checking으로 반영
 ```
 
@@ -148,31 +148,31 @@ target.setMemo(request.memo());
 
 ```java
 // ❌ Entity가 요청 DTO에 의존
-public void update(TransactionUpdateRequest request) {
+public void update(LedgerUpdateRequest request) {
     this.amount = request.amount();
 }
 ```
 
 ## 규칙 4. 컬렉션은 수정할 수 없는 뷰로 반환한다
 
-컬렉션 변경은 Entity의 메서드로 한다. 예: `Transaction.replaceTags(List<Tag>)`([데이터 모델 §5 태그](../../../docs/project/04-data-model.md)).
+컬렉션 변경은 Entity의 메서드로 한다. 예: `Ledger.replaceTags(List<Tag>)`([데이터 모델 §5 태그](../../../docs/project/04-data-model.md)).
 
 ✅ 올바른 예
 ```java
-// transaction/domain/Transaction.java
-@OneToMany(mappedBy = "transaction", cascade = CascadeType.ALL, orphanRemoval = true)
-private List<TransactionTag> transactionTags = new ArrayList<>();
+// ledger/domain/Ledger.java
+@OneToMany(mappedBy = "ledger", cascade = CascadeType.ALL, orphanRemoval = true)
+private List<LedgerTag> ledgerTags = new ArrayList<>();
 
-public List<TransactionTag> getTransactionTags() {
-    return Collections.unmodifiableList(transactionTags);
+public List<LedgerTag> getLedgerTags() {
+    return Collections.unmodifiableList(ledgerTags);
 }
 ```
 
 ❌ 금지 예
 ```java
 // ❌ 내부 리스트를 그대로 반환: 밖에서 add/remove할 수 있다
-public List<TransactionTag> getTransactionTags() {
-    return transactionTags;
+public List<LedgerTag> getLedgerTags() {
+    return ledgerTags;
 }
 ```
 

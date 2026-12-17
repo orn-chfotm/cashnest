@@ -248,5 +248,5 @@ export const api = axios.create({
 ❌ 금지 예
 ```ts
 // ❌ 인스턴스를 거치지 않은 변경 요청: CSRF 헤더가 없어 403이 된다
-await fetch('/api/transactions', { method: 'POST', body: JSON.stringify(values) });
+await fetch('/api/ledgers', { method: 'POST', body: JSON.stringify(values) });
 ```

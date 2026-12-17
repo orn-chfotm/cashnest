@@ -23,29 +23,29 @@
 
 ✅ 올바른 예
 ```ts
-// features/transaction/hooks/useTransactionForm.ts
+// features/ledger/hooks/useLedgerForm.ts
 'use client';
 
-const FIELDS = ['categoryId', 'type', 'amount', 'transactionDate', 'memo', 'tags'] as const;
+const FIELDS = ['categoryId', 'type', 'amount', 'ledgerDate', 'memo', 'tags'] as const;
 
 // 그 유형의 첫 카테고리(목록은 BE 정렬 순서). 0개면 빈 값: 제출 시 '카테고리를 선택해주세요.'
-const firstOf = (categories: CategoryOption[], type: TransactionType) =>
+const firstOf = (categories: CategoryOption[], type: LedgerType) =>
   categories.find((category) => category.type === type) ?? null;
 
-export function useTransactionForm(categories: CategoryOption[]) {
+export function useLedgerForm(categories: CategoryOption[]) {
   const router = useRouter();
-  const initial = (): TransactionFormInput => ({
+  const initial = (): LedgerFormInput => ({
     categoryId: String(firstOf(categories, 'EXPENSE')?.id ?? ''),
     type: 'EXPENSE',
     amount: '',
-    transactionDate: '',
+    ledgerDate: '',
     memo: '',
     tags: [],
   });
   const [values, setValues] = useState(initial);
   const [selectedCategory, setSelectedCategory] = useState(() => firstOf(categories, 'EXPENSE')); // 표시용. 요청에는 categoryId만
   const [isPickerOpen, setPickerOpen] = useState(false);
-  const [errors, setErrors] = useState<FormErrors<TransactionFormInput>>({});
+  const [errors, setErrors] = useState<FormErrors<LedgerFormInput>>({});
   const { run, isPending } = useRequest();
 
   const onChange = (event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
@@ -57,7 +57,7 @@ export function useTransactionForm(categories: CategoryOption[]) {
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault(); // 브라우저의 기본 제출(화면 새로고침)을 막는다
 
-    const found = validateTransactionForm(values);
+    const found = validateLedgerForm(values);
     setErrors(found);
     if (Object.keys(found).length > 0) {
       return;
@@ -65,7 +65,7 @@ export function useTransactionForm(categories: CategoryOption[]) {
 
     run(
       async () => {
-        await createTransaction(toTransactionRequest(values));
+        await createLedger(toLedgerRequest(values));
         setValues(initial());
         setSelectedCategory(firstOf(categories, 'EXPENSE'));
         router.refresh();
@@ -74,7 +74,7 @@ export function useTransactionForm(categories: CategoryOption[]) {
     );
   };
 
-  const onSelectType = (type: TransactionType) => {
+  const onSelectType = (type: LedgerType) => {
     const first = firstOf(categories, type); // 탭을 바꾸면 그 유형의 첫 카테고리를 자동 선택한다
     setValues((current) => ({ ...current, type, categoryId: String(first?.id ?? '') }));
     setSelectedCategory(first);
@@ -98,11 +98,11 @@ export function useTransactionForm(categories: CategoryOption[]) {
 ```
 
 ```tsx
-// features/transaction/components/TransactionForm.view.tsx
+// features/ledger/components/LedgerForm.view.tsx
 'use client';
 
-export function TransactionFormView({ categories }: { categories: CategoryOption[] }) {
-  const form = useTransactionForm(categories);
+export function LedgerFormView({ categories }: { categories: CategoryOption[] }) {
+  const form = useLedgerForm(categories);
   const { values, errors, onChange, onSubmit, isPending } = form;
 
   if (form.isPickerOpen) {
@@ -137,8 +137,8 @@ export function TransactionFormView({ categories }: { categories: CategoryOption
       <Input name="amount" type="number" inputMode="numeric" value={values.amount} onChange={onChange} />
       <FieldErrorView message={errors.amount} />
 
-      <Input name="transactionDate" type="date" value={values.transactionDate} onChange={onChange} />
-      <FieldErrorView message={errors.transactionDate} />
+      <Input name="ledgerDate" type="date" value={values.ledgerDate} onChange={onChange} />
+      <FieldErrorView message={errors.ledgerDate} />
 
       <Input name="memo" value={values.memo} onChange={onChange} />
       <FieldErrorView message={errors.memo} />
@@ -146,7 +146,7 @@ export function TransactionFormView({ categories }: { categories: CategoryOption
       <TagInputView tags={values.tags} onAdd={form.onAddTag} onRemove={form.onRemoveTag} />
       <FieldErrorView message={errors.tags} />
 
-      <TransactionSubmitButtonView isPending={isPending} />
+      <LedgerSubmitButtonView isPending={isPending} />
     </form>
   );
 }
@@ -182,27 +182,27 @@ export type FormErrors<T> = Partial<Record<keyof T, string>>;
 ```
 
 ```ts
-// features/transaction/schemas/transactionForm.schema.ts
-export interface TransactionFormInput {
+// features/ledger/schemas/ledgerForm.schema.ts
+export interface LedgerFormInput {
   categoryId: string;
-  type: TransactionType;
+  type: LedgerType;
   amount: string;
-  transactionDate: string;
+  ledgerDate: string;
   memo: string;
   tags: string[]; // 태그 이름. 상태에서도 확정된 값의 배열로 둔다
 }
 
-export interface TransactionCreateRequest {
+export interface LedgerCreateRequest {
   categoryId: number;
-  type: TransactionType;
+  type: LedgerType;
   amount: number;
-  transactionDate: string;
+  ledgerDate: string;
   memo: string;
   tags: string[]; // 태그 이름. 상태에서도 확정된 값의 배열로 둔다
 }
 
-export function validateTransactionForm(values: TransactionFormInput) {
-  const errors: FormErrors<TransactionFormInput> = {};
+export function validateLedgerForm(values: LedgerFormInput) {
+  const errors: FormErrors<LedgerFormInput> = {};
 
   if (!values.categoryId) {
     errors.categoryId = '카테고리를 선택해주세요.';
@@ -217,8 +217,8 @@ export function validateTransactionForm(values: TransactionFormInput) {
     errors.amount = '금액은 0원보다 커야 합니다.';
   }
 
-  if (!values.transactionDate) {
-    errors.transactionDate = '거래일을 입력해주세요.';
+  if (!values.ledgerDate) {
+    errors.ledgerDate = '거래일을 입력해주세요.';
   }
   if (values.memo.length > 200) {
     errors.memo = '메모는 200자 이하로 입력해주세요.';
@@ -227,7 +227,7 @@ export function validateTransactionForm(values: TransactionFormInput) {
   return errors; // 오류가 없는 필드는 넣지 않는다
 }
 
-export function toTransactionRequest(values: TransactionFormInput): TransactionCreateRequest {
+export function toLedgerRequest(values: LedgerFormInput): LedgerCreateRequest {
   return {
     ...values,
     categoryId: Number(values.categoryId),
@@ -248,7 +248,7 @@ setValues({ ...values, amount: Number(event.target.value) });
 
 ✅ 올바른 예
 ```ts
-// features/transaction/schemas/tag.schema.ts
+// features/ledger/schemas/tag.schema.ts
 export const TAG_MAX_COUNT = 10;               // BE: tags @Size(max = 10)
 export const TAG_MAX_LENGTH = 20;              // BE: 원소 @Size(max = 20)
 export const TAG_PATTERN = /^[가-힣A-Za-z0-9]+$/; // BE: 원소 @Pattern
@@ -284,7 +284,7 @@ const [tags, setTags] = useState('점심,회사');
 
 ### FE 전용 입력란
 
-요청 변환 함수는 요청 필드만 골라 새 객체를 만든다. 상태를 펼쳐(`...values`) 만들거나 상태를 그대로 보내면 FE 전용 값이 요청 본문에 실린다. 모든 상태 필드가 요청 필드일 때만 위 `toTransactionRequest`처럼 펼칠 수 있다.
+요청 변환 함수는 요청 필드만 골라 새 객체를 만든다. 상태를 펼쳐(`...values`) 만들거나 상태를 그대로 보내면 FE 전용 값이 요청 본문에 실린다. 모든 상태 필드가 요청 필드일 때만 위 `toLedgerRequest`처럼 펼칠 수 있다.
 
 ✅ 올바른 예
 ```ts

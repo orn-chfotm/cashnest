@@ -18,14 +18,14 @@
 
 ✅ 올바른 예
 ```java
-Transaction saved = transactionRepository.save(request.toEntity(userId, category));
-return TransactionResponse.from(saved);
+Ledger saved = ledgerRepository.save(request.toEntity(userId, category));
+return LedgerResponse.from(saved);
 ```
 
 ❌ 금지 예
 ```java
 // ❌ 빈 객체를 만들고 값을 하나씩 설정: 누락해도 컴파일되고, 객체가 중간 상태를 가진다
-TransactionResponse response = new TransactionResponse();
+LedgerResponse response = new LedgerResponse();
 response.setId(saved.getId());
 response.setAmount(saved.getAmount());
 response.setMemo(saved.getMemo());
@@ -38,31 +38,31 @@ return response;
 
 ✅ 올바른 예
 ```java
-// transaction/dto/TransactionCreateRequest.java
-public record TransactionCreateRequest(
+// ledger/dto/LedgerCreateRequest.java
+public record LedgerCreateRequest(
         @NotNull(message = "카테고리를 선택해주세요.") Long categoryId,
-        @NotNull(message = "거래 유형을 선택해주세요.") TransactionType type,
+        @NotNull(message = "거래 유형을 선택해주세요.") CategoryType type,
         @NotNull(message = "금액을 입력해주세요.") @Positive(message = "금액은 0원보다 커야 합니다.") Long amount,
-        @NotNull(message = "거래일을 입력해주세요.") LocalDate transactionDate,
+        @NotNull(message = "거래일을 입력해주세요.") LocalDate ledgerDate,
         @Size(max = 200, message = "메모는 {max}자 이하로 입력해주세요.") String memo
 ) {
-    public Transaction toEntity(Long userId, Category category) {
-        return Transaction.create(userId, category, type, amount, transactionDate, memo);
+    public Ledger toEntity(Long userId, Category category) {
+        return Ledger.create(userId, category, type, amount, ledgerDate, memo);
     }
 }
 ```
 
 ```java
-// transaction/dto/TransactionUpdateRequest.java
-public record TransactionUpdateRequest(
+// ledger/dto/LedgerUpdateRequest.java
+public record LedgerUpdateRequest(
         @NotNull(message = "카테고리를 선택해주세요.") Long categoryId,
-        @NotNull(message = "거래 유형을 선택해주세요.") TransactionType type,
+        @NotNull(message = "거래 유형을 선택해주세요.") CategoryType type,
         @NotNull(message = "금액을 입력해주세요.") @Positive(message = "금액은 0원보다 커야 합니다.") Long amount,
-        @NotNull(message = "거래일을 입력해주세요.") LocalDate transactionDate,
+        @NotNull(message = "거래일을 입력해주세요.") LocalDate ledgerDate,
         @Size(max = 200, message = "메모는 {max}자 이하로 입력해주세요.") String memo
 ) {
-    public TransactionUpdate toUpdate(Category category) {
-        return new TransactionUpdate(category, type, amount, transactionDate, memo);
+    public LedgerUpdate toUpdate(Category category) {
+        return new LedgerUpdate(category, type, amount, ledgerDate, memo);
     }
 }
 ```
@@ -70,13 +70,13 @@ public record TransactionUpdateRequest(
 ❌ 금지 예
 ```java
 // ❌ 요청에서 userId를 받음: 다른 사용자의 id를 넣을 수 있다
-public record TransactionCreateRequest(Long userId, Long categoryId, Long amount) {
+public record LedgerCreateRequest(Long userId, Long categoryId, Long amount) {
 }
 ```
 
 ```java
 // ❌ DTO가 repository를 호출
-public Transaction toEntity(CategoryRepository categoryRepository) {
+public Ledger toEntity(CategoryRepository categoryRepository) {
     Category category = categoryRepository.findById(categoryId).orElseThrow();
     // ...
 }
@@ -88,38 +88,38 @@ public Transaction toEntity(CategoryRepository categoryRepository) {
 
 ✅ 올바른 예
 ```java
-// transaction/dto/TransactionResponse.java
-public record TransactionResponse(
+// ledger/dto/LedgerResponse.java
+public record LedgerResponse(
         Long id,
-        TransactionType type,
+        CategoryType type,
         long amount,
-        LocalDate transactionDate,
+        LocalDate ledgerDate,
         String categoryName,
         String memo
 ) {
-    public static TransactionResponse from(Transaction transaction) {
-        return new TransactionResponse(
-                transaction.getId(),
-                transaction.getType(),
-                transaction.getAmount(),
-                transaction.getTransactionDate(),
-                transaction.getCategory().getName(),
-                transaction.getMemo());
+    public static LedgerResponse from(Ledger ledger) {
+        return new LedgerResponse(
+                ledger.getId(),
+                ledger.getType(),
+                ledger.getAmount(),
+                ledger.getLedgerDate(),
+                ledger.getCategory().getName(),
+                ledger.getMemo());
     }
 }
 ```
 
 ```java
-List<TransactionResponse> responses = transactions.stream()
-        .map(TransactionResponse::from)
+List<LedgerResponse> responses = ledgers.stream()
+        .map(LedgerResponse::from)
         .toList();
 ```
 
 ❌ 금지 예
 ```java
 // ❌ Entity가 DTO를 만듦: Entity가 API 형식에 의존한다
-public class Transaction {
-    public TransactionResponse toDto() {
+public class Ledger {
+    public LedgerResponse toDto() {
         // ...
     }
 }
@@ -133,36 +133,36 @@ projection으로 조회한 record는 이미 DTO이므로 `from`이 필요 없다
 
 ✅ 올바른 예 (Service 전체 흐름)
 ```java
-// transaction/service/TransactionService.java
+// ledger/service/LedgerService.java
 @Service
 @Transactional(readOnly = true)
-public class TransactionService {
+public class LedgerService {
 
-    private final TransactionRepository transactionRepository;
-    private final TransactionQueryRepository transactionQueryRepository;
+    private final LedgerRepository ledgerRepository;
+    private final LedgerQueryRepository ledgerQueryRepository;
     private final CategoryRepository categoryRepository;
 
     // 생성자 ...
 
-    public TransactionResponse get(Long userId, Long transactionId) {
-        return transactionQueryRepository.findDetail(transactionId, userId)
-                .map(TransactionResponse::from)
-                .orElseThrow(() -> new ApplicationException(TransactionExceptionCode.TRANSACTION_NOT_FOUND));
+    public LedgerResponse get(Long userId, Long ledgerId) {
+        return ledgerQueryRepository.findDetail(ledgerId, userId)
+                .map(LedgerResponse::from)
+                .orElseThrow(() -> new ApplicationException(LedgerExceptionCode.LEDGER_NOT_FOUND));
     }
 
     @Transactional
-    public TransactionResponse create(Long userId, TransactionCreateRequest request) {
+    public LedgerResponse create(Long userId, LedgerCreateRequest request) {
         Category category = findCategory(userId, request.categoryId());
-        Transaction saved = transactionRepository.save(request.toEntity(userId, category));
-        return TransactionResponse.from(saved);
+        Ledger saved = ledgerRepository.save(request.toEntity(userId, category));
+        return LedgerResponse.from(saved);
     }
 
     @Transactional
-    public TransactionResponse update(Long userId, Long transactionId, TransactionUpdateRequest request) {
-        Transaction target = transactionRepository.findByIdAndUserId(transactionId, userId)
-                .orElseThrow(() -> new ApplicationException(TransactionExceptionCode.TRANSACTION_NOT_FOUND));
+    public LedgerResponse update(Long userId, Long ledgerId, LedgerUpdateRequest request) {
+        Ledger target = ledgerRepository.findByIdAndUserId(ledgerId, userId)
+                .orElseThrow(() -> new ApplicationException(LedgerExceptionCode.LEDGER_NOT_FOUND));
         target.update(request.toUpdate(findCategory(userId, request.categoryId())));
-        return TransactionResponse.from(target);
+        return LedgerResponse.from(target);
     }
 
     // search, delete: 01-repository.md
@@ -178,16 +178,16 @@ public class TransactionService {
 ```java
 // ❌ Controller가 Entity를 받아 변환: 트랜잭션 밖이라 LAZY 로딩이 실패할 수 있다
 @GetMapping("/{id}")
-public SuccessResponse<TransactionResponse> get(@AuthenticationPrincipal Long userId, @PathVariable Long id) {
-    Transaction entity = transactionService.getEntity(userId, id);
-    return SuccessResponse.of(TransactionResponse.from(entity));
+public SuccessResponse<LedgerResponse> get(@AuthenticationPrincipal Long userId, @PathVariable Long id) {
+    Ledger entity = ledgerService.getEntity(userId, id);
+    return SuccessResponse.of(LedgerResponse.from(entity));
 }
 ```
 
 ```java
 // ❌ Entity를 그대로 반환
 @GetMapping("/{id}")
-public Transaction get(@PathVariable Long id) {
+public Ledger get(@PathVariable Long id) {
     // ...
 }
 ```
