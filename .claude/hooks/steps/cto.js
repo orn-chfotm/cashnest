@@ -39,28 +39,45 @@ function closedBySameReport(block, ctx, id) {
   }
 }
 
-// 승인된 제안을 적용 완료로 보고한 경우: 대상 파일을 모두 files에 적어야 닫을 수 있다
+// 승인된 제안을 적용 완료(applied) 또는 적용 후 확인 대기(verifying)로 보고한 경우: 대상 파일을 모두 files에 적어야 한다.
+// verifying은 승인을 닫지 않는다(result.json을 쓰지 않는다). 확인을 마친 뒤 applied로 다시 보고한다.
 function validateApplied(block, ctx) {
   const { root } = ctx;
   const errors = [];
   const applied = listOf(block.applied);
+  const verifying = listOf(block.verifying);
   if (applied.length && block.status !== "success") return ["applied는 status가 success일 때만 쓴다"];
   const reported = new Set(checkResult(block, "docs") === "pass" ? listOf(block.files).map(fileKey) : []);
   const approvedFiles = new Set();
+  const addTargets = (id, field) => {
+    for (const f of listOf(readProposal(root, id).files)) {
+      approvedFiles.add(fileKey(f));
+      if (!reported.has(fileKey(f))) errors.push(`'${id}'를 ${field}로 보고하려면 docs가 pass이고 files에 ${f}가 있어야 한다`);
+    }
+  };
   for (const id of applied) {
     const state = isId(id) ? proposalState(root, id) : "missing";
     if (state !== "approved" && !(state === "closed" && closedBySameReport(block, ctx, id))) {
       errors.push(`applied의 '${id}'는 승인 상태의 제안이 아니다 (${state})`);
       continue;
     }
-    for (const f of listOf(readProposal(root, id).files)) {
-      approvedFiles.add(fileKey(f));
-      if (!reported.has(fileKey(f))) errors.push(`'${id}'를 적용 완료로 보고하려면 docs가 pass이고 files에 ${f}가 있어야 한다`);
+    addTargets(id, "applied");
+  }
+  for (const id of verifying) {
+    if (applied.includes(id)) {
+      errors.push(`'${id}'를 applied와 verifying에 함께 적을 수 없다`);
+      continue;
     }
+    const state = isId(id) ? proposalState(root, id) : "missing";
+    if (state !== "approved") {
+      errors.push(`verifying의 '${id}'는 승인 상태의 제안이 아니다 (${state})`);
+      continue;
+    }
+    addTargets(id, "verifying");
   }
   if (block.status === "success") {
     for (const f of reported) {
-      if (isProtected(f) && !approvedFiles.has(f)) errors.push(`보호 경로 '${f}'를 수정했으면 그 승인 제안을 applied에 적는다`);
+      if (isProtected(f) && !approvedFiles.has(f)) errors.push(`보호 경로 '${f}'를 수정했으면 그 승인 제안을 applied 또는 verifying에 적는다`);
     }
   }
   return errors;
@@ -125,7 +142,9 @@ runStep({
     for (const [id, status] of closed) writeResult(ctx.root, id, status, status === "applied" ? reportKey(block, ctx) : null);
     if (closed.length) sections.push("**처리한 제안:**\n" + closed.map(([id, status]) => `- ${id}: ${status}`).join("\n"));
 
-    const unapplied = listIds(ctx.root).filter((id) => proposalState(ctx.root, id) === "approved");
+    const verifying = listOf(block.verifying);
+    if (verifying.length) sections.push("**적용했지만 확인 대기인 제안:**\n" + verifying.map((id) => `- ${id}`).join("\n"));
+    const unapplied = listIds(ctx.root).filter((id) => proposalState(ctx.root, id) === "approved" && !verifying.includes(id));
     if (unapplied.length) sections.push("**승인됐지만 적용 전인 제안:**\n" + unapplied.map((id) => `- ${id}`).join("\n"));
 
     const proposals = listOf(block.proposals);

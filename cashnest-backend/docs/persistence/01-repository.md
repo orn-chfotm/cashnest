@@ -341,12 +341,14 @@ public long changeCategory(Long userId, Long fromCategoryId, Category toCategory
     long updated = queryFactory
             .update(transaction)
             .set(transaction.category, toCategory)
+            .set(transaction.updatedAt, Instant.now(clock))
             .where(transaction.userId.eq(userId), transaction.category.id.eq(fromCategoryId))
             .execute();
     entityManager.clear();
     return updated;
 }
 ```
+- 거래를 다른 카테고리로 옮기는 벌크 UPDATE는 updated_at을 함께 바꾼다([데이터 모델 §4 삭제](../../../docs/project/04-data-model.md)).
 
 ❌ 금지 예
 ```java

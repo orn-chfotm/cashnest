@@ -1,0 +1,4 @@
+{
+  "decision": "approved",
+  "note": "사용자가 추천대로 모두 승인. 선택: 통계 (a) 커스텀이 기본 카테고리를 부모로 지정하고 통계·AI는 부모 기준 집계(parentCategoryId 필수, CATEGORY_PARENT_INVALID 400), 소유 검사 O1 서비스만, 분류 설명 D2 description 컬럼(기본 행만 채우고 입력 화면 안내), 기본 카테고리 수정·삭제는 409 CATEGORY_DEFAULT_READ_ONLY. 관리자는 없음."
+}

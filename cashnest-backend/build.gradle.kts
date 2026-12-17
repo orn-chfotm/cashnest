@@ -22,6 +22,7 @@ val springdocVersion = "3.2.1"
 val querydslVersion = "7.8.2"
 // querydsl-apt has no 7.8.x patch release; 7.8.1 and 7.8.2 only republished runtime modules
 val querydslAptVersion = "7.8"
+val jjwtVersion = "0.13.0"
 
 dependencyManagement {
     imports {
@@ -35,6 +36,10 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-flyway")
     implementation("org.flywaydb:flyway-database-postgresql")
+    implementation("org.springframework.boot:spring-boot-starter-security")
+    implementation("io.jsonwebtoken:jjwt-api:$jjwtVersion")
+    runtimeOnly("io.jsonwebtoken:jjwt-impl:$jjwtVersion")
+    runtimeOnly("io.jsonwebtoken:jjwt-jackson:$jjwtVersion")
     implementation("io.github.openfeign.querydsl:querydsl-jpa:$querydslVersion")
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:$springdocVersion")
     // dependency only (no starter): no AI beans or settings until the AI feature
@@ -45,6 +50,7 @@ dependencies {
     annotationProcessor("jakarta.persistence:jakarta.persistence-api")
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
+    testImplementation("org.springframework.security:spring-security-test")
     testImplementation("org.springframework.boot:spring-boot-testcontainers")
     testImplementation("org.testcontainers:testcontainers-postgresql")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
@@ -56,4 +62,6 @@ tasks.withType<JavaCompile> {
 
 tasks.withType<Test> {
     useJUnitPlatform()
+    // fake key for tests only; system properties win over the .env import, so a real key is never used in tests
+    systemProperty("JWT_SECRET", "test-only-jwt-secret-0123456789-abcdefghij")
 }

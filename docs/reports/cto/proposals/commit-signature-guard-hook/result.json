@@ -1,0 +1,5 @@
+{
+  "status": "applied",
+  "at": "2026-12-14T13:29:21.989Z",
+  "report": "[\"a92d80bef70044069\",\"commit-signature-apply\",[\"commit-signature-guard-hook\"],[\".claude/hooks/guard-commit-signature.js\",\".claude/settings.json\"]]"
+}

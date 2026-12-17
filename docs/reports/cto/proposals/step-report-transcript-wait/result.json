@@ -1,0 +1,5 @@
+{
+  "status": "applied",
+  "at": "2026-12-14T14:04:25.886Z",
+  "report": "[\"a1e045c45c1676515\",\"harness-apply-5\",[\"commit-signature-guard-hardening\",\"cto-step-verifying-field\",\"step-log-on-retry\",\"step-log-replay-recovery\",\"step-report-transcript-wait\"],[\".claude/agents/cto/cto.md\",\".claude/hooks/guard-commit-signature.js\",\".claude/hooks/lib/step-common.js\",\".claude/hooks/steps/cto.js\",\"docs/ai-process/03-step-feedback.md\",\"docs/ai-process/04-cto-approval.md\"]]"
+}

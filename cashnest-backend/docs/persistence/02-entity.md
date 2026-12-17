@@ -155,24 +155,24 @@ public void update(TransactionUpdateRequest request) {
 
 ## 규칙 4. 컬렉션은 수정할 수 없는 뷰로 반환한다
 
-컬렉션 변경은 Entity의 메서드로 한다.
+컬렉션 변경은 Entity의 메서드로 한다. 예: `Transaction.replaceTags(List<Tag>)`([데이터 모델 §5 태그](../../../docs/project/04-data-model.md)).
 
 ✅ 올바른 예
 ```java
-// category/domain/Category.java
-@OneToMany(mappedBy = "category")
-private List<Transaction> transactions = new ArrayList<>();
+// transaction/domain/Transaction.java
+@OneToMany(mappedBy = "transaction", cascade = CascadeType.ALL, orphanRemoval = true)
+private List<TransactionTag> transactionTags = new ArrayList<>();
 
-public List<Transaction> getTransactions() {
-    return Collections.unmodifiableList(transactions);
+public List<TransactionTag> getTransactionTags() {
+    return Collections.unmodifiableList(transactionTags);
 }
 ```
 
 ❌ 금지 예
 ```java
 // ❌ 내부 리스트를 그대로 반환: 밖에서 add/remove할 수 있다
-public List<Transaction> getTransactions() {
-    return transactions;
+public List<TransactionTag> getTransactionTags() {
+    return transactionTags;
 }
 ```
 

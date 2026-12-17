@@ -6,6 +6,8 @@ const { execFileSync } = require("child_process");
 
 const STATUS_LABEL = { success: "✅ 성공", failure: "❌ 실패", blocked: "⏸ 보류" };
 const UNKNOWN_LABEL = "❓ 판정 불가";
+const RETRY_LABEL = "⚠ 보완 요구";
+const HOOK_ERROR_LABEL = "❓ hook 오류";
 const RESULTS = ["pass", "fail", "na"];
 const TASK = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -51,29 +53,52 @@ function parseBlock(text) {
   }
 }
 
-// 최종 보고가 SubagentHandback 도구로 전달되면 last_assistant_message에 블록이 없을 수 있다
-function readReportFromTranscript(file) {
+const REPORT_WAIT_MS = 3000;
+const REPORT_POLL_MS = 100;
+const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+const hasStepBlock = (t) => String(t || "").includes("```step-result");
+
+// 이번 실행(마지막 지시 또는 재개 메시지 이후)의 보고를 transcript에서 찾는다.
+// handback: 이번 실행의 SubagentHandback 메시지, text: 이번 실행에서 블록이 있는 마지막 text
+function scanTranscript(file) {
   let lines;
   try {
     lines = fs.readFileSync(file, "utf8").split("\n");
   } catch {
-    return "";
+    return null;
   }
+  let text = "";
   for (let i = lines.length - 1; i >= 0; i--) {
-    let content;
+    let entry;
     try {
-      const entry = JSON.parse(lines[i]);
-      if (entry.type !== "assistant") continue;
-      content = entry.message.content;
+      entry = JSON.parse(lines[i]);
     } catch {
       continue;
     }
-    for (const part of Array.isArray(content) ? content : []) {
-      const text = part.type === "text" ? part.text : part.name === "SubagentHandback" ? part.input?.message : "";
-      if (String(text || "").includes("```step-result")) return text;
+    // 지시·재개 메시지(문자열 content의 user 항목)가 이번 실행의 시작이다
+    if (entry.type === "user" && typeof entry.message?.content === "string") break;
+    if (entry.type !== "assistant") continue;
+    for (const part of Array.isArray(entry.message?.content) ? entry.message.content : []) {
+      if (part.type === "tool_use" && part.name === "SubagentHandback") return { handback: String(part.input?.message || ""), text };
+      if (!text && part.type === "text" && hasStepBlock(part.text)) text = part.text;
     }
   }
-  return "";
+  return { handback: null, text };
+}
+
+// 최종 보고는 SubagentHandback으로 전달되며 last_assistant_message에는 없거나 이전 text일 수 있다.
+// SubagentStop이 transcript에 Handback이 기록되기 전에 실행될 수 있어 잠시 기다린다
+function readReport(input) {
+  const file = input.agent_transcript_path;
+  if (!file) return input.last_assistant_message;
+  const deadline = Date.now() + REPORT_WAIT_MS;
+  let scan = scanTranscript(file);
+  while (scan && scan.handback === null && Date.now() < deadline) {
+    sleep(REPORT_POLL_MS);
+    scan = scanTranscript(file);
+  }
+  if (!scan) return input.last_assistant_message; // transcript를 읽을 수 없을 때만 쓴다(이전 실행의 text일 수 있다)
+  return scan.handback !== null ? scan.handback : scan.text;
 }
 
 // 변경 파일에 BE·FE 코드가 없을 때만 test를 na로 둘 수 있다. 변경 목록을 모르면 허용하지 않는다
@@ -165,11 +190,7 @@ function handle(config, input) {
   }
   if (input.hook_event_name !== "SubagentStop") return null;
 
-  let parsed = parseBlock(input.last_assistant_message);
-  if (parsed.error && input.agent_transcript_path) {
-    const text = readReportFromTranscript(input.agent_transcript_path);
-    if (text) parsed = parseBlock(text);
-  }
+  const parsed = parseBlock(readReport(input));
 
   const block = parsed.block;
   let errors = block ? validateCommon(block, config) : [parsed.error];
@@ -182,6 +203,8 @@ function handle(config, input) {
   }
 
   if (errors.length && !input.stop_hook_active) {
+    // SubagentHandback으로 끝난 실행은 보완 요구를 받아도 이어지지 않아 기록을 먼저 남긴다
+    appendLog(ctx, config.step, renderEntry(ctx, RETRY_LABEL, block, errors, []));
     return {
       decision: "block",
       reason:
@@ -203,12 +226,18 @@ function runStep(config) {
   let raw = "";
   process.stdin.on("data", (c) => (raw += c));
   process.stdin.on("end", () => {
+    let input = {};
     try {
-      const out = handle(config, JSON.parse(raw));
+      input = JSON.parse(raw);
+      const out = handle(config, input);
       if (out) process.stdout.write(JSON.stringify(out));
     } catch (e) {
-      // hook 자체 오류로 작업을 막지 않는다
+      // hook 자체 오류로 작업을 막지 않는다. 기록이 사라지지 않게 오류 항목을 남긴다
       process.stderr.write(`[${config.step} step hook] ${e.stack || e.message}`);
+      try {
+        const ctx = { input, root: projectRoot(input) };
+        appendLog(ctx, config.step, renderEntry(ctx, HOOK_ERROR_LABEL, null, [`${input.hook_event_name || "-"}: ${e.message}`], []));
+      } catch {}
     }
   });
 }

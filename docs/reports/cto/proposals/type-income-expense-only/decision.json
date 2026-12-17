@@ -1,0 +1,4 @@
+{
+  "decision": "approved",
+  "note": "사용자가 추천대로 모두 승인: 쟁점 1 (c) 지출 아래 '저축' 기본 카테고리 1개(시드 17행), 쟁점 2 (a) 저축을 소비 지출과 나눠 집계(categories.is_saving). FE 문서 cashnest-frontend/docs/form/01-validation.md 포함. 구현 작업 전에 관련 md를 먼저 통합 수정해 달라고 요청함."
+}

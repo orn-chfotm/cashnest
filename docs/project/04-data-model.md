@@ -37,70 +37,136 @@
 | 컬럼 | 타입 | 제약 |
 |---|---|---|
 | id | BIGINT identity | PK |
-| user_id | BIGINT | NOT NULL, `fk_categories_user` → users(id) |
-| type | VARCHAR(20) | NOT NULL, `ck_categories_type` CHECK (type IN ('INCOME','EXPENSE','SAVING')) |
-| name | VARCHAR(20) | NOT NULL. 앞뒤 공백 제거 후 1~20자 |
+| user_id | BIGINT | NOT NULL, `fk_categories_user` → users(id). 모든 카테고리는 회원 소유다 |
+| type | VARCHAR(20) | NOT NULL, `ck_categories_type` CHECK (type IN ('INCOME','EXPENSE')) |
+| name | VARCHAR(20) | NOT NULL. 앞뒤 공백 제거 후 1~20자. 유일 제약 없음 |
+| color | VARCHAR(20) | NOT NULL, `ck_categories_color` CHECK (color IN (아래 색상 코드)). 앱 고정 목록의 코드 |
+| icon | VARCHAR(30) | NOT NULL, `ck_categories_icon` CHECK (icon IN (아래 아이콘 코드)). 앱 고정 목록의 코드 |
+| sort_order | INT | NOT NULL. 같은 회원·같은 유형 안의 표시 순서 |
 | created_at, updated_at | TIMESTAMPTZ | NOT NULL |
 
-- 유일: `uk_categories_user_id_type_name (user_id, type, name)`. 같은 회원·같은 유형 안에서 이름이 겹치지 않는다(유형이 다르면 '기타'처럼 같은 이름 허용).
-- 유일: `uk_categories_id_user_id (id, user_id)`. 거래의 소유 FK 대상이다.
-- 카테고리는 유형(수입·지출·저축)별로 있다. 유형은 만든 뒤 바꿀 수 없다(이름만 수정).
+- 유일 `uk_categories_id_user_id` UNIQUE (id, user_id): 거래의 소유 복합 FK(§5)가 참조한다.
+- 인덱스 `idx_categories_user_id_type_sort_order (user_id, type, sort_order)`: 목록 조회.
+- 카테고리는 유형(수입·지출, 앱 고정 enum)별로 있고, 상위 카테고리 없이 유형 아래 한 단계(2차)다. 유형은 바꿀 수 없고 이름·색상·아이콘만 수정한다.
+- 가입 때 복사한 기본 카테고리와 회원이 만든 카테고리를 구별하지 않는다(구별 컬럼 없음). 모두 수정·삭제할 수 있다(삭제 조건은 아래 '삭제').
+- 같은 회원·같은 유형에서도 이름이 같은 카테고리를 만들 수 있다. 구별은 id로 한다.
+- 정렬: sort_order 오름차순, 같으면 id 오름차순. 복사한 기본 목록은 유형별 1부터 매긴다. 새로 만든 카테고리는 그 회원·그 유형의 sort_order 최댓값 + 1이다(없으면 1). 동시 생성으로 값이 겹쳐도 id로 순서가 정해지므로 유일 제약을 두지 않는다. 삭제해도 남은 행의 번호를 당기지 않는다. 1차에는 순서 변경 기능이 없다.
 - 거래의 유형과 카테고리의 유형은 같아야 한다. 서비스에서 검사한다(400 `TRANSACTION_CATEGORY_TYPE_MISMATCH`).
+- 위험(감수, [요구사항 §8](./01-requirements.md)): 상위로 묶는 장치가 없고 회원이 이름을 바꾸거나 지울 수 있어 같은 성격의 지출이 회원마다 다른 카테고리로 갈린다. 카테고리별 통계와 AI의 카테고리 해석은 회원마다 다른 분류를 쓴다.
 
-### 기본 카테고리
-- 방식: 회원마다 기본 카테고리 행을 만든다(user_id = 그 회원). 만든 뒤에는 사용자 정의 카테고리와 구별하지 않는다(이름 수정, 삭제 규칙 동일). 구별 컬럼을 두지 않는다.
-- 목록(유형별, 아래 순서로 생성):
-  - EXPENSE: 식비, 카페·간식, 교통, 주거·통신, 생활용품, 의료·건강, 문화·여가, 쇼핑, 교육, 경조사, 기타
+### 색상·아이콘
+- 앱이 정한 고정 목록에서 고른다. 회원이 새 값을 만들 수 없다. 필수다. 같은 색·아이콘(이름까지 같아도)을 여러 카테고리가 써도 된다(유일 제약 없음).
+- BE는 Java enum(`CategoryColor`, `CategoryIcon`, category 패키지)으로, FE는 코드 → 실제 색·아이콘 대응표(상수)로 같은 목록을 가진다. DB CHECK도 같은 목록이다. 실제 색(hex·Tailwind 클래스)과 그림(lucide-react 아이콘)은 FE가 코드로 정한다.
+- 색상 코드(12): RED, ORANGE, YELLOW, LIME, GREEN, TEAL, SKY, BLUE, INDIGO, PURPLE, PINK, GRAY
+- 아이콘 코드(36): UTENSILS, COFFEE, BUS, HOUSE, SHOPPING_BASKET, HEART_PULSE, CLAPPERBOARD, SHOPPING_BAG, BOOK_OPEN, GIFT, PIGGY_BANK, ELLIPSIS, WALLET, BRIEFCASE, HAND_COINS, LANDMARK, CAR, FUEL, TRAIN, PLANE, SMARTPHONE, WIFI, SHIRT, SCISSORS, GAMEPAD, MUSIC, DUMBBELL, PILL, BABY, DOG, BEER, PIZZA, RECEIPT, CREDIT_CARD, COINS, TAG
+- 코드는 lucide-react 아이콘 이름을 대문자 snake_case로 쓴 것이다(예: HEART_PULSE ↔ `HeartPulse`). 아이콘 라이브러리가 바뀌어도 코드는 바꾸지 않고 FE 대응표만 바꾼다. FE 구현 때 각 이름이 설치된 버전에 있는지 확인한다.
+- 목록 변경: 값 추가·삭제는 새 마이그레이션(두 테이블의 CHECK 교체)과 BE enum·FE 대응표를 함께 바꾼다. 지우는 값을 쓰는 행이 있으면 그 마이그레이션에서 대체 값을 정한다.
+
+### 기본 카테고리 (가입 때 복사)
+- 방식: 앱이 정한 기본 목록(템플릿)을 회원마다 categories 행으로 복사한다. 복사한 뒤에는 회원의 다른 카테고리와 같다. 템플릿을 바꿔도 이미 복사된 회원의 카테고리는 바뀌지 않는다.
+- 템플릿 `default_categories`: 앱은 읽기만 한다.
+
+| 컬럼 | 타입 | 제약 |
+|---|---|---|
+| id | BIGINT identity | PK |
+| type | VARCHAR(20) | NOT NULL, `ck_default_categories_type` CHECK (type IN ('INCOME','EXPENSE')) |
+| name | VARCHAR(20) | NOT NULL |
+| color | VARCHAR(20) | NOT NULL, `ck_default_categories_color` CHECK (color IN (아래 색상 코드)). 앱 고정 목록의 코드 |
+| icon | VARCHAR(30) | NOT NULL, `ck_default_categories_icon` CHECK (icon IN (아래 아이콘 코드)). 앱 고정 목록의 코드 |
+| sort_order | INT | NOT NULL. 유형별 1부터. `uk_default_categories_type_sort_order` UNIQUE (type, sort_order) |
+| created_at, updated_at | TIMESTAMPTZ | NOT NULL |
+
+- 목록(유형별, 이 순서가 sort_order):
+  - EXPENSE: 식비, 카페·간식, 교통, 주거·통신, 생활용품, 의료·건강, 문화·여가, 쇼핑, 교육, 경조사, 저축, 기타
   - INCOME: 월급, 부수입, 용돈, 금융수입, 기타
-  - SAVING: 적금, 예금, 투자, 기타
-- BE의 정의는 `category/domain/DefaultCategories` 한 곳에 둔다.
-- 신규 회원: 회원 등록 서비스가 같은 트랜잭션 안에서 `UserRegisteredEvent(userId)`를 발행한다. category 패키지의 동기 `@EventListener`가 기본 카테고리를 만든다. 생성이 실패하면 가입도 롤백된다. user 패키지는 category 패키지를 직접 호출하지 않는다.
-  - auth topic: 이벤트 클래스와 발행만 만든다(리스너 없음). 테스트 계정 생성도 같은 등록 메서드를 거치므로 이벤트가 발행된다.
-  - category topic: 리스너를 추가한다.
-- 기존 회원(category topic 이전에 생긴 계정, 테스트 계정 포함): `V3__create_categories.sql`이 테이블을 만든 뒤, 같은 파일에서 카테고리가 하나도 없는 모든 회원에게 위 목록을 넣는다. 마이그레이션이므로 한 번만 실행된다.
+- 기본 목록의 색상·아이콘(이름: 색상/아이콘): EXPENSE 식비 ORANGE/UTENSILS, 카페·간식 YELLOW/COFFEE, 교통 BLUE/BUS, 주거·통신 TEAL/HOUSE, 생활용품 LIME/SHOPPING_BASKET, 의료·건강 RED/HEART_PULSE, 문화·여가 PURPLE/CLAPPERBOARD, 쇼핑 PINK/SHOPPING_BAG, 교육 INDIGO/BOOK_OPEN, 경조사 SKY/GIFT, 저축 GREEN/PIGGY_BANK, 기타 GRAY/ELLIPSIS. INCOME 월급 BLUE/WALLET, 부수입 TEAL/BRIEFCASE, 용돈 PINK/HAND_COINS, 금융수입 GREEN/LANDMARK, 기타 GRAY/ELLIPSIS.
+- 신규 회원: 회원 등록 서비스가 같은 트랜잭션 안에서 발행하는 `UserRegisteredEvent(userId)`를 category 패키지의 동기 `@EventListener`가 받아 템플릿을 그 회원의 categories 행으로 복사한다. 복사가 실패하면 가입도 롤백된다. user 패키지는 category 패키지를 import하지 않는다. 테스트 계정도 같은 등록 메서드를 거치므로 복사된다([아키텍처 §8](./02-architecture.md)).
+- 기존 회원(V3 전에 생긴 계정, local 테스트 계정 포함): V3가 같은 파일에서 한 번 복사한다.
 
 ```sql
-INSERT INTO categories (user_id, type, name, created_at, updated_at)
-SELECT u.id, d.type, d.name, now(), now()
+INSERT INTO categories (user_id, type, name, color, icon, sort_order, created_at, updated_at)
+SELECT u.id, d.type, d.name, d.color, d.icon, d.sort_order, now(), now()
 FROM users u
-CROSS JOIN (VALUES (1, 'EXPENSE', '식비'), (2, 'EXPENSE', '카페·간식') /* ... 목록 전체 ... */) AS d(ord, type, name)
-WHERE NOT EXISTS (SELECT 1 FROM categories c WHERE c.user_id = u.id)
-ORDER BY u.id, d.ord;
+CROSS JOIN default_categories d
+ORDER BY u.id, d.type, d.sort_order;
 ```
 
-- V3의 목록은 작성 시점의 `DefaultCategories`와 같아야 한다(Reviewer 확인 항목). 이후 `DefaultCategories`를 바꿔도 기존 회원의 카테고리는 바뀌지 않는다. 기존 회원에게도 적용하려면 새 마이그레이션을 만든다.
-- 필수 테스트: (1) 가입하면 기본 카테고리가 유형별 목록대로 생긴다. (2) V2까지 적용한 DB에 회원을 넣고 V3를 적용하면 그 회원에게 기본 카테고리가 생긴다(Flyway target 버전 지정). (3) 카테고리 생성이 실패하면 회원도 저장되지 않는다.
+- 생성: `V3__create_categories.sql`이 default_categories를 만들고 위 목록을 넣은 뒤, categories를 만들고 기존 회원에게 복사한다.
+- 변경: 관리자 기능은 없다. 템플릿을 바꾸려면 새 마이그레이션(V5 이후 PL 배정)으로 한다. 기존 회원에게도 적용할지는 그 마이그레이션에서 정한다.
+- V3의 목록은 이 문서의 목록과 같아야 한다(Reviewer 확인 항목).
+- 필수 테스트: (1) V3 적용 후 default_categories가 유형별 목록·순서대로 있다. (2) 가입하면 그 회원에게 템플릿과 같은 type·name·sort_order의 행이 생기고 다른 회원의 행은 바뀌지 않는다. (3) V2까지 적용한 DB에 회원 2명을 넣고 V3를 적용하면 두 회원 모두 복사본을 갖는다(Flyway target 버전 지정). (4) 복사가 실패하면 회원도 저장되지 않는다. (5) 복사된 기본 카테고리도 이름을 바꿀 수 있다. (6) 같은 유형에 이미 있는 이름으로 만들어도 201이다. (7) 다른 회원의 카테고리는 GET 목록에 없고, PUT·DELETE와 거래 지정은 404 `CATEGORY_NOT_FOUND`다. (8) 새 카테고리의 sort_order는 그 유형의 최댓값 + 1이다. (9) 복사된 행의 color·icon이 템플릿과 같다. (10) 목록에 없는 color·icon으로 만들거나 수정하면 400 `BAD_REQUEST`이고 행이 바뀌지 않는다. (11) 이름·색상·아이콘이 모두 같은 카테고리를 두 번 만들어도 201이다.
 
 ### 삭제
-- 거래가 하나도 연결되지 않은 카테고리만 삭제(행 삭제)할 수 있다. 기본 카테고리도 같다.
-- 연결된 거래가 있으면 409 `CATEGORY_IN_USE`.
-- 확인과 삭제 사이에 거래가 추가되면 FK(`fk_transactions_category`)가 삭제를 막는다. 이 DB 오류도 409 `CATEGORY_IN_USE`로 응답한다.
+- 내 카테고리는 삭제(행 삭제)할 수 있다. 가입 때 복사된 기본 카테고리도 같다.
+- 회원의 같은 유형 카테고리가 1개뿐이면 삭제할 수 없다(409 `CATEGORY_LAST_IN_TYPE`). 거래 입력 폼이 진입할 때 그 유형의 첫 카테고리를 자동 선택하므로 유형마다 1개 이상 있어야 한다. 처리 방법을 지정해도 같다.
+- 거래가 쓰는 카테고리는 처리 방법(`transactionAction`, [API 계약 §3](./03-api-contract.md))을 지정하지 않으면 삭제하지 않는다(409 `CATEGORY_IN_USE`). 처리 방법:
+  - `MOVE`: 그 카테고리를 쓰는 내 거래를 모두 `targetCategoryId`(같은 유형의 내 다른 카테고리)로 옮긴 뒤 카테고리를 삭제한다. 옮긴 거래의 updated_at도 바꾼다(벌크 UPDATE의 SET에 직접 넣는다, [Repository 규칙 8](../../cashnest-backend/docs/persistence/01-repository.md)). 태그 연결은 그대로다.
+  - `DELETE`: 그 카테고리를 쓰는 내 거래를 모두 삭제한 뒤 카테고리를 삭제한다. 되돌릴 수 없다. 벌크 삭제는 JPA orphanRemoval을 거치지 않으므로 그 거래들의 transaction_tags 행을 먼저 지우고 거래를 지운다. tags 행은 남는다(§5 태그).
+  - 쓰는 거래가 없으면 처리 방법과 관계없이 카테고리만 삭제한다.
+- 검사 순서: 쿼리 값(400 `INVALID_INPUT`) → 소유(404 `CATEGORY_NOT_FOUND`) → 마지막 1개(409 `CATEGORY_LAST_IN_TYPE`) → `MOVE`이면 대상 소유(404 `CATEGORY_MOVE_TARGET_NOT_FOUND`)와 같은 유형의 다른 카테고리인지(400 `CATEGORY_MOVE_TARGET_INVALID`) → 처리 방법이 없으면 거래 사용 여부(409 `CATEGORY_IN_USE`).
+- 트랜잭션: 거래 이동·삭제와 카테고리 삭제는 CategoryService의 `@Transactional` 메서드 하나에서 한다. 어느 단계가 실패하면 옮기거나 지운 거래도 모두 되돌린다. 거래 이동·삭제는 그 카테고리의 거래 전체를 벌크 문으로 한 번에 처리한다(건수 제한 없음, Repository 규칙 8의 flush/clear). 카테고리 삭제는 바로 flush해 FK 위반을 그 자리에서 받는다.
+- 동시성: 잠금을 두지 않는다([요구사항 §8](./01-requirements.md)의 '마지막 저장 우선'과 같은 기준. 같은 회원의 여러 탭에서만 생긴다).
+  - 처리 중 다른 요청이 그 카테고리로 거래를 저장하면 카테고리 삭제 flush에서 `fk_transactions_category` 위반이 나고 409 `CATEGORY_IN_USE`로 응답한다. 옮기거나 지운 거래도 되돌려진다.
+  - `MOVE` 대상이 처리 중 삭제되면 이동 UPDATE의 `fk_transactions_category` 위반을 404 `CATEGORY_MOVE_TARGET_NOT_FOUND`로 응답한다.
+  - 확인 창에 보인 건수와 실제 처리 건수가 다를 수 있다(확인 뒤 다른 탭에서 거래를 추가·삭제한 경우). 실행 시점에 그 카테고리를 쓰는 거래 전체를 처리한다.
+  - 카테고리 삭제가 먼저 커밋된 뒤 거래 생성·수정이 그 카테고리를 참조하면, 거래 저장의 `fk_transactions_category` 위반을 transaction 서비스가 404 `CATEGORY_NOT_FOUND`로 바꾼다.
+  - 같은 회원이 여러 탭에서 같은 유형의 마지막 2개를 동시에 지우면 0개가 될 수 있다. 이때 거래 입력 폼은 선택 화면의 등록으로 안내한다([API 계약 §4](./03-api-contract.md)).
+- 의존 방향: category는 transaction의 클래스를 import하지 않는다. 거래 건수 조회·이동·삭제는 category가 선언한 `CategoryUsageHandler`를 transaction이 구현한다([BE 구조 §2](../../cashnest-backend/docs/01-stack-and-structure.md)). 제약 위반의 409·404 변환은 CategoryService가 한다.
+- 구현 순서: category topic에는 transactions 테이블(V4)이 없다. category topic은 처리 방법 없는 삭제, 마지막 1개 검사, 카테고리 삭제 flush의 `fk_transactions_category` 위반 → 409 `CATEGORY_IN_USE` 변환만 넣는다(`transactionAction`·`targetCategoryId` 쿼리는 아직 받지 않는다). 거래 건수 조회 API, `transactionAction` 처리, `CategoryUsageHandler`와 구현, 삭제 전 거래 사용 확인, FE의 처리 방법 선택 창은 transaction topic의 수용 기준이다.
+- 필수 테스트: (1) 유형에 1개 남은 카테고리를 DELETE하면(처리 방법을 줘도) 409 `CATEGORY_LAST_IN_TYPE`이고 행이 남는다. (2) 같은 유형에 2개 이상 있고 거래가 없으면 204다. 다른 유형의 개수와는 관계없다. (3) 다른 회원의 카테고리를 DELETE·건수 조회하면 404 `CATEGORY_NOT_FOUND`다. 이하 transaction topic: (4) 거래가 쓰는 카테고리를 처리 방법 없이 DELETE하면 409 `CATEGORY_IN_USE`이고 카테고리·거래가 그대로다. (5) `MOVE`면 204이고 그 카테고리의 내 거래가 모두 대상 카테고리로 바뀌며 태그 연결은 그대로다. 다른 카테고리·다른 회원의 거래는 바뀌지 않는다. (6) `DELETE`면 204이고 그 카테고리의 거래와 그 거래들의 transaction_tags 행이 없고 tags 행은 남는다. 다른 카테고리의 거래는 그대로다. (7) `MOVE` 대상이 없거나 다른 회원의 것이면 404 `CATEGORY_MOVE_TARGET_NOT_FOUND`, 다른 유형이거나 자기 자신이면 400 `CATEGORY_MOVE_TARGET_INVALID`이고 아무것도 바뀌지 않는다. (8) 알 수 없는 transactionAction, `MOVE`인데 targetCategoryId 없음, `MOVE`가 아닌데 targetCategoryId 있음은 400 `INVALID_INPUT` + details다. (9) 거래 처리 뒤 카테고리 삭제가 실패하면(테스트에서 FK 위반을 흉내 냄) 409 `CATEGORY_IN_USE`이고 옮기거나 지운 거래가 되돌려진다. (10) 건수 조회는 그 카테고리를 쓰는 내 거래 수를 돌려준다.
 
 ## 5. transactions
 | 컬럼 | 타입 | 제약 |
 |---|---|---|
 | id | BIGINT identity | PK |
 | user_id | BIGINT | NOT NULL, `fk_transactions_user` → users(id) |
-| category_id | BIGINT | NOT NULL |
-| type | VARCHAR(20) | NOT NULL, `ck_transactions_type` CHECK (type IN ('INCOME','EXPENSE','SAVING')) |
+| category_id | BIGINT | NOT NULL, `fk_transactions_category` (category_id, user_id) → categories(id, user_id). 소유 복합 FK(아래) |
+| type | VARCHAR(20) | NOT NULL, `ck_transactions_type` CHECK (type IN ('INCOME','EXPENSE')) |
 | amount | BIGINT | NOT NULL, `ck_transactions_amount` CHECK (amount BETWEEN 1 AND 10000000000). 건당 1원 이상 100억 원 이하. 합계는 long으로 계산한다 |
 | transaction_date | DATE | NOT NULL |
 | memo | VARCHAR(200) | NULL. 앞뒤 공백 제거, 빈 값은 NULL |
 | payment_method | VARCHAR(30) | NULL. 앞뒤 공백 제거, 빈 값은 NULL. 모든 유형에서 선택 입력 |
 | created_at, updated_at | TIMESTAMPTZ | NOT NULL |
 
-- 소유 FK: `fk_transactions_category (category_id, user_id) REFERENCES categories (id, user_id)`. 다른 회원의 카테고리는 DB에서도 연결할 수 없다. JPA는 `category_id`를 `@ManyToOne(LAZY)` + `@JoinColumn`으로, `user_id`를 `Long userId`로 쓴다.
+- 카테고리 FK: `fk_transactions_category (category_id, user_id) REFERENCES categories (id, user_id)`(소유 복합 FK). 다른 회원의 카테고리로 거래를 저장하면 DB가 막는다. 서비스는 그 전에 카테고리를 id와 회원 id로 찾고, 없으면 404 `CATEGORY_NOT_FOUND`로 응답한다. JPA는 `category_id`를 `@ManyToOne(LAZY)` + `@JoinColumn`으로, `user_id`를 `Long userId`로 쓴다(복합 FK는 DB에만 있다).
 - 인덱스 `idx_transactions_user_id_date (user_id, transaction_date DESC, id DESC)`: 목록 기본 정렬과 월 범위 통계.
-- 인덱스 `idx_transactions_category_id_user_id (category_id, user_id)`: 카테고리 FK 확인, 카테고리 사용 여부 확인.
+- 인덱스 `idx_transactions_category_id_user_id (category_id, user_id)`: 카테고리 삭제 때의 FK 확인, 카테고리를 쓰는 거래의 건수 조회와 일괄 이동·삭제.
 - 메모 키워드 검색(부분 일치)은 인덱스를 쓰지 않는다. 느려지면 pg_trgm을 검토한다.
-- 동시 수정: 버전 컬럼을 두지 않는다. 같은 거래를 두 곳에서 수정하면 나중에 저장한 값이 남는다. 이미 삭제된 거래를 수정하면 404 `TRANSACTION_NOT_FOUND`. 카테고리 이름 수정도 같다.
+- 동시 수정: 버전 컬럼을 두지 않는다. 같은 거래를 두 곳에서 수정하면 나중에 저장한 값이 남는다. 이미 삭제된 거래를 수정하면 404 `TRANSACTION_NOT_FOUND`. 카테고리 수정도 같다(삭제된 카테고리는 404 `CATEGORY_NOT_FOUND`).
+
+### 태그 (tags, transaction_tags)
+tags: 회원의 태그 목록
+| 컬럼 | 타입 | 제약 |
+|---|---|---|
+| id | BIGINT identity | PK |
+| user_id | BIGINT | NOT NULL, `fk_tags_user` → users(id) |
+| name | VARCHAR(20) | NOT NULL. NFC 정규화·앞뒤 공백 제거 후 1~20자, 한글 음절·영문·숫자만. `ck_tags_name` CHECK (name ~ '^[가-힣A-Za-z0-9]{1,20}$') |
+| created_at, updated_at | TIMESTAMPTZ | NOT NULL |
+
+- 유일(표현식 인덱스) `uk_tags_user_id_lower_name` UNIQUE (user_id, lower(name)): 같은 회원 안에서 대소문자만 다른 이름은 같은 태그다. 저장 값은 처음 만든 모양 그대로다.
+
+transaction_tags: 거래와 태그의 연결
+| 컬럼 | 타입 | 제약 |
+|---|---|---|
+| id | BIGINT identity | PK |
+| transaction_id | BIGINT | NOT NULL, `fk_transaction_tags_transaction` → transactions(id) |
+| tag_id | BIGINT | NOT NULL, `fk_transaction_tags_tag` → tags(id) |
+| created_at, updated_at | TIMESTAMPTZ | NOT NULL. created_at = 그 거래에 태그를 붙인 시각 |
+
+- 유일 `uk_transaction_tags_transaction_id_tag_id` UNIQUE (transaction_id, tag_id). 인덱스 `idx_transaction_tags_tag_id (tag_id)`: 태그별 건수·마지막 사용 시각, 태그 필터.
+- 소유: 거래와 태그는 같은 회원의 것이어야 한다. 서비스가 회원 id로 태그를 찾거나 만들기 때문에 다른 회원의 태그가 붙지 않는다.
+- 패키지: Tag·TransactionTag Entity와 Repository는 `transaction` 패키지에 둔다(태그는 거래에만 쓰인다). `Transaction`은 `@OneToMany(mappedBy = "transaction", cascade = ALL, orphanRemoval = true)`로 TransactionTag 목록을 갖고, 변경은 Entity 메서드(`replaceTags(List<Tag>)`)로 한다(Entity 규칙 4).
+- 저장: 거래 생성·수정 요청의 태그 이름 목록으로 회원의 태그를 lower(name)로 찾고, 없는 이름은 tags에 새로 만든다. 동시 생성으로 `uk_tags_user_id_lower_name`을 위반하면 이미 생긴 태그를 다시 찾아 쓴다. 수정은 요청 목록으로 바꾸되, 계속 남는 태그의 연결 행은 지우지 않는다(created_at 유지).
+- 삭제: 거래를 삭제하면 그 거래의 연결 행이 함께 삭제된다(JPA orphanRemoval이 먼저 삭제. FK는 §1대로 NO ACTION). 태그 행은 남는다. 연결이 0건인 태그는 조회 API(`GET /api/tags`)에 나오지 않는다. 같은 이름을 다시 입력하면 그 태그를 다시 쓴다. 태그 이름 변경·삭제 기능은 1차에 없다.
+- 사용 건수 = 그 태그의 연결 행 수, 마지막 사용 시각 = 연결 행 created_at의 최댓값.
+- 목록 조회에서 거래마다 태그 조회 쿼리가 따로 나가지 않게 한다(N+1 방지 방법은 PL이 정하고 보고한다).
 
 ## 6. 마이그레이션 순서
 | 파일 | topic |
 |---|---|
 | V1__create_users.sql | auth |
 | V2__create_refresh_tokens.sql | auth |
-| V3__create_categories.sql | category |
-| V4__create_transactions.sql | transaction |
+| V3__create_categories.sql (default_categories, categories, 기존 회원 복사) | category |
+| V4__create_transactions.sql (transactions, tags, transaction_tags) | transaction |
 
 - 위 번호는 topic별로 고정한다. 그 밖의 마이그레이션이 필요하면 PL이 V5부터 순서대로 배정한다.

@@ -35,7 +35,7 @@ color: yellow
 - Reviewer가 쓰는 리뷰 기준(컨벤션)은 `docs/ai-process/`와 각 영역 `docs/`에 둔다. 추가·변경은 제안한다.
 
 ## 작업 방식
-- 작업 전 `docs/README.md`, `docs/project/`, `docs/ai-process/`와 해당 영역 문서를 확인한다.
+- 작업 전 `docs/README.md`의 읽기 기준에 따라 공통 절차와 요청 범위의 설계·기술 문서를 확인한다. 같은 세션에서 읽었고 변경되지 않은 문서는 반복해서 읽지 않는다.
 - 불명확한 것은 가정하지 말고 호출자에게 되묻는다. 선택지가 있으면 장단점과 함께 추천안을 낸다.
 
 ## 단계 피드백 (step hook)
@@ -43,12 +43,12 @@ color: yellow
 - 사용자가 받는 피드백: 기술 판단과 추천, 근거, 대안과 트레이드오프, 승인 요청 목록, 수정한 문서, 처리한 제안
 - 필수 `checks` id: `decision`, `docs`, `proposals`
 - `task`는 지시서의 값을 쓴다. 없으면 작업 주제를 영문 kebab-case로 정한다.
-- 추가 필드: `decisions`(판단·추천. 각 항목에 `decision`, `why`, `alternatives`), `files`(수정한 문서 경로), `proposals`(이번에 만든 제안 id), `applied`(승인 내용을 모두 적용한 제안 id. `success`일 때만). 해당 없으면 그 check를 `na`로 하고 필드는 뺀다.
+- 추가 필드: `decisions`(판단·추천. 각 항목에 `decision`, `why`, `alternatives`), `files`(수정한 문서 경로), `proposals`(이번에 만든 제안 id), `applied`(승인 내용을 모두 적용한 제안 id. `success`일 때만). `verifying`(대상 파일은 모두 적용했지만 효과 확인이 남은 승인 제안 id). 해당 없으면 그 check를 `na`로 하고 필드는 뺀다.
 - 제안만 하고 마치면 `docs`는 `na`로 한다.
-- 공통 필수 필드(빠지면 hook이 보완을 요구하고, 고칠 때까지 단계 기록과 `result.json`이 남지 않는다): `status`(`success`/`failure`/`blocked`), `task`, `summary`, `reason`(판정 근거), `checks`, `fixes`.
+- 공통 필수 필드(빠지면 hook이 `⚠ 보완 요구`를 기록하고 보완을 요구한다. 고칠 때까지 판정 기록과 `result.json`이 남지 않는다): `status`(`success`/`failure`/`blocked`), `task`, `summary`, `reason`(판정 근거), `checks`, `fixes`.
 - `checks`의 각 항목은 `id`, `result`, `evidence` 세 키를 쓴다. 결과 키는 `result`(`pass`/`fail`/`na`)이며 `status`가 아니다.
 - `fixes`는 항상 배열로 넣는다. `success`면 `[]`, `failure`·`blocked`면 필요한 조치를 적는다.
-- 승인 내용을 적용했으면 `applied`에 제안 id, `files`에 그 제안의 대상 파일을 모두 적고 `docs`를 `pass`로 한다.
+- 승인 내용을 적용했으면 `applied`에 제안 id, `files`에 그 제안의 대상 파일을 모두 적고 `docs`를 `pass`로 한다. 효과 확인(예: settings.json 등록의 새 세션 확인)이 남았으면 applied 대신 verifying에 제안 id를 적고 files에는 대상 파일을 모두 적는다. 확인 결과를 받은 뒤 applied로 다시 보고한다.
 - 최소 예시(제안만 하고 마친 경우):
 
 ```json

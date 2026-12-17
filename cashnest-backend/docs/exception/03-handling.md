@@ -13,8 +13,8 @@
 | 예외 | 상태 | 본문 |
 |---|---|---|
 | `BaseException` 하위 | enum의 상태 | enum의 code, message |
-| 요청 본문 검증 실패 | 400 | `INVALID_INPUT` + 필드별 `details` |
-| Spring MVC 표준 예외 | 원래 상태 유지 | `SystemExceptionCode` |
+| 요청 본문 검증 실패, 쿼리 파라미터 record(`@ModelAttribute`)의 검증 실패·형식 오류 | 400 | `INVALID_INPUT` + 필드별 `details`(형식 오류의 reason은 "형식이 올바르지 않습니다.") |
+| Spring MVC 표준 예외(읽을 수 없는 JSON, 본문의 enum 값 오류, `@RequestParam` 타입 변환 실패 포함) | 원래 상태 유지 | `SystemExceptionCode`(400이면 `BAD_REQUEST`, details 없음) |
 | `AccessDeniedException`, `AuthenticationException` | 403 / 401 | Security 처리기로 넘김 |
 | 그 밖의 `Exception` | 500 | `INTERNAL_ERROR` (고정 message) |
 

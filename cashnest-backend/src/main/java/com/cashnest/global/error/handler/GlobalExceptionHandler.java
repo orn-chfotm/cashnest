@@ -11,6 +11,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -28,6 +30,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         ExceptionCode code = e.getExceptionCode();
         writeLog(code.getHttpStatus(), code.getCode(), e);
         return ResponseEntity.status(code.getHttpStatus()).body(FailResponse.of(code));
+    }
+
+    // Rethrow so the Security handlers decide 401 or 403. Without this the catch-all below answers 500.
+    @ExceptionHandler({AccessDeniedException.class, AuthenticationException.class})
+    public void rethrowSecurity(RuntimeException e) {
+        throw e;
     }
 
     @ExceptionHandler(Exception.class)

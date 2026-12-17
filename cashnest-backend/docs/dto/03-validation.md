@@ -28,10 +28,22 @@
 ```java
 // category/dto/CategoryCreateRequest.java
 public record CategoryCreateRequest(
+        @NotNull(message = "카테고리 유형을 선택해주세요.")
+        CategoryType type,                            // category 패키지의 유형 enum(이름은 예시)
+
         @NotBlank(message = "카테고리 이름을 입력해주세요.")
-        @Size(min = 2, max = 20, message = "카테고리 이름은 {min}자 이상 {max}자 이하로 입력해주세요.")
-        String name
+        @Size(max = 20, message = "카테고리 이름은 {max}자 이하로 입력해주세요.")
+        String name,
+
+        @NotNull(message = "색상을 선택해주세요.")
+        CategoryColor color,                          // 앱 고정 목록 enum. 목록 밖 값은 400 BAD_REQUEST
+
+        @NotNull(message = "아이콘을 선택해주세요.")
+        CategoryIcon icon
 ) {
+    public CategoryCreateRequest {
+        name = name == null ? null : name.strip();    // 공백 제거 후 검사(규칙 3)
+    }
 }
 ```
 
@@ -51,7 +63,7 @@ public record BudgetSetRequest(
 ❌ 금지 예
 ```java
 // ❌ Service에서 직접 검사: 검증이 흩어지고 필드별 details가 만들어지지 않는다
-if (request.name() == null || request.name().length() < 2) {
+if (request.name() == null || request.name().length() > 20) {
     throw new ApplicationException(SystemExceptionCode.INVALID_INPUT);
 }
 ```
@@ -60,7 +72,7 @@ if (request.name() == null || request.name().length() < 2) {
 // ❌ compact constructor에서 직접 검사: 객체 생성 단계에서 실패해 필드별 details가 없다
 public record CategoryCreateRequest(String name) {
     public CategoryCreateRequest {
-        if (name.length() < 2) {
+        if (name.length() > 20) {
             throw new IllegalArgumentException("name");
         }
     }
@@ -113,7 +125,7 @@ public SuccessResponse<TransactionResponse> create(
 | 이메일 / 형식 | `@Email` / `@Pattern(regexp)` | 통과 |
 
 - "통과"인 어노테이션은 `null`을 막지 않는다. 필수 값이면 `@NotNull`, `@NotBlank`, `@NotEmpty`를 함께 붙인다. 선택 값은 범위 제약만 붙인다.
-- `@Size`는 앞뒤 공백도 글자 수에 포함한다.
+- `@Size`는 앞뒤 공백도 글자 수에 포함한다. 계약이 "공백 제거 후 검사"인 문자열은 record의 compact constructor에서 `strip()`으로 앞뒤 공백을 지운다(규칙 1 예제). 제약 검증은 객체가 만들어진 뒤에 실행되므로 지운 값으로 검사된다. compact constructor에서는 값만 바꾸고 검사하지 않는다(규칙 1 금지 예).
 - 요청의 숫자는 래퍼 타입으로 선언한다. 원시 타입은 `null`이 될 수 없어 `@NotNull`로 누락을 확인할 수 없다.
 - Jackson 기본 설정은 정수 필드에 들어온 소수(`12.5`)를 정수로 바꿀 수 있고, 이 변환은 제약 검증보다 먼저 일어난다. 금액을 받는 프로젝트이므로 `spring.jackson.deserialization.accept-float-as-int: false`로 거부하고, 요청 테스트로 확인한다.
 
@@ -149,7 +161,7 @@ public record TransactionCreateRequest(
 
 ```java
 // ❌ @Size만 붙임: name이 null이면 통과한다
-@Size(min = 2, max = 20) String name
+@Size(max = 20) String name
 ```
 
 ```java
@@ -193,14 +205,14 @@ public record TransactionBulkCreateRequest(
 
 ✅ 올바른 예
 ```java
-@Size(min = 2, max = 20, message = "카테고리 이름은 {min}자 이상 {max}자 이하로 입력해주세요.")
+@Size(max = 20, message = "카테고리 이름은 {max}자 이하로 입력해주세요.")
 String name
 ```
 
 ❌ 금지 예
 ```java
 // ❌ message 생략: 기본 문구가 FE에 나간다
-@Size(min = 2, max = 20)
+@Size(max = 20)
 String name
 ```
 
@@ -251,23 +263,28 @@ public boolean checkDateRange() {
 
 제약은 DTO에만 선언한다. Controller의 개별 파라미터(`@RequestParam`, `@PathVariable`)에 제약을 붙이면 다른 예외로 처리돼 `details`가 빠진다. 검증할 파라미터는 record로 묶는다. Controller 클래스에 `@Validated`도 붙이지 않는다.
 
+쿼리 파라미터는 제약이 없는 enum·숫자·날짜 하나뿐이어도 record(`@ModelAttribute`)로 받는다. `@RequestParam`으로 받으면 타입 변환 실패가 400 `BAD_REQUEST`(details 없음)가 되어 계약(쿼리 파라미터 형식 오류 = 400 `INVALID_INPUT` + details)과 달라진다. 예: `GET /api/categories?type=SAVING` → `{ "code": "INVALID_INPUT", "details": [{ "field": "type", "reason": "형식이 올바르지 않습니다." }] }`.
+
 ✅ 올바른 예
 ```java
-// category/service/CategoryService.java
-if (categoryRepository.existsByUserIdAndName(userId, request.name())) {
-    throw new ApplicationException(CategoryExceptionCode.CATEGORY_NAME_DUPLICATED);
+// transaction/service/TransactionService.java
+// 카테고리 존재·소유와 유형 일치는 DB를 조회해야 알 수 있으므로 Service에서 검사한다
+Category category = categoryRepository.findByIdAndUserId(request.categoryId(), userId)
+        .orElseThrow(() -> new ApplicationException(CategoryExceptionCode.CATEGORY_NOT_FOUND));
+if (category.getType() != request.type()) {
+    throw new ApplicationException(TransactionExceptionCode.TRANSACTION_CATEGORY_TYPE_MISMATCH);
 }
 ```
 
 ```java
-// category/code/CategoryExceptionCode.java
-CATEGORY_NAME_DUPLICATED(HttpStatus.CONFLICT, "CATEGORY_NAME_DUPLICATED", "이미 사용 중인 카테고리 이름입니다.")
+// transaction/code/TransactionExceptionCode.java
+TRANSACTION_CATEGORY_TYPE_MISMATCH(HttpStatus.BAD_REQUEST, "TRANSACTION_CATEGORY_TYPE_MISMATCH", "거래 유형과 카테고리 유형이 다릅니다.")
 ```
 
 ❌ 금지 예
 ```java
 // ❌ DB를 조회하는 커스텀 제약: DTO 검증이 repository에 의존한다
-public record CategoryCreateRequest(@UniqueCategoryName String name) {
+public record TransactionCreateRequest(@ExistingCategory Long categoryId /* ... */) {
 }
 ```
 
@@ -292,11 +309,22 @@ public class CategoryController {
 private final Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
 
 @ParameterizedTest
-@CsvSource({"1, false", "2, true", "20, true", "21, false"})
+@CsvSource({"1, true", "20, true", "21, false"})
 void categoryNameLength(int length, boolean valid) {
-    CategoryCreateRequest request = new CategoryCreateRequest("가".repeat(length));
+    CategoryCreateRequest request =
+            new CategoryCreateRequest(CategoryType.EXPENSE, "가".repeat(length), CategoryColor.GRAY, CategoryIcon.TAG);
 
     assertThat(validator.validate(request).isEmpty()).isEqualTo(valid);
+}
+
+@Test
+void categoryNameIsCheckedAfterStrip() {
+    // 앞뒤 공백 포함 22자, 제거 후 20자 → 허용
+    CategoryCreateRequest request = new CategoryCreateRequest(
+            CategoryType.EXPENSE, " " + "가".repeat(20) + " ", CategoryColor.GRAY, CategoryIcon.TAG);
+
+    assertThat(validator.validate(request)).isEmpty();
+    assertThat(request.name()).isEqualTo("가".repeat(20));
 }
 ```
 
