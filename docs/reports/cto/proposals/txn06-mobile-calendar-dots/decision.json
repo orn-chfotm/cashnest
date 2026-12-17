@@ -1,0 +1,4 @@
+{
+  "decision": "approved",
+  "note": "사용자가 추천대로 승인: (1) 01-requirements TXN-06에 모바일(640px 미만) 점 표시 단서, (2) 03-api-contract §4 홈 캘린더에 점·하단 패널 그날 합계는 daily-summary의 그날 항목으로 그린다는 보충(API 요청·응답 변경 없음)."
+}
