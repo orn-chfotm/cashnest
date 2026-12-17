@@ -284,7 +284,7 @@ class CategoryLedgerDeleteApiTest extends LedgerApiTestSupport {
         World w = new World();
 
         deleteWith(w.member, w.source, "?ledgerAction=MOVE").andExpect(status().isBadRequest())
-                .andExpect(content().json(invalidInputBody("targetCategoryIdRequiredForMove", TARGET_REQUIRED),
+                .andExpect(content().json(invalidInputBody("targetCategoryId", TARGET_REQUIRED),
                         JsonCompareMode.STRICT));
 
         assertThat(categoryCountOf(w.source)).isEqualTo(1);
@@ -294,7 +294,7 @@ class CategoryLedgerDeleteApiTest extends LedgerApiTestSupport {
     @Test
     void aTargetWithoutMoveIsInvalidInput() throws Exception {
         World w = new World();
-        String onlyForMove = invalidInputBody("targetCategoryIdOnlyForMove", TARGET_ONLY_FOR_MOVE);
+        String onlyForMove = invalidInputBody("targetCategoryId", TARGET_ONLY_FOR_MOVE);
 
         deleteWith(w.member, w.source, "?ledgerAction=DELETE&targetCategoryId=" + w.target)
                 .andExpect(status().isBadRequest()).andExpect(content().json(onlyForMove, JsonCompareMode.STRICT));
