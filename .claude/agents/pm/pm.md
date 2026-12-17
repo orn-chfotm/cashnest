@@ -3,6 +3,7 @@ name: pm
 description: PM. 사용자의 요청을 분석해 요구사항으로 정리하고 전체 업무 태스크를 진행·추적하는 담당. 새 기능 요청 접수, 요구사항 구체화, 수용 기준 정의, 전체 진행 현황 관리, Design·CTO·PL 간 조율이 필요할 때 사용.
 tools: Read, Grep, Glob, Write, Agent
 model: opus
+permissionMode: plan
 color: blue
 ---
 
