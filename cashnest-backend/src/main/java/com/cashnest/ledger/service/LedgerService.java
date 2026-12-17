@@ -4,11 +4,13 @@ import com.cashnest.category.code.CategoryExceptionCode;
 import com.cashnest.category.domain.Category;
 import com.cashnest.category.repository.CategoryRepository;
 import com.cashnest.global.error.exception.ApplicationException;
+import com.cashnest.global.response.PageResponse;
 import com.cashnest.ledger.code.LedgerExceptionCode;
 import com.cashnest.ledger.domain.Ledger;
 import com.cashnest.ledger.domain.Tag;
 import com.cashnest.ledger.dto.LedgerRequest;
 import com.cashnest.ledger.dto.LedgerResponse;
+import com.cashnest.ledger.dto.LedgerSearchCondition;
 import com.cashnest.ledger.repository.LedgerQueryRepository;
 import com.cashnest.ledger.repository.LedgerRepository;
 import com.cashnest.ledger.repository.TagRepository;
@@ -16,6 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -52,6 +55,11 @@ public class LedgerService {
 
     public LedgerResponse get(Long userId, Long id) {
         return LedgerResponse.from(findOwned(userId, id));
+    }
+
+    public PageResponse<LedgerResponse> search(Long userId, LedgerSearchCondition condition) {
+        Page<Ledger> page = ledgerQueryRepository.search(userId, condition, condition.toPageable());
+        return PageResponse.from(page.map(LedgerResponse::from));
     }
 
     @Transactional
