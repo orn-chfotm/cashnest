@@ -58,3 +58,15 @@ export interface CategoryUpdateRequest {
   color: string;
   icon: CategoryIcon;
 }
+
+export type LedgerAction = 'MOVE' | 'DELETE';
+
+export interface LedgerCount {
+  ledgerCount: number;
+}
+
+// Query of DELETE /api/categories/{id}: how to handle the ledgers that use the category
+export interface CategoryDeleteOptions {
+  ledgerAction?: LedgerAction;
+  targetCategoryId?: number; // only with MOVE
+}

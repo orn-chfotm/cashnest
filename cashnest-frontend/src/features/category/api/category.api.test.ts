@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from '@/shared/api/client';
-import { createCategory, deleteCategory, updateCategory } from './category.api';
+import { createCategory, deleteCategory, getLedgerCount, updateCategory } from './category.api';
 
-vi.mock('@/shared/api/client', () => ({ api: { post: vi.fn(), put: vi.fn(), delete: vi.fn() } }));
+vi.mock('@/shared/api/client', () => ({ api: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() } }));
 
 const category = { id: 5, type: 'EXPENSE' as const, name: 'delivery', color: '#EF4444', icon: 'PIZZA' as const };
 
@@ -35,5 +35,29 @@ describe('category api', () => {
     await expect(deleteCategory(5)).resolves.toBeUndefined();
 
     expect(api.delete).toHaveBeenCalledWith('/api/categories/5');
+  });
+
+  it('deleteCategory adds ledgerAction=MOVE and targetCategoryId to the query (X4)', async () => {
+    vi.mocked(api.delete).mockResolvedValue({ status: 204, data: '' });
+
+    await deleteCategory(5, { ledgerAction: 'MOVE', targetCategoryId: 7 });
+
+    expect(api.delete).toHaveBeenCalledWith('/api/categories/5?ledgerAction=MOVE&targetCategoryId=7');
+  });
+
+  it('deleteCategory adds only ledgerAction=DELETE for a delete-with-ledgers request (X4)', async () => {
+    vi.mocked(api.delete).mockResolvedValue({ status: 204, data: '' });
+
+    await deleteCategory(5, { ledgerAction: 'DELETE' });
+
+    expect(api.delete).toHaveBeenCalledWith('/api/categories/5?ledgerAction=DELETE');
+  });
+
+  it('getLedgerCount gets /api/categories/{id}/ledger-count and returns the unwrapped data (X2)', async () => {
+    vi.mocked(api.get).mockResolvedValue({ status: 200, data: { data: { ledgerCount: 30 } } });
+
+    await expect(getLedgerCount(5)).resolves.toEqual({ ledgerCount: 30 });
+
+    expect(api.get).toHaveBeenCalledWith('/api/categories/5/ledger-count');
   });
 });
