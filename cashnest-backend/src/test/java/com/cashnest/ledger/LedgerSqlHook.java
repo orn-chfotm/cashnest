@@ -39,8 +39,34 @@ public class LedgerSqlHook implements StatementInspector {
         if (expected != null && toRun != null && sql.toLowerCase(Locale.ROOT).startsWith(expected)) {
             disarm();
             fired = true;
-            toRun.run();
+            runOnAnotherConnection(toRun);
         }
         return sql;
+    }
+
+    /**
+     * JdbcTemplate joins the transaction bound to the current thread, so on the request thread the action would run
+     * inside the very transaction it must race with. A fresh thread has no transaction: its statement uses another
+     * pooled connection in autocommit mode and is committed when the thread ends.
+     */
+    private static void runOnAnotherConnection(Runnable toRun) {
+        Throwable[] failure = new Throwable[1];
+        Thread thread = new Thread(() -> {
+            try {
+                toRun.run();
+            } catch (Throwable e) {
+                failure[0] = e;
+            }
+        });
+        thread.start();
+        try {
+            thread.join();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException(e);
+        }
+        if (failure[0] != null) {
+            throw new IllegalStateException("the SQL hook action failed", failure[0]);
+        }
     }
 }

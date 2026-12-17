@@ -217,10 +217,13 @@ class LedgerSchemaTest extends LedgerApiTestSupport {
         insertTag(member.id(), "A1");
         insertTag(member.id(), "가".repeat(20));
 
-        for (String invalid : List.of("", "a b", "ㅋㅋ", "a_b", "가".repeat(21))) {
+        for (String invalid : List.of("", "a b", "ㅋㅋ", "a_b")) {
             assertThatThrownBy(() -> insertTag(member.id(), invalid))
                     .isInstanceOf(DataIntegrityViolationException.class).hasMessageContaining("ck_tags_name");
         }
+        // 21 characters never reach the CHECK: the VARCHAR(20) column (data model section 5) rejects them first
+        assertThatThrownBy(() -> insertTag(member.id(), "가".repeat(21)))
+                .isInstanceOf(DataIntegrityViolationException.class).hasMessageContaining("value too long");
         assertThat(tagCountOf(member.id())).isEqualTo(3);
     }
 
