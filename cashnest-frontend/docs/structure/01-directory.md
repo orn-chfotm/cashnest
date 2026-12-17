@@ -29,13 +29,11 @@ cashnest-frontend/src/
 ├─ app/                              # 주소
 │  ├─ (auth)/login/page.tsx          # /login
 │  ├─ (main)/layout.tsx              # 메뉴가 있는 공통 레이아웃
+│  ├─ (main)/page.tsx                # / 홈 캘린더
 │  ├─ (main)/ledgers/
-│  │  ├─ page.tsx                    # /ledgers
+│  │  ├─ page.tsx                    # /ledgers 거래 검색
 │  │  ├─ loading.tsx
-│  │  ├─ error.tsx
-│  │  └─ [id]/
-│  │     ├─ page.tsx                 # /ledgers/1
-│  │     └─ not-found.tsx
+│  │  └─ error.tsx
 │  └─ layout.tsx
 ├─ features/                         # 도메인 (BE 패키지 이름과 맞춘다)
 │  └─ ledger/
@@ -85,13 +83,25 @@ import type { LedgerType } from '@/features/ledger/types/ledger.types';
 
 ✅ 올바른 예
 ```tsx
-// app/(main)/ledgers/new/page.tsx
-export default async function NewLedgerPage() {
-  const result = await getCategories(); // features/category
-  if (!result.ok) {
-    return <p>{result.error.message}</p>;
+// app/(main)/page.tsx
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const query = parseCalendarQuery(await searchParams); // month, date
+  const [calendar, categories] = await Promise.all([
+    getLedgerCalendar(query), // features/ledger
+    getCategories(), // features/category
+  ]);
+  if (!calendar.ok) {
+    return <p>{calendar.error.message}</p>;
   }
-  return <LedgerFormView categories={result.data} />; // features/ledger
+  if (!categories.ok) {
+    return <p>{categories.error.message}</p>;
+  }
+  // 입력·수정 팝업 폼은 LedgerCalendarView 안에서 연다
+  return <LedgerCalendarView query={query} calendar={calendar.data} categories={categories.data} />; // features/ledger
 }
 ```
 
@@ -113,10 +123,10 @@ export interface CategoryOption {
 import { getCategories } from '@/features/category/api/category.server.api';
 ```
 
-### 예외: 카테고리 선택 화면과 아이콘 표시
+### 예외: 카테고리 선택 단계와 아이콘 표시
 
-거래 입력 폼은 입력 흐름 안에서 카테고리 선택 화면을 열고, 고른 카테고리를 콜백으로 돌려받는다. 서버 컴포넌트인 `page.tsx`는 함수를 넘길 수 없어 `app/`에서 조립할 수 없다. 카테고리 아이콘(아이콘 코드 → lucide 아이콘, HEX 색)은 거래 목록·통계 차트도 그린다. 그래서 다른 도메인은 `features/category/components`의 두 컴포넌트만 import한다.
-- `CategoryPickerView`: 탭 유형의 내 카테고리를 아이콘 목록으로 보여 주고 고르기·새 카테고리 등록만 한다. 열릴 때 `GET /api/categories?type=`으로 목록을 받는다(브라우저 조회, useRequest). 등록하면 그 카테고리를 `onSelect`로 돌려준다.
+거래 입력 팝업 폼은 팝업 안에서 카테고리 선택 단계를 열고, 고른 카테고리를 콜백으로 돌려받는다. 서버 컴포넌트인 `page.tsx`는 함수를 넘길 수 없어 `app/`에서 조립할 수 없다. 카테고리 아이콘(아이콘 코드 → lucide 아이콘, HEX 색)은 거래 목록·통계 차트도 그린다. 그래서 다른 도메인은 `features/category/components`의 두 컴포넌트만 import한다.
+- `CategoryPickerView`(거래 팝업 안에 들어가는 단계 화면): 탭 유형의 내 카테고리를 아이콘 목록으로 보여 주고 고르기·새 카테고리 등록만 한다. 열릴 때 `GET /api/categories?type=`으로 목록을 받는다(브라우저 조회, useRequest). 등록하면 그 카테고리를 `onSelect`로 돌려준다.
 - `CategoryIconView`: color(HEX)·icon 코드를 받아 아이콘을 그린다. 배경은 color, 아이콘 색은 배경과의 대비로 정한다([UI 규칙 3 예외](../component/03-ui.md)). 팔레트(`CATEGORY_PALETTE`), 아이콘 대응표(`CATEGORY_ICONS`), 대비색 함수(`getIconColorOn`)는 `features/category/lib`에 둔다. 카테고리 아이콘 표시는 이 컴포넌트 한 곳에서만 한다.
 카테고리 API 호출과 관리 화면은 모두 `features/category` 안에 둔다. 반대 방향(`category` → 다른 도메인) import는 금지한다. 유형 타입은 `features/category/types`의 `CategoryType = 'INCOME' | 'EXPENSE'`를 쓰거나 같은 모양을 자기 타입으로 선언한다.
 
@@ -141,7 +151,7 @@ import { getCategories } from '@/features/category/api/category.api';
 ```
 
 ```tsx
-// ❌ 선택 화면에서 수정·삭제: 수정·삭제는 설정의 관리 화면에서만 한다
+// ❌ 선택 단계에서 수정·삭제: 수정·삭제는 설정의 관리 화면에서만 한다
 <CategoryPickerView type="EXPENSE" onEdit={...} onDelete={...} />
 ```
 
@@ -161,6 +171,8 @@ app/(main)/ledgers/page.tsx →  /ledgers   메뉴 있는 레이아웃
 app/(auth)/settings/page.tsx
 app/(main)/settings/page.tsx
 ```
+
+홈 `/`는 `(main)/page.tsx` 하나만 둔다. `app/page.tsx`와 `(main)/page.tsx`를 함께 두면 같은 URL이 되어 충돌한다.
 
 ## 규칙 5. page.tsx는 조립만 한다
 
@@ -220,7 +232,7 @@ export default async function ExpenseCategoriesPage() {
 }
 ```
 
-`CategoryManageView`(features/category)는 추가·수정·삭제 뒤 `router.refresh()`로 목록을 다시 그린다([서버 조회 규칙 5](../data/01-server-fetch.md)). 이름·색상·아이콘 입력은 선택 화면의 등록과 같은 `CategoryEditorView`를 쓴다.
+`CategoryManageView`(features/category)는 추가·수정·삭제 뒤 `router.refresh()`로 목록을 다시 그린다([서버 조회 규칙 5](../data/01-server-fetch.md)). 이름·색상·아이콘 입력은 선택 단계의 등록과 같은 `CategoryEditorView`를 쓴다.
 
 ❌ 금지 예
 ```

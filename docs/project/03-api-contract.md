@@ -57,14 +57,14 @@
   - paymentMethod: 문자열, 선택. `@Size(max = 30, message = "결제수단은 {max}자 이하로 입력해주세요.")`. 앞뒤 공백 제거, 빈 문자열은 null.
   - tags: 태그 이름 문자열 배열, 선택(없거나 null이면 빈 배열). 각 값은 NFC 정규화와 앞뒤 공백 제거 뒤 검사하고, 대소문자를 무시해 같은 값이 여러 번 있으면 처음 것만 남긴다(요청 DTO의 compact constructor). 그 뒤 `@Size(max = 10, message = "태그는 {max}개까지 입력할 수 있습니다.")`, 원소 `@NotBlank(message = "태그를 입력해주세요.")` `@Size(max = 20, message = "태그는 {max}자 이하로 입력해주세요.")` `@Pattern(regexp = "^[가-힣A-Za-z0-9]+$", message = "태그는 한글, 영문, 숫자만 입력할 수 있습니다.")`. 원소 오류의 field는 `tags[0]` 형식이다. 내 태그 중 같은 이름(대소문자 무시)이 있으면 그 태그를 붙이고, 없으면 새로 만들어 붙인다. 수정(PUT)은 태그 전체를 요청 값으로 바꾼다.
   - 서비스 검사: 카테고리를 categoryId와 내 회원 id로 찾는다. 없거나 다른 회원의 카테고리면 404 `CATEGORY_NOT_FOUND`. 카테고리 유형이 거래 유형과 다르면 400 `LEDGER_CATEGORY_TYPE_MISMATCH`.
-- 입력 순서(FE): 상단 수입·지출 탭으로 유형 선택 → 카테고리(필수) → 금액·거래일과 선택 입력(메모·태그 등). 거래 입력 페이지는 서버에서 `GET /api/categories`(type 없이)를 한 번 받아 폼에 넘기고([FE 구조 규칙 3](../../cashnest-frontend/docs/structure/01-directory.md)), 폼은 진입할 때와 탭을 바꿀 때 그 유형의 첫 카테고리(응답 순서의 첫 항목)를 자동 선택한다. 카테고리 선택 화면은 열릴 때마다 `GET /api/categories?type=<탭 유형>`으로 목록을 받는다. 선택 화면에서 새 카테고리를 등록하면(`POST`, type은 탭 유형) 그 카테고리가 선택되고 폼으로 돌아간다. 선택 화면은 수정·삭제를 하지 않는다. 설정의 수입·지출 카테고리 관리 화면이 `GET ?type=`, `POST`, `PUT`, `DELETE`를 쓴다. 탭 유형의 카테고리가 0개면(여러 탭 동시 삭제 등) 폼은 카테고리를 비워 두고 선택 화면에서 등록하도록 안내한다(제출하면 categoryId 필수 오류). 거래 수정 화면의 처음 값은 `LedgerResponse`의 카테고리다.
+- 입력 순서(FE): 상단 수입·지출 탭으로 유형 선택 → 카테고리(필수) → 금액·거래일과 선택 입력(메모·태그 등). 홈(캘린더) page는 서버에서 `GET /api/categories`(type 없이)를 한 번 받아 캘린더 view를 거쳐 입력·수정 팝업 폼에 넘기고([FE 구조 규칙 3](../../cashnest-frontend/docs/structure/01-directory.md)), 폼은 팝업이 열릴 때와 탭을 바꿀 때 그 유형의 첫 카테고리(응답 순서의 첫 항목)를 자동 선택한다. 카테고리 선택 단계(팝업 안)는 열릴 때마다 `GET /api/categories?type=<탭 유형>`으로 목록을 받는다. 선택 단계에서 새 카테고리를 등록하면(`POST`, type은 탭 유형) 그 카테고리가 선택되고 폼 단계로 돌아간다. 선택 단계는 수정·삭제를 하지 않는다. 설정의 수입·지출 카테고리 관리 화면이 `GET ?type=`, `POST`, `PUT`, `DELETE`를 쓴다. 탭 유형의 카테고리가 0개면(여러 탭 동시 삭제 등) 폼은 카테고리를 비워 두고 선택 단계에서 등록하도록 안내한다(제출하면 categoryId 필수 오류). 거래 수정 팝업의 처음 값은 선택한 날짜 목록의 `LedgerResponse`다(카테고리·태그 포함, 따로 `GET /api/ledgers/{id}`를 부르지 않는다).
+- 홈 캘린더(FE): 월 표시는 `GET /api/statistics/daily-summary?yearMonth=`(§5), 선택한 날짜 목록은 `GET /api/ledgers?from=<그날>&to=<그날>&size=100`(기본 정렬). 100건을 넘는 날은 다음 page를 이어 받는다. 거래 저장·수정·삭제 뒤에는 `router.refresh()`로 두 조회를 다시 받는다.
 - `POST /api/ledgers`: 201 `LedgerResponse`. 오류: 400, 404 `CATEGORY_NOT_FOUND`, 401, 403.
 - `GET /api/ledgers/{id}`: 200 `LedgerResponse`. 오류: 404 `LEDGER_NOT_FOUND`, 401.
 - `PUT /api/ledgers/{id}`: 전체 교체(요청은 생성과 같다). 동시에 수정하면 마지막 저장이 남는다(버전 검사 없음). 200 `LedgerResponse`. 오류: 400, 404 `LEDGER_NOT_FOUND`·`CATEGORY_NOT_FOUND`, 401, 403.
 - `DELETE /api/ledgers/{id}`: 204. 오류: 404 `LEDGER_NOT_FOUND`, 401, 403.
 - `GET /api/ledgers`: 쿼리 `from`, `to`(YYYY-MM-DD, 선택, 양 끝 포함), `type`, `categoryId`, `tagId`(태그 하나. 다른 회원의 tagId면 결과 0건), `keyword`(메모 부분 일치, 대소문자 무시, 검색어의 %와 _도 와일드카드가 아닌 글자 그대로 찾는다, `@Size(max = 50, message = "검색어는 {max}자 이하로 입력해주세요.")`), `page`, `size`, `sort`. 정렬 허용 필드 `ledgerDate`, `amount`, 기본 `ledgerDate,desc`. from이 to보다 늦으면 400(field `dateRangeValid`, "시작일은 종료일보다 늦을 수 없습니다."). 다른 회원의 categoryId를 주면 결과 0건(200). 200 `PageResponse<LedgerResponse>`. 여러 조건을 함께 주면 모두 만족하는 거래만 반환한다(AND).
 - 1차에는 결제수단으로 필터·정렬·통계를 하지 않는다. 키워드 검색 대상도 아니다(메모만). 태그는 `tagId` 필터로 찾고 keyword 대상이 아니다.
-- 대시보드의 최근 거래는 `GET /api/ledgers?size=5`(기본 정렬)를 쓴다.
 - `GET /api/tags?keyword=점`: 내 태그 중 거래에 1건 이상 붙은 것을 반환한다. keyword 선택(앞뒤 공백 제거, NFC, `@Size(max = 20, message = "검색어는 {max}자 이하로 입력해주세요.")`), 있으면 이름이 keyword로 시작하는 태그만(대소문자 무시). 최대 20개(아래의 같은 이름 태그를 포함한 개수), 마지막 사용 시각 내림차순, 같으면 id 오름차순. keyword가 있고 내 태그 중 이름이 keyword와 대소문자 무시로 같은 태그(거래에 1건 이상 붙은 것)가 있으면 그 태그를 순서와 관계없이 첫 항목에 넣고, 나머지 접두 일치 태그를 위 순서로 이어 최대 20개를 채운다. 같은 태그는 두 번 나오지 않는다. 같은 이름 판정은 keyword의 앞뒤 공백 제거·NFC 정규화 뒤 lower(name) 비교로, 태그 저장 때 같은 태그를 찾는 기준과 같다. 200 `{ "data": [{ "id": 3, "name": "점심", "usageCount": 12, "lastUsedAt": "2026-12-14T03:30:00Z" }] }`. 오류: 400, 401. 쿼리는 record로 받는다(BE 입력 검증 규칙 7).
 - FE는 태그 입력 중(디바운스 300ms) 이 API로 기존 태그를 보여 준다. 입력값과 대소문자 무시로 같은 이름이 결과에 있으면 '새로 만들기'를 보이지 않고 그 태그('#점심 12건, 마지막 사용 12월 14일 12:30')를 고르게 한다. 거래 검색 화면의 태그 필터 입력도 같은 API를 쓴다.
 - 태그를 만드는 API는 따로 없다. '새로 만들기'를 누르면 폼의 태그 목록에 이름이 들어가고, 거래를 저장할 때 tags로 함께 만들어진다.
@@ -93,6 +93,11 @@
   - changeRate = previousAmount > 0이면 diff ÷ previousAmount × 100(HALF_UP 1자리, 음수 가능, 이번 달 0원이면 −100.0), previousAmount = 0이면 null(FE는 '신규' 등으로 표시).
   - 정렬: diff의 절댓값 내림차순, 같으면 categoryId 오름차순.
   - color·icon은 그 카테고리의 현재 값이다. FE는 차트 색에 color를 쓴다.
+- `GET /api/statistics/daily-summary` (TXN-06 홈 캘린더). 공통 쿼리 `yearMonth`만 받는다(범위 2000-01~2099-12, 밖이면 400 `INVALID_INPUT`. 형식 오류는 400 `INVALID_INPUT` details field `yearMonth` "형식이 올바르지 않습니다."). 필터 쿼리(type·categoryId 등)는 받지 않는다.
+  `{ "data": { "yearMonth": "2026-12", "income": 3000000, "expense": 1700000, "items": [{ "date": "2026-12-01", "income": 0, "expense": 12000, "count": 1 }] } }`
+  - income·expense의 정의는 STAT-01과 같다(월 합계는 monthly-summary와 같은 값).
+  - items는 거래가 1건 이상 있는 날만 date 오름차순으로 보낸다. 거래 없는 날은 빠지고 FE가 빈 칸으로 그린다. count는 그날 거래 수다.
+  - 내 거래만 집계한다. 오류: 400, 401. 쿼리는 record로 받는다(BE 입력 검증 규칙 7).
 
 ## 6. 오류 코드
 | code | 상태 | message |
