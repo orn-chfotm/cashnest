@@ -42,7 +42,8 @@ class FlywayMigrationTest extends ApiTestSupport {
                 String.class);
 
         assertThat(history).containsExactly(
-                "1 create users true", "2 create refresh tokens true", "3 create categories true");
+                "1 create users true", "2 create refresh tokens true", "3 create categories true",
+                "4 create ledgers true");
     }
 
     @Test
