@@ -19,12 +19,12 @@
 
 ✅ 올바른 예
 ```java
-// transaction/dto/TransactionCreateRequest.java
-public record TransactionCreateRequest(
+// ledger/dto/LedgerCreateRequest.java
+public record LedgerCreateRequest(
         @NotNull(message = "카테고리를 선택해주세요.") Long categoryId,
-        @NotNull(message = "거래 유형을 선택해주세요.") TransactionType type,
+        @NotNull(message = "거래 유형을 선택해주세요.") CategoryType type,
         @NotNull(message = "금액을 입력해주세요.") @Positive(message = "금액은 0원보다 커야 합니다.") Long amount,
-        @NotNull(message = "거래일을 입력해주세요.") LocalDate transactionDate,
+        @NotNull(message = "거래일을 입력해주세요.") LocalDate ledgerDate,
         @Size(max = 200, message = "메모는 {max}자 이하로 입력해주세요.") String memo
 ) {
     // toEntity: 02-conversion.md
@@ -32,12 +32,12 @@ public record TransactionCreateRequest(
 ```
 
 ```java
-// transaction/dto/TransactionSearchCondition.java  (값이 없는 조건은 null)
-public record TransactionSearchCondition(
+// ledger/dto/LedgerSearchCondition.java  (값이 없는 조건은 null)
+public record LedgerSearchCondition(
         // 쿼리 파라미터로 받는 날짜는 ISO 형식(2026-11-30)을 명시한다
         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
-        TransactionType type,
+        CategoryType type,
         Long categoryId,
         @Size(max = 50, message = "검색어는 {max}자 이하로 입력해주세요.") String keyword
 ) {
@@ -46,12 +46,12 @@ public record TransactionSearchCondition(
 ```
 
 ```java
-// transaction/dto/TransactionResponse.java
-public record TransactionResponse(
+// ledger/dto/LedgerResponse.java
+public record LedgerResponse(
         Long id,
-        TransactionType type,
+        CategoryType type,
         long amount,
-        LocalDate transactionDate,
+        LocalDate ledgerDate,
         String categoryName,
         String memo
 ) {
@@ -64,7 +64,7 @@ public record TransactionResponse(
 // ❌ 가변 클래스 DTO
 @Getter
 @Setter
-public class TransactionCreateRequest {
+public class LedgerCreateRequest {
     private Long categoryId;
     private Long amount;
 }
@@ -78,13 +78,13 @@ public class TransactionCreateRequest {
 
 ✅ 올바른 예
 ```java
-// transaction/dto/TransactionBulkCreateRequest.java
-public record TransactionBulkCreateRequest(
+// ledger/dto/LedgerBulkCreateRequest.java
+public record LedgerBulkCreateRequest(
         @NotEmpty(message = "등록할 거래가 없습니다.")
         @Size(max = 1000, message = "한 번에 {max}건까지 등록할 수 있습니다.")
-        List<@Valid @NotNull(message = "비어 있는 거래가 있습니다.") TransactionCreateRequest> items
+        List<@Valid @NotNull(message = "비어 있는 거래가 있습니다.") LedgerCreateRequest> items
 ) {
-    public TransactionBulkCreateRequest {
+    public LedgerBulkCreateRequest {
         items = items == null ? null : List.copyOf(items);
     }
 }
@@ -93,7 +93,7 @@ public record TransactionBulkCreateRequest(
 ❌ 금지 예
 ```java
 // ❌ 복사하지 않음: 원본 리스트를 바꾸면 DTO도 바뀐다
-public record TransactionBulkCreateRequest(List<TransactionCreateRequest> items) {
+public record LedgerBulkCreateRequest(List<LedgerCreateRequest> items) {
 }
 ```
 
@@ -110,40 +110,40 @@ public record ReceiptUploadRequest(byte[] image) {
 
 ✅ 올바른 예
 ```java
-// transaction/dto/TransactionSummaryResponse.java
-public record TransactionSummaryResponse(
+// ledger/dto/LedgerSummaryResponse.java
+public record LedgerSummaryResponse(
         Long id,
         String categoryName,
         long amount,
-        LocalDate transactionDate
+        LocalDate ledgerDate
 ) {
 }
 ```
 
 ```java
-// transaction/repository/TransactionQueryRepositoryImpl.java
-.select(Projections.constructor(TransactionSummaryResponse.class,
-        transaction.id,                 // record 선언 순서와 같게
+// ledger/repository/LedgerQueryRepositoryImpl.java
+.select(Projections.constructor(LedgerSummaryResponse.class,
+        ledger.id,                 // record 선언 순서와 같게
         category.name,
-        transaction.amount,
-        transaction.transactionDate))
+        ledger.amount,
+        ledger.ledgerDate))
 ```
 
 ```java
 // 테스트: 쿼리를 실행해 필드별 값을 확인한다
 assertThat(result.getContent())
-        .extracting(TransactionSummaryResponse::categoryName, TransactionSummaryResponse::amount)
+        .extracting(LedgerSummaryResponse::categoryName, LedgerSummaryResponse::amount)
         .containsExactly(tuple("식비", 12_000L));
 ```
 
 ❌ 금지 예
 ```java
 // ❌ record 선언과 순서가 다름: 컴파일은 되지만 실행할 때 실패한다
-.select(Projections.constructor(TransactionSummaryResponse.class,
+.select(Projections.constructor(LedgerSummaryResponse.class,
         category.name,
-        transaction.id,
-        transaction.amount,
-        transaction.transactionDate))
+        ledger.id,
+        ledger.amount,
+        ledger.ledgerDate))
 ```
 
 ## 규칙 4. @QueryProjection은 정해진 상황에서만
@@ -159,7 +159,7 @@ assertThat(result.getContent())
 
 ✅ 올바른 예 (집계 + 금액 계산 결과)
 ```java
-// transaction/dto/CategorySpendingResponse.java
+// ledger/dto/CategorySpendingResponse.java
 public record CategorySpendingResponse(
         Long categoryId,
         String categoryName,
@@ -172,7 +172,7 @@ public record CategorySpendingResponse(
 ```
 
 ```java
-// transaction/repository/TransactionQueryRepositoryImpl.java
+// ledger/repository/LedgerQueryRepositoryImpl.java
 // 설명용 집계 예시. STAT-02의 실제 기준(정렬, 비율, 0원 제외)은 docs/project/03-api-contract.md §5를 따른다
 @Override
 public List<CategorySpendingResponse> sumExpenseByCategory(Long userId, LocalDate from, LocalDate to) {
@@ -180,15 +180,15 @@ public List<CategorySpendingResponse> sumExpenseByCategory(Long userId, LocalDat
             .select(new QCategorySpendingResponse(
                     category.id,
                     category.name,
-                    transaction.amount.sum()))
-            .from(transaction)
-            .join(transaction.category, category)
+                    ledger.amount.sum()))
+            .from(ledger)
+            .join(ledger.category, category)
             .where(
-                    transaction.userId.eq(userId),
-                    transaction.type.eq(TransactionType.EXPENSE),
-                    transaction.transactionDate.between(from, to))
+                    ledger.userId.eq(userId),
+                    ledger.type.eq(CategoryType.EXPENSE),
+                    ledger.ledgerDate.between(from, to))
             .groupBy(category.id, category.name)
-            .orderBy(transaction.amount.sum().desc())
+            .orderBy(ledger.amount.sum().desc())
             .fetch();
 }
 ```
@@ -209,17 +209,17 @@ public record CategoryNameResponse(Long id, String name) {
 
 ✅ 올바른 예
 ```java
-Projections.constructor(TransactionSummaryResponse.class,
-        transaction.id, category.name, transaction.amount, transaction.transactionDate)
+Projections.constructor(LedgerSummaryResponse.class,
+        ledger.id, category.name, ledger.amount, ledger.ledgerDate)
 ```
 
 ❌ 금지 예
 ```java
 // ❌ setter 기반
-Projections.bean(TransactionSummaryResponse.class, transaction.id, transaction.amount)
+Projections.bean(LedgerSummaryResponse.class, ledger.id, ledger.amount)
 ```
 
 ```java
 // ❌ 필드 직접 주입
-Projections.fields(TransactionSummaryResponse.class, transaction.id, transaction.amount)
+Projections.fields(LedgerSummaryResponse.class, ledger.id, ledger.amount)
 ```

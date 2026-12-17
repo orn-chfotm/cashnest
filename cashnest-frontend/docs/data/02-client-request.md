@@ -52,23 +52,23 @@ config.headers.Authorization = `Bearer ${localStorage.getItem('accessToken')}`;
 
 ✅ 올바른 예
 ```ts
-// features/transaction/api/transaction.api.ts
-export async function createTransaction(request: TransactionCreateRequest) {
-  const response = await api.post<SuccessResponse<Transaction>>('/api/transactions', request);
+// features/ledger/api/ledger.api.ts
+export async function createLedger(request: LedgerCreateRequest) {
+  const response = await api.post<SuccessResponse<Ledger>>('/api/ledgers', request);
   return response.data.data;
 }
 
-export async function deleteTransaction(id: number) {
-  await api.delete(`/api/transactions/${id}`); // 204
+export async function deleteLedger(id: number) {
+  await api.delete(`/api/ledgers/${id}`); // 204
 }
 ```
 
 ❌ 금지 예
 ```ts
 // ❌ 호출 함수가 오류를 삼키고 alert: 호출한 쪽이 실패를 알 수 없다
-export async function deleteTransaction(id: number) {
+export async function deleteLedger(id: number) {
   try {
-    await api.delete(`/api/transactions/${id}`);
+    await api.delete(`/api/ledgers/${id}`);
   } catch (e) {
     alert('실패');
   }
@@ -121,7 +121,7 @@ const { run, isPending } = useRequest();
 
 const onDelete = () =>
   run(async () => {
-    await deleteTransaction(transactionId);
+    await deleteLedger(ledgerId);
     router.refresh(); // 서버에서 목록을 다시 그린다
   });
 ```
@@ -133,7 +133,7 @@ const [loading, setLoading] = useState(false);
 
 const onDelete = async () => {
   setLoading(true);
-  await deleteTransaction(transactionId); // 실패하면 loading이 true로 남는다
+  await deleteLedger(ledgerId); // 실패하면 loading이 true로 남는다
   setLoading(false);
 };
 ```
@@ -152,12 +152,12 @@ const onDelete = async () => {
 
 ✅ 올바른 예 (무한 스크롤)
 ```ts
-// features/transaction/hooks/useTransactionScroll.ts
+// features/ledger/hooks/useLedgerScroll.ts
 'use client';
 
-export function useTransactionScroll(
-  condition: TransactionSearch,
-  firstPage: PageResult<TransactionSummary>,
+export function useLedgerScroll(
+  condition: LedgerSearch,
+  firstPage: PageResult<LedgerSummary>,
 ) {
   const [items, setItems] = useState(firstPage.items);
   const [page, setPage] = useState(firstPage.page);
@@ -167,7 +167,7 @@ export function useTransactionScroll(
 
   const loadMore = () =>
     run(async () => {
-      const next = await fetchTransactionPage({ ...condition, page: page + 1 });
+      const next = await fetchLedgerPage({ ...condition, page: page + 1 });
       setItems((current) => [...current, ...next.items]);
       setPage(next.page);
       setTotalPages(next.totalPages);
@@ -179,13 +179,13 @@ export function useTransactionScroll(
 
 ```tsx
 // Server Component에서 조건이 바뀌면 상태를 새로 시작한다
-<TransactionScrollView key={toQueryString(condition)} condition={condition} firstPage={result.data} />
+<LedgerScrollView key={toQueryString(condition)} condition={condition} firstPage={result.data} />
 ```
 
 ❌ 금지 예
 ```tsx
 // ❌ view의 useEffect에서 첫 화면 데이터를 조회
 useEffect(() => {
-  api.get('/api/transactions').then((response) => setItems(response.data.data.items));
+  api.get('/api/ledgers').then((response) => setItems(response.data.data.items));
 }, []);
 ```

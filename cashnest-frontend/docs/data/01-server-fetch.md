@@ -12,7 +12,7 @@
 5. 변경 후에는 `router.refresh()`로 서버에서 다시 그린다.
 
 ```
-브라우저 → /transactions?type=EXPENSE (쿠키 포함)
+브라우저 → /ledgers?type=EXPENSE (쿠키 포함)
          → Node: Server Component가 쿠키를 Spring에 전달해 조회
          → 완성된 목록을 브라우저에 전달
 ```
@@ -23,22 +23,22 @@
 
 ✅ 올바른 예
 ```ts
-// features/transaction/api/transaction.server.api.ts
+// features/ledger/api/ledger.server.api.ts
 import 'server-only';
 
-export function searchTransactions(condition: TransactionSearch) {
+export function searchLedgers(condition: LedgerSearch) {
   const query = toQueryString(condition); // 값이 있는 항목만 URL 파라미터로
-  return serverGet<PageResult<TransactionSummary>>(`/api/transactions?${query}`);
+  return serverGet<PageResult<LedgerSummary>>(`/api/ledgers?${query}`);
 }
 
-export function getTransaction(id: number) {
-  return serverGet<Transaction>(`/api/transactions/${id}`);
+export function getLedger(id: number) {
+  return serverGet<Ledger>(`/api/ledgers/${id}`);
 }
 ```
 
 ```ts
-// features/transaction/lib/toQueryString.ts
-export function toQueryString(condition: TransactionSearch): string {
+// features/ledger/lib/toQueryString.ts
+export function toQueryString(condition: LedgerSearch): string {
   const query = new URLSearchParams();
   Object.entries(condition).forEach(([key, value]) => {
     if (value !== undefined && value !== '') {
@@ -52,7 +52,7 @@ export function toQueryString(condition: TransactionSearch): string {
 ❌ 금지 예
 ```ts
 // ❌ Server Component에서 자기 Next.js의 /api를 다시 호출: Spring을 직접 호출한다
-await fetch('http://localhost:3000/api/transactions');
+await fetch('http://localhost:3000/api/ledgers');
 ```
 
 ## 규칙 2. 서버 요청은 한곳을 거친다
@@ -122,7 +122,7 @@ export async function serverGet<T>(path: string): Promise<ServerResult<T>> {
 ❌ 금지 예
 ```ts
 // ❌ 컴포넌트마다 직접 fetch: 쿠키 전달이나 캐시 설정을 빠뜨리기 쉽다
-const response = await fetch(`${process.env.BE_INTERNAL_URL}/api/transactions`);
+const response = await fetch(`${process.env.BE_INTERNAL_URL}/api/ledgers`);
 ```
 
 ## 규칙 3. 사용자 데이터는 캐시하지 않는다
@@ -142,7 +142,7 @@ await fetch(url, { headers: { cookie }, cache: 'force-cache' });
 
 ```ts
 // ❌ 모듈 변수에 사용자 데이터를 보관: 서버의 모든 요청이 공유한다
-let cachedTransactions: Transaction[] | null = null;
+let cachedLedgers: Ledger[] | null = null;
 ```
 
 ## 규칙 4. 필터·페이지는 URL에 담는다
@@ -151,10 +151,10 @@ URL이 바뀌면 서버가 목록을 다시 그린다. 새로고침이나 링크
 
 ✅ 올바른 예
 ```tsx
-// features/transaction/components/TransactionFilter.view.tsx  (Server)
-export function TransactionFilterView({ condition }: { condition: TransactionSearch }) {
+// features/ledger/components/LedgerFilter.view.tsx  (Server)
+export function LedgerFilterView({ condition }: { condition: LedgerSearch }) {
   return (
-    <form action="/transactions" method="get">
+    <form action="/ledgers" method="get">
       <input type="date" name="from" defaultValue={condition.from} />
       <input type="date" name="to" defaultValue={condition.to} />
       <input name="keyword" maxLength={50} defaultValue={condition.keyword} />
@@ -166,13 +166,13 @@ export function TransactionFilterView({ condition }: { condition: TransactionSea
 
 ```tsx
 // 페이지 이동은 링크로
-<Link href={`/transactions?${toQueryString({ ...condition, page: condition.page + 1 })}`}>다음</Link>
+<Link href={`/ledgers?${toQueryString({ ...condition, page: condition.page + 1 })}`}>다음</Link>
 ```
 
 조회 중 화면은 `loading.tsx`에 둔다.
 
 ```tsx
-// app/(main)/transactions/loading.tsx
+// app/(main)/ledgers/loading.tsx
 export default function Loading() {
   return <p>불러오는 중입니다.</p>;
 }
@@ -192,7 +192,7 @@ const [type, setType] = useState('EXPENSE');
 ```ts
 // useRequest: data/02-client-request.md
 run(async () => {
-  await createTransaction(request);
+  await createLedger(request);
   router.refresh();
 });
 ```
@@ -200,12 +200,12 @@ run(async () => {
 ❌ 금지 예
 ```ts
 // ❌ 전체 새로고침: 화면 상태가 모두 사라진다
-await createTransaction(request);
+await createLedger(request);
 window.location.reload();
 ```
 
 ```ts
 // ❌ 서버가 그린 목록과 별개로 브라우저 목록을 따로 관리: 두 값이 어긋난다
-const created = await createTransaction(request);
+const created = await createLedger(request);
 setItems((items) => [created, ...items]);
 ```

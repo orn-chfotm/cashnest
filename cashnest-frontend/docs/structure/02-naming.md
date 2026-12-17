@@ -29,32 +29,32 @@ features/saving_goal/
 
 | 역할 | 형식 | 예 |
 |---|---|---|
-| view | `PascalCase.view.tsx` | `TransactionList.view.tsx` |
-| 훅 | `useXxx.ts` | `useTransactionForm.ts` |
-| 입력 검증 | `xxx.schema.ts` | `transactionForm.schema.ts` |
-| 브라우저 API 호출 | `xxx.api.ts` | `transaction.api.ts` |
-| 서버 API 호출 | `xxx.server.api.ts` | `transaction.server.api.ts` |
-| 타입 | `xxx.types.ts` | `transaction.types.ts` |
-| 상태 없는 함수 | `camelCase.ts` (`lib/`) | `parseTransactionSearch.ts` |
+| view | `PascalCase.view.tsx` | `LedgerList.view.tsx` |
+| 훅 | `useXxx.ts` | `useLedgerForm.ts` |
+| 입력 검증 | `xxx.schema.ts` | `ledgerForm.schema.ts` |
+| 브라우저 API 호출 | `xxx.api.ts` | `ledger.api.ts` |
+| 서버 API 호출 | `xxx.server.api.ts` | `ledger.server.api.ts` |
+| 타입 | `xxx.types.ts` | `ledger.types.ts` |
+| 상태 없는 함수 | `camelCase.ts` (`lib/`) | `parseLedgerSearch.ts` |
 
 ✅ 올바른 예
 ```
-features/transaction/
-├─ api/transaction.api.ts
-├─ api/transaction.server.api.ts
-├─ components/TransactionForm.view.tsx
-├─ hooks/useTransactionForm.ts
-├─ schemas/transactionForm.schema.ts
-├─ lib/parseTransactionSearch.ts
-└─ types/transaction.types.ts
+features/ledger/
+├─ api/ledger.api.ts
+├─ api/ledger.server.api.ts
+├─ components/LedgerForm.view.tsx
+├─ hooks/useLedgerForm.ts
+├─ schemas/ledgerForm.schema.ts
+├─ lib/parseLedgerSearch.ts
+└─ types/ledger.types.ts
 ```
 
 ❌ 금지 예
 ```
 // ❌ 이름만으로 역할을 알 수 없다
-features/transaction/components/form.tsx
-features/transaction/hooks/transaction.ts
-features/transaction/utils.ts
+features/ledger/components/form.tsx
+features/ledger/hooks/ledger.ts
+features/ledger/utils.ts
 ```
 
 ## 규칙 3. 정해진 파일 이름은 그대로 둔다
@@ -63,14 +63,14 @@ Next.js 예약 파일(`page.tsx`, `layout.tsx`, `loading.tsx`, `error.tsx`, `not
 
 ✅ 올바른 예
 ```
-app/(main)/transactions/page.tsx
+app/(main)/ledgers/page.tsx
 shared/ui/button.tsx
 ```
 
 ❌ 금지 예
 ```
 // ❌ Next.js가 화면으로 인식하지 못한다
-app/(main)/transactions/Transactions.view.tsx
+app/(main)/ledgers/Ledgers.view.tsx
 ```
 
 ## 규칙 4. 코드 안의 이름
@@ -79,20 +79,20 @@ view 컴포넌트는 `XxxView`, 이벤트 처리 함수는 `onXxx` 또는 `handl
 
 ✅ 올바른 예
 ```ts
-export function TransactionListView() {}
-export function useTransactionForm() {}
-export interface TransactionSummary {
+export function LedgerListView() {}
+export function useLedgerForm() {}
+export interface LedgerSummary {
   id: number;
   categoryName: string;
   amount: number;
-  transactionDate: string;
+  ledgerDate: string;
 }
 ```
 
 ❌ 금지 예
 ```ts
 // ❌ BE 필드 이름을 임의로 바꿈
-export interface transaction_summary {
+export interface ledger_summary {
   category: string;
   price: number;
 }

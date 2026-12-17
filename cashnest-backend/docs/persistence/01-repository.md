@@ -1,7 +1,7 @@
 # Repository 규칙 (JPA / QueryDSL)
 
 > 예시의 필드는 설명용이며 ERD를 확정하지 않는다. `import`와 규칙에 무관한 코드는 생략했다(`// ...`).
-> `transaction`, `category`는 `QTransaction.transaction`, `QCategory.category`를 static import한 것이다.
+> `ledger`, `category`는 `QLedger.ledger`, `QCategory.category`를 static import한 것이다.
 
 ## 핵심 규칙
 1. Spring Data 제공 함수와 QueryDSL 쿼리는 interface를 나눠 각각의 파일에 둔다.
@@ -21,26 +21,26 @@
 
 | 파일 | 역할 |
 |---|---|
-| `TransactionRepository` | `extends JpaRepository`. 제공 함수(`save`, `delete` 등)와 파생 쿼리 |
-| `TransactionQueryRepository` | QueryDSL 쿼리를 선언하는 interface. **아무것도 상속하지 않는다** |
-| `TransactionQueryRepositoryImpl` | `@Repository`. `JPAQueryFactory`로 구현 |
+| `LedgerRepository` | `extends JpaRepository`. 제공 함수(`save`, `delete` 등)와 파생 쿼리 |
+| `LedgerQueryRepository` | QueryDSL 쿼리를 선언하는 interface. **아무것도 상속하지 않는다** |
+| `LedgerQueryRepositoryImpl` | `@Repository`. `JPAQueryFactory`로 구현 |
 
 ✅ 올바른 예
 ```java
-// transaction/repository/TransactionRepository.java
-public interface TransactionRepository extends JpaRepository<Transaction, Long> {
+// ledger/repository/LedgerRepository.java
+public interface LedgerRepository extends JpaRepository<Ledger, Long> {
 
-    Optional<Transaction> findByIdAndUserId(Long id, Long userId);
+    Optional<Ledger> findByIdAndUserId(Long id, Long userId);
 }
 ```
 
 ```java
-// transaction/repository/TransactionQueryRepository.java
-public interface TransactionQueryRepository {
+// ledger/repository/LedgerQueryRepository.java
+public interface LedgerQueryRepository {
 
-    Optional<Transaction> findDetail(Long id, Long userId);
+    Optional<Ledger> findDetail(Long id, Long userId);
 
-    Page<TransactionSummaryResponse> search(Long userId, TransactionSearchCondition condition, Pageable pageable);
+    Page<LedgerSummaryResponse> search(Long userId, LedgerSearchCondition condition, Pageable pageable);
 
     List<CategorySpendingResponse> sumExpenseByCategory(Long userId, LocalDate from, LocalDate to);
 
@@ -49,24 +49,24 @@ public interface TransactionQueryRepository {
 ```
 
 ```java
-// transaction/repository/TransactionQueryRepositoryImpl.java
+// ledger/repository/LedgerQueryRepositoryImpl.java
 @Repository
-public class TransactionQueryRepositoryImpl implements TransactionQueryRepository {
+public class LedgerQueryRepositoryImpl implements LedgerQueryRepository {
 
     private final JPAQueryFactory queryFactory;
     private final EntityManager entityManager;
 
-    public TransactionQueryRepositoryImpl(JPAQueryFactory queryFactory, EntityManager entityManager) {
+    public LedgerQueryRepositoryImpl(JPAQueryFactory queryFactory, EntityManager entityManager) {
         this.queryFactory = queryFactory;
         this.entityManager = entityManager;
     }
 
     @Override
-    public Optional<Transaction> findDetail(Long id, Long userId) {
+    public Optional<Ledger> findDetail(Long id, Long userId) {
         return Optional.ofNullable(queryFactory
-                .selectFrom(transaction)
-                .join(transaction.category, category).fetchJoin()
-                .where(transaction.id.eq(id), transaction.userId.eq(userId))
+                .selectFrom(ledger)
+                .join(ledger.category, category).fetchJoin()
+                .where(ledger.id.eq(id), ledger.userId.eq(userId))
                 .fetchOne());
     }
 
@@ -89,9 +89,9 @@ public class QuerydslConfig {
 ❌ 금지 예
 ```java
 // ❌ QueryDSL 구현을 JpaRepository 파일에 default 메서드로 섞음: 두 방식이 한 파일에 모인다
-public interface TransactionRepository extends JpaRepository<Transaction, Long> {
+public interface LedgerRepository extends JpaRepository<Ledger, Long> {
 
-    default List<Transaction> search(JPAQueryFactory queryFactory, Long userId) {
+    default List<Ledger> search(JPAQueryFactory queryFactory, Long userId) {
         // ...
     }
 }
@@ -103,26 +103,26 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
 
 ✅ 올바른 예
 ```java
-// transaction/service/TransactionService.java
+// ledger/service/LedgerService.java
 @Service
 @Transactional(readOnly = true)
-public class TransactionService {
+public class LedgerService {
 
-    private final TransactionRepository transactionRepository;           // JPA 제공 함수
-    private final TransactionQueryRepository transactionQueryRepository; // QueryDSL
+    private final LedgerRepository ledgerRepository;           // JPA 제공 함수
+    private final LedgerQueryRepository ledgerQueryRepository; // QueryDSL
 
     // 생성자 ...
 
-    public PageResponse<TransactionSummaryResponse> search(
-            Long userId, TransactionSearchCondition condition, Pageable pageable) {
-        return PageResponse.from(transactionQueryRepository.search(userId, condition, pageable));
+    public PageResponse<LedgerSummaryResponse> search(
+            Long userId, LedgerSearchCondition condition, Pageable pageable) {
+        return PageResponse.from(ledgerQueryRepository.search(userId, condition, pageable));
     }
 
     @Transactional
-    public void delete(Long userId, Long transactionId) {
-        Transaction target = transactionRepository.findByIdAndUserId(transactionId, userId)
-                .orElseThrow(() -> new ApplicationException(TransactionExceptionCode.TRANSACTION_NOT_FOUND));
-        transactionRepository.delete(target);
+    public void delete(Long userId, Long ledgerId) {
+        Ledger target = ledgerRepository.findByIdAndUserId(ledgerId, userId)
+                .orElseThrow(() -> new ApplicationException(LedgerExceptionCode.LEDGER_NOT_FOUND));
+        ledgerRepository.delete(target);
     }
 }
 ```
@@ -130,14 +130,14 @@ public class TransactionService {
 ❌ 금지 예
 ```java
 // ❌ JpaRepository가 QueryDSL interface를 상속: 호출부에서 둘이 구별되지 않는다
-public interface TransactionRepository
-        extends JpaRepository<Transaction, Long>, TransactionQueryRepository {
+public interface LedgerRepository
+        extends JpaRepository<Ledger, Long>, LedgerQueryRepository {
 }
 ```
 
 ```java
 // ❌ QueryDSL interface가 JpaRepository를 상속: 제공 함수가 섞인다
-public interface TransactionQueryRepository extends JpaRepository<Transaction, Long> {
+public interface LedgerQueryRepository extends JpaRepository<Ledger, Long> {
 }
 ```
 
@@ -147,13 +147,13 @@ native query가 꼭 필요하면(QueryDSL로 표현할 수 없는 경우) CTO �
 
 ✅ 올바른 예
 ```java
-// transaction/repository/TransactionQueryRepositoryImpl.java
+// ledger/repository/LedgerQueryRepositoryImpl.java
 @Override
-public Optional<Transaction> findDetail(Long id, Long userId) {
+public Optional<Ledger> findDetail(Long id, Long userId) {
     return Optional.ofNullable(queryFactory
-            .selectFrom(transaction)
-            .join(transaction.category, category).fetchJoin()
-            .where(transaction.id.eq(id), transaction.userId.eq(userId))
+            .selectFrom(ledger)
+            .join(ledger.category, category).fetchJoin()
+            .where(ledger.id.eq(id), ledger.userId.eq(userId))
             .fetchOne());
 }
 ```
@@ -161,32 +161,32 @@ public Optional<Transaction> findDetail(Long id, Long userId) {
 ❌ 금지 예
 ```java
 // ❌ @Query JPQL: 문자열 쿼리는 컴파일에서 타입이 검증되지 않는다
-@Query("select t from Transaction t join fetch t.category where t.id = :id and t.userId = :userId")
-Optional<Transaction> findDetail(@Param("id") Long id, @Param("userId") Long userId);
+@Query("select l from Ledger l join fetch l.category where l.id = :id and l.userId = :userId")
+Optional<Ledger> findDetail(@Param("id") Long id, @Param("userId") Long userId);
 ```
 
 ```java
 // ❌ 문자열 JPQL
-entityManager.createQuery("select t from Transaction t where t.userId = :userId", Transaction.class);
+entityManager.createQuery("select l from Ledger l where l.userId = :userId", Ledger.class);
 ```
 
 ```java
 // ❌ 승인 없는 native query
-@Query(value = "SELECT * FROM transaction WHERE user_id = :userId", nativeQuery = true)
-List<Transaction> findAllNative(@Param("userId") Long userId);
+@Query(value = "SELECT * FROM ledgers WHERE user_id = :userId", nativeQuery = true)
+List<Ledger> findAllNative(@Param("userId") Long userId);
 ```
 
 ## 규칙 4. 파생 쿼리 메서드는 단순 조회에만 쓴다
 
 | 상황 | 사용 |
 |---|---|
-| 고정 조건 2개 이하의 단순 조회·존재 확인 | 파생 쿼리 (`TransactionRepository`) |
-| 조건 3개 이상, 동적 조건, 조인, fetch join, 집계, DTO 조회, 벌크 연산 | QueryDSL (`TransactionQueryRepository`) |
+| 고정 조건 2개 이하의 단순 조회·존재 확인 | 파생 쿼리 (`LedgerRepository`) |
+| 조건 3개 이상, 동적 조건, 조인, fetch join, 집계, DTO 조회, 벌크 연산 | QueryDSL (`LedgerQueryRepository`) |
 
 ✅ 올바른 예
 ```java
-// transaction/repository/TransactionRepository.java
-Optional<Transaction> findByIdAndUserId(Long id, Long userId);
+// ledger/repository/LedgerRepository.java
+Optional<Ledger> findByIdAndUserId(Long id, Long userId);
 
 boolean existsByUserIdAndCategoryId(Long userId, Long categoryId);
 ```
@@ -194,23 +194,23 @@ boolean existsByUserIdAndCategoryId(Long userId, Long categoryId);
 ❌ 금지 예
 ```java
 // ❌ 조건 4개와 정렬을 메서드 이름에 담음: QueryDSL로 작성한다
-List<Transaction> findByUserIdAndTypeAndCategoryIdAndTransactionDateBetweenOrderByAmountDesc(
-        Long userId, TransactionType type, Long categoryId, LocalDate from, LocalDate to);
+List<Ledger> findByUserIdAndTypeAndCategoryIdAndLedgerDateBetweenOrderByAmountDesc(
+        Long userId, CategoryType type, Long categoryId, LocalDate from, LocalDate to);
 ```
 
 ## 규칙 5. 검색 조건은 객체로, 동적 조건은 BooleanExpression으로
 
 조건 메서드는 값이 없으면 `null`을 반환한다. `where(...)`는 `null`을 무시한다.
-`TransactionSearchCondition`의 정의는 [DTO record](../dto/01-record.md)를 따른다.
+`LedgerSearchCondition`의 정의는 [DTO record](../dto/01-record.md)를 따른다.
 
 ✅ 올바른 예
 ```java
-// transaction/repository/TransactionQueryRepositoryImpl.java
+// ledger/repository/LedgerQueryRepositoryImpl.java
 @Override
-public Page<TransactionSummaryResponse> search(
-        Long userId, TransactionSearchCondition condition, Pageable pageable) {
+public Page<LedgerSummaryResponse> search(
+        Long userId, LedgerSearchCondition condition, Pageable pageable) {
     BooleanExpression[] predicates = {
-            transaction.userId.eq(userId),
+            ledger.userId.eq(userId),
             dateFrom(condition.from()),
             dateTo(condition.to()),
             typeEq(condition.type()),
@@ -218,14 +218,14 @@ public Page<TransactionSummaryResponse> search(
             memoContains(condition.keyword())
     };
 
-    List<TransactionSummaryResponse> content = queryFactory
-            .select(Projections.constructor(TransactionSummaryResponse.class,
-                    transaction.id,
+    List<LedgerSummaryResponse> content = queryFactory
+            .select(Projections.constructor(LedgerSummaryResponse.class,
+                    ledger.id,
                     category.name,
-                    transaction.amount,
-                    transaction.transactionDate))
-            .from(transaction)
-            .join(transaction.category, category)
+                    ledger.amount,
+                    ledger.ledgerDate))
+            .from(ledger)
+            .join(ledger.category, category)
             .where(predicates)
             .orderBy(orders(pageable.getSort()))
             .offset(pageable.getOffset())
@@ -233,45 +233,45 @@ public Page<TransactionSummaryResponse> search(
             .fetch();
 
     JPAQuery<Long> countQuery = queryFactory
-            .select(transaction.count())
-            .from(transaction)
+            .select(ledger.count())
+            .from(ledger)
             .where(predicates);
 
     return PageableExecutionUtils.getPage(content, pageable, countQuery::fetchOne);
 }
 
 private BooleanExpression dateFrom(LocalDate from) {
-    return from == null ? null : transaction.transactionDate.goe(from);
+    return from == null ? null : ledger.ledgerDate.goe(from);
 }
 
 private BooleanExpression dateTo(LocalDate to) {
-    return to == null ? null : transaction.transactionDate.loe(to);
+    return to == null ? null : ledger.ledgerDate.loe(to);
 }
 
-private BooleanExpression typeEq(TransactionType type) {
-    return type == null ? null : transaction.type.eq(type);
+private BooleanExpression typeEq(CategoryType type) {
+    return type == null ? null : ledger.type.eq(type);
 }
 
 private BooleanExpression categoryIdEq(Long categoryId) {
-    return categoryId == null ? null : transaction.category.id.eq(categoryId);
+    return categoryId == null ? null : ledger.category.id.eq(categoryId);
 }
 
 private BooleanExpression memoContains(String keyword) {
-    return keyword == null || keyword.isBlank() ? null : transaction.memo.containsIgnoreCase(keyword);
+    return keyword == null || keyword.isBlank() ? null : ledger.memo.containsIgnoreCase(keyword);
 }
 ```
 
 ❌ 금지 예
 ```java
 // ❌ 파라미터 나열: 순서가 바뀌기 쉽고, 조건이 늘 때마다 시그니처가 바뀐다
-Page<TransactionSummaryResponse> search(
-        Long userId, LocalDate from, LocalDate to, TransactionType type,
+Page<LedgerSummaryResponse> search(
+        Long userId, LocalDate from, LocalDate to, CategoryType type,
         Long categoryId, String keyword, Pageable pageable);
 ```
 
 ```java
 // ❌ Map 전달: 어떤 조건이 있는지 타입으로 알 수 없다
-Page<TransactionSummaryResponse> search(Map<String, Object> params, Pageable pageable);
+Page<LedgerSummaryResponse> search(Map<String, Object> params, Pageable pageable);
 ```
 
 ## 규칙 6. 사용자 데이터는 userId 조건으로 접근한다
@@ -280,26 +280,26 @@ Page<TransactionSummaryResponse> search(Map<String, Object> params, Pageable pag
 
 ✅ 올바른 예
 ```java
-// transaction/service/TransactionService.java
-Transaction target = transactionRepository.findByIdAndUserId(transactionId, userId)
-        .orElseThrow(() -> new ApplicationException(TransactionExceptionCode.TRANSACTION_NOT_FOUND));
+// ledger/service/LedgerService.java
+Ledger target = ledgerRepository.findByIdAndUserId(ledgerId, userId)
+        .orElseThrow(() -> new ApplicationException(LedgerExceptionCode.LEDGER_NOT_FOUND));
 ```
 
 ❌ 금지 예
 ```java
 // ❌ findById 단독 사용: id만 알면 다른 사용자의 거래에 접근할 수 있다
-Transaction target = transactionRepository.findById(transactionId)
-        .orElseThrow(() -> new ApplicationException(TransactionExceptionCode.TRANSACTION_NOT_FOUND));
+Ledger target = ledgerRepository.findById(ledgerId)
+        .orElseThrow(() -> new ApplicationException(LedgerExceptionCode.LEDGER_NOT_FOUND));
 ```
 
 ## 규칙 7. 정렬 필드는 허용 목록으로 매핑한다
 
 ✅ 올바른 예
 ```java
-// transaction/repository/TransactionQueryRepositoryImpl.java
+// ledger/repository/LedgerQueryRepositoryImpl.java
 private static final Map<String, ComparableExpressionBase<?>> SORTABLE = Map.of(
-        "transactionDate", transaction.transactionDate,
-        "amount", transaction.amount);
+        "ledgerDate", ledger.ledgerDate,
+        "amount", ledger.amount);
 
 private OrderSpecifier<?>[] orders(Sort sort) {
     List<OrderSpecifier<?>> orders = new ArrayList<>();
@@ -311,9 +311,9 @@ private OrderSpecifier<?>[] orders(Sort sort) {
         orders.add(order.isAscending() ? path.asc() : path.desc());
     }
     if (orders.isEmpty()) {
-        orders.add(transaction.transactionDate.desc());
+        orders.add(ledger.ledgerDate.desc());
     }
-    orders.add(transaction.id.desc()); // 페이징 순서를 고정한다
+    orders.add(ledger.id.desc()); // 페이징 순서를 고정한다
     return orders.toArray(OrderSpecifier<?>[]::new);
 }
 ```
@@ -321,7 +321,7 @@ private OrderSpecifier<?>[] orders(Sort sort) {
 ❌ 금지 예
 ```java
 // ❌ 사용자 입력으로 정렬 경로를 만듦: 쿼리 주입 위험이 있다
-PathBuilder<Transaction> path = new PathBuilder<>(Transaction.class, "transaction");
+PathBuilder<Ledger> path = new PathBuilder<>(Ledger.class, "ledger");
 for (Sort.Order order : sort) {
     query.orderBy(new OrderSpecifier<>(Order.ASC, path.getString(order.getProperty())));
 }
@@ -334,15 +334,15 @@ dirty checking과 JPA Auditing이 동작하지 않으므로 수정 시각 같은
 
 ✅ 올바른 예
 ```java
-// transaction/repository/TransactionQueryRepositoryImpl.java
+// ledger/repository/LedgerQueryRepositoryImpl.java
 @Override
 public long changeCategory(Long userId, Long fromCategoryId, Category toCategory) {
     entityManager.flush();
     long updated = queryFactory
-            .update(transaction)
-            .set(transaction.category, toCategory)
-            .set(transaction.updatedAt, Instant.now(clock))
-            .where(transaction.userId.eq(userId), transaction.category.id.eq(fromCategoryId))
+            .update(ledger)
+            .set(ledger.category, toCategory)
+            .set(ledger.updatedAt, Instant.now(clock))
+            .where(ledger.userId.eq(userId), ledger.category.id.eq(fromCategoryId))
             .execute();
     entityManager.clear();
     return updated;
@@ -354,8 +354,8 @@ public long changeCategory(Long userId, Long fromCategoryId, Category toCategory
 ```java
 // ❌ clear가 없음: 이미 조회한 Entity에는 이전 카테고리가 남는다. userId 조건도 없다
 return queryFactory
-        .update(transaction)
-        .set(transaction.category, toCategory)
-        .where(transaction.category.id.eq(fromCategoryId))
+        .update(ledger)
+        .set(ledger.category, toCategory)
+        .where(ledger.category.id.eq(fromCategoryId))
         .execute();
 ```

@@ -84,7 +84,7 @@ if (!response.data.success) {
 ```ts
 // ❌ 숫자를 직접 비교: 의미가 드러나지 않고 상태 값이 파일마다 흩어진다
 if (error.response?.status === 404) {
-  router.push('/transactions');
+  router.push('/ledgers');
 }
 ```
 
@@ -98,7 +98,7 @@ if (response.status === HttpStatus.OK) {
 ```ts
 // ❌ message 문구로 분기: 문구를 고치면 깨진다. code로 분기한다
 if (messageOf(error) === '거래를 찾을 수 없습니다.') {
-  router.push('/transactions');
+  router.push('/ledgers');
 }
 ```
 
@@ -135,7 +135,7 @@ Axios 오류 객체는 로그에 남기지 않는다. 요청 설정과 header, �
 ```ts
 // 훅: 오류 코드를 따로 쓰지 않아도 실패하면 alert된다
 run(async () => {
-  await deleteTransaction(transactionId);
+  await deleteLedger(ledgerId);
   router.refresh();
 });
 ```
@@ -144,7 +144,7 @@ run(async () => {
 ```ts
 // ❌ 훅마다 alert: 문구와 401 처리가 화면마다 달라진다
 run(
-  () => deleteTransaction(transactionId),
+  () => deleteLedger(ledgerId),
   (error) => alert(messageOf(error)),
 );
 ```
@@ -181,7 +181,7 @@ run(
 ❌ 금지 예
 ```ts
 // ❌ 빈 함수로 알림만 끔: 사용자가 실패를 알 수 없다
-run(() => deleteTransaction(transactionId), () => {});
+run(() => deleteLedger(ledgerId), () => {});
 ```
 
 ## 규칙 4. 서버 조회 오류는 화면으로
@@ -190,10 +190,10 @@ run(() => deleteTransaction(transactionId), () => {});
 
 ✅ 올바른 예
 ```tsx
-// app/(main)/transactions/[id]/page.tsx
-export default async function TransactionDetailPage({ params }: { params: Promise<{ id: string }> }) {
+// app/(main)/ledgers/[id]/page.tsx
+export default async function LedgerDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const result = await getTransaction(Number(id));
+  const result = await getLedger(Number(id));
 
   if (!result.ok && result.status === HttpStatus.NOT_FOUND) {
     notFound(); // try/catch로 감싸지 않는다
@@ -201,12 +201,12 @@ export default async function TransactionDetailPage({ params }: { params: Promis
   if (!result.ok) {
     return <p role="alert">{result.error.message}</p>;
   }
-  return <TransactionDetailView transaction={result.data} />;
+  return <LedgerDetailView ledger={result.data} />;
 }
 ```
 
 ```tsx
-// app/(main)/transactions/[id]/not-found.tsx
+// app/(main)/ledgers/[id]/not-found.tsx
 export default function NotFound() {
   return <p>거래를 찾을 수 없습니다.</p>;
 }
@@ -215,7 +215,7 @@ export default function NotFound() {
 `error.tsx`는 Client Component다. 다시 시도 함수의 이름은 Next.js 버전에 따라 다르다. 공식 문서 기준 16.3부터 `retry`이며, 설치한 버전을 확인한다.
 
 ```tsx
-// app/(main)/transactions/error.tsx
+// app/(main)/ledgers/error.tsx
 'use client';
 
 export default function ErrorPage({ retry }: { error: unknown; retry: () => void }) {

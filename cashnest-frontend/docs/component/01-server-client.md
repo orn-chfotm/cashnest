@@ -30,9 +30,9 @@
 
 ✅ 올바른 예
 ```tsx
-// features/transaction/components/TransactionList.view.tsx  ('use client' 없음)
-export async function TransactionListView({ condition }: { condition: TransactionSearch }) {
-  const result = await searchTransactions(condition);
+// features/ledger/components/LedgerList.view.tsx  ('use client' 없음)
+export async function LedgerListView({ condition }: { condition: LedgerSearch }) {
+  const result = await searchLedgers(condition);
   if (!result.ok) {
     return <p role="alert">{result.error.message}</p>;
   }
@@ -44,8 +44,8 @@ export async function TransactionListView({ condition }: { condition: Transactio
     <ul>
       {result.data.items.map((item) => (
         <li key={item.id}>
-          {item.transactionDate} {item.categoryName} {formatWon(item.amount)}
-          <DeleteTransactionButtonView transactionId={item.id} />
+          {item.ledgerDate} {item.categoryName} {formatWon(item.amount)}
+          <DeleteLedgerButtonView ledgerId={item.id} />
         </li>
       ))}
     </ul>
@@ -58,10 +58,10 @@ export async function TransactionListView({ condition }: { condition: Transactio
 // ❌ 첫 화면 데이터를 브라우저에서 조회: 빈 화면이 먼저 보이고 목록 코드가 브라우저로 전송된다
 'use client';
 
-export function TransactionListView() {
-  const [items, setItems] = useState<TransactionSummary[]>([]);
+export function LedgerListView() {
+  const [items, setItems] = useState<LedgerSummary[]>([]);
   useEffect(() => {
-    fetchTransactions().then(setItems);
+    fetchLedgers().then(setItems);
   }, []);
   // ...
 }
@@ -73,11 +73,11 @@ export function TransactionListView() {
 
 ✅ 올바른 예
 ```tsx
-// features/transaction/components/DeleteTransactionButton.view.tsx
+// features/ledger/components/DeleteLedgerButton.view.tsx
 'use client';
 
-export function DeleteTransactionButtonView({ transactionId }: { transactionId: number }) {
-  const { onDelete, isPending } = useDeleteTransaction(transactionId);
+export function DeleteLedgerButtonView({ ledgerId }: { ledgerId: number }) {
+  const { onDelete, isPending } = useDeleteLedger(ledgerId);
 
   return (
     <Button variant="ghost" disabled={isPending} onClick={onDelete}>
@@ -92,7 +92,7 @@ export function DeleteTransactionButtonView({ transactionId }: { transactionId: 
 // ❌ 버튼 하나 때문에 목록 전체를 Client Component로 만듦
 'use client';
 
-export function TransactionListView({ items }: { items: TransactionSummary[] }) {
+export function LedgerListView({ items }: { items: LedgerSummary[] }) {
   // ...
 }
 ```
@@ -103,13 +103,13 @@ export function TransactionListView({ items }: { items: TransactionSummary[] }) 
 
 ✅ 올바른 예
 ```tsx
-<DeleteTransactionButtonView transactionId={item.id} />
+<DeleteLedgerButtonView ledgerId={item.id} />
 ```
 
 ❌ 금지 예
 ```tsx
 // ❌ Server Component에서 일반 함수를 넘길 수 없다
-<DeleteTransactionButtonView onDelete={() => remove(item.id)} />
+<DeleteLedgerButtonView onDelete={() => remove(item.id)} />
 ```
 
 필요한 값만 넘긴다. 서버에서 받은 객체 전체나 비밀값을 넘기면 브라우저에 노출된다.
@@ -118,7 +118,7 @@ export function TransactionListView({ items }: { items: TransactionSummary[] }) 
 
 ✅ 올바른 예
 ```ts
-// features/transaction/api/transaction.server.api.ts
+// features/ledger/api/ledger.server.api.ts
 import 'server-only'; // 브라우저 코드에서 import하면 빌드가 실패한다
 ```
 
@@ -160,7 +160,7 @@ export async function CategorySectionView() {
 
 ## 규칙 6. 서버와 브라우저의 표시를 일치시킨다
 
-서버와 브라우저의 시간대·시각이 다르면 하이드레이션 오류가 난다. 시각에는 `Asia/Seoul`을 지정한다. `transactionDate`(`2026-11-30`)는 날짜 문자열이므로 `Date`로 바꾸지 않고 사용한다.
+서버와 브라우저의 시간대·시각이 다르면 하이드레이션 오류가 난다. 시각에는 `Asia/Seoul`을 지정한다. `ledgerDate`(`2026-11-30`)는 날짜 문자열이므로 `Date`로 바꾸지 않고 사용한다.
 
 ✅ 올바른 예
 ```ts

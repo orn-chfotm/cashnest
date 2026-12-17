@@ -140,7 +140,7 @@ cashnest/
 
 ### 5.3 대화형 챗봇
 - **Function Calling(Tool) 방식**: 모델이 필요한 데이터를 BE에 정의된 도구로 조회
-  - 예: `getMonthlySummary(yearMonth)`, `getCategorySpending(from, to, category)`, `searchTransactions(...)`
+  - 예: `getMonthlySummary(yearMonth)`, `getCategorySpending(from, to, category)`, `searchLedgers(...)`
   - 도구 실행 시 **로그인 사용자 ID를 서버에서 주입** → 다른 사용자 데이터 접근 불가 (모델이 userId를 지정하지 않음)
 - 대화 이력은 `chat_sessions`, `chat_messages`에 저장, 최근 N개 메시지만 컨텍스트로 전달
 - 응답 스트리밍(P1)은 SSE(`text/event-stream`)
@@ -154,16 +154,16 @@ cashnest/
 - AI 결과는 **자동 저장하지 않음** (오인식 방지)
 
 ## 6. 엑셀/CSV 업로드 흐름
-1. `POST /api/uploads/transactions` (multipart) → 파싱·검증만 수행, 저장하지 않음
+1. `POST /api/uploads/ledgers` (multipart) → 파싱·검증만 수행, 저장하지 않음
 2. 응답: 행별 파싱 결과 + 오류 사유 (미리보기)
-3. FE 미리보기에서 수정·제외 후 `POST /api/transactions/bulk`로 확정 저장
+3. FE 미리보기에서 수정·제외 후 `POST /api/ledgers/bulk`로 확정 저장
 - 템플릿 컬럼: 날짜, 유형(수입/지출), 금액, 카테고리, 메모, 결제수단.
 
 ## 7. 공통 규약
 
 | 항목 | 규약 |
 |---|---|
-| API 경로 | `/api/**`, 리소스 복수형 (`/api/transactions`) |
+| API 경로 | `/api/**`, 리소스 복수형 (`/api/ledgers`) |
 | 응답 | 성공은 2xx + `{ data }`(본문이 없으면 204), 실패는 2xx 이외 + `{ code, message, details }`. `success` 필드 없이 HTTP 상태 코드로 판단. SSE·파일 다운로드·OAuth 리다이렉트는 감싸지 않음 ([BE 응답 문서](../../cashnest-backend/docs/api/01-response.md)) |
 | 페이징 | `page`, `size` 쿼리 파라미터 |
 | 금액 | `long` (원 단위), DB `BIGINT` |
