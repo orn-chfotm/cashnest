@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>ledger B - 2열 폼 + 사이드 필터 + 날짜 묶음·더 보기</title>
+<style>
+:root{--pri:#1e3a8a;--pg1:#1e40af;--pg2:#0f1f4d;--acc:#93c5fd;--tint:#dbeafe;--surf:#f1f5f9;--text:#0f172a;--muted:#475569;--bd:#8493a8;--line:#e2e8f0;--err:#b91c1c;--inc:#15803d}
+*{box-sizing:border-box;margin:0}
+body{width:1440px;height:900px;overflow:hidden;background:#0b1530;font:15px/1.4 system-ui,"Malgun Gothic",sans-serif;color:var(--text);padding:8px 16px}
+h1{font-size:15px;color:#fff;margin-bottom:4px}h1 span{font-weight:400;font-size:12px;color:#c7d7f5;margin-left:8px}
+.rw{display:flex;gap:14px;align-items:flex-start;margin-bottom:6px}.lab{font-size:11.5px;color:#c7d7f5;margin-bottom:2px;white-space:nowrap}
+.fr{position:relative;overflow:hidden;border-radius:6px;background:var(--surf)}.sc{position:absolute;left:0;top:0;transform-origin:0 0;background:var(--surf);overflow:hidden}
+.top{height:34px;background:linear-gradient(90deg,var(--pg1),var(--pg2));color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:13px}.top .r{display:flex;gap:14px;align-items:center}.top .on{font-weight:700;border-bottom:2px solid var(--acc)}.top .lo{border:1px solid #ffffff88;border-radius:6px;padding:1px 8px;font-size:12px}
+.hd{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;height:48px;background:#fff;border-bottom:1px solid var(--line)}.hd h2{text-align:center;font-size:17px}.hd .bk{color:var(--pri);font-size:26px;font-weight:700;text-align:center}
+.i{min-height:42px;border:1px solid var(--bd);border-radius:8px;padding:0 12px;display:flex;align-items:center;gap:10px;background:#fff}.i.er{border:2px solid var(--err)}.i.fc{border:2px solid var(--pri)}
+.l{font-size:13px;font-weight:600;margin:12px 0 4px}.s{font-size:12.5px}.mu{color:var(--muted)}.e{color:var(--err)}.inc{color:var(--inc)}.b{font-weight:700}
+.btn{height:42px;border-radius:8px;background:var(--pri);color:#fff;font-weight:600;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}.btn.o{background:#fff;color:var(--text);border:1px solid var(--bd)}.btn.dl{background:var(--err)}.btn.sm{height:32px;padding:0 12px;font-size:13px}
+.ch{display:inline-flex;align-items:center;justify-content:center;flex:none}
+.dim{position:absolute;left:0;right:0;top:0;bottom:0;background:#0f172a99;display:flex;align-items:center;justify-content:center}.dim.bt{align-items:flex-end}
+.dlg{background:#fff;border-radius:14px;box-shadow:0 8px 30px #0008;padding:24px;width:540px}.sheet{width:100%;background:#fff;border-radius:16px 16px 0 0;padding:10px 18px 22px}.grip{width:40px;height:5px;border-radius:3px;background:#cbd5e1;margin:0 auto 12px}
+.tg{display:inline-flex;gap:6px;align-items:center;background:var(--tint);color:var(--pri);border-radius:999px;padding:3px 8px 3px 12px;font-size:13px;font-weight:600}
+.pill{display:grid;grid-template-columns:1fr 1fr;background:#e2e8f0;border-radius:999px;padding:4px;height:50px}.pill b{display:flex;align-items:center;justify-content:center;border-radius:999px;font-weight:700;color:var(--muted);font-size:16px}.pill b.x{background:var(--err);color:#fff}
+.hero{border-radius:14px;padding:16px 20px;background:#fef2f2;border:1px solid #fecaca;margin-top:12px}.hero .n{font-size:38px;font-weight:800;color:var(--err);letter-spacing:-1px}
+.pn{background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px 20px 20px}
+.cb{min-height:46px;border:2px solid var(--pri);border-radius:8px;padding:4px 8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#fff}.cb.er{border-color:var(--err)}
+.pop{margin-top:4px;border:1px solid var(--bd);border-radius:8px;background:#fff;box-shadow:0 6px 18px #0f172a33;padding:10px}
+.msg{font-size:12.5px;color:var(--err);margin-top:4px}
+.bar{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 40px;display:flex;justify-content:flex-end;gap:8px;align-items:center}
+.lr{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 14px;margin-bottom:8px;height:56px}.lr.on{border:2px solid var(--pri);background:#eef4ff}.rd{margin-left:auto;width:22px;height:22px;border-radius:50%;border:2px solid var(--bd)}.on>.rd{border:6px solid var(--pri)}
+.sb{width:240px;background:#fff;border-right:1px solid var(--line);padding:6px 18px 16px;flex:none}.sb .l{margin:12px 0 4px}
+.dh{font-size:13px;font-weight:700;color:var(--muted);margin:14px 0 6px}.it{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:6px}
+.sg{display:grid;grid-template-columns:1fr 1fr;background:#e2e8f0;border-radius:10px;padding:4px}.sg b{display:flex;align-items:center;justify-content:center;border-radius:8px;height:38px;font-size:14px;color:var(--muted);padding:0 4px;text-align:center}.sg b.on{background:#fff;color:var(--pri);box-shadow:0 1px 3px #0003}.sg b.dg.on{color:var(--err)}
+.rb{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin-top:6px;height:42px}.rb.on{border:2px solid var(--pri);background:#eef4ff}.rb .rd{width:18px;height:18px}.rb.on .rd{border-width:5px}
+</style></head>
+<body>
+<h1>B. 2열 폼 + 사이드 필터 + 날짜 묶음·더 보기<span>폼은 왼쪽 기본(유형·금액·카테고리·거래일), 오른쪽 추가 정보(메모·결제수단·태그 칩 입력칸). 선택은 세로 목록, 목록은 왼쪽 필터 패널 + 날짜 묶음 카드 + 더 보기, 삭제는 한 다이얼로그 안에서 분할 탭 + 인라인 최종 확인</span></h1>
+<div id="r"></div>
+<script>
+const P={UTENSILS:'<path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 21V3c-2 1-3 4-3 7s1 4 3 4"/>',COFFEE:'<path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h2a2 2 0 0 1 0 4h-2M7 3v2M11 3v2"/>',BUS:'<rect x="4" y="4" width="16" height="13" rx="2"/><path d="M4 11h16M7 20v-3M17 20v-3"/>',HOUSE:'<path d="M3 11l9-8 9 8M5 10v11h14V10M10 21v-6h4v6"/>',SHOPPING_BASKET:'<path d="M3 10h18l-2 10H5zM8 10l3-6M16 10l-3-6"/>',HEART_PULSE:'<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11zM6 12h3l2-3 2 5 1-2h3"/>',CLAPPERBOARD:'<path d="M3 9h18v11H3zM3 9l2-5 4 1-2 4M10 5l4 1-2 4M15 6l4 1-2 3"/>',SHOPPING_BAG:'<path d="M5 8h14l1 13H4zM9 8V6a3 3 0 0 1 6 0v2"/>',WALLET:'<path d="M3 7h15a3 3 0 0 1 3 3v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l12-3v3M16 14h2"/>',BRIEFCASE:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 13h18"/>',HAND_COINS:'<circle cx="16" cy="8" r="4"/><path d="M3 15h4l4 2h4l5-3M3 13v7"/>',PIGGY_BANK:'<ellipse cx="12" cy="13" rx="8" ry="6"/><path d="M9 8l-1-3 3 1M17 18v3M8 18v3M12 10v2"/>'};
+const hx=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+const L=h=>{const[r,g,b]=hx(h).map(c=>{c/=255;return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4)});return .2126*r+.7152*g+.0722*b};
+const ink=h=>1.05/(L(h)+.05)>=3?'#fff':'#0f172a';
+const svg=(n,s)=>'<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+P[n]+'</svg>';
+const EX=[['식비','UTENSILS','#EA580C'],['카페·간식','COFFEE','#EAB308'],['교통','BUS','#3B82F6'],['주거·통신','HOUSE','#14B8A6'],['생활용품','SHOPPING_BASKET','#84CC16'],['의료·건강','HEART_PULSE','#EF4444'],['문화·여가','CLAPPERBOARD','#A855F7'],['쇼핑','SHOPPING_BAG','#EC4899']];
+const IN=[['월급','BRIEFCASE','#22C55E'],['용돈','WALLET','#0EA5E9'],['부수입','HAND_COINS','#6366F1'],['저축 이자','PIGGY_BANK','#14B8A6']];
+const cc=n=>EX.concat(IN).find(c=>c[0]==n);
+const chip=(n,sz=40,r='50%')=>{const c=cc(n);return '<i class="ch" style="width:'+sz+'px;height:'+sz+'px;border-radius:'+r+';background:'+c[2]+';color:'+ink(c[2])+'">'+svg(c[1],Math.round(sz*.5))+'</i>'};
+const F=(W,H,s,html,lab)=>'<div><div class="lab">'+lab+'</div><div class="fr" style="width:'+W*s+'px;height:'+H*s+'px"><div class="sc" style="width:'+W+'px;height:'+H+'px;transform:scale('+s+')">'+html+'</div></div></div>';
+const tbar=m=>'<div class="top"><b>CashNest</b><div class="r"><span class="on">거래 내역</span><span>설정</span>'+(m?'':'<span>admin@cashnest.local</span><span class="lo">로그아웃</span>')+'</div></div>';
+const hd=t=>'<div class="hd"><span class="bk">‹</span><h2>'+t+'</h2><span></span></div>';
+const won=v=>(v<0?'-':'+')+Math.abs(v).toLocaleString('en-US')+'원';
+const amt=v=>'<b class="'+(v<0?'e':'inc')+'">'+won(v)+'</b>';
+const tgs=a=>a.map(t=>'<span class="tg">#'+t+'</span>').join(' ');
+/* 태그 입력: 칩이 입력칸 안에 들어가는 콤보박스 (B) */
+const tagB=(st,full)=>{const v={err:'점심!',ex:'점심',nw:'회식'}[st];
+ const box='<div class="cb '+(st=='err'?'er':'')+'"><span class="tg">#점심 ×</span><span class="tg">#회사 ×</span><span>'+v+'</span></div>';
+ const msg=st=='err'?'<div class="msg">태그는 한글, 영문, 숫자만 입력할 수 있습니다.</div>':'';
+ const pop=st=='ex'?'<div class="pop"><div class="b">#점심 12건, 마지막 사용 12월 14일 12:30</div><div class="mu s">같은 이름 태그가 이미 있어요. 눌러서 추가</div><span class="btn sm" style="margin-top:6px">이 태그 추가</span></div>':st=='nw'?'<div class="pop"><span class="btn o sm">"회식" 새로 만들기</span></div>':'';
+ return box+msg+pop};
+const formD=()=>tbar()+hd('거래 입력')+'<div style="display:flex;gap:24px;padding:18px 40px"><div style="width:420px"><div class="pill"><b class="x">지출</b><b>수입</b></div>'+
+ '<div class="hero"><div class="s mu">금액</div><div class="n">12,000<span style="font-size:20px;font-weight:600"> 원</span></div></div>'+
+ '<div class="l">카테고리</div><div class="i" style="min-height:60px;background:#fff">'+chip('식비',38)+'<b>식비</b><span class="mu s" style="margin-left:auto">변경 ›</span></div>'+
+ '<div class="l">거래일</div><div class="i"><span>2026-12-17 (목)</span><span class="mu s" style="margin-left:auto">오늘</span></div></div>'+
+ '<div style="width:340px"><div class="pn"><div class="l">메모 <span class="mu s">(선택)</span></div><div class="i mu">메모 <span class="s" style="margin-left:auto">0/200</span></div><div class="l">결제수단 <span class="mu s">(선택)</span></div><div class="i mu">직접 입력</div><div class="l">태그 <span class="mu s">(선택, 2/10)</span></div>'+tagB('ex')+'</div></div></div>'+
+ '<div style="position:absolute;left:40px;top:560px;width:800px"><span class="mu s b">다른 입력 상태</span><div style="display:flex;gap:16px;margin-top:4px"><div style="flex:1">'+tagB('err')+'</div><div style="flex:1">'+tagB('nw')+'</div></div></div>'+
+ '<div class="bar" style="padding:12px 40px;height:68px"><span class="mu s" style="margin-right:auto">저장하면 거래 내역 목록으로 이동합니다</span><span class="btn o">취소</span><span class="btn">저장</span></div>';
+const formM=()=>tbar(1)+hd('거래 입력')+'<div style="padding:12px 16px"><div class="pill"><b class="x">지출</b><b>수입</b></div><div class="hero" style="padding:10px 16px"><div class="s mu">금액</div><div class="n" style="font-size:30px">12,000<span style="font-size:16px"> 원</span></div></div>'+
+ '<div class="i" style="min-height:54px;margin-top:10px">'+chip('식비',34)+'<b>식비</b><span class="mu s" style="margin-left:auto">변경 ›</span></div><div class="i" style="margin-top:8px"><span>2026-12-17 (목)</span></div>'+
+ '<div style="margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:0 14px 14px"><div class="l" style="display:flex;justify-content:space-between"><span>추가 정보</span><span class="mu">▴</span></div><div class="mu s">메모 · 결제수단 (접힘)</div><div class="l">태그 <span class="mu s">(2/10)</span></div>'+tagB('nw')+'</div></div><div class="bar" style="padding:10px 16px"><span class="btn" style="flex:1">저장</span></div>';
+const picker=m=>{const rows=EX.map((c,k)=>'<div class="lr'+(k==0?' on':'')+'">'+chip(c[0],36)+'<b>'+c[0]+'</b><span class="rd"></span></div>').join('');
+ return tbar(m)+hd('카테고리 선택')+'<div style="padding:'+(m?'12px 14px':'18px 0')+';'+(m?'':'width:520px;margin:0 auto')+'"><div class="mu s" style="margin-bottom:8px">지출 카테고리 · 선택만 가능, 수정·삭제는 설정에서</div>'+(m?'':'<div class="btn o" style="width:100%;margin-bottom:10px;color:var(--pri);border:2px dashed var(--bd)">＋ 새 카테고리 등록</div>')+rows+'</div>'+(m?'<div class="bar" style="padding:10px 14px;height:62px"><span class="btn o" style="flex:1;color:var(--pri);border:2px dashed var(--bd)">＋ 새 카테고리 등록</span></div>':'')};
+const LI=[['12월 14일 (월)',[['식비',-12000,'점심 회사 근처 국밥',['점심','회사']]]],['12월 10일 (목)',[['월급',3200000,'12월 급여',[]]]],['12월 9일 (수)',[['교통',-1450,'지하철',[]],['카페·간식',-4800,'아메리카노',['카페']]]],['12월 7일 (월)',[['쇼핑',-39000,'겨울 점퍼 할인 50% 적용',['겨울']]]]];
+const item=x=>'<div class="it">'+chip(x[0],44)+'<div><b>'+x[0]+'</b> <span class="mu s">'+(x[2]||'')+'</span>'+(x[3].length?'<div style="margin-top:3px">'+tgs(x[3])+'</div>':'')+'</div>'+amt(x[1])+'</div>';
+const groups=n=>LI.slice(0,n).map(g=>'<div class="dh">'+g[0]+'</div>'+g[1].map(item).join('')).join('');
+const filt='<div class="b" style="font-size:16px;padding-top:12px">필터 <span class="mu s" style="font-weight:400">2개 적용</span></div><div class="l">기간</div><div class="i">2026-12-01</div><div class="i" style="margin-top:6px">2026-12-17</div><div class="l">유형</div><div class="rb"><span class="rd"></span>전체</div><div class="rb on"><span class="rd"></span>지출</div><div class="rb"><span class="rd"></span>수입</div><div class="l">카테고리</div><div class="i">전체 <span class="mu" style="margin-left:auto">▾</span></div><div class="l">태그</div><div class="i mu">태그 검색</div><div class="l">검색어 (메모)</div><div class="i mu">메모에서 찾기</div><div style="display:flex;gap:8px;margin-top:14px"><span class="btn o" style="flex:1">초기화</span><span class="btn" style="flex:1">적용</span></div>';
+const listD=()=>tbar()+'<div style="display:flex;height:666px"><div class="sb">'+filt+'</div><div style="flex:1;padding:16px 24px;overflow:hidden"><div style="display:flex;align-items:center;gap:12px"><h2 style="font-size:20px">거래 내역 <span class="mu s" style="font-weight:400">총 37건</span></h2><span style="margin-left:auto" class="i s">정렬 거래일 최신순 ▾</span><span class="btn">＋ 거래 입력</span></div>'+groups(4)+'<div class="btn o" style="width:100%;margin-top:10px">더 보기 (6/37)</div></div></div>';
+const listM=()=>tbar(1)+hd('거래 내역')+'<div style="padding:10px 14px"><div class="i mu">메모 검색</div>'+groups(3)+'</div><div class="dim bt"><div class="sheet" style="max-height:600px"><div class="grip"></div>'+filt.replace('padding-top:12px','')+'</div></div>';
+const bgm=m=>tbar(m)+hd('지출 카테고리')+'<div style="padding:14px;display:grid;grid-template-columns:repeat('+(m?2:4)+',1fr);gap:10px">'+EX.map(c=>'<div style="background:#fff;border:1px solid var(--line);border-radius:12px;height:90px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:600">'+chip(c[0],36)+c[0]+'</div>').join('')+'</div>';
+const seg=on=>'<div class="sg"><b'+(on==0?' class="on"':'')+'>다른 카테고리로 옮기고 삭제</b><b class="dg'+(on==1?' on':'')+'">거래도 함께 삭제</b></div>';
+const delD=()=>'<div class="b" style="font-size:18px">\'쇼핑\' 카테고리를 쓰는 거래가 30건 있습니다.</div><div class="mu s" style="margin:4px 0 12px">처리 방법을 고르세요</div>'+seg(0)+'<div style="margin-top:12px" class="b">거래 30건을 다른 카테고리로 옮기고 삭제</div><div class="mu s">옮길 카테고리 (같은 유형)</div>'+EX.slice(0,3).map((c,k)=>'<div class="rb'+(k==0?' on':'')+'"><span class="rd"></span>'+chip(c[0],26)+c[0]+'</div>').join('')+'<div class="mu s" style="margin-top:4px">… 위아래로 스크롤</div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><span class="btn o">취소</span><span class="btn">옮기고 삭제</span></div>';
+const delM=()=>seg(1).replace('class="sg"','class="sg" style="margin-top:6px"')+'<div class="b" style="margin-top:12px">거래 30건도 함께 삭제</div><div style="margin-top:10px;border:2px solid var(--err);background:#fef2f2;border-radius:10px;padding:12px"><b class="e">거래 30건이 영구 삭제되며 되돌릴 수 없습니다. 삭제할까요?</b><div style="display:flex;gap:8px;margin-top:10px"><span class="btn o" style="flex:1">취소</span><span class="btn dl" style="flex:1">삭제</span></div></div><div class="mu s" style="margin-top:8px;text-align:center">거래 30건과 함께 삭제 버튼을 누른 뒤의 확인 단계</div>';
+document.getElementById('r').innerHTML=
+'<div class="rw">'+F(880,700,.56,formD(),'1·2 거래 입력 · 데스크톱 (2열, 태그는 칩 입력칸)')+F(360,700,.56,formM(),'1·2 모바일 · 추가 정보 접힘 + 태그 새로 만들기')+F(640,700,.56,picker(0),'3 카테고리 선택 · 데스크톱 (세로 목록)')+F(360,700,.56,picker(1),'3 모바일')+'</div>'+
+'<div class="rw">'+F(960,700,.56,listD(),'4 목록·필터 · 데스크톱 (사이드 필터, 날짜 묶음, 더 보기)')+F(360,700,.56,listM(),'4 모바일 (필터 바텀시트)')+
+F(640,700,.56,bgm(0)+'<div class="dim"><div class="dlg">'+delD()+'</div></div>','5 삭제 · 탭 전환 방식 데스크톱')+F(360,700,.56,bgm(1)+'<div class="dim bt"><div class="sheet"><div class="grip"></div><div class="b" style="font-size:16px">\'쇼핑\' 카테고리를 쓰는 거래가 30건 있습니다.</div>'+delM()+'</div></div>','5 모바일 · 최종 확인(같은 시트 안)')+'</div>';
+</script></body></html>

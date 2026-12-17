@@ -80,7 +80,7 @@ export function useLedgerForm(categories: CategoryOption[]) {
     setSelectedCategory(first);
   };
 
-  const onSelectCategory = (category: CategoryOption) => { // 선택 화면에서 고르거나 등록한 카테고리
+  const onSelectCategory = (category: CategoryOption) => { // 선택 단계에서 고르거나 등록한 카테고리
     setValues((current) => ({ ...current, categoryId: String(category.id) }));
     setErrors((current) => ({ ...current, categoryId: undefined }));
     setSelectedCategory(category);
@@ -106,7 +106,7 @@ export function LedgerFormView({ categories }: { categories: CategoryOption[] })
   const { values, errors, onChange, onSubmit, isPending } = form;
 
   if (form.isPickerOpen) {
-    // 카테고리 선택 화면: 같은 경로에서 폼 대신 전체 화면으로 보인다. 입력 상태는 이 컴포넌트의 훅에 남는다
+    // 카테고리 선택 단계: 같은 팝업 안에서 폼 대신 보인다. 입력 상태는 이 컴포넌트의 훅에 남는다
     return (
       <CategoryPickerView
         type={values.type}
@@ -152,7 +152,7 @@ export function LedgerFormView({ categories }: { categories: CategoryOption[] })
 }
 ```
 
-입력창의 `name`은 상태의 필드 이름, BE 요청의 필드 이름과 같게 한다. 예외로 BE에 보내지 않는 FE 전용 입력란(예: 가입 폼의 비밀번호 확인 `passwordConfirm`)은 상태의 필드 이름만 따르고, 요청 변환 함수(규칙 2)에서 빼며, 규칙 5의 `FIELDS`에도 넣지 않는다. 카테고리 선택 화면은 다른 경로로 이동하지 않고 같은 경로에서 폼 대신 보인다. 경로를 바꾸면 폼 컴포넌트가 사라져 입력 중인 값이 없어진다. 선택 화면을 연 채 브라우저 뒤로 가기를 누르면 거래 입력 페이지를 떠난다. 선택 화면의 위치와 import 예외는 [디렉터리 구조 규칙 3](../structure/01-directory.md)을 따른다.
+입력창의 `name`은 상태의 필드 이름, BE 요청의 필드 이름과 같게 한다. 예외로 BE에 보내지 않는 FE 전용 입력란(예: 가입 폼의 비밀번호 확인 `passwordConfirm`)은 상태의 필드 이름만 따르고, 요청 변환 함수(규칙 2)에서 빼며, 규칙 5의 `FIELDS`에도 넣지 않는다. 거래 입력·수정 폼은 홈 캘린더의 팝업(640px 미만은 바텀시트) 안에 있고, 카테고리 선택 단계는 같은 팝업 안에서 폼 대신 보인다. 선택 단계를 따로 열거나 경로를 바꾸면 폼 컴포넌트가 사라져 입력 중인 값이 없어진다. 팝업은 URL을 바꾸지 않는다. 팝업을 연 채 새로고침하거나 브라우저 뒤로 가기를 누르면 팝업과 입력 중인 값이 없어진다. 선택 단계의 위치와 import 예외는 [디렉터리 구조 규칙 3](../structure/01-directory.md)을 따른다.
 
 ❌ 금지 예
 ```tsx

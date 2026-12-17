@@ -1,0 +1,4 @@
+{
+  "decision": "approved",
+  "note": "사용자가 추천대로 승인: A2(검색·필터는 별도 거래 검색 화면 /ledgers), B2(새 API GET /api/statistics/daily-summary?yearMonth=, 선택한 날짜 목록은 GET /api/ledgers?from=to=그날), C1(홈 /?month=&date=, 팝업은 URL 없음, 640px 미만 바텀시트, /ledgers/new·/ledgers/{id} 폐기), D1(메뉴 홈·통계·설정, 통계 경로 /statistics), E1(TXN-06 P0), F1(통계 영역 화면 구성은 dashboard topic 기획으로 넘김)."
+}
