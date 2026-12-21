@@ -11,7 +11,7 @@ interface CategoryDeleteConfirmProps {
   onClose: () => void;
 }
 
-// Body of the confirmation dialog. Temporary flow of the category topic: no transaction count or handling choice.
+// Body of the confirmation dialog. Temporary flow of the category topic: no ledger count or handling choice.
 export function CategoryDeleteConfirmView({ category, onClose }: CategoryDeleteConfirmProps) {
   const { onConfirm, isPending, message } = useCategoryDelete(category.id, onClose);
 
