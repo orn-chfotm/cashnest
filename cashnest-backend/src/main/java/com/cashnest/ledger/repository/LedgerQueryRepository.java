@@ -2,7 +2,10 @@ package com.cashnest.ledger.repository;
 
 import com.cashnest.category.domain.Category;
 import com.cashnest.ledger.domain.Ledger;
+import com.cashnest.ledger.dto.LedgerSearchCondition;
 import java.util.Optional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 public interface LedgerQueryRepository {
 
@@ -17,4 +20,10 @@ public interface LedgerQueryRepository {
     long deleteTagLinksByCategory(Long userId, Long categoryId);
 
     long deleteByCategory(Long userId, Long categoryId);
+
+    /**
+     * One page of the member's ledgers that satisfy every condition, with category, tag links and tags loaded.
+     * The pageable's sort (ledgerDate or amount) is followed by id descending.
+     */
+    Page<Ledger> search(Long userId, LedgerSearchCondition condition, Pageable pageable);
 }
