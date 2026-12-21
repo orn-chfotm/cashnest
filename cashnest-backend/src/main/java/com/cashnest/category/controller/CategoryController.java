@@ -1,7 +1,9 @@
 package com.cashnest.category.controller;
 
 import com.cashnest.category.dto.CategoryCreateRequest;
+import com.cashnest.category.dto.CategoryDeleteQuery;
 import com.cashnest.category.dto.CategoryListQuery;
+import com.cashnest.category.dto.LedgerCountResponse;
 import com.cashnest.category.dto.CategoryResponse;
 import com.cashnest.category.dto.CategoryUpdateRequest;
 import com.cashnest.category.service.CategoryService;
@@ -53,7 +55,15 @@ public class CategoryController {
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@AuthenticationPrincipal Long userId, @PathVariable Long id) {
-        categoryService.delete(userId, id);
+    public void delete(
+            @AuthenticationPrincipal Long userId, @PathVariable Long id,
+            @Valid @ModelAttribute CategoryDeleteQuery query) {
+        categoryService.delete(userId, id, query);
+    }
+
+    @GetMapping("/{id}/ledger-count")
+    public SuccessResponse<LedgerCountResponse> ledgerCount(
+            @AuthenticationPrincipal Long userId, @PathVariable Long id) {
+        return SuccessResponse.of(categoryService.ledgerCount(userId, id));
     }
 }

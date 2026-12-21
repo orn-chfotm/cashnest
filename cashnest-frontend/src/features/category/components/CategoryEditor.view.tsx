@@ -26,7 +26,7 @@ interface CategoryEditorProps {
   deleteDisabled?: boolean; // the last category of its type
 }
 
-// Editor body only (no overlay), so the manage screen and the transaction topic's picker can both wrap it.
+// Editor body only (no overlay), so the manage screen and the ledger topic's picker can both wrap it.
 export function CategoryEditorView({ type, category, onClose, onDelete, deleteDisabled }: CategoryEditorProps) {
   const { values, errors, onChange, onSelectColor, onSelectIcon, onSubmit, isPending } = useCategoryForm({
     type,
