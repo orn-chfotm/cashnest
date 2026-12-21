@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -60,7 +61,8 @@ public record LedgerSearchCondition(
     private Optional<Sort> parseSort() {
         List<Sort.Order> orders = new ArrayList<>();
         boolean directionAllowed = false;
-        for (String raw : sort) {
+        List<String> tokens = sort.stream().flatMap(raw -> Arrays.stream(raw.split(","))).toList();
+        for (String raw : tokens) {
             String token = raw.strip();
             if (token.equalsIgnoreCase("asc") || token.equalsIgnoreCase("desc")) {
                 if (!directionAllowed) {
