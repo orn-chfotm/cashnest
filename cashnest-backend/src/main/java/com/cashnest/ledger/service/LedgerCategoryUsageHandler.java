@@ -3,6 +3,7 @@ package com.cashnest.ledger.service;
 import com.cashnest.category.domain.Category;
 import com.cashnest.category.service.CategoryUsageHandler;
 import com.cashnest.ledger.repository.LedgerQueryRepository;
+import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -12,8 +13,12 @@ public class LedgerCategoryUsageHandler implements CategoryUsageHandler {
 
     private final LedgerQueryRepository ledgerQueryRepository;
 
-    public LedgerCategoryUsageHandler(LedgerQueryRepository ledgerQueryRepository) {
+    private final EntityManager entityManager;
+
+    public LedgerCategoryUsageHandler(LedgerQueryRepository ledgerQueryRepository,
+                                      EntityManager entityManager) {
         this.ledgerQueryRepository = ledgerQueryRepository;
+        this.entityManager = entityManager;
     }
 
     @Override
@@ -24,12 +29,18 @@ public class LedgerCategoryUsageHandler implements CategoryUsageHandler {
 
     @Override
     public long moveLedgers(Long userId, Long fromCategoryId, Category toCategory) {
-        return ledgerQueryRepository.moveToCategory(userId, fromCategoryId, toCategory);
+        entityManager.flush();
+        long moved = ledgerQueryRepository.moveToCategory(userId, fromCategoryId, toCategory);
+        entityManager.clear();
+        return moved;
     }
 
     @Override
     public long deleteLedgers(Long userId, Long categoryId) {
+        entityManager.flush();
         ledgerQueryRepository.deleteTagLinksByCategory(userId, categoryId);
-        return ledgerQueryRepository.deleteByCategory(userId, categoryId);
+        long deleted = ledgerQueryRepository.deleteByCategory(userId, categoryId);
+        entityManager.clear();
+        return deleted;
     }
 }
