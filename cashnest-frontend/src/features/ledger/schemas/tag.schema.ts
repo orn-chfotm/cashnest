@@ -1,8 +1,8 @@
 import type { TagSuggestion } from '../types/ledger.types';
 
 export const TAG_MAX_COUNT = 10; // BE: tags @Size(max = 10)
-export const TAG_MAX_LENGTH = 20; // BE: element @Size(max = 20)
-export const TAG_PATTERN = /^[가-힣A-Za-z0-9]+$/; // BE: element @Pattern
+export const TAG_MAX_LENGTH = 20; // BE: tags 각 요소에 @Size(max = 20)
+export const TAG_PATTERN = /^[가-힣A-Za-z0-9]+$/; // BE: tags 각 요소에 @Pattern
 
 export const normalizeTag = (input: string) => input.normalize('NFC').trim();
 
