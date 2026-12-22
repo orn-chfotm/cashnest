@@ -45,7 +45,7 @@ public record LedgerSearchCondition(
         @Min(value = 1, message = "페이지 크기는 1 이상이어야 합니다.")
         Integer size,
 
-        @Schema(description = "정렬(필드,방향). 필드는 ledgerDate 또는 amount, 방향은 asc 또는 desc이며 여러 개를 줄 수 있다. 없으면 ledgerDate,desc다.",
+        @Schema(description = "정렬(필드,방향). 필드는 ledgerDate 또는 amount, 방향은 asc 또는 desc이며 방향을 빼면 asc다. 여러 개를 줄 수 있다. 없으면 ledgerDate,desc다.",
                 example = "ledgerDate,desc")
         List<String> sort
 ) {
