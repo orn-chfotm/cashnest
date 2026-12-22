@@ -12,6 +12,10 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // / 는 /calendar 로 임시(307) 이동한다. 쿼리(month, date)는 Next.js가 그대로 넘긴다.
+  async redirects() {
+    return [{ source: '/', destination: '/calendar', permanent: false }];
+  },
   async rewrites() {
     return [{ source: '/api/:path*', destination: `${BE}/api/:path*` }];
   },
