@@ -49,7 +49,7 @@
 - QueryDSL: `querydsl-apt`에는 7.8.x 패치가 없어 7.8을 쓴다(런타임 7.8.2와 다르다). `QBaseTimeEntity` 생성과 `JPAQueryFactory` Bean 로딩만 확인했다. 첫 엔티티(auth)에서 Q클래스 생성과 쿼리 실행을 테스트로 확인하고, apt 패치가 나오면 버전을 맞춘다.
 - Flyway: 위 두 모듈 구성에서 자동 설정이 동작한다. 마이그레이션이 0개면 WARN `No migrations found` 후 정상 기동한다. 둘 중 하나를 뺀 구성은 시험하지 않았다.
 - Testcontainers: `testcontainers-postgresql` + `postgres:16-alpine`로 동작한다.
-- Lombok 1.18.48: Java 21 toolchain과 querydsl-apt를 함께 쓴 컴파일, 전체 테스트는 아직 확인하지 않았다(⚠ 검증 전). 의존성을 넣는 작업에서 `./gradlew build`로 확인한 뒤 이 줄을 갱신한다.
+- Lombok 1.18.48: `compileOnly`와 `annotationProcessor`로 넣고, `annotationProcessor`는 querydsl-apt보다 앞에 둔다. be-lombok(커밋 1750e07, develop-ledger 병합 8299d2c)에서 Java 21 toolchain으로 `./gradlew compileJava compileTestJava --rerun-tasks` 종료 0(Q 클래스 8개 생성), `./gradlew build --rerun-tasks` 종료 0(446 tests, 실패 0·오류 0·스킵 0)을 확인했다. javap로 Entity에 `protected` 기본 생성자가 생기고 Bean 생성자 파라미터 순서가 직접 쓴 생성자와 같음을 확인했다. 확인하지 않은 것: `annotationProcessor` 순서를 바꾼 구성, 로컬 서버 실행(생성자 주입은 Spring context를 띄우는 통합 테스트로 확인).
 
 ## 2. 디렉터리 구조
 

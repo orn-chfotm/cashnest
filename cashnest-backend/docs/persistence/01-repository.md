@@ -51,15 +51,11 @@ public interface LedgerQueryRepository {
 ```java
 // ledger/repository/LedgerQueryRepositoryImpl.java
 @Repository
+@RequiredArgsConstructor
 public class LedgerQueryRepositoryImpl implements LedgerQueryRepository {
 
     private final JPAQueryFactory queryFactory;
     private final EntityManager entityManager;
-
-    public LedgerQueryRepositoryImpl(JPAQueryFactory queryFactory, EntityManager entityManager) {
-        this.queryFactory = queryFactory;
-        this.entityManager = entityManager;
-    }
 
     @Override
     public Optional<Ledger> findDetail(Long id, Long userId) {
