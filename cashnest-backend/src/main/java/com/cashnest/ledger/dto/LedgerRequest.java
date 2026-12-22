@@ -4,6 +4,7 @@ import com.cashnest.category.domain.Category;
 import com.cashnest.category.domain.CategoryType;
 import com.cashnest.ledger.domain.Ledger;
 import com.cashnest.ledger.domain.LedgerUpdate;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -19,28 +20,36 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-/** Body of POST and PUT /api/ledgers. */
+/** POST·PUT /api/ledgers의 요청 본문. */
 public record LedgerRequest(
+        @Schema(example = "EXPENSE")
         @NotNull(message = "거래 유형을 선택해주세요.")
         CategoryType type,
 
+        @Schema(example = "1")
         @NotNull(message = "카테고리를 선택해주세요.")
         Long categoryId,
 
+        @Schema(description = "금액(원)", example = "12000")
         @NotNull(message = "금액을 입력해주세요.")
         @Min(value = 1, message = "금액은 0원보다 커야 합니다.")
         @Max(value = 10_000_000_000L, message = "금액은 100억 원 이하로 입력해주세요.")
         Long amount,
 
+        @Schema(description = "거래일(yyyy-MM-dd)", example = "2026-12-01")
         @NotNull(message = "거래일을 입력해주세요.")
         LocalDate ledgerDate,
 
+        @Schema(description = "메모. 공백만 입력하면 null로 저장한다.", example = "점심")
         @Size(max = 200, message = "메모는 {max}자 이하로 입력해주세요.")
         String memo,
 
+        @Schema(description = "결제수단. 공백만 입력하면 null로 저장한다.", example = "카드")
         @Size(max = 30, message = "결제수단은 {max}자 이하로 입력해주세요.")
         String paymentMethod,
 
+        @Schema(description = "태그 이름 목록. 없으면 빈 목록이다. 대소문자만 다른 이름은 처음 것만 남긴다.",
+                example = "[\"점심\", \"회사\"]")
         @Size(max = 10, message = "태그는 {max}개까지 입력할 수 있습니다.")
         List<
                 @NotBlank(message = "태그를 입력해주세요.")
@@ -57,6 +66,7 @@ public record LedgerRequest(
         tags = normalize(tags);
     }
 
+    @Schema(hidden = true)
     @AssertTrue(message = "거래일은 2000-01-01부터 2099-12-31까지 입력할 수 있습니다.")
     public boolean isLedgerDateInRange() {
         return ledgerDate == null || (!ledgerDate.isBefore(MIN_DATE) && !ledgerDate.isAfter(MAX_DATE));

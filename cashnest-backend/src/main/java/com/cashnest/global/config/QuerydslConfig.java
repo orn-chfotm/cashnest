@@ -5,6 +5,7 @@ import jakarta.persistence.EntityManager;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+/** QueryDSL 쿼리를 만드는 JPAQueryFactory를 등록한다. */
 @Configuration
 public class QuerydslConfig {
 

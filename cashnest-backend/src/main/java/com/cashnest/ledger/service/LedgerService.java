@@ -43,6 +43,12 @@ public class LedgerService {
         this.tagCreator = tagCreator;
     }
 
+    /**
+     * 거래를 등록한다. 요청의 태그 이름이 내 태그에 없으면 새로 만들어 붙인다.
+     *
+     * @throws ApplicationException {@code CATEGORY_NOT_FOUND}: 카테고리가 없거나 다른 회원의 카테고리일 때(처리 중 삭제 포함),
+     *         {@code LEDGER_CATEGORY_TYPE_MISMATCH}: 거래 유형과 카테고리 유형이 다를 때
+     */
     @Transactional
     public LedgerResponse create(Long userId, LedgerRequest request) {
         Category category = findCategory(userId, request);
@@ -53,15 +59,28 @@ public class LedgerService {
         return LedgerResponse.from(ledger);
     }
 
+    /**
+     * 회원의 거래 1건을 조회한다.
+     *
+     * @throws ApplicationException {@code LEDGER_NOT_FOUND}: 거래가 없거나 다른 회원의 거래일 때
+     */
     public LedgerResponse get(Long userId, Long id) {
         return LedgerResponse.from(findOwned(userId, id));
     }
 
+    /** 회원의 거래를 조건을 모두 만족하는 것만 페이지로 조회한다. 다른 회원의 카테고리·태그 id를 주면 결과가 없다. */
     public PageResponse<LedgerResponse> search(Long userId, LedgerSearchCondition condition) {
         Page<Ledger> page = ledgerQueryRepository.search(userId, condition, condition.toPageable());
         return PageResponse.from(page.map(LedgerResponse::from));
     }
 
+    /**
+     * 거래를 요청 내용으로 전체 교체하고 태그 연결을 다시 맞춘다. 동시에 수정하면 마지막 저장이 남는다.
+     *
+     * @throws ApplicationException {@code LEDGER_NOT_FOUND}: 거래가 없거나 다른 회원의 거래일 때,
+     *         {@code CATEGORY_NOT_FOUND}: 카테고리가 없거나 다른 회원의 카테고리일 때(처리 중 삭제 포함),
+     *         {@code LEDGER_CATEGORY_TYPE_MISMATCH}: 거래 유형과 카테고리 유형이 다를 때
+     */
     @Transactional
     public LedgerResponse update(Long userId, Long id, LedgerRequest request) {
         Ledger ledger = findOwned(userId, id);
@@ -73,6 +92,11 @@ public class LedgerService {
         return LedgerResponse.from(ledger);
     }
 
+    /**
+     * 거래를 삭제한다. 태그 연결도 함께 삭제되며 태그 자체는 남는다.
+     *
+     * @throws ApplicationException {@code LEDGER_NOT_FOUND}: 거래가 없거나 다른 회원의 거래일 때
+     */
     @Transactional
     public void delete(Long userId, Long id) {
         ledgerRepository.delete(findOwned(userId, id));

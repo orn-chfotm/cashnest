@@ -28,6 +28,7 @@ public class TagCreator {
         this.newTransaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
     }
 
+    /** 태그를 새 트랜잭션으로 만든다. 같은 이름(대소문자 무시)이 이미 있으면 만들지 않고 넘어간다. */
     public void createIfAbsent(Long userId, String name) {
         try {
             newTransaction.executeWithoutResult(status -> tagRepository.saveAndFlush(Tag.create(userId, name)));

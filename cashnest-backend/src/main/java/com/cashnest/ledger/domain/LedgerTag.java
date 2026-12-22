@@ -10,6 +10,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
+/** 거래와 태그의 연결. created_at이 태그를 그 거래에 마지막으로 붙인 시각이다. */
 @Entity
 @Table(name = "ledger_tags")
 public class LedgerTag extends BaseTimeEntity {

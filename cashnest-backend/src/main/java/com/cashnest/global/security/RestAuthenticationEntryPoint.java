@@ -8,6 +8,7 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.stereotype.Component;
 
+/** 로그인하지 않은 요청이 인증이 필요한 API에 오면 401 UNAUTHORIZED 응답을 쓴다. */
 @Component
 public class RestAuthenticationEntryPoint implements AuthenticationEntryPoint {
 
