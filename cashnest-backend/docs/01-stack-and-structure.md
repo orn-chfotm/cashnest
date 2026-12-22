@@ -45,7 +45,7 @@
 
 확인 결과:
 - Spring AI 2.1.0: v2.1.0 `pom.xml`의 `spring-boot.version`이 4.2.0이다. `OPENAI_API_KEY` 없이 `@SpringBootTest` 컨텍스트 로딩이 통과했다.
-- springdoc 3.2.1: 컨트롤러가 없는 상태에서 `/v3/api-docs`, `/swagger-ui/index.html`이 200이다. swagger-core가 요구하는 Jackson 3.2.3을 Boot BOM이 3.1.8로 맞춘다. 컨트롤러가 있는 상태(18개 API)에서 /v3/api-docs 200은 SecurityPathTest가 확인한다. 응답 코드·오류 스키마 등 생성 내용은 [Swagger 문서화](api/02-swagger.md) 규칙 8에서 확인한다(⚠ 검증 전).
+- springdoc 3.2.1: 컨트롤러가 없는 상태에서 `/v3/api-docs`, `/swagger-ui/index.html`이 200이다. swagger-core가 요구하는 Jackson 3.2.3을 Boot BOM이 3.1.8로 맞춘다. 컨트롤러가 있는 상태(18개 API)에서 /v3/api-docs 200은 SecurityPathTest가 확인한다. 응답 코드·오류 스키마 등 생성 내용은 [Swagger 문서화](api/02-swagger.md) 규칙 8 확인 결과에 있다.
 - QueryDSL: `querydsl-apt`에는 7.8.x 패치가 없어 7.8을 쓴다(런타임 7.8.2와 다르다). `QBaseTimeEntity` 생성과 `JPAQueryFactory` Bean 로딩만 확인했다. 첫 엔티티(auth)에서 Q클래스 생성과 쿼리 실행을 테스트로 확인하고, apt 패치가 나오면 버전을 맞춘다.
 - Flyway: 위 두 모듈 구성에서 자동 설정이 동작한다. 마이그레이션이 0개면 WARN `No migrations found` 후 정상 기동한다. 둘 중 하나를 뺀 구성은 시험하지 않았다.
 - Testcontainers: `testcontainers-postgresql` + `postgres:16-alpine`로 동작한다.

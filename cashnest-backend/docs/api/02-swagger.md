@@ -1,7 +1,7 @@
 # Swagger(OpenAPI) 문서화
 
 > `import`와 규칙에 무관한 코드는 생략했다(`// ...`).
-> ⚠ 검증 전: springdoc-openapi 3.2.1에서 아래 생성 결과(성공 스키마 추론, 공통 오류 추가, Security 파라미터 숨김, query 파라미터 펼침, 검증 제약 반영)를 확인하지 않았다. 확인 방법은 규칙 8이다.
+> 확인: springdoc-openapi 3.2.1에서 아래 생성 결과를 확인했다(규칙 8 확인 결과).
 
 관련 문서: [API 계약](../../../docs/project/03-api-contract.md) · [응답 형식](01-response.md) · [예외 코드 enum](../exception/02-exception-code.md) · [쿠키 인증](../security/01-cookie-auth.md) · [Javadoc](../comment/01-javadoc.md)
 
@@ -104,7 +104,7 @@ content = @Content(schema = @Schema(implementation = ApplicationException.class)
 - 200·201: `responseCode`와 `description`만 쓴다. springdoc이 `SuccessResponse<LedgerResponse>`에서 `data`의 타입이 정해진 스키마(이름 예: `SuccessResponseLedgerResponse`)를 만든다.
 - 페이지: `SuccessResponse<PageResponse<LedgerResponse>>`를 그대로 반환한다. 별도 선언이 없다.
 - 204: `void` + `@ResponseStatus(HttpStatus.NO_CONTENT)` 또는 `ResponseEntity<Void>`. 본문 스키마가 없다.
-- `ResponseEntity<FailResponse>`를 반환하는 `POST /api/auth/refresh`는 반환 타입이 성공 응답과 다르다. 생성된 문서에 200 `FailResponse`가 남는지 규칙 8에서 확인한다. 남으면 반환 타입이나 코드를 임의로 바꾸지 않고 PL이 CTO에게 처리 방법을 요청한다.
+- `POST /api/auth/refresh`는 `ResponseEntity<FailResponse>`를 반환하지만 `@ApiResponses`에 204·401만 선언하면 생성 문서에 200이 생기지 않는다(규칙 8 확인 결과). 문서 때문에 반환 타입을 바꾸지 않는다.
 
 ✅ 올바른 예
 ```java
@@ -234,7 +234,8 @@ public SuccessResponse<LedgerResponse> get(/* ... */) {
 - `@PathVariable`: `@Parameter(description = "거래 id")`.
 - `@ModelAttribute` 조회 조건 record: `@ParameterObject`(`org.springdoc.core.annotations`)를 붙여 필드를 query 파라미터로 하나씩 표시한다. 필드 설명은 record의 `@Schema`로 쓴다(규칙 7).
 - `@CookieValue`: 쿠키 이름과 의미를 설명한다(규칙 1 예).
-- `@AuthenticationPrincipal Long userId`, `CsrfToken`은 클라이언트가 보내는 값이 아니므로 문서에 나오지 않아야 한다. 규칙 8에서 나오면 `@Parameter(hidden = true)`를 붙인다.
+- `@AuthenticationPrincipal Long userId`는 springdoc이 자동으로 숨긴다. 아무것도 붙이지 않는다.
+- `CsrfToken` 파라미터는 자동으로 숨겨지지 않는다. 항상 `@Parameter(hidden = true)`를 붙인다.
 
 ✅ 올바른 예
 ```java
@@ -250,12 +251,20 @@ public SuccessResponse<LedgerResponse> get(
         @AuthenticationPrincipal Long userId, @Parameter(description = "거래 id") @PathVariable Long id) {
     // ...
 }
+
+@GetMapping("/api/auth/csrf")
+public ResponseEntity<Void> csrf(@Parameter(hidden = true) CsrfToken csrfToken) {
+    // ...
+}
 ```
 
 ❌ 금지 예
 ```java
 // ❌ userId를 파라미터로 설명: 클라이언트가 보내는 값이 아니다(인증 쿠키에서 꺼낸다)
 @Parameter(description = "회원 id") @AuthenticationPrincipal Long userId
+
+// ❌ hidden이 없으면 csrfToken이 클라이언트가 보내는 파라미터처럼 문서에 나온다
+public ResponseEntity<Void> csrf(CsrfToken csrfToken)
 ```
 
 ## 규칙 7. DTO의 @Schema
@@ -265,6 +274,8 @@ public SuccessResponse<LedgerResponse> get(
 - 요청 DTO 필드에는 `example`을 단다(Swagger UI의 실행 기본값이 된다). 문자열 외 타입도 문자열로 쓴다(`example = "12000"`).
 - 필수·길이·범위는 springdoc이 검증 어노테이션(`@NotNull`, `@Size`, `@Min`, `@Max`)에서 생성하므로 설명에 반복하지 않는다. enum 값 목록도 자동으로 나온다.
 - 클래스 `@Schema(description)`은 쓰지 않는다. 어느 API의 DTO인지는 Javadoc 한 줄로 쓴다([Javadoc](../comment/01-javadoc.md)).
+- 요청 본문 DTO(`@RequestBody`)의 `@AssertTrue` 검증 메서드에는 `@Schema(hidden = true)`를 붙인다. 붙이지 않으면 `isLedgerDateInRange()`가 `ledgerDateInRange` 속성으로 나와 요청 필드처럼 보인다. 검증 동작은 바뀌지 않는다(Bean Validation은 `@AssertTrue`만 본다).
+- `@ParameterObject` 조회 조건 record의 `@AssertTrue` 메서드에는 붙이지 않는다. record 필드만 query 파라미터가 되므로 노출되지 않는다(`OpenApiDocsTest`가 `GET /api/ledgers`로 확인한다).
 
 ✅ 올바른 예
 ```java
@@ -288,6 +299,15 @@ public record LedgerRequest(
 }
 ```
 
+```java
+// ledger/dto/LedgerRequest.java
+@Schema(hidden = true)
+@AssertTrue(message = "거래일은 2000-01-01부터 2099-12-31까지 입력할 수 있습니다.")
+public boolean isLedgerDateInRange() {
+    // ...
+}
+```
+
 ❌ 금지 예
 ```java
 // ❌ 검증 제약을 설명에 반복: 검증 값을 바꾸면 설명과 어긋난다
@@ -295,9 +315,15 @@ public record LedgerRequest(
 Long amount
 ```
 
-## 규칙 8. 생성 결과 확인 (⚠ 해제 조건)
+```java
+// ❌ hidden이 없으면 ledgerDateInRange가 요청 속성으로 나와 Swagger UI 실행 기본값에도 들어간다
+@AssertTrue(message = "...")
+public boolean isLedgerDateInRange()
+```
 
-`src/test/java/com/cashnest/global/config/OpenApiDocsTest.java`(`ApiTestSupport` 상속)에서 `GET /v3/api-docs`의 JSON을 확인한다. 테스트를 먼저 쓰고(red) 어노테이션과 `OpenApiConfig`를 추가한다(green). 미디어 타입 키는 springdoc 기본값(`*/*` 또는 `application/json`)을 실제 응답에서 확인해 맞춘다.
+## 규칙 8. 생성 결과 확인
+
+`src/test/java/com/cashnest/global/config/OpenApiDocsTest.java`(`ApiTestSupport` 상속)에서 `GET /v3/api-docs`의 JSON을 확인한다. 테스트를 먼저 쓰고(red) 어노테이션과 `OpenApiConfig`를 추가한다(green). 미디어 타입 키는 springdoc 기본값(`*/*` 또는 `application/json`)을 실제 응답에서 확인해 맞춘다(확인 결과: 성공 `*/*`, 선언한 실패 응답 `application/json`).
 
 | 확인 | 기대 |
 |---|---|
@@ -309,11 +335,36 @@ Long amount
 | 숨김 | `GET /api/ledgers/{id}`의 parameters에 `userId`가 없다. `GET /api/auth/csrf`에 `csrfToken`이 없다 |
 | query 펼침 | `GET /api/ledgers`의 parameters에 조건 필드(예: `type`, `page`)가 하나씩 있다 |
 | 검증 제약 | `LedgerRequest` 스키마의 `amount`에 `minimum` 1, `maximum` 10000000000이 있고 `required`에 `type`이 있다 |
+| 검증 메서드(요청 본문) | `LedgerRequest` 스키마의 properties에 `ledgerDateInRange`가 없다 |
+| 검증 메서드(query) | `GET /api/ledgers`의 parameters에 `dateRangeValid`·`sortValid`가 없다 |
 | 보안 표시 | `GET /api/ledgers`의 `security`에 `cookieAuth`가 있고 `POST /api/auth/login`에는 없다 |
 
 - `prod` 프로파일은 API 문서·Swagger UI를 끈다(`application-prod.yml`, [스택 문서 §4 확인 결과](../01-stack-and-structure.md)). 이 테스트는 테스트 프로파일에서 실행한다.
-- 화면 확인: `local` 프로파일로 실행한 뒤 `http://127.0.0.1:8080/swagger-ui/index.html`에서 태그 6개와 각 API의 응답 코드를 본다.
-- 결과(버전, 방법, 결과)를 이 문서에 남기는 제안을 올리고, 승인되면 CTO가 ⚠ 표기를 지운다.
+- 화면 확인: `local` 프로파일로 실행한 뒤 `http://127.0.0.1:8080/swagger-ui/index.html`(8080을 쓸 수 없으면 `--server.port`로 바꾼다)에서 태그 6개와 각 API의 응답 코드를 본다.
+
+### 확인 결과
+
+- 버전: `springdoc-openapi-starter-webmvc-ui` 3.2.1(`build.gradle.kts`의 `springdocVersion`).
+- 방법:
+  1. `OpenApiDocsTest` 11개(위 표 항목). red `1bc02c5`에서 첫 9개 중 7개가 실패했고(성공 스키마·검증 제약은 springdoc 기본으로 통과) 구현 뒤 통과했다. query 검증 메서드 단언은 `175aa77`에서 더했고 처음부터 통과했다. `175aa77`에서 `./gradlew build` 종료 0, 446 tests 실패 0.
+  2. `local` 프로파일, 포트 8081로 `8e88f1b`를 실행해 `GET /v3/api-docs` 200, `GET /swagger-ui/index.html` 200을 확인했다.
+
+| 항목 | 결과 |
+|---|---|
+| 성공 스키마 | `data`가 `LedgerResponse`. 페이지는 `PageResponse`(`items`·`page`·`size`·`totalElements`·`totalPages`) |
+| 공통 오류 | security operation에 401, GET이 아닌 operation에 403, 모든 operation에 500. 메서드 선언이 우선한다(login 401 `AUTH_INVALID_CREDENTIALS`, refresh 401 `AUTH_REFRESH_INVALID`). category·statistics에도 붙는다 |
+| 204 | `DELETE /api/ledgers/{id}` 204에 content가 없고 `POST /api/auth/refresh`에 200이 없다 |
+| Security 파라미터 | `@AuthenticationPrincipal Long userId`는 자동으로 숨겨진다. `CsrfToken`은 숨겨지지 않아 `@Parameter(hidden = true)`가 필요했다 |
+| query 펼침 | `@ParameterObject`로 `from`·`to`·`type`·`categoryId`·`tagId`·`keyword`·`page`·`size`·`sort`가 하나씩 나온다 |
+| 검증 제약 | `amount`에 `minimum` 1, `maximum` 10000000000, `required`에 `type` |
+| 검증 메서드(요청 본문) | `LedgerRequest.isLedgerDateInRange`가 `ledgerDateInRange` 속성으로 나와 `@Schema(hidden = true)`로 숨겼다 |
+| 검증 메서드(query) | `LedgerSearchCondition.isDateRangeValid`·`isSortValid`는 hidden 없이도 파라미터로 나오지 않는다. `@ParameterObject`는 record 필드만 파라미터로 만든다. 다른 쿼리 객체 4개(`CategoryListQuery`, `CategoryDeleteQuery`, `TagSearchCondition`, `DailySummaryQuery`)에는 검증 메서드가 없다 |
+| 보안 표시 | `GET /api/ledgers`에 `cookieAuth`가 있고 `POST /api/auth/login`에는 없다 |
+| 미디어 타입 | 성공 `*/*`, 선언한 실패 `application/json` |
+| 배열 example | `LedgerRequest.tags` example이 `["점심","회사"]` 배열로 생성된다 |
+| 화면 | operation 18, 태그 6(거래, 카테고리, 인증, 회원, 태그, 통계), securitySchemes `cookieAuth` |
+
+확인 범위 밖: 로그인한 뒤 Swagger UI에서 실제 요청을 실행하는 것(규칙 5의 쿠키·CSRF 안내)은 확인하지 않았다. 생성 문서의 내용만 확인했다.
 
 ## 규칙 9. 문서화 문자열의 언어 (적용 예)
 
