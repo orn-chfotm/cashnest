@@ -74,7 +74,7 @@ class SignupRequestTest {
 
     @Test
     void passwordMissingLetterDigitOrSpecialIsRejected() {
-        assertThat(passwordMessages("12345678!@#$")).containsExactly(PASSWORD_PATTERN); // 문자 없음
+        assertThat(passwordMessages("12345678!@#$")).containsExactly(PASSWORD_PATTERN); // 영문자 없음
         assertThat(passwordMessages("Abcdefgh!@#$")).containsExactly(PASSWORD_PATTERN); // 숫자 없음
         assertThat(passwordMessages("Abcd12345678")).containsExactly(PASSWORD_PATTERN); // 특수문자 없음
     }
