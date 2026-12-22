@@ -59,6 +59,9 @@ export function useLedgerPopup(options: UseLedgerPopupOptions) {
       return true;
     }
     if (form.isDirty) {
+      if (form.step === 'category') {
+        form.closePicker(); // the confirm line is drawn in the form step only
+      }
       setConfirm('close');
       return true;
     }
