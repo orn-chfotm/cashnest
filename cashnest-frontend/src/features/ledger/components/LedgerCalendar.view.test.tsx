@@ -108,7 +108,7 @@ describe('LedgerCalendarView header (H7, H8, H10)', () => {
   it('has the page title, a search link to /ledgers and the register buttons', () => {
     setup();
 
-    expect(screen.getByRole('heading', { level: 1, name: '홈' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: '캘린더' })).toBeTruthy();
     expect(screen.getByRole('link', { name: '검색' }).getAttribute('href')).toBe('/ledgers');
     // desktop header button and the mobile floating button
     expect(screen.getAllByRole('button', { name: '거래 등록' })).toHaveLength(2);
@@ -131,8 +131,8 @@ describe('LedgerCalendarView month head (H5, H11)', () => {
     fireEvent.click(screen.getByRole('button', { name: '이전 달' }));
     fireEvent.click(screen.getByRole('button', { name: '다음 달' }));
 
-    expect(push).toHaveBeenNthCalledWith(1, '/?month=2026-11&date=2026-11-01');
-    expect(push).toHaveBeenNthCalledWith(2, '/?month=2027-01&date=2027-01-01');
+    expect(push).toHaveBeenNthCalledWith(1, '/calendar?month=2026-11&date=2026-11-01');
+    expect(push).toHaveBeenNthCalledWith(2, '/calendar?month=2027-01&date=2027-01-01');
     expect(replace).not.toHaveBeenCalled();
   });
 
@@ -141,7 +141,7 @@ describe('LedgerCalendarView month head (H5, H11)', () => {
 
     fireEvent.click(screen.getByRole('button', { name: '다음 달' }));
 
-    expect(push).toHaveBeenCalledWith('/?month=2026-12&date=2026-12-17');
+    expect(push).toHaveBeenCalledWith('/calendar?month=2026-12&date=2026-12-17');
   });
 
   it('goes back to the first entry (this month, today) with the 오늘 button', () => {
@@ -149,7 +149,7 @@ describe('LedgerCalendarView month head (H5, H11)', () => {
 
     fireEvent.click(screen.getByRole('button', { name: '오늘' }));
 
-    expect(push).toHaveBeenCalledWith('/');
+    expect(push).toHaveBeenCalledWith('/calendar');
   });
 
   it('disables the previous button at 2000-01', () => {
@@ -173,7 +173,7 @@ describe('LedgerCalendarView date selection (H5, H6)', () => {
 
     fireEvent.click(dayButton(20));
 
-    expect(replace).toHaveBeenCalledWith('/?month=2026-12&date=2026-12-20', { scroll: false });
+    expect(replace).toHaveBeenCalledWith('/calendar?month=2026-12&date=2026-12-20', { scroll: false });
     expect(push).not.toHaveBeenCalled();
   });
 
@@ -292,7 +292,7 @@ describe('LedgerCalendarView saved toast (F6, F12, Q9)', () => {
     const status = screen.getByRole('status');
     expect(status.textContent).toContain('12월 20일에 저장했습니다');
     expect(within(status).getByRole('link', { name: '보기' }).getAttribute('href')).toBe(
-      '/?month=2026-12&date=2026-12-20',
+      '/calendar?month=2026-12&date=2026-12-20',
     );
   });
 
@@ -305,7 +305,7 @@ describe('LedgerCalendarView saved toast (F6, F12, Q9)', () => {
     const status = screen.getByRole('status');
     expect(status.textContent).toContain('11월 30일에 저장했습니다');
     expect(within(status).getByRole('link', { name: '보기' }).getAttribute('href')).toBe(
-      '/?month=2026-11&date=2026-11-30',
+      '/calendar?month=2026-11&date=2026-11-30',
     );
   });
 

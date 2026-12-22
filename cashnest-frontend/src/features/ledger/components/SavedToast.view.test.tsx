@@ -6,7 +6,7 @@ import { SavedToastView } from './SavedToast.view';
 const TOAST: SavedToast = {
   message: '12월 20일에 저장했습니다',
   actionLabel: '보기',
-  href: '/?month=2026-12&date=2026-12-20',
+  href: '/calendar?month=2026-12&date=2026-12-20',
 };
 
 beforeEach(() => {
@@ -34,7 +34,7 @@ describe('SavedToastView (F12)', () => {
     const region = screen.getByRole('status');
 
     expect(region.textContent).toContain('12월 20일에 저장했습니다');
-    expect(screen.getByRole('link', { name: '보기' }).getAttribute('href')).toBe('/?month=2026-12&date=2026-12-20');
+    expect(screen.getByRole('link', { name: '보기' }).getAttribute('href')).toBe('/calendar?month=2026-12&date=2026-12-20');
     expect(screen.getByRole('button', { name: '닫기' })).toBeTruthy();
   });
 

@@ -72,10 +72,10 @@ afterEach(() => {
 });
 
 describe('LedgerSearchView header (V4)', () => {
-  it('has a back link to home named "홈으로" and no add-ledger button', () => {
+  it('has a back link to calendar named "캘린더로" and no add-ledger button', () => {
     setup();
 
-    expect(screen.getByRole('link', { name: '홈으로' }).getAttribute('href')).toBe('/');
+    expect(screen.getByRole('link', { name: '캘린더로' }).getAttribute('href')).toBe('/calendar');
     expect(screen.queryByRole('button', { name: /거래 (추가|등록)/ })).toBeNull();
   });
 });
