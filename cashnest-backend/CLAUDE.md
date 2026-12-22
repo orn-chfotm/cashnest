@@ -20,5 +20,6 @@ Java 21, Spring Boot, JPA, PostgreSQL. 프로젝트 전체 규칙은 루트 `CLA
 - [api/01-response.md](docs/api/01-response.md) — 성공·실패·페이지 응답 형식, FE 처리
 - [api/02-swagger.md](docs/api/02-swagger.md) — controller swagger 어노테이션, 공통 오류 응답, DTO @Schema
 - [comment/01-javadoc.md](docs/comment/01-javadoc.md) — Javadoc 대상·내용, swagger 설명과 나누기
+- [injection/01-constructor.md](docs/injection/01-constructor.md) — 생성자 주입, Lombok @RequiredArgsConstructor·@NoArgsConstructor 사용 범위
 - [security/01-cookie-auth.md](docs/security/01-cookie-auth.md) — 인증 쿠키 발급, JWT 필터, CSRF
 - [test/01-test.md](docs/test/01-test.md) — 테스트 실행, 실제 DB, 필수 대상, 보안 필터 적용

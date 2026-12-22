@@ -136,13 +136,12 @@ projection으로 조회한 record는 이미 DTO이므로 `from`이 필요 없다
 // ledger/service/LedgerService.java
 @Service
 @Transactional(readOnly = true)
+@RequiredArgsConstructor
 public class LedgerService {
 
     private final LedgerRepository ledgerRepository;
     private final LedgerQueryRepository ledgerQueryRepository;
     private final CategoryRepository categoryRepository;
-
-    // 생성자 ...
 
     public LedgerResponse get(Long userId, Long ledgerId) {
         return ledgerQueryRepository.findDetail(ledgerId, userId)

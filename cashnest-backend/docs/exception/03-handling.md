@@ -143,11 +143,10 @@ JWT 필터는 토큰이 잘못돼도 예외를 던지지 않는다. 인증 정�
 import tools.jackson.databind.ObjectMapper; // Jackson 3 (Boot 4). com.fasterxml.jackson.databind가 아니다
 
 @Component
+@RequiredArgsConstructor
 public class SecurityResponseWriter {
 
     private final ObjectMapper objectMapper;
-
-    // 생성자 ...
 
     public void write(HttpServletResponse response, ExceptionCode code) throws IOException {
         response.setStatus(code.getHttpStatus().value());
@@ -163,11 +162,10 @@ Boot 4.2는 Jackson 3을 쓴다. Spring이 등록하는 `ObjectMapper` Bean의 �
 ```java
 // global/security/RestAuthenticationEntryPoint.java
 @Component
+@RequiredArgsConstructor
 public class RestAuthenticationEntryPoint implements AuthenticationEntryPoint {
 
     private final SecurityResponseWriter writer;
-
-    // 생성자 ...
 
     @Override
     public void commence(HttpServletRequest request, HttpServletResponse response,
@@ -180,11 +178,10 @@ public class RestAuthenticationEntryPoint implements AuthenticationEntryPoint {
 ```java
 // global/security/RestAccessDeniedHandler.java
 @Component
+@RequiredArgsConstructor
 public class RestAccessDeniedHandler implements AccessDeniedHandler {
 
     private final SecurityResponseWriter writer;
-
-    // 생성자 ...
 
     @Override
     public void handle(HttpServletRequest request, HttpServletResponse response,

@@ -28,7 +28,7 @@
 ✅ 올바른 예
 ```java
 // user/controller/AuthController.java
-@Tag(name = "인증", description = "회원가입, 로그인, token 재발급, 로그아웃")
+@Tag(name = "인증", description = "회원가입, 로그인, 토큰 재발급, 로그아웃")
 @RestController
 public class AuthController {
 
@@ -321,7 +321,7 @@ Long amount
 
 ✅ 올바른 예
 ```java
-@Tag(name = "인증", description = "회원가입, 로그인, token 재발급, 로그아웃")
+@Tag(name = "인증", description = "회원가입, 로그인, 토큰 재발급, 로그아웃")
 @Operation(summary = "토큰 재발급", description = "refresh token으로 새 access token을 발급한다.")
 @ApiResponse(responseCode = "401", description = "`AUTH_REFRESH_INVALID`: refresh token이 없거나 만료됐다.", /* ... */)
 @Parameter(description = "refresh token 쿠키(HttpOnly). 브라우저가 자동으로 보낸다.")

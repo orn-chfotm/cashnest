@@ -5,7 +5,7 @@
 Entity는 JPA 특성상 불변 객체로 만들 수 없다. 대신 **상태를 바꾸는 경로를 제한**한다. DTO의 불변성은 [DTO record](../dto/01-record.md)를 따른다.
 
 ## 핵심 규칙
-1. public setter를 두지 않는다(`@Setter`, `@Data` 포함). 기본 생성자는 `protected`다.
+1. public setter를 두지 않는다(`@Setter`, `@Data` 포함). 기본 생성자는 `protected`이며 `@NoArgsConstructor(access = AccessLevel.PROTECTED)`로 만든다. Entity에 쓰는 Lombok은 이것뿐이다([생성자 주입](../injection/01-constructor.md) 규칙 5·6).
 2. 생성은 정적 팩토리로 한다.
 3. 수정은 의도가 드러나는 메서드에 객체를 넘긴다. Entity는 DTO를 모른다.
 4. 컬렉션 getter는 수정할 수 없는 뷰를 반환한다.
@@ -19,6 +19,7 @@ Entity는 JPA 특성상 불변 객체로 만들 수 없다. 대신 **상태를 �
 ```java
 // ledger/domain/Ledger.java
 @Entity
+@NoArgsConstructor(access = AccessLevel.PROTECTED) // JPA(Hibernate)가 쓰는 기본 생성자. 밖에서 new Ledger()로 만들 수 없다
 public class Ledger extends BaseTimeEntity {
 
     @Id
@@ -43,9 +44,6 @@ public class Ledger extends BaseTimeEntity {
     private LocalDate ledgerDate;
 
     private String memo;
-
-    protected Ledger() {
-    }
 
     // 생성자, 정적 팩토리(규칙 2), 수정 메서드(규칙 3)
 

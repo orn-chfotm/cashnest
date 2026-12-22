@@ -1,0 +1,4 @@
+{
+  "decision": "approved",
+  "note": "사용자가 추천대로 승인: proposal.json의 change대로 두 문서의 예시 문구만 맞춘다(02-swagger.md @Tag 설명 'token 재발급'을 '토큰 재발급'으로, 05-code-language.md @Operation 예시 description 끝에 마침표). 규칙 내용은 바뀌지 않는다."
+}

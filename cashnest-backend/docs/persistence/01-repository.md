@@ -106,12 +106,11 @@ public interface LedgerRepository extends JpaRepository<Ledger, Long> {
 // ledger/service/LedgerService.java
 @Service
 @Transactional(readOnly = true)
+@RequiredArgsConstructor
 public class LedgerService {
 
     private final LedgerRepository ledgerRepository;           // JPA 제공 함수
     private final LedgerQueryRepository ledgerQueryRepository; // QueryDSL
-
-    // 생성자 ...
 
     public PageResponse<LedgerSummaryResponse> search(
             Long userId, LedgerSearchCondition condition, Pageable pageable) {
