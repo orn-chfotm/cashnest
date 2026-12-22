@@ -11,7 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import org.junit.jupiter.api.Test;
 import org.springframework.test.json.JsonCompareMode;
 
-/** L9: 401 without the access token, 403 without the CSRF pair (security filter chain applied). */
+/** L9: access token이 없으면 401, CSRF 쌍이 없으면 403(보안 필터 체인 적용). */
 class LedgerAccessApiTest extends LedgerApiTestSupport {
 
     @Test

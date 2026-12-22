@@ -19,8 +19,8 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 /**
- * L8: the dependency direction (ledger may use category and global, nothing uses ledger) and the shape of the
- * entities (userId as Long, category as LAZY ManyToOne, tags as an orphanRemoval collection, repositories).
+ * L8: 의존 방향(ledger는 category와 global을 쓸 수 있고 ledger를 쓰는 곳은 없다)과 엔티티의 모양
+ * (userId는 Long, category는 LAZY ManyToOne, tags는 orphanRemoval 컬렉션, repository).
  */
 class LedgerStructureTest {
 
@@ -40,7 +40,7 @@ class LedgerStructureTest {
         return Class.forName("com.cashnest.ledger." + name);
     }
 
-    /** category, user and global never import ledger (the handler interface lives on the category side). */
+    /** category, user, global은 ledger를 import하지 않는다(handler 인터페이스는 category 쪽에 있다). */
     @Test
     void nothingOutsideLedgerImportsLedger() throws IOException {
         for (String packagePath : List.of("category", "user", "global")) {
@@ -50,7 +50,7 @@ class LedgerStructureTest {
         }
     }
 
-    /** ledger imports category and global only (not user, not statistics). */
+    /** ledger는 category와 global만 import한다(user, statistics는 import하지 않는다). */
     @Test
     void ledgerImportsOnlyCategoryAndGlobal() throws IOException {
         List<Path> files = javaFilesIn("ledger");
@@ -79,7 +79,7 @@ class LedgerStructureTest {
         assertThat(Arrays.stream(ledger.getDeclaredFields()).map(Field::getName)).doesNotContain("categoryId");
     }
 
-    /** Data model section 5: the link collection is cascade ALL with orphanRemoval, changed by replaceTags(List). */
+    /** 데이터 모델 5절: 연결 컬렉션은 cascade ALL에 orphanRemoval이며 replaceTags(List)로 바꾼다. */
     @Test
     void ledgerOwnsItsTagLinksThroughAnOrphanRemovalCollection() throws Exception {
         Class<?> ledger = load("domain.Ledger");
@@ -110,7 +110,7 @@ class LedgerStructureTest {
         assertThat(ledgerTag.getDeclaredField("tag").getType()).isEqualTo(tag);
     }
 
-    /** Repository rules: JPA repository, QueryDSL interface without parents plus its Impl, and the tag repository. */
+    /** repository 규칙: JPA repository, 부모 없는 QueryDSL 인터페이스와 그 Impl, 태그 repository. */
     @Test
     void repositoriesFollowTheRepositoryRules() throws Exception {
         Class<?> ledgerRepository = load("repository.LedgerRepository");

@@ -8,15 +8,15 @@ import java.util.List;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
-/** Helpers of the ledger search and tag autocomplete tests: GET requests with raw query values and JSON readers. */
+/** 거래 검색·태그 자동완성 테스트의 도우미: 쿼리 값 원문으로 보내는 GET 요청과 JSON 읽기. */
 public abstract class LedgerSearchTestSupport extends LedgerApiTestSupport {
 
-    /** GET /api/ledgers with the query given as alternating name and raw (not encoded) value arguments. */
+    /** 쿼리를 이름과 원문(인코딩하지 않은) 값 인자로 번갈아 받아 GET /api/ledgers를 호출한다. */
     protected ResultActions getLedgers(Member member, String... nameAndValuePairs) throws Exception {
         return perform("/api/ledgers", member, nameAndValuePairs);
     }
 
-    /** GET /api/tags with the query given as alternating name and raw (not encoded) value arguments. */
+    /** 쿼리를 이름과 원문(인코딩하지 않은) 값 인자로 번갈아 받아 GET /api/tags를 호출한다. */
     protected ResultActions getTags(Member member, String... nameAndValuePairs) throws Exception {
         return perform("/api/tags", member, nameAndValuePairs);
     }
@@ -46,13 +46,13 @@ public abstract class LedgerSearchTestSupport extends LedgerApiTestSupport {
         return JsonPath.read(bodyOf(result), "$.data[*].name");
     }
 
-    /** A ledger of the member (category 식비, EXPENSE 1000 won, 2026-12-01) for a fixture that needs only a link. */
+    /** 연결만 필요한 fixture를 위한 회원의 거래(카테고리 식비, EXPENSE 1000원, 2026-12-01). */
     protected long insertPlainLedger(Member member) {
         return insertLedger(member.id(), idOf(member.id(), "EXPENSE", "식비"), "EXPENSE", 1000, "2026-12-01", "기본",
                 null);
     }
 
-    /** Links the tag to a new ledger of the member, created at {@code createdAtEpoch} seconds. */
+    /** 태그를 회원의 새 거래에 연결하며, 생성 시각은 {@code createdAtEpoch}초이다. */
     protected void useTag(Member member, long tagId, long createdAtEpoch) {
         insertLink(insertPlainLedger(member), tagId, createdAtEpoch);
     }

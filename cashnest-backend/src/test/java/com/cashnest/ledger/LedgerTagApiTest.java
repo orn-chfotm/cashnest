@@ -9,10 +9,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.ResultActions;
 
-/** G1, G3, G4, G5 and the tag order of L1: how tags are normalized, found or created, replaced and removed. */
+/** G1, G3, G4, G5와 L1의 태그 순서: 태그를 정규화하고, 찾거나 만들고, 교체하고, 제거하는 방식. */
 class LedgerTagApiTest extends LedgerApiTestSupport {
 
-    /** L1 order decision: tags are sorted by Java String order (code units): Lunch, apple, 점심. */
+    /** L1 순서 결정: 태그는 Java String 순서(코드 단위)로 정렬한다: Lunch, apple, 점심. */
     @Test
     void responseTagsAreInCodeUnitOrder() throws Exception {
         Member member = newMember();
@@ -28,7 +28,7 @@ class LedgerTagApiTest extends LedgerApiTestSupport {
                         tagIdOf(member.id(), "점심"), "점심")), JsonCompareMode.STRICT));
     }
 
-    /** G1: spaces are removed and a case-insensitive duplicate keeps only the first spelling. */
+    /** G1: 공백은 제거되고, 대소문자를 무시한 중복은 처음 표기만 남는다. */
     @Test
     void tagsAreTrimmedAndCaseInsensitiveDuplicatesKeepTheFirst() throws Exception {
         Member member = newMember();
@@ -41,12 +41,12 @@ class LedgerTagApiTest extends LedgerApiTestSupport {
         assertThat(linkedTagNames(ledgerIdsOf(member.id()).get(0))).containsExactly("Lunch", "점심");
     }
 
-    /** G1: a decomposed (NFD) Hangul tag is stored as the composed (NFC) tag. */
+    /** G1: 분해된(NFD) 한글 태그는 조합된(NFC) 태그로 저장된다. */
     @Test
     void tagsAreNormalizedToNfc() throws Exception {
         Member member = newMember();
         long category = idOf(member.id(), "EXPENSE", "식비");
-        String decomposed = "점심"; // the syllables of the composed 점심
+        String decomposed = "점심"; // 조합된 점심의 음절을 분해한 것
 
         postLedger(member, Body.valid(category).with("tags", Body.tags(decomposed)).json())
                 .andExpect(status().isCreated());
@@ -56,7 +56,7 @@ class LedgerTagApiTest extends LedgerApiTestSupport {
         assertThat(tagNamesOf(member.id())).containsExactly("점심");
     }
 
-    /** G1: tags missing, null or empty all mean no tags. */
+    /** G1: tags가 없거나 null이거나 비어 있으면 모두 태그 없음을 뜻한다. */
     @Test
     void missingNullAndEmptyTagsMeanNoTags() throws Exception {
         Member member = newMember();
@@ -70,7 +70,7 @@ class LedgerTagApiTest extends LedgerApiTestSupport {
         assertThat(tagCountOf(member.id())).isZero();
     }
 
-    /** G3: an existing tag of the member is reused as stored, whatever letter case was typed. */
+    /** G3: 회원의 기존 태그는 입력한 대소문자와 관계없이 저장된 표기 그대로 재사용된다. */
     @Test
     void existingTagIsReusedWithItsStoredSpelling() throws Exception {
         Member member = newMember();
@@ -86,7 +86,7 @@ class LedgerTagApiTest extends LedgerApiTestSupport {
         assertThat(tagNamesOf(member.id())).containsExactly("Lunch");
     }
 
-    /** G3: the same tag is shared by two ledgers of a member. */
+    /** G3: 같은 태그를 한 회원의 거래 두 개가 공유한다. */
     @Test
     void twoLedgersShareOneTag() throws Exception {
         Member member = newMember();
@@ -101,7 +101,7 @@ class LedgerTagApiTest extends LedgerApiTestSupport {
         }
     }
 
-    /** G3: another member's tag of the same name is neither used nor changed. */
+    /** G3: 다른 회원의 같은 이름 태그는 사용되지도 바뀌지도 않는다. */
     @Test
     void anotherMembersTagIsNotUsed() throws Exception {
         Member member = newMember();
@@ -120,8 +120,8 @@ class LedgerTagApiTest extends LedgerApiTestSupport {
     }
 
     /**
-     * G4: PUT replaces the tags. The tag that stays keeps its ledger_tags row (same id, same created_at), a removed
-     * tag loses only its link, a new tag gets a link. Tag rows are never deleted.
+     * G4: PUT은 태그를 교체한다. 남는 태그는 ledger_tags 행(같은 id, 같은 created_at)을 유지하고, 제거된
+     * 태그는 연결만 잃고, 새 태그는 연결이 생긴다. 태그 행은 삭제되지 않는다.
      */
     @Test
     void putReplacesTagsAndKeepsTheLinkOfARemainingTag() throws Exception {
@@ -133,7 +133,7 @@ class LedgerTagApiTest extends LedgerApiTestSupport {
         long keptLink = insertLink(ledger, kept, OLD_LINK_EPOCH);
         insertLink(ledger, removed, OLD_LINK_EPOCH);
 
-        // "stay" is the kept tag typed in another letter case, "새태그" is new
+        // "stay"는 대소문자를 달리 입력한 유지 대상 태그이고, "새태그"는 새 태그이다
         ResultActions result = putLedger(member, ledger, Body.valid(category).with("tags", Body.tags("stay", "새태그")).json());
 
         result.andExpect(status().isOk());
@@ -146,7 +146,7 @@ class LedgerTagApiTest extends LedgerApiTestSupport {
         assertThat(tagNamesOf(member.id())).containsExactly("Stay", "빠질태그", "새태그");
     }
 
-    /** G4: PUT with no tags (missing or empty) removes every link and keeps the tag rows. */
+    /** G4: 태그 없이(없거나 비어 있게) PUT하면 모든 연결이 제거되고 태그 행은 남는다. */
     @Test
     void putWithoutTagsRemovesEveryLinkAndKeepsTheTags() throws Exception {
         Member member = newMember();
@@ -161,7 +161,7 @@ class LedgerTagApiTest extends LedgerApiTestSupport {
         assertThat(tagNamesOf(member.id())).containsExactly("둘", "하나");
     }
 
-    /** G4: PUT with the same tags changes no link at all. */
+    /** G4: 같은 태그로 PUT하면 연결이 전혀 바뀌지 않는다. */
     @Test
     void putWithTheSameTagsKeepsEveryLink() throws Exception {
         Member member = newMember();
@@ -177,7 +177,7 @@ class LedgerTagApiTest extends LedgerApiTestSupport {
         assertThat(linksOf(ledger)).isEqualTo(before);
     }
 
-    /** G5: deleting a ledger deletes its links only. The tag rows and the links of other ledgers stay. */
+    /** G5: 거래를 삭제하면 그 연결만 삭제된다. 태그 행과 다른 거래의 연결은 남는다. */
     @Test
     void deleteRemovesTheLinksButKeepsTheTagsAndOtherLinks() throws Exception {
         Member member = newMember();

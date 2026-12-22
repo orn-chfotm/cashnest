@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.ResultActions;
 
-/** Data model section 4 delete required tests (3) (count part) and (10): GET /api/categories/{id}/ledger-count. */
+/** 데이터 모델 4절 삭제 필수 테스트 (3)(건수 부분)과 (10): GET /api/categories/{id}/ledger-count. */
 class CategoryLedgerCountApiTest extends LedgerApiTestSupport {
 
     private ResultActions getCount(Member member, long categoryId) throws Exception {
@@ -19,7 +19,7 @@ class CategoryLedgerCountApiTest extends LedgerApiTestSupport {
         return "{\"data\":{\"ledgerCount\":" + count + "}}";
     }
 
-    /** (10): only my ledgers of that category are counted, not other categories or other members. */
+    /** (10): 그 카테고리의 내 거래만 세고, 다른 카테고리나 다른 회원의 거래는 세지 않는다. */
     @Test
     void countsMyLedgersOfTheCategoryOnly() throws Exception {
         Member member = newMember();
@@ -46,7 +46,7 @@ class CategoryLedgerCountApiTest extends LedgerApiTestSupport {
                 .andExpect(content().json(countBody(0), JsonCompareMode.STRICT));
     }
 
-    /** (3): another member's category and an unknown id are 404 CATEGORY_NOT_FOUND. */
+    /** (3): 다른 회원의 카테고리와 없는 id는 404 CATEGORY_NOT_FOUND이다. */
     @Test
     void anotherMembersOrUnknownCategoryIsNotFound() throws Exception {
         Member member = newMember();
