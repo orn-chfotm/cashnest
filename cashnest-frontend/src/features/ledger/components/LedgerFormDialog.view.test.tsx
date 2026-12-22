@@ -489,6 +489,63 @@ describe('LedgerFormDialogView close confirm (F11, Q12, Q15)', () => {
   });
 });
 
+describe('LedgerFormDialogView close attempt in the category step (F11, P2, R30)', () => {
+  const CLOSE_TEXT = '입력한 내용이 사라집니다. 닫을까요?';
+
+  async function openPickerWithChange() {
+    typeAmount('100');
+    fireEvent.click(categoryButton());
+    await screen.findByRole('radio', { name: '교통' });
+  }
+
+  it('goes back to the form and asks to close when a value changed and 팝업 닫기 is pressed in the step', async () => {
+    const { onOpenChange } = setup();
+    await openPickerWithChange();
+
+    fireEvent.click(screen.getByRole('button', { name: '팝업 닫기' }));
+
+    expect(screen.getByLabelText('금액')).toBeTruthy();
+    expect(screen.getByText(CLOSE_TEXT)).toBeTruthy();
+    expect(screen.getByRole('button', { name: '계속 입력' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '닫기' })).toBeTruthy();
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it('keeps the form and the values with 계속 입력 after that', async () => {
+    const { onOpenChange } = setup();
+    await openPickerWithChange();
+    fireEvent.click(screen.getByRole('button', { name: '팝업 닫기' }));
+
+    fireEvent.click(screen.getByRole('button', { name: '계속 입력' }));
+
+    expect(screen.queryByText(CLOSE_TEXT)).toBeNull();
+    expect(amountInput().value).toBe('100');
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it('closes at once with 팝업 닫기 in the step when nothing changed', async () => {
+    const { onOpenChange } = setup();
+    fireEvent.click(categoryButton());
+    await screen.findByRole('radio', { name: '교통' });
+
+    fireEvent.click(screen.getByRole('button', { name: '팝업 닫기' }));
+
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it('goes back to the form with a single Esc in the step, without a confirm, changed or not', async () => {
+    const { onOpenChange } = setup();
+    await openPickerWithChange();
+
+    escape();
+
+    await waitFor(() => expect(screen.getByLabelText('금액')).toBeTruthy());
+    expect(screen.queryByText(CLOSE_TEXT)).toBeNull();
+    expect(amountInput().value).toBe('100');
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+});
+
 describe('LedgerFormDialogView edit (F4)', () => {
   it('opens as 거래 수정 with the values of the ledger and no selected-date label', () => {
     setup({ mode: 'edit', ledger: EXISTING } as Partial<LedgerFormDialogProps>);
