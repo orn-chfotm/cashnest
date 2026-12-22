@@ -71,12 +71,12 @@ public record LedgerSearchCondition(
         return parseSort().isPresent();
     }
 
-    /** The page request with the sort given; the repository adds the id desc tiebreak. */
+    /** 받은 정렬을 담은 페이지 요청. repository가 id 내림차순 보조 정렬을 덧붙인다. */
     public Pageable toPageable() {
         return PageRequest.of(page, size, parseSort().orElse(DEFAULT_SORT));
     }
 
-    // sort=<field>[,<asc|desc>] (several allowed). A comma list and repeated parameters both arrive as tokens.
+    // sort=<field>[,<asc|desc>] 형식이며 여러 개를 줄 수 있다. 쉼표로 이은 목록과 반복한 파라미터 모두 토큰으로 들어온다.
     private Optional<Sort> parseSort() {
         List<Sort.Order> orders = new ArrayList<>();
         boolean directionAllowed = false;

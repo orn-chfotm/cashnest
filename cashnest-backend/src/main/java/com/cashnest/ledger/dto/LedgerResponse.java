@@ -45,7 +45,7 @@ public record LedgerResponse(
         @Schema(description = "태그 목록. 없으면 빈 목록이며 이름 오름차순이다.")
         List<TagResponse> tags
 ) {
-    /** The one place that turns a ledger into a response. Tags are in Java String order of their names. */
+    /** 거래를 응답으로 바꾸는 유일한 곳. 태그는 이름의 Java String 순서로 담는다. */
     public static LedgerResponse from(Ledger ledger) {
         Category category = ledger.getCategory();
         List<TagResponse> tags = ledger.getTagLinks().stream()

@@ -44,7 +44,7 @@ public class UserService {
         try {
             saved = userRepository.saveAndFlush(User.create(email, passwordEncoder.encode(rawPassword)));
         } catch (DataIntegrityViolationException e) {
-            // concurrent signup with the same e-mail hit uk_users_email
+            // 같은 이메일로 동시에 가입해 uk_users_email을 위반한 경우다
             throw new ApplicationException(UserExceptionCode.EMAIL_DUPLICATED, e);
         }
         eventPublisher.publishEvent(new UserRegisteredEvent(saved.getId()));
