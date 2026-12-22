@@ -275,6 +275,32 @@ describe('400 and other failures (V4)', () => {
     expect(within(panel()).getByText('잘못된 요청입니다.')).toBeTruthy();
   });
 
+  it('shows the dateRangeValid reason in the mobile-only error area of the result', () => {
+    setup(
+      { page: 0, from: '2026-12-20', to: '2026-12-01' },
+      fail(400, '입력값이 올바르지 않습니다.', [{ field: 'dateRangeValid', reason: '시작일은 종료일보다 늦을 수 없습니다.' }]),
+    );
+
+    const area = screen.getByRole('alert', { name: '검색 조건 오류' });
+    expect(area.textContent).toBe('시작일은 종료일보다 늦을 수 없습니다.');
+    expect(area.className).toContain('sm:hidden');
+  });
+
+  it('shows the keyword reason in the mobile-only error area of the result', () => {
+    setup(
+      { page: 0, keyword: 'x'.repeat(51) },
+      fail(400, '입력값이 올바르지 않습니다.', [{ field: 'keyword', reason: '검색어는 50자 이하로 입력해주세요.' }]),
+    );
+
+    expect(screen.getByRole('alert', { name: '검색 조건 오류' }).textContent).toBe('검색어는 50자 이하로 입력해주세요.');
+  });
+
+  it('has no mobile error area when the response is not a 400', () => {
+    setup({ page: 0 }, fail(403, '접근 권한이 없습니다.'));
+
+    expect(screen.queryByRole('alert', { name: '검색 조건 오류' })).toBeNull();
+  });
+
   it('renders the message of another 4xx in the result area', () => {
     setup({ page: 0 }, fail(403, '접근 권한이 없습니다.'));
 

@@ -12,7 +12,7 @@ import { Input } from '@/shared/ui/input';
 import { useLedgerSearchFilter } from '../hooks/useLedgerSearchFilter';
 import type { CategoryOption, LedgerResponse, LedgerSearch } from '../types/ledger.types';
 import { LedgerFormDialogView } from './LedgerFormDialog.view';
-import { LedgerSearchFilterView, toFilterErrors } from './LedgerSearchFilter.view';
+import { KEYWORD_MAX, LedgerSearchFilterView, toFilterErrors } from './LedgerSearchFilter.view';
 import { LedgerSearchResultView } from './LedgerSearchResult.view';
 
 export interface LedgerSearchProps {
@@ -54,6 +54,7 @@ export function LedgerSearchView({ condition, categories, ledgers }: LedgerSearc
           aria-label="메모 검색"
           placeholder="메모 검색"
           className="h-10 flex-1"
+          maxLength={KEYWORD_MAX}
           value={filter.values.keyword}
           onChange={(event) => filter.setField('keyword', event.target.value)}
         />
@@ -67,6 +68,11 @@ export function LedgerSearchView({ condition, categories, ledgers }: LedgerSearc
           <LedgerSearchFilterView filter={filter} errors={filterErrors} />
         </aside>
         <div className="min-w-0 flex-1">
+          {filterErrors && (
+            <p role="alert" aria-label="검색 조건 오류" className="rounded-xl border bg-card px-4 py-3 text-sm text-destructive sm:hidden">
+              {[filterErrors.dates, filterErrors.keyword, ...filterErrors.general].filter(Boolean).join(' ')}
+            </p>
+          )}
           {ledgers.ok ? (
             <LedgerSearchResultView condition={condition} result={ledgers.data} onSelect={setEditing} />
           ) : (

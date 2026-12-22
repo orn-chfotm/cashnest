@@ -10,7 +10,7 @@ import type { LedgerSearchFilter } from '../hooks/useLedgerSearchFilter';
 import type { LedgerType } from '../types/ledger.types';
 import { LedgerSearchTagFilterView } from './LedgerSearchTagFilter.view';
 
-const KEYWORD_MAX = 50;
+export const KEYWORD_MAX = 50;
 const TYPE_OPTIONS: { value: LedgerType | ''; label: string }[] = [
   { value: '', label: '전체' },
   { value: 'EXPENSE', label: '지출' },
