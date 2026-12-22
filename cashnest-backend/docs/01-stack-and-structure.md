@@ -18,9 +18,10 @@
 | AI 연동 | Spring AI (OpenAI) | 1차는 의존성만: `spring-ai-bom` + `org.springframework.ai:spring-ai-openai`(starter 아님). 설정·Bean·AI 코드를 만들지 않고 `OPENAI_API_KEY` 없이 기동한다 | 1차(의존성만) |
 | 엑셀/CSV 파싱 | Apache POI, Commons CSV | | 후순위 (UPL 착수 때) |
 | API 문서 | springdoc-openapi (Swagger UI) | | 1차 |
+| 코드 생성 | Lombok | `@RequiredArgsConstructor`(Spring Bean 생성자 주입), `@NoArgsConstructor`(Entity의 `protected` 기본 생성자)만 쓴다([생성자 주입](injection/01-constructor.md)) | 1차 |
 | 테스트 | JUnit 5, Mockito, AssertJ(spring-boot-starter-test), spring-security-test, Testcontainers(PostgreSQL) | | 1차 |
 
-- Lombok은 쓰지 않는다(스택 표에 없음. 예제 코드는 생성자·getter를 직접 쓴다).
+- Lombok은 `@RequiredArgsConstructor`(Spring Bean의 생성자 주입)와 `@NoArgsConstructor`(Entity의 기본 생성자, `access = AccessLevel.PROTECTED`)만 쓴다. `@Getter`·`@Setter`·`@Data`·`@Builder`·`@AllArgsConstructor`·`@EqualsAndHashCode`·`@ToString`·`@Slf4j` 등 다른 어노테이션은 쓰지 않는다. DTO record·예외·테스트 코드에는 Lombok을 쓰지 않는다([생성자 주입](injection/01-constructor.md)).
 - 버전은 project-setup(2026-12-01)에서 골랐다. 정확한 버전과 확인 결과는 아래 "고른 버전"에 있다. 버전을 올릴 때는 같은 항목을 다시 확인하고 이 절을 갱신하는 제안을 올린다.
 - Spring AI 기동 확인: `OPENAI_API_KEY` 없이 `@SpringBootTest` 컨텍스트 로딩 테스트가 통과해야 한다.
 - 후순위 의존성은 해당 기능 착수 때 넣는다. 미리 넣지 않는다.
@@ -38,7 +39,7 @@
 | QueryDSL `querydsl-apt` | 7.8 | `querydslAptVersion` |
 | Java toolchain | 21 | `java.toolchain` |
 
-- Boot 4.2.0 BOM이 관리하는 버전(직접 지정하지 않음): Spring Framework 7.1.0, Hibernate 7.4.15.Final, Flyway 12.11.0, PostgreSQL JDBC 42.7.14, Testcontainers 2.0.5, Jackson 3.1.8.
+- Boot 4.2.0 BOM이 관리하는 버전(직접 지정하지 않음): Spring Framework 7.1.0, Hibernate 7.4.15.Final, Flyway 12.11.0, PostgreSQL JDBC 42.7.14, Testcontainers 2.0.5, Jackson 3.1.8, Lombok 1.18.48.
 - Web 스타터는 Boot 4의 이름 `spring-boot-starter-webmvc`를 쓴다.
 - Java: Gradle을 실행하는 JDK가 17이어도 toolchain이 JDK 21(`~/.jdks/corretto-21.0.10`)을 찾아 컴파일·테스트한다.
 
@@ -48,6 +49,7 @@
 - QueryDSL: `querydsl-apt`에는 7.8.x 패치가 없어 7.8을 쓴다(런타임 7.8.2와 다르다). `QBaseTimeEntity` 생성과 `JPAQueryFactory` Bean 로딩만 확인했다. 첫 엔티티(auth)에서 Q클래스 생성과 쿼리 실행을 테스트로 확인하고, apt 패치가 나오면 버전을 맞춘다.
 - Flyway: 위 두 모듈 구성에서 자동 설정이 동작한다. 마이그레이션이 0개면 WARN `No migrations found` 후 정상 기동한다. 둘 중 하나를 뺀 구성은 시험하지 않았다.
 - Testcontainers: `testcontainers-postgresql` + `postgres:16-alpine`로 동작한다.
+- Lombok 1.18.48: Java 21 toolchain과 querydsl-apt를 함께 쓴 컴파일, 전체 테스트는 아직 확인하지 않았다(⚠ 검증 전). 의존성을 넣는 작업에서 `./gradlew build`로 확인한 뒤 이 줄을 갱신한다.
 
 ## 2. 디렉터리 구조
 
@@ -85,6 +87,7 @@ cashnest-backend/
 |---|---|
 | 오류 처리 | `@RestControllerAdvice`에서 일괄 처리, 도메인별 예외 코드 enum ([구조](exception/01-hierarchy.md) · [코드](exception/02-exception-code.md) · [처리](exception/03-handling.md)) |
 | 엔티티 | 생성/수정 시각 공통 상속(`global/domain/BaseTimeEntity`), 연관관계 기본 `LAZY` |
+| 의존성 주입 | 생성자 주입. 의존 필드는 `private final` + 클래스에 `@RequiredArgsConstructor`. 필드 주입(`@Autowired`) 금지 ([생성자 주입](injection/01-constructor.md)) |
 | JSON | Jackson 3. `ObjectMapper` 등은 `tools.jackson.*`를 import한다. 어노테이션(`@JsonFormat` 등)은 `com.fasterxml.jackson.annotation` 그대로다. `com.fasterxml.jackson.databind`·`com.fasterxml.jackson.core`는 import하지 않는다(Jackson 2가 classpath에 함께 있어 자동 import가 잘못 고를 수 있다) |
 | 설정 분리 | `application.yml`(모든 프로파일 공통), `application-local.yml`(로컬 개발: `127.0.0.1` 바인딩, `.env` import), `application-prod.yml`(배포용: DB 접속 정보는 실행 환경의 환경변수로만 받고 기본값·`.env` import 없음, springdoc API 문서·Swagger UI 끔). dev 프로파일은 두지 않는다. 프로파일은 yml에 고정하지 않고 실행할 때 지정한다(`--spring.profiles.active=local` 등). 비밀값은 커밋하지 않는다 |
 | AI 호출 | `ai` 패키지 서비스 계층에 한정, 모델명·온도는 `application.yml` 설정값 |
@@ -92,7 +95,7 @@ cashnest-backend/
 | 주석·문서화 문자열 | 한글. Javadoc과 Swagger 어노테이션 설명(summary·description 등) 포함. 영어는 식별자·기술 용어에만 ([기준](../../docs/ai-process/05-code-language.md)) |
 
 API 형식(경로, 응답, 페이징, 금액, 날짜)은 루트 아키텍처의 공통 규약을 따른다.
-주제별 상세 규칙: [Repository](persistence/01-repository.md) · [Entity](persistence/02-entity.md) · [DTO record](dto/01-record.md) · [객체 변환](dto/02-conversion.md) · [입력 검증](dto/03-validation.md) · [응답 형식](api/01-response.md) · [쿠키 인증](security/01-cookie-auth.md) · [Swagger 문서화](api/02-swagger.md) · [Javadoc](comment/01-javadoc.md)
+주제별 상세 규칙: [Repository](persistence/01-repository.md) · [Entity](persistence/02-entity.md) · [DTO record](dto/01-record.md) · [객체 변환](dto/02-conversion.md) · [입력 검증](dto/03-validation.md) · [응답 형식](api/01-response.md) · [쿠키 인증](security/01-cookie-auth.md) · [Swagger 문서화](api/02-swagger.md) · [Javadoc](comment/01-javadoc.md) · [생성자 주입](injection/01-constructor.md)
 
 ## 4. 로컬 실행
 

@@ -8,6 +8,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.stereotype.Component;
 
+/** 접근이 거부된 요청(CSRF 검사 실패 등)에 403 FORBIDDEN 응답을 쓴다. */
 @Component
 public class RestAccessDeniedHandler implements AccessDeniedHandler {
 

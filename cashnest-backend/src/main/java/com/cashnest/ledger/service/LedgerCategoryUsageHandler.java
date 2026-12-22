@@ -7,6 +7,7 @@ import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/** 카테고리 삭제 때 그 카테고리를 쓰는 거래를 세고, 옮기고, 삭제한다(category 패키지가 정한 인터페이스의 거래 쪽 구현). */
 @Service
 @Transactional
 public class LedgerCategoryUsageHandler implements CategoryUsageHandler {

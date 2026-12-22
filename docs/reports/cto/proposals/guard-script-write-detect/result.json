@@ -1,0 +1,5 @@
+{
+  "status": "applied",
+  "at": "2026-12-22T03:22:43.631Z",
+  "report": "[\"a6402a34be0832ed1\",\"be-lombok-apply-and-comment-bulk-proposal\",[\"be-lombok-required-args\",\"guard-script-write-detect\",\"swagger-example-wording-sync\"],[\".claude/hooks/guard-protected.js\",\"cashnest-backend/CLAUDE.md\",\"cashnest-backend/docs/01-stack-and-structure.md\",\"cashnest-backend/docs/api/01-response.md\",\"cashnest-backend/docs/api/02-swagger.md\",\"cashnest-backend/docs/dto/02-conversion.md\",\"cashnest-backend/docs/exception/03-handling.md\",\"cashnest-backend/docs/injection/01-constructor.md\",\"cashnest-backend/docs/persistence/01-repository.md\",\"cashnest-backend/docs/persistence/02-entity.md\",\"docs/README.md\",\"docs/ai-process/05-code-language.md\"]]"
+}

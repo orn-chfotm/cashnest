@@ -1,0 +1,15 @@
+{
+  "type": "doc",
+  "title": "Swagger 예시 문구를 두 문서 사이에서 맞춘다: @Tag 설명의 'token 재발급'을 '토큰 재발급'으로, 05 문서 @Operation 예시 description 끝에 마침표",
+  "reason": "source-comment-korean과 be-swagger-javadoc-rule을 함께 적용한 뒤 두 문서를 대조하니 같은 AuthController 예시의 문구가 두 군데에서 어긋난다. (1) cashnest-backend/docs/api/02-swagger.md 31행·324행의 @Tag description이 '회원가입, 로그인, token 재발급, 로그아웃'이다. docs/ai-process/05-code-language.md 규칙 2는 '한글로 굳은 일반어(토큰, 쿠키, ...)는 한글로 쓴다'고 하고, 같은 문서 34행 예시는 '토큰 재발급'이다. 바로 아래 @Operation summary도 '토큰 재발급'이라 한 controller 안에서 표기가 갈린다. (2) 02-swagger.md 규칙 1은 description을 '한 문장(\"~한다.\")'으로 정하는데, 05 문서 35행 예시는 'refresh token으로 새 access token을 발급한다'로 마침표가 없다. PA가 어느 예시를 따르냐에 따라 controller마다 표기가 달라진다. 규칙 충돌 수준은 아니고 예시 문구 차이다.",
+  "evidence": "git diff로 두 제안 적용 결과 확인(2026-12-22). grep '토큰|token 재발급' 결과: 05-code-language.md 34·35행, 02-swagger.md 31·35·324·325행. 이전 제안 중 같은 주제 없음(proposals 목록 확인). 폴더·번호 겹침은 없다: 05-code-language.md는 docs/ai-process/, 01-javadoc.md는 cashnest-backend/docs/comment/. 내용 분담도 겹치지 않는다(05는 언어, 01-javadoc은 대상·내용이고 언어는 05를 링크).",
+  "change": "(1) cashnest-backend/docs/api/02-swagger.md 31행과 324행: '@Tag(name = \"인증\", description = \"회원가입, 로그인, token 재발급, 로그아웃\")' → '@Tag(name = \"인증\", description = \"회원가입, 로그인, 토큰 재발급, 로그아웃\")'\n(2) docs/ai-process/05-code-language.md 35행: 'description = \"refresh token으로 새 access token을 발급한다\")' → 'description = \"refresh token으로 새 access token을 발급한다.\")'. 77행의 금지 예(\"갱신 표식으로 새 접근 표식을 발급한다\")도 같은 형식으로 끝에 마침표를 붙인다.\n다른 줄은 바꾸지 않는다.",
+  "files": [
+    "cashnest-backend/docs/api/02-swagger.md",
+    "docs/ai-process/05-code-language.md"
+  ],
+  "recommendation": "위 change대로 승인. 문구만 맞추는 수정이라 규칙 내용은 바뀌지 않는다. BE swagger 코드 작업 전에 반영하면 PA가 한 가지 표기만 보게 된다.",
+  "alternatives": "A(추천) 위처럼 '토큰' 한글, description 마침표로 통일: 05 규칙 2와 02-swagger 규칙 1을 그대로 따른다. B 그대로 둔다: 수정이 없지만 controller마다 'token'/'토큰', 마침표 유무가 갈릴 수 있고 Reviewer가 판단할 기준이 예시끼리 어긋난다. C 02-swagger 규칙 1에서 마침표 규칙을 뺀다: 05 예시를 살리지만 승인된 규칙을 바꾸는 더 큰 변경이다.",
+  "ifRejected": "두 예시가 다른 채로 남는다. PA가 어느 쪽을 따르는지에 따라 표기가 달라지고, 리뷰에서 지적해도 근거 예시가 엇갈린다.",
+  "blocking": false
+}

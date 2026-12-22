@@ -34,6 +34,7 @@
   - [api/01-response.md](../cashnest-backend/docs/api/01-response.md) — 성공·실패·페이지 응답 형식, FE 처리
   - [api/02-swagger.md](../cashnest-backend/docs/api/02-swagger.md) — controller swagger 어노테이션, 공통 오류 응답, DTO @Schema
   - [comment/01-javadoc.md](../cashnest-backend/docs/comment/01-javadoc.md) — Javadoc 대상·내용, swagger 설명과 나누기
+  - [injection/01-constructor.md](../cashnest-backend/docs/injection/01-constructor.md) — 생성자 주입, Lombok @RequiredArgsConstructor·@NoArgsConstructor 사용 범위
   - [security/01-cookie-auth.md](../cashnest-backend/docs/security/01-cookie-auth.md) — 인증 쿠키 발급, JWT 필터, CSRF
   - [test/01-test.md](../cashnest-backend/docs/test/01-test.md) — BE 테스트 실행, 실제 DB, 필수 대상, 보안 필터 적용
 - [cashnest-frontend/docs/01-stack-and-structure.md](../cashnest-frontend/docs/01-stack-and-structure.md) — FE 스택, 디렉터리 구조, 구현 규약

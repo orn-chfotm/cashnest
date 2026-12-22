@@ -9,6 +9,7 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.ObjectMapper;
 
+/** Security 필터 단계의 오류(401, 403)를 controller 밖에서 FailResponse JSON으로 쓴다. */
 @Component
 public class SecurityResponseWriter {
 

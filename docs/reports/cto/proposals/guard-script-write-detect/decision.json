@@ -1,0 +1,4 @@
+{
+  "decision": "approved",
+  "note": "사용자가 추천대로 승인: proposal.json의 change대로 .claude/hooks/guard-protected.js의 FILE_WRITE 판정에 인라인 스크립트의 쓰기 함수(writeFileSync, open(...'w') 등) 탐지를 더한다. 04-cto-approval.md 2절 hook 변경 규칙대로 바뀐 동작마다 통과 1건·차단 1건 이상, Windows 경로(\\)와 worktree 경로(.claude/worktrees/<name>/) 사례를 입력 JSON으로 만들어 node로 실행하고 명령·종료 코드·출력을 docs evidence에 남긴다. 휴리스틱 한계는 남으므로 git diff 최종 확인 원칙은 유지한다."
+}

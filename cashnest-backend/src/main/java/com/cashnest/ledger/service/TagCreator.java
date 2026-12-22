@@ -10,9 +10,9 @@ import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Creates a tag in its own transaction. PostgreSQL refuses every statement after a unique violation in the same
- * transaction, so a lost race on uk_tags_user_id_lower_name must not abort the request transaction. The caller finds
- * the tag again afterwards, whoever created it.
+ * 태그를 자체 트랜잭션으로 만든다. PostgreSQL은 같은 트랜잭션에서 유일 제약을 위반하면 이후 모든 문장을 거부하므로,
+ * uk_tags_user_id_lower_name 경쟁에서 져도 요청 트랜잭션이 중단되면 안 된다. 호출한 쪽은 누가 만들었든
+ * 이후에 그 태그를 다시 찾는다.
  */
 @Component
 public class TagCreator {
@@ -28,6 +28,7 @@ public class TagCreator {
         this.newTransaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
     }
 
+    /** 태그를 새 트랜잭션으로 만든다. 같은 이름(대소문자 무시)이 이미 있으면 만들지 않고 넘어간다. */
     public void createIfAbsent(Long userId, String name) {
         try {
             newTransaction.executeWithoutResult(status -> tagRepository.saveAndFlush(Tag.create(userId, name)));

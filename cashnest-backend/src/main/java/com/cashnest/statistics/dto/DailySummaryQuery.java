@@ -1,8 +1,10 @@
 package com.cashnest.statistics.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Pattern;
 
-/** Query of daily-summary. {@code yearMonth} is optional (default: this month), 2000-01 to 2099-12. */
+/** GET /api/statistics/daily-summary의 조회 조건. 주지 않은 값은 null이다. */
 public record DailySummaryQuery(
+        @Schema(description = "조회할 월(yyyy-MM). 없으면 이번 달", example = "2026-12")
         @Pattern(regexp = "^20\\d{2}-(0[1-9]|1[0-2])$", message = "형식이 올바르지 않습니다.") String yearMonth) {
 }

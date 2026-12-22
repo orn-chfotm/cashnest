@@ -27,7 +27,8 @@ const cleanCmd = (s) => {
   return c;
 };
 const FILE_WRITE =
-  /(?:^|[\s;&|(`])(?:rm|rmdir|mv|cp|tee|touch|truncate|ln|dd|install|mkdir|chmod|chown)(?=\s)|\b(?:sed|perl)\b[^|;&]*\s-[a-zA-Z]*i|\b(?:Set-Content|Add-Content|Out-File|Remove-Item|Move-Item|Copy-Item|New-Item|Clear-Content)\b|\bgit\s+(?:-\S+\s+)*(?:checkout|restore|reset|rm|mv|apply|clean|stash)\b/i;
+  /(?:^|[\s;&|(`])(?:rm|rmdir|mv|cp|tee|touch|truncate|ln|dd|install|mkdir|chmod|chown)(?=\s)|\b(?:sed|perl)\b[^|;&]*\s-[a-zA-Z]*i|\b(?:Set-Content|Add-Content|Out-File|Remove-Item|Move-Item|Copy-Item|New-Item|Clear-Content)\b|\bgit\s+(?:-\S+\s+)*(?:checkout|restore|reset|rm|mv|apply|clean|stash)\b|\b(?:writeFileSync|appendFileSync|writeFile|appendFile|createWriteStream|copyFileSync|renameSync|unlinkSync|rmSync|mkdirSync)\b|\bwrite_text\b|\bwrite_bytes\b|\bopen\([^)]*['"][wax]\+?b?['"]/i;
+// 마지막 줄: 인라인 스크립트(node -e, python -c 등)의 파일 쓰기 함수. 문자열 휴리스틱이라 모든 우회를 막지는 못한다
 const GIT_WRITE =
   /\bgit\s+(?:-\S+\s+)*(?:add|commit|checkout|switch|reset|restore|merge|rebase|push|pull|apply|stash|cherry-pick|rm|mv|clean|am|revert|tag)\b/;
 

@@ -6,7 +6,7 @@
 1. 주석과 문서화 문자열은 한글로 쓴다.
 2. 영어는 식별자·기술 용어·코드 값에만 섞는다.
 3. 코드 이름과 기계가 읽는 문자열은 기존 규칙 그대로 둔다.
-4. 기존 영어 주석은 그 주석을 새로 쓰거나 고칠 때만 한글로 바꾼다.
+4. 기존 영어 주석은 영역별로 한 번 일괄 변환한다. 변환이 끝난 영역에서는 영어 문장 주석이 남아 있으면 리뷰가 지적한다. 변환 전 영역은 그 주석을 새로 쓰거나 고칠 때만 한글로 바꾼다.
 
 ---
 
@@ -32,7 +32,7 @@
 ```
 ```java
 @Tag(name = "인증", description = "회원가입, 로그인, 로그아웃, 토큰 재발급")
-@Operation(summary = "토큰 재발급", description = "refresh token으로 새 access token을 발급한다")
+@Operation(summary = "토큰 재발급", description = "refresh token으로 새 access token을 발급한다.")
 @ApiResponse(responseCode = "401", description = "refresh token이 없거나 만료됨")
 ```
 ```tsx
@@ -74,7 +74,7 @@
 ❌ 금지 예
 ```java
 // ❌ 기술 용어를 억지로 우리말로 바꿔 뜻이 흐려짐
-@Operation(summary = "토큰 재발급", description = "갱신 표식으로 새 접근 표식을 발급한다")
+@Operation(summary = "토큰 재발급", description = "갱신 표식으로 새 접근 표식을 발급한다.")
 ```
 
 ## 규칙 3. 코드 이름과 기계가 읽는 문자열은 그대로 둔다
@@ -95,22 +95,46 @@ const 거래목록 = await getLedgers();
 // 린트 끄기: react-hooks/exhaustive-deps
 ```
 
-## 규칙 4. 기존 영어 주석은 고칠 때만 한글로 바꾼다
+## 규칙 4. 기존 영어 주석은 영역별로 한 번 일괄 변환한다
 
-- 새로 쓰거나 내용을 고치는 주석·문서화 문자열만 한글로 쓴다. 같은 파일의 다른 영어 주석은 그대로 둔다.
-- 주석만 한글로 바꾸는 일괄 변경은 하지 않는다. 작업 범위 밖 파일의 주석을 고치지 않는다.
-- 리뷰: 새로 쓰거나 고친 주석·문서화 문자열이 영어 문장이면 지적한다. 변경하지 않은 기존 영어 주석은 지적하지 않는다.
+사용자 결정(2026-12-22)으로 BE·FE의 기존 영어 주석을 한글로 한 번 일괄 변환한다.
 
-✅ 올바른 예
+| 영역 | 범위 | 변환 상태 |
+|---|---|---|
+| FE | `cashnest-frontend/src/` 전체(테스트 파일 포함) | 변환 전(일괄 변환 승인됨, 순서: FE → BE swagger 병합 → Lombok 전환 병합 → BE) |
+| BE | `cashnest-backend/src/main/`, `cashnest-backend/src/test/` | 변환 전(일괄 변환 승인됨, 순서: FE → BE swagger 병합 → Lombok 전환 병합 → BE) |
+
+- 변환 작업: 주석·문서화 문자열만 바꾸는 별도 커밋으로 한다. 코드·문자열 값·포맷은 바꾸지 않는다. 규칙 1·2대로 한글로 쓰고, 영어는 식별자·기술 용어·코드 값에만 남긴다. 뜻을 바꾸지 않는다(번역하면서 내용을 고치거나 줄이지 않는다).
+- 변환하지 않는 것: 규칙 3의 대상(테스트 이름, 로그·예외 메시지 등 문자열, 도구 지시 주석 `eslint-disable-*`·`@ts-expect-error`·`@SuppressWarnings`, 도구가 생성한 파일의 원래 주석, 외부에서 가져온 코드·라이선스 문구), 주석 처리된 코드, 그대로 인용한 외부 문구(스펙·오류 메시지 원문). 생성 파일에 우리가 덧붙인 주석(예: `shared/ui/dialog.tsx`의 variant 설명)은 변환한다.
+- 변환이 develop에 병합되면 위 표의 상태를 '변환 완료(YYYY-MM-DD, 커밋)'로 바꾼다(CTO 제안으로 갱신).
+- 변환 완료 영역: 새로 쓰는 주석은 한글이다. 영어 문장 주석이 남아 있으면 그 파일을 고치는 작업에서 한글로 바꾸고, 리뷰는 diff에 보인 파일의 잔존 영어 주석을 지적한다.
+- 변환 전 영역: 새로 쓰거나 내용을 고치는 주석만 한글로 쓴다. 같은 파일의 다른 영어 주석은 그대로 두고, 주석만 바꾸는 변경을 다른 작업에 섞지 않는다. 리뷰는 새로 쓰거나 고친 주석만 본다.
+
+✅ 올바른 예 (일괄 변환 커밋)
+```diff
+-// Rethrow so the Security handlers decide 401 or 403. Without this the catch-all below answers 500.
++// Security 핸들러가 401·403을 정하도록 다시 던진다. 이것이 없으면 아래의 catch-all이 500으로 응답한다.
+```
+
+✅ 올바른 예 (변환 전 영역에서 주석 내용을 고치는 작업)
 ```diff
 -// Temporary header (menu 홈·설정 only). The common navigation is made in a later topic.
 +// 임시 헤더(메뉴: 캘린더·설정만). 공통 내비게이션은 이후 topic에서 만든다.
 ```
-(그 주석이 가리키는 메뉴를 바꾸는 작업에서 주석 내용도 고치므로 한글로 다시 쓴다)
 
 ❌ 금지 예
 ```diff
- // ❌ 작업과 무관한 파일에서 주석만 번역
+ // ❌ 변환 전 영역에서 작업과 무관한 주석 번역을 기능 커밋에 섞음
 -// Returns the unwrapped data.
 +// 감싼 응답을 벗긴 data를 돌려준다.
+```
+```diff
+ // ❌ 일괄 변환에서 도구 지시 주석을 번역해 동작하지 않음
+-// eslint-disable-next-line react-hooks/exhaustive-deps
++// 린트 끄기: react-hooks/exhaustive-deps
+```
+```diff
+ // ❌ 변환하면서 뜻을 바꿈(원문은 비밀값을 메시지에 넣지 말라는 뜻)
+-// the message must never contain the secret value
++// 메시지를 짧게 쓴다
 ```
