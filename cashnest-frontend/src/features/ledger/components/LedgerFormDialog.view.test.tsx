@@ -1,7 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { AxiosError, type AxiosResponse } from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { listCategories } from '@/features/category/api/category.api';
 import { notify } from '@/shared/lib/notify';
 import { createLedger, deleteLedger, updateLedger } from '../api/ledger.api';
 import { searchTags } from '../api/tag.api';
@@ -9,12 +8,14 @@ import type { CategoryOption, LedgerResponse } from '../types/ledger.types';
 import { LedgerFormDialogView, type LedgerFormDialogProps } from './LedgerFormDialog.view';
 
 const refresh = vi.fn();
+// created by vi.hoisted so this test does not import the category module (structure rule 3, P5): it only replaces its API
+const listCategories = vi.hoisted(() => vi.fn());
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }));
 vi.mock('../api/ledger.api', () => ({ createLedger: vi.fn(), updateLedger: vi.fn(), deleteLedger: vi.fn() }));
 vi.mock('../api/tag.api', () => ({ searchTags: vi.fn() }));
 vi.mock('@/features/category/api/category.api', () => ({
-  listCategories: vi.fn(),
+  listCategories,
   createCategory: vi.fn(),
   updateCategory: vi.fn(),
   deleteCategory: vi.fn(),
@@ -82,7 +83,7 @@ function submit() {
 
 beforeEach(() => {
   vi.mocked(searchTags).mockResolvedValue([]);
-  vi.mocked(listCategories).mockResolvedValue([FOOD, BUS]);
+  listCategories.mockResolvedValue([FOOD, BUS]);
 });
 afterEach(() => {
   cleanup();
@@ -360,6 +361,8 @@ describe('LedgerFormDialogView category step (F8, F9, P2)', () => {
 
   it('moves focus to the step heading and back to the category row (R30)', async () => {
     setup();
+    // the dialog's own initial focus (the amount input) settles asynchronously: wait, like a user would
+    await waitFor(() => expect(document.activeElement).toBe(amountInput()));
 
     await openPicker();
     expect(document.activeElement).toBe(screen.getByRole('heading', { name: '카테고리 선택' }));
