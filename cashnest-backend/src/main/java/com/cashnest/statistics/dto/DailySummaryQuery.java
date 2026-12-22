@@ -5,6 +5,6 @@ import jakarta.validation.constraints.Pattern;
 
 /** GET /api/statistics/daily-summary의 조회 조건. 주지 않은 값은 null이다. */
 public record DailySummaryQuery(
-        @Schema(description = "조회할 월(yyyy-MM, 2000-01~2099-12). 없으면 이번 달", example = "2026-12")
+        @Schema(description = "조회할 월(yyyy-MM). 없으면 이번 달", example = "2026-12")
         @Pattern(regexp = "^20\\d{2}-(0[1-9]|1[0-2])$", message = "형식이 올바르지 않습니다.") String yearMonth) {
 }

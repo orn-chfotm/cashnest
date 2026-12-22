@@ -48,7 +48,7 @@ public class CategoryController {
     @Operation(summary = "카테고리 목록 조회", description = "로그인한 회원의 카테고리를 조회한다.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "조회 성공"),
-            @ApiResponse(responseCode = "400", description = "`INVALID_INPUT`: type 쿼리 형식 오류(details에 필드별 이유).",
+            @ApiResponse(responseCode = "400", description = "`INVALID_INPUT`: type 쿼리 형식 오류(`details`에 파라미터별 이유).",
                     content = @Content(schema = @Schema(implementation = FailResponse.class)))
     })
     @GetMapping
@@ -60,7 +60,7 @@ public class CategoryController {
     @Operation(summary = "카테고리 생성", description = "로그인한 회원의 카테고리를 만든다. 그 유형의 맨 뒤에 놓인다.")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "생성 성공"),
-            @ApiResponse(responseCode = "400", description = "`INVALID_INPUT`: 입력값 검증 실패(details에 필드별 이유).",
+            @ApiResponse(responseCode = "400", description = "`INVALID_INPUT`: 입력값 검증 실패(`details`에 필드별 이유).",
                     content = @Content(schema = @Schema(implementation = FailResponse.class)))
     })
     @PostMapping
@@ -73,7 +73,7 @@ public class CategoryController {
     @Operation(summary = "카테고리 수정", description = "카테고리의 이름·색상·아이콘을 바꾼다. 유형은 바꿀 수 없다.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "수정 성공"),
-            @ApiResponse(responseCode = "400", description = "`INVALID_INPUT`: 입력값 검증 실패(details에 필드별 이유).",
+            @ApiResponse(responseCode = "400", description = "`INVALID_INPUT`: 입력값 검증 실패(`details`에 필드별 이유).",
                     content = @Content(schema = @Schema(implementation = FailResponse.class))),
             @ApiResponse(responseCode = "404",
                     description = "`CATEGORY_NOT_FOUND`: 카테고리가 없거나 다른 회원의 카테고리다.",
