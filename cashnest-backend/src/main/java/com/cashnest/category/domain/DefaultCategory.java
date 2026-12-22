@@ -9,12 +9,15 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import org.hibernate.annotations.Immutable;
 
 /** The template copied to each member at signup. The application only reads it. */
 @Entity
 @Immutable
 @Table(name = "default_categories")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class DefaultCategory extends BaseTimeEntity {
 
     @Id
@@ -37,9 +40,6 @@ public class DefaultCategory extends BaseTimeEntity {
 
     @Column(name = "sort_order", nullable = false)
     private int sortOrder;
-
-    protected DefaultCategory() {
-    }
 
     public Long getId() {
         return id;

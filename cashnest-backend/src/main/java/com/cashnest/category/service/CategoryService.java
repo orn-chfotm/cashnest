@@ -12,6 +12,7 @@ import com.cashnest.category.repository.CategoryQueryRepository;
 import com.cashnest.category.repository.CategoryRepository;
 import com.cashnest.global.error.exception.ApplicationException;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -19,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional(readOnly = true)
+@RequiredArgsConstructor
 public class CategoryService {
 
     private static final String LEDGER_FK = "fk_ledgers_category";
@@ -26,13 +28,6 @@ public class CategoryService {
     private final CategoryRepository categoryRepository;
     private final CategoryQueryRepository categoryQueryRepository;
     private final CategoryUsageHandler usageHandler;
-
-    public CategoryService(CategoryRepository categoryRepository, CategoryQueryRepository categoryQueryRepository,
-                           CategoryUsageHandler usageHandler) {
-        this.categoryRepository = categoryRepository;
-        this.categoryQueryRepository = categoryQueryRepository;
-        this.usageHandler = usageHandler;
-    }
 
     /** 회원의 카테고리를 조회한다. 유형을 주지 않으면 두 유형 모두이고 EXPENSE가 먼저 나온다. */
     public List<CategoryResponse> list(Long userId, CategoryListQuery query) {

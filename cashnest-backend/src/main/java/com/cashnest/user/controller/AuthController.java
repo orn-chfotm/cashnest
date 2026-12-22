@@ -20,6 +20,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -33,6 +34,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @Tag(name = "인증", description = "회원가입, 로그인, token 재발급, 로그아웃")
 @RestController
+@RequiredArgsConstructor
 public class AuthController {
 
     private final UserService userService;
@@ -40,14 +42,6 @@ public class AuthController {
     private final AuthCookieFactory cookies;
 
     private final CsrfCookieRepository csrfCookieRepository;
-
-    public AuthController(UserService userService, AuthService authService, AuthCookieFactory cookies,
-                          CsrfCookieRepository csrfCookieRepository) {
-        this.userService = userService;
-        this.authService = authService;
-        this.cookies = cookies;
-        this.csrfCookieRepository = csrfCookieRepository;
-    }
 
     // 토큰을 읽어야 Spring Security가 XSRF-TOKEN 쿠키를 쓴다(토큰은 접근할 때까지 생성이 미뤄진다).
     @Operation(summary = "CSRF 쿠키 발급", description = "CSRF token을 XSRF-TOKEN 쿠키로 발급한다. 쿠키가 없으면 가입·로그인 전에 호출한다.")

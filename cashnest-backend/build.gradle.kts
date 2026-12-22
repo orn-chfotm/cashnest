@@ -46,6 +46,8 @@ dependencies {
     implementation("org.springframework.ai:spring-ai-openai")
     runtimeOnly("org.postgresql:postgresql")
 
+    compileOnly("org.projectlombok:lombok")
+    annotationProcessor("org.projectlombok:lombok")
     annotationProcessor("io.github.openfeign.querydsl:querydsl-apt:$querydslAptVersion:jpa")
     annotationProcessor("jakarta.persistence:jakarta.persistence-api")
 

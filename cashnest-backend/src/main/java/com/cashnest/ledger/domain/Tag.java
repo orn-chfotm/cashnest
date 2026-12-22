@@ -7,9 +7,12 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
 @Entity
 @Table(name = "tags")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Tag extends BaseTimeEntity {
 
     @Id
@@ -21,9 +24,6 @@ public class Tag extends BaseTimeEntity {
 
     @Column(nullable = false, length = 20, updatable = false)
     private String name;
-
-    protected Tag() {
-    }
 
     private Tag(Long userId, String name) {
         this.userId = userId;

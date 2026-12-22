@@ -9,10 +9,13 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
 /** 거래와 태그의 연결. created_at이 태그를 그 거래에 마지막으로 붙인 시각이다. */
 @Entity
 @Table(name = "ledger_tags")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class LedgerTag extends BaseTimeEntity {
 
     @Id
@@ -26,9 +29,6 @@ public class LedgerTag extends BaseTimeEntity {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "tag_id", nullable = false, updatable = false)
     private Tag tag;
-
-    protected LedgerTag() {
-    }
 
     private LedgerTag(Ledger ledger, Tag tag) {
         this.ledger = ledger;

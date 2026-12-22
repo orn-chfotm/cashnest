@@ -17,12 +17,14 @@ import java.time.Instant;
 import java.util.Base64;
 import java.util.HexFormat;
 import java.util.Optional;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional(readOnly = true)
+@RequiredArgsConstructor
 public class AuthService {
 
     private static final Duration REFRESH_TOKEN_LIFETIME = Duration.ofDays(14);
@@ -34,15 +36,6 @@ public class AuthService {
     private final JwtTokenProvider tokenProvider;
     private final Clock clock;
     private final SecureRandom secureRandom = new SecureRandom();
-
-    public AuthService(UserRepository userRepository, RefreshTokenRepository refreshTokenRepository,
-                       PasswordEncoder passwordEncoder, JwtTokenProvider tokenProvider, Clock clock) {
-        this.userRepository = userRepository;
-        this.refreshTokenRepository = refreshTokenRepository;
-        this.passwordEncoder = passwordEncoder;
-        this.tokenProvider = tokenProvider;
-        this.clock = clock;
-    }
 
     /**
      * 이메일과 비밀번호를 확인하고 access token과 새 refresh token을 발급한다. 요청에 이전 refresh token이 있으면 폐기하고,
