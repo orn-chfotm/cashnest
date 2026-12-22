@@ -48,7 +48,7 @@ describe('LedgerDayListView (H6)', () => {
   });
 
   it('draws the summary line from the daily-summary day item, not from the listed items', () => {
-    // the listed ledgers add up to 6250 won, but the summary line must show the daily-summary values
+    // 나열된 거래의 합은 6250원이지만, 요약 줄은 daily-summary 값을 보여 줘야 한다
     setup({ marks: { income: 3200000, expense: 99000, count: 7 } });
 
     expect(screen.getByText('수입 +3,200,000원 · 지출 -99,000원 · 7건')).toBeTruthy();

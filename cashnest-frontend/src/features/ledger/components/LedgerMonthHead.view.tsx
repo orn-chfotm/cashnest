@@ -14,8 +14,8 @@ interface LedgerMonthHeadProps {
 
 const signColor = (amount: number) => (amount > 0 ? 'text-green-700' : amount < 0 ? 'text-red-700' : '');
 
-// Month move, 오늘 and the month totals (H5, H11): three boxes on desktop, one line on mobile.
-// The move buttons are disabled at the ends of the range (2000-01, 2099-12).
+// 월 이동, 오늘, 월 합계(H5, H11): 데스크톱은 상자 세 개, 모바일은 한 줄.
+// 이동 버튼은 범위의 끝(2000-01, 2099-12)에서 비활성화된다.
 export function LedgerMonthHeadView({ month, totals, onPrev, onNext, onToday }: LedgerMonthHeadProps) {
   const { prev, next } = getAdjacentMonths(month);
   const [year, monthNumber] = month.split('-').map(Number);

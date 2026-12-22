@@ -29,7 +29,7 @@ function type(value: string) {
   fireEvent.change(combobox(), { target: { value } });
 }
 
-// the debounce is 300ms; the lookup resolves in the awaited microtasks
+// debounce는 300ms이며, 조회는 await한 마이크로태스크 안에서 끝난다
 async function settle() {
   await act(async () => {
     await vi.advanceTimersByTimeAsync(300);

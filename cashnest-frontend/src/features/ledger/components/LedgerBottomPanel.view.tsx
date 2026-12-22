@@ -8,12 +8,12 @@ import { useBottomPanel } from '../hooks/useBottomPanel';
 
 interface LedgerBottomPanelProps {
   children: ReactNode;
-  onRegister: () => void; // the floating + button
+  onRegister: () => void; // 떠 있는 + 버튼
 }
 
-// Mobile (below 640px) bottom panel of the home date list (H12). Collapsed 268px (the calendar and the list head
-// are visible together), expanded 80% of the screen height. Drag the handle up or down, or use the button.
-// The floating + button sits on the panel's top edge, so it moves with the panel.
+// 홈 날짜 목록의 모바일(640px 미만) 하단 패널(H12). 접힌 상태는 268px(캘린더와 목록 머리가
+// 함께 보임), 펼친 상태는 화면 높이의 80%. 손잡이를 위아래로 끌거나 버튼을 쓴다.
+// 떠 있는 + 버튼은 패널 위쪽 가장자리에 붙어 있어 패널과 함께 움직인다.
 export function LedgerBottomPanelView({ children, onRegister }: LedgerBottomPanelProps) {
   const { expanded, toggle, gripProps } = useBottomPanel();
   const ToggleIcon = expanded ? ChevronDownIcon : ChevronUpIcon;

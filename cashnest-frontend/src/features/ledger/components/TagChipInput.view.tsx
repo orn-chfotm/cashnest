@@ -13,17 +13,17 @@ interface TagChipInputProps {
   tags: string[];
   onAddTag: (tag: string) => void;
   onRemoveTag: (tag: string) => void;
-  error?: string; // form level tag error (BE details, `tags[0]` included)
+  error?: string; // 폼 수준의 태그 오류(BE details, `tags[0]` 포함)
 }
 
 type Option = { kind: 'create' } | { kind: 'existing'; suggestion: TagSuggestion; sameName: boolean };
 
-// Chip input combobox: chips inside the field, the result list below it (B-plan 2b).
+// 칩 입력 combobox: 칩은 입력란 안에, 결과 목록은 그 아래에 둔다(B-plan 2b).
 export function TagChipInputView({ tags, onAddTag, onRemoveTag, error }: TagChipInputProps) {
   const tagInput = useTagInput({ tags, onAddTag, onRemoveTag });
   const inputId = useId();
   const listId = useId();
-  const [dismissed, setDismissed] = useState(false); // Esc closed the list until the next input
+  const [dismissed, setDismissed] = useState(false); // Esc가 다음 입력 전까지 목록을 닫았다
   const [activeIndex, setActiveIndex] = useState(0);
 
   const { existingMatch, canCreate, suggestions } = tagInput;
@@ -33,7 +33,7 @@ export function TagChipInputView({ tags, onAddTag, onRemoveTag, error }: TagChip
   } else if (canCreate) {
     options.push({ kind: 'create' });
   }
-  // Other prefix matches only for the keyword whose answer arrived (existingMatch or canCreate implies it)
+  // 다른 접두 일치는 응답이 도착한 키워드에만 보인다(existingMatch 또는 canCreate가 그것을 뜻한다)
   if (existingMatch || canCreate) {
     suggestions
       .filter((item) => item !== existingMatch && validateTag(item.name, tags) === undefined)
@@ -59,7 +59,7 @@ export function TagChipInputView({ tags, onAddTag, onRemoveTag, error }: TagChip
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     const composing = event.nativeEvent.isComposing || event.keyCode === 229;
     if (event.key === 'Enter') {
-      event.preventDefault(); // Enter never submits the surrounding form
+      event.preventDefault(); // Enter는 감싼 폼을 제출하지 않는다
       if (!composing && isOpen) {
         pick(options[active]);
       }
@@ -75,7 +75,7 @@ export function TagChipInputView({ tags, onAddTag, onRemoveTag, error }: TagChip
       return;
     }
     if (event.key === 'Escape' && isOpen) {
-      // Close the list only: the event must not reach the dialog behind it
+      // 목록만 닫는다: 이벤트가 뒤의 다이얼로그에 닿으면 안 된다
       event.preventDefault();
       event.stopPropagation();
       setDismissed(true);
@@ -143,7 +143,7 @@ export function TagChipInputView({ tags, onAddTag, onRemoveTag, error }: TagChip
               id={optionId(index)}
               role="option"
               aria-selected={index === active}
-              onMouseDown={(event) => event.preventDefault()} // keep the focus in the input
+              onMouseDown={(event) => event.preventDefault()} // 포커스를 입력에 둔다
               onClick={() => pick(option)}
               className={cn(
                 'flex cursor-pointer items-center justify-between gap-2 px-2.5 py-1.5 text-xs',

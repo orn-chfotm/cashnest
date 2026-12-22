@@ -6,7 +6,7 @@ import { LedgerSearchView, type LedgerSearchProps } from './LedgerSearch.view';
 
 const push = vi.fn();
 const refresh = vi.fn();
-// created by vi.hoisted so this test does not import the category module (structure rule 3, P5)
+// vi.hoisted로 만들어 이 테스트가 category 모듈을 import하지 않게 한다(구조 규칙 3, P5)
 const listCategories = vi.hoisted(() => vi.fn());
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push, refresh }) }));
@@ -209,7 +209,7 @@ describe('tag filter (T5)', () => {
     fireEvent.click(option);
 
     expect(view.getByText('#회사밥')).toBeTruthy();
-    expect(view.queryByRole('combobox', { name: '태그' })).toBeNull(); // one tag only
+    expect(view.queryByRole('combobox', { name: '태그' })).toBeNull(); // 태그는 하나만
     fireEvent.click(view.getByRole('button', { name: '검색' }));
     expect(push).toHaveBeenCalledWith('/ledgers?tagId=8');
   });
@@ -257,7 +257,7 @@ describe('400 and other failures (V4)', () => {
     );
 
     expect(within(panel()).getByText('시작일은 종료일보다 늦을 수 없습니다.')).toBeTruthy();
-    expect(within(panel()).getByLabelText('시작일')).toBeTruthy(); // inputs stay usable
+    expect(within(panel()).getByLabelText('시작일')).toBeTruthy(); // 입력은 계속 쓸 수 있다
   });
 
   it('shows the keyword reason in the filter panel', () => {

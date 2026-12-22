@@ -8,20 +8,20 @@ import { LedgerItemView } from './LedgerItem.view';
 
 interface LedgerDayListProps {
   date: string;
-  marks: { income: number; expense: number; count: number }; // daily-summary item of the day (H6)
+  marks: { income: number; expense: number; count: number }; // 그날의 daily-summary 항목(H6)
   items: LedgerResponse[];
   totalElements: number;
   hasMore: boolean;
   isLoadingMore: boolean;
-  variant: 'card' | 'row'; // card: desktop cards, row: mobile bottom panel
+  variant: 'card' | 'row'; // card: 데스크톱 카드, row: 모바일 하단 패널
   onSelect: (ledger: LedgerResponse) => void;
   onAdd: () => void;
   onLoadMore: () => void;
 }
 
-// The selected day of the home: heading, summary line, the ledgers, the add button and the more button (H6).
-// The summary line comes from the daily-summary item, never from adding up the listed ledgers.
-// The row variant is the mobile panel body: a fixed head and a list that scrolls.
+// 홈에서 선택한 날: 제목, 요약 줄, 거래 목록, 추가 버튼, 더 보기 버튼(H6).
+// 요약 줄은 daily-summary 항목에서 가져오며, 나열된 거래를 합산하지 않는다.
+// row variant는 모바일 패널 본문이다: 고정된 머리와 스크롤되는 목록.
 export function LedgerDayListView({
   date,
   marks,

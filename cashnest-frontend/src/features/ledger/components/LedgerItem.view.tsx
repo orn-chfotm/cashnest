@@ -6,10 +6,10 @@ import { LedgerCategoryIconView } from './LedgerCategoryIcon.view';
 interface LedgerItemProps {
   ledger: LedgerResponse;
   onSelect: (ledger: LedgerResponse) => void;
-  variant?: 'card' | 'row'; // card: desktop home date list, row: mobile panel and search results
+  variant?: 'card' | 'row'; // card: 데스크톱 홈 날짜 목록, row: 모바일 패널과 검색 결과
 }
 
-// One ledger of the home date list and the search result. A button, so the keyboard can open the edit popup.
+// 홈 날짜 목록과 검색 결과의 거래 하나. 키보드로 수정 팝업을 열 수 있도록 버튼이다.
 export function LedgerItemView({ ledger, onSelect, variant = 'card' }: LedgerItemProps) {
   const isExpense = ledger.type === 'EXPENSE';
 
