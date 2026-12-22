@@ -21,18 +21,18 @@ export interface LedgerSearchProps {
   ledgers: ServerResult<PageResult<LedgerResponse>>;
 }
 
-// Search screen /ledgers: filter panel (desktop) or memo input + 필터 sheet (mobile), date-grouped results, edit popup.
+// 검색 화면 /ledgers: 필터 패널(데스크톱) 또는 메모 입력 + 필터 시트(모바일), 날짜별로 묶은 결과, 수정 팝업.
 export function LedgerSearchView({ condition, categories, ledgers }: LedgerSearchProps) {
   const [editing, setEditing] = useState<LedgerResponse | null>(null);
   const [filterOpen, setFilterOpen] = useState(false);
 
-  // Every item has the filtered tag, so the results tell its name (the url only has the id)
+  // 모든 항목에 필터한 태그가 있으므로 결과에서 그 이름을 알 수 있다(url에는 id만 있다)
   const tagName = ledgers.ok
     ? ledgers.data.items.flatMap((item) => item.tags).find((tag) => tag.id === condition.tagId)?.name
     : undefined;
   const filter = useLedgerSearchFilter(condition, categories, tagName);
 
-  // A 400 is shown in the filter panel (inputs stay editable); other failures take the result area
+  // 400은 필터 패널에 보여 준다(입력은 계속 수정할 수 있다). 다른 실패는 결과 영역이 맡는다
   const filterErrors = !ledgers.ok && ledgers.status === HttpStatus.BAD_REQUEST ? toFilterErrors(ledgers.error) : undefined;
 
   const onMobileSubmit = (event: FormEvent) => {

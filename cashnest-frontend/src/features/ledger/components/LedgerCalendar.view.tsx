@@ -21,15 +21,15 @@ import { LedgerMonthHeadView } from './LedgerMonthHead.view';
 import { SavedToastView } from './SavedToast.view';
 
 interface LedgerCalendarProps {
-  query: CalendarQuery; // parsed home url: month and selected date
-  today: string; // Asia/Seoul today from the server (H3)
-  calendar: DailySummaryResponse; // daily-summary of the month
-  categories: CategoryOption[]; // for the popup (F1)
-  ledgers: PageResult<LedgerResponse>; // page 0 of the selected date (size 100)
+  query: CalendarQuery; // 파싱한 홈 url: 월과 선택한 날짜
+  today: string; // 서버가 준 Asia/Seoul 기준 오늘(H3)
+  calendar: DailySummaryResponse; // 그 달의 daily-summary
+  categories: CategoryOption[]; // 팝업용(F1)
+  ledgers: PageResult<LedgerResponse>; // 선택한 날짜의 0페이지(size 100)
 }
 
-// Home calendar (H1~H13): month head, month grid, the selected day's list (cards on desktop, bottom panel on mobile),
-// the create/edit popup and the saved-location toast. Both day lists share one data source (useDayLedgers).
+// 홈 캘린더(H1~H13): 월 머리, 월 그리드, 선택한 날의 목록(데스크톱은 카드, 모바일은 하단 패널),
+// 등록·수정 팝업과 저장 위치 토스트. 두 날짜 목록은 같은 데이터 소스(useDayLedgers)를 쓴다.
 export function LedgerCalendarView({ query, today, calendar, categories, ledgers }: LedgerCalendarProps) {
   const home = useLedgerCalendar({ query, today });
   const day = useDayLedgers({ date: query.date, resetKey: home.listVersion, first: ledgers });

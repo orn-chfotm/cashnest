@@ -13,11 +13,11 @@ const MEMO_MAX = 200;
 
 interface LedgerFormFieldsProps {
   form: ReturnType<typeof useLedgerForm>;
-  amountRef?: Ref<HTMLInputElement>; // the popup focuses the amount when it opens
-  categoryButtonRef?: Ref<HTMLButtonElement>; // the popup focuses it again when the category step ends
+  amountRef?: Ref<HTMLInputElement>; // 팝업이 열릴 때 금액에 포커스를 둔다
+  categoryButtonRef?: Ref<HTMLButtonElement>; // 카테고리 단계가 끝나면 팝업이 여기에 다시 포커스를 둔다
 }
 
-// One form for both layouts (F10): two columns from 640px, one column below it with the extra info collapsible.
+// 두 레이아웃을 한 폼으로 처리한다(F10): 640px부터는 두 열, 그 미만은 한 열이며 추가 정보를 접을 수 있다.
 export function LedgerFormFieldsView({ form, amountRef, categoryButtonRef }: LedgerFormFieldsProps) {
   const { values, errors } = form;
   const amountId = useId();
@@ -30,7 +30,7 @@ export function LedgerFormFieldsView({ form, amountRef, categoryButtonRef }: Led
   const isExpense = values.type === 'EXPENSE';
   const extraHasError = Boolean(errors.memo || errors.paymentMethod || errors.tags);
 
-  // A server error inside the collapsed area must be visible (R28): open it while rendering, so no frame hides it
+  // 접힌 영역 안의 서버 오류는 보여야 한다(R28): 렌더링 중에 펼쳐서 오류를 가리는 프레임이 없게 한다
   if (extraHasError && !extraOpen) {
     setExtraOpen(true);
   }

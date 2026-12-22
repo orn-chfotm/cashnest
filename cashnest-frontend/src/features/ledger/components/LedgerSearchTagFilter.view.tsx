@@ -17,8 +17,8 @@ interface LedgerSearchTagFilterProps {
   onChange: (tag: FilterTag | null) => void;
 }
 
-// One tag to filter by (T5): picked from the same GET /api/tags as the form's tag input, shown as a chip.
-// Only existing tags can be picked (nothing is created here).
+// 필터할 태그 하나(T5): 폼의 태그 입력과 같은 GET /api/tags에서 골라 칩으로 보여 준다.
+// 이미 있는 태그만 고를 수 있다(여기서는 아무것도 만들지 않는다).
 export function LedgerSearchTagFilterView({ tag, onChange }: LedgerSearchTagFilterProps) {
   if (tag) {
     const name = tag.name ?? UNKNOWN_TAG_NAME;
@@ -48,7 +48,7 @@ function TagPicker({ onPick }: { onPick: (tag: { id: number; name: string }) => 
   const [activeIndex, setActiveIndex] = useState(0);
 
   const { suggestions, existingMatch, canCreate } = tagInput;
-  const answered = Boolean(existingMatch) || canCreate; // the answer of the typed keyword has arrived
+  const answered = Boolean(existingMatch) || canCreate; // 입력한 키워드의 응답이 도착했다
   const options = answered ? suggestions : [];
   const isOpen = options.length > 0 && !dismissed;
   const active = Math.min(activeIndex, Math.max(options.length - 1, 0));
@@ -58,7 +58,7 @@ function TagPicker({ onPick }: { onPick: (tag: { id: number; name: string }) => 
     const composing = event.nativeEvent.isComposing || event.keyCode === 229;
     if (event.key === 'Enter') {
       if (tagInput.value.trim() === '') {
-        return; // an empty input submits the search form
+        return; // 입력이 비어 있으면 검색 폼을 제출한다
       }
       event.preventDefault();
       if (!composing && isOpen) {
@@ -77,7 +77,7 @@ function TagPicker({ onPick }: { onPick: (tag: { id: number; name: string }) => 
     }
     if (event.key === 'Escape' && isOpen) {
       event.preventDefault();
-      event.stopPropagation(); // closes the list, not the sheet behind it
+      event.stopPropagation(); // 뒤의 시트가 아니라 목록을 닫는다
       setDismissed(true);
     }
   };

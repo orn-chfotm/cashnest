@@ -17,7 +17,7 @@ const TYPE_OPTIONS: { value: LedgerType | ''; label: string }[] = [
   { value: 'INCOME', label: '수입' },
 ];
 
-// Where the details of a 400 show in the panel (V4)
+// 400의 details가 패널의 어디에 보이는지(V4)
 export interface FilterErrors {
   dates?: string;
   keyword?: string;
@@ -44,10 +44,10 @@ export function toFilterErrors(error: FailResponse): FilterErrors {
 interface LedgerSearchFilterProps {
   filter: LedgerSearchFilter;
   errors?: FilterErrors;
-  onDone?: () => void; // after 검색 or 초기화 (the mobile sheet closes)
+  onDone?: () => void; // 검색 또는 초기화 뒤(모바일 시트가 닫힌다)
 }
 
-// The filter panel: the left card on desktop, the content of the bottom sheet on mobile (V2, V6)
+// 필터 패널: 데스크톱은 왼쪽 카드, 모바일은 바텀 시트의 내용(V2, V6)
 export function LedgerSearchFilterView({ filter, errors, onDone }: LedgerSearchFilterProps) {
   const { values, visibleCategories } = filter;
   const fromId = useId();

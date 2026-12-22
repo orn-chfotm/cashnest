@@ -10,7 +10,7 @@ interface LedgerSearchResultProps {
   onSelect: (ledger: LedgerResponse) => void;
 }
 
-// Total, date groups of the current page (V6) and page numbers
+// 전체 건수, 현재 페이지의 날짜별 묶음(V6), 페이지 번호
 export function LedgerSearchResultView({ condition, result, onSelect }: LedgerSearchResultProps) {
   const groups = groupLedgersByDate(result.items);
 

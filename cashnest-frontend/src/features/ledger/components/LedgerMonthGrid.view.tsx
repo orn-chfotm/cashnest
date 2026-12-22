@@ -8,14 +8,14 @@ const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
 interface LedgerMonthGridProps {
   month: string; // YYYY-MM
-  items: DailySummaryItem[]; // daily-summary items of the month
-  today: string; // Asia/Seoul today from the server (H3)
+  items: DailySummaryItem[]; // 그 달의 daily-summary 항목
+  today: string; // 서버가 준 Asia/Seoul 기준 오늘(H3)
   selectedDate: string;
   onSelect: (date: string) => void;
 }
 
-// Sunday-first month grid. A day cell shows the signed amounts from 640px and income/expense dots below it (H4).
-// Every cell is a button: its accessible name holds the date and what the day has, so the color is not the only cue.
+// 일요일부터 시작하는 월 그리드. 날짜 칸은 640px부터 부호 있는 금액을, 그 미만은 수입·지출 점을 보여 준다(H4).
+// 모든 칸은 버튼이다: 접근 가능한 이름에 날짜와 그날의 내용이 들어 있어 색만이 단서가 아니다.
 export function LedgerMonthGridView({ month, items, today, selectedDate, onSelect }: LedgerMonthGridProps) {
   const { cells, weekCount } = buildMonthGrid(month);
   const [year, monthNumber] = month.split('-').map(Number);

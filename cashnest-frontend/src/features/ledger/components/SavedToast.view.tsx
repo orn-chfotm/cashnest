@@ -13,9 +13,9 @@ interface SavedToastProps {
   onClose: () => void;
 }
 
-// Where a ledger saved on another date went (F6, F12, Q9). The polite status region stays mounted while
-// there is no toast, so the screen reader announces the message when it appears. It goes away after 5 seconds
-// or with the close button. Fixed at the top centre, under the header: the bottom is taken by the mobile panel and its + button.
+// 다른 날짜로 저장된 거래가 어디로 갔는지 알려 준다(F6, F12, Q9). polite 상태 영역은 토스트가 없는 동안에도
+// 마운트되어 있어, 메시지가 나타날 때 스크린 리더가 읽어 준다. 5초 뒤 또는 닫기 버튼으로 사라진다.
+// 헤더 아래 상단 중앙에 고정한다: 하단은 모바일 패널과 그 + 버튼이 차지한다.
 export function SavedToastView({ toast, onClose }: SavedToastProps) {
   const closeRef = useRef(onClose);
 

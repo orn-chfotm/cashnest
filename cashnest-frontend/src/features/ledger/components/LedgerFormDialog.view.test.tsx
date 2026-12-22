@@ -8,7 +8,7 @@ import type { CategoryOption, LedgerResponse } from '../types/ledger.types';
 import { LedgerFormDialogView, type LedgerFormDialogProps } from './LedgerFormDialog.view';
 
 const refresh = vi.fn();
-// created by vi.hoisted so this test does not import the category module (structure rule 3, P5): it only replaces its API
+// vi.hoisted로 만들어 이 테스트가 category 모듈을 import하지 않게 한다(구조 규칙 3, P5). API만 대체한다
 const listCategories = vi.hoisted(() => vi.fn());
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }));
@@ -361,7 +361,7 @@ describe('LedgerFormDialogView category step (F8, F9, P2)', () => {
 
   it('moves focus to the step heading and back to the category row (R30)', async () => {
     setup();
-    // the dialog's own initial focus (the amount input) settles asynchronously: wait, like a user would
+    // 다이얼로그 자체의 초기 포커스(금액 입력)는 비동기로 자리 잡는다: 사용자처럼 기다린다
     await waitFor(() => expect(document.activeElement).toBe(amountInput()));
 
     await openPicker();
@@ -423,7 +423,7 @@ describe('LedgerFormDialogView close confirm (F11, Q12, Q15)', () => {
     expect(screen.getByRole('button', { name: '계속 입력' })).toBeTruthy();
     expect(screen.getByRole('button', { name: '닫기' })).toBeTruthy();
     expect(onOpenChange).not.toHaveBeenCalled();
-    expect(screen.getAllByRole('dialog')).toHaveLength(1); // no new modal over the popup
+    expect(screen.getAllByRole('dialog')).toHaveLength(1); // 팝업 위에 새 모달이 없다
   });
 
   it('asks with 취소 and with the close button too', () => {
@@ -665,8 +665,8 @@ describe('LedgerFormDialogView layout (F10)', () => {
 
     const popup = screen.getByRole('dialog');
     expect(popup.getAttribute('data-slot')).toBe('dialog-content');
-    expect(popup.className).toContain('inset-x-0'); // bottom sheet below 640px
-    expect(popup.className).toMatch(/sm:w-\[(3\d|4\d|5\d)rem\]/); // widened for two columns on desktop
+    expect(popup.className).toContain('inset-x-0'); // 640px 미만은 바텀 시트
+    expect(popup.className).toMatch(/sm:w-\[(3\d|4\d|5\d)rem\]/); // 데스크톱은 두 열을 위해 넓힌다
     expect(within(popup).getByText('기본')).toBeTruthy();
     expect(within(popup).getByText('추가 정보', { selector: 'p' })).toBeTruthy();
   });
