@@ -81,6 +81,13 @@ class OpenApiDocsTest extends ApiTestSupport {
     }
 
     @Test
+    void validationOnlyMethodsAreNotQueryParameters() {
+        assertThat(parameterNames("/api/ledgers", "get"))
+                .contains("from", "to", "type", "categoryId", "tagId", "keyword", "page", "size", "sort")
+                .doesNotContain("dateRangeValid", "sortValid");
+    }
+
+    @Test
     void validationConstraintsAreReflectedInTheSchema() {
         Map<String, Object> request = schema("LedgerRequest");
         Map<String, Object> amount = property(request, "amount");
