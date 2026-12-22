@@ -5,6 +5,9 @@ const MIN_MONTH = '2000-01';
 const MAX_MONTH = '2099-12';
 const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
 
+// Page size of the home date list: the first page from the server and the next ones from the browser (H6)
+export const DAY_PAGE_SIZE = 100;
+
 type SearchParams = Record<string, string | string[] | undefined>;
 
 const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
