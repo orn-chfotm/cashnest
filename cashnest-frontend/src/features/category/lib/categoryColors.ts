@@ -1,4 +1,4 @@
-// docs/project/04-data-model.md section 4 palette (12). HEX is uppercase #RRGGBB.
+// docs/project/04-data-model.md 4절 팔레트(12색). HEX는 대문자 #RRGGBB다.
 export const CATEGORY_PALETTE = [
   { name: 'RED', label: '빨강', hex: '#EF4444' },
   { name: 'ORANGE', label: '주황', hex: '#F97316' },
@@ -14,7 +14,7 @@ export const CATEGORY_PALETTE = [
   { name: 'GRAY', label: '회색', hex: '#6B7280' },
 ] as const;
 
-// Same-color check that ignores letter case (a stored HEX may be lowercase).
+// 대소문자를 무시하고 같은 색인지 확인한다(저장된 HEX가 소문자일 수 있다).
 export function isSameColor(a: string, b: string): boolean {
   return a.toUpperCase() === b.toUpperCase();
 }
@@ -24,13 +24,13 @@ function linearize(channel: number): number {
   return value <= 0.04045 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
 }
 
-// WCAG relative luminance of #RRGGBB.
+// #RRGGBB의 WCAG 상대 휘도.
 function luminance(hex: string): number {
   const [r, g, b] = [1, 3, 5].map((start) => linearize(parseInt(hex.slice(start, start + 2), 16)));
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-// White icon when its contrast with the background is 3:1 or more, otherwise slate-900.
+// 배경과의 대비가 3:1 이상이면 흰색 아이콘, 아니면 slate-900을 쓴다.
 export function getIconColorOn(hex: string): 'light' | 'dark' {
   return 1.05 / (luminance(hex) + 0.05) >= 3 ? 'light' : 'dark';
 }

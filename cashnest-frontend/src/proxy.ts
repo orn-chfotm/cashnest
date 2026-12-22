@@ -16,7 +16,7 @@ export async function proxy(request: NextRequest) {
     cache: 'no-store',
   });
   if (!refreshed.ok) {
-    // forward the cookie-clearing Set-Cookie from BE to the browser
+    // BE가 보낸 쿠키 삭제용 Set-Cookie를 브라우저로 전달한다
     const response = NextResponse.next();
     refreshed.headers.getSetCookie().forEach((line) => response.headers.append('set-cookie', line));
     return response;
@@ -24,7 +24,7 @@ export async function proxy(request: NextRequest) {
 
   const setCookies = refreshed.headers.getSetCookie();
 
-  // 1) for this render: replace the request cookies with the new values
+  // 1) 이번 render용: 요청 쿠키를 새 값으로 바꾼다
   setCookies.forEach((line) => {
     const pair = line.split(';')[0];
     const separator = pair.indexOf('=');
@@ -32,7 +32,7 @@ export async function proxy(request: NextRequest) {
   });
   const response = NextResponse.next({ request: { headers: new Headers(request.headers) } });
 
-  // 2) for the browser: forward Set-Cookie as is, including attributes
+  // 2) 브라우저용: Set-Cookie를 속성까지 그대로 전달한다
   setCookies.forEach((line) => response.headers.append('set-cookie', line));
   return response;
 }

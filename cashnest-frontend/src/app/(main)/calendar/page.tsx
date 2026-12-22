@@ -10,14 +10,14 @@ export default async function CalendarPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const now = new Date();
-  const query = parseCalendarQuery(await searchParams, now); // month and selected date, never invalid (H2)
+  const query = parseCalendarQuery(await searchParams, now); // 월과 선택 날짜. 잘못된 값이 되지 않는다(H2)
   const [calendar, categories, ledgers] = await Promise.all([
     getLedgerCalendar(query),
-    getCategories(), // features/category: the popup needs all categories (F1)
+    getCategories(), // features/category: 팝업은 모든 카테고리가 필요하다(F1)
     searchLedgers({ from: query.date, to: query.date, size: DAY_PAGE_SIZE, page: 0 }),
   ]);
 
-  // 4xx shows the message on the screen, 5xx is thrown by serverGet to error.tsx (H9)
+  // 4xx는 화면에 메시지를 보여주고, 5xx는 serverGet이 던져 error.tsx로 보낸다(H9)
   if (!calendar.ok) {
     return <p role="alert" className="p-4">{calendar.error.message}</p>;
   }

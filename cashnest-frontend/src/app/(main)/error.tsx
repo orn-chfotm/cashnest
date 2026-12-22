@@ -2,7 +2,7 @@
 
 import { Button } from '@/shared/ui/button';
 
-// Server query failures (5xx, unexpected errors) of the logged-in pages. The header of the layout stays.
+// 로그인 후 페이지의 서버 조회 실패(5xx, 예상하지 못한 오류). layout의 헤더는 그대로 남는다.
 export default function MainErrorPage({ retry }: { error: unknown; retry: () => void }) {
   return (
     <div role="alert" className="flex flex-col items-center gap-3 p-8 text-sm">
