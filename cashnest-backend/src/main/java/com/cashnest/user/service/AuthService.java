@@ -44,7 +44,13 @@ public class AuthService {
         this.clock = clock;
     }
 
-    /** previousRefreshToken is the raw refresh_token cookie of the request (may be null). */
+    /**
+     * 이메일과 비밀번호를 확인하고 access token과 새 refresh token을 발급한다. 요청에 이전 refresh token이 있으면 폐기하고,
+     * 이 회원의 만료된 refresh token을 정리한다. refresh token은 해시만 저장한다.
+     *
+     * @param previousRefreshToken 요청의 refresh_token 쿠키 값. 없으면 null
+     * @throws AuthException {@code AUTH_INVALID_CREDENTIALS}: 이메일이 없거나 비밀번호가 맞지 않을 때
+     */
     @Transactional
     public TokenPair login(String email, String rawPassword, String previousRefreshToken) {
         User user = userRepository.findByEmail(email)
@@ -63,7 +69,12 @@ public class AuthService {
         return new TokenPair(tokenProvider.issueAccessToken(user.getId()), rawRefreshToken);
     }
 
-    /** Returns a new access token, or empty when the refresh token is missing, unknown or expired. */
+    /**
+     * refresh token으로 새 access token을 만든다.
+     *
+     * @param rawRefreshToken 요청의 refresh_token 쿠키 값. 없으면 null
+     * @return 새 access token. refresh token이 없거나, 모르는 값이거나, 만료됐으면 빈 값
+     */
     public Optional<String> refresh(String rawRefreshToken) {
         if (rawRefreshToken == null || rawRefreshToken.isBlank()) {
             return Optional.empty();
@@ -74,6 +85,7 @@ public class AuthService {
                 .map(stored -> tokenProvider.issueAccessToken(stored.getUserId()));
     }
 
+    /** refresh token을 폐기한다. 값이 없거나 저장돼 있지 않아도 오류 없이 끝난다. */
     @Transactional
     public void revoke(String rawRefreshToken) {
         if (rawRefreshToken != null && !rawRefreshToken.isBlank()) {

@@ -88,6 +88,11 @@ class OpenApiDocsTest extends ApiTestSupport {
     }
 
     @Test
+    void validationOnlyMethodsAreNotRequestFields() {
+        assertThat(properties(schema("LedgerRequest"))).doesNotContainKey("ledgerDateInRange");
+    }
+
+    @Test
     void securityRequirementIsOnLoginRequiredApisOnly() {
         List<Map<String, Object>> ledgers = docs.read("$.paths['/api/ledgers'].get.security[*]");
         assertThat(ledgers).anyMatch(requirement -> requirement.containsKey("cookieAuth"));

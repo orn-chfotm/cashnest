@@ -9,6 +9,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
 
+/** 발급한 refresh token. 원문이 아니라 SHA-256 해시(tokenHash)만 저장한다. */
 @Entity
 @Table(name = "refresh_tokens")
 public class RefreshToken extends BaseTimeEntity {
