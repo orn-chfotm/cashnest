@@ -4,6 +4,7 @@ import type {
   Category,
   CategoryCreateRequest,
   CategoryDeleteOptions,
+  CategoryType,
   CategoryUpdateRequest,
   LedgerCount,
 } from '../types/category.types';
@@ -11,6 +12,12 @@ import type {
 export async function createCategory(request: CategoryCreateRequest): Promise<Category> {
   const response = await api.post<SuccessResponse<Category>>('/api/categories', request);
   return response.data.data;
+}
+
+// Browser lookup for the ledger popup's category step (skeleton: not implemented yet)
+export async function listCategories(type: CategoryType): Promise<Category[]> {
+  void type;
+  return [];
 }
 
 export async function updateCategory(id: number, request: CategoryUpdateRequest): Promise<Category> {
