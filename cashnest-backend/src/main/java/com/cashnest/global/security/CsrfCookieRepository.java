@@ -11,9 +11,9 @@ import org.springframework.security.web.csrf.CsrfTokenRepository;
 import org.springframework.stereotype.Component;
 
 /**
- * XSRF-TOKEN cookie readable by JavaScript, kept as long as the refresh token. Loading and generating are delegated
- * to CookieCsrfTokenRepository. Saving writes the Set-Cookie header directly: CookieCsrfTokenRepository passes
- * SameSite as a Servlet 6 cookie attribute, which MockMvc does not render into the header.
+ * JavaScript가 읽을 수 있는 XSRF-TOKEN 쿠키로, refresh token과 같은 기간 유지한다. 조회와 생성은
+ * CookieCsrfTokenRepository에 위임한다. 저장은 Set-Cookie 헤더를 직접 쓴다. CookieCsrfTokenRepository는
+ * SameSite를 Servlet 6 쿠키 속성으로 넘기는데, MockMvc는 이를 헤더에 출력하지 않기 때문이다.
  */
 @Component
 public class CsrfCookieRepository implements CsrfTokenRepository {
@@ -33,7 +33,7 @@ public class CsrfCookieRepository implements CsrfTokenRepository {
         response.addHeader(HttpHeaders.SET_COOKIE, cookie(token).toString());
     }
 
-    /** The single place that defines the cookie attributes. A ResponseEntity overwrites Set-Cookie headers already added to the response, so a controller adds this cookie to the entity instead of calling saveToken. */
+    /** 쿠키 속성을 정의하는 단 한 곳. ResponseEntity는 응답에 이미 추가된 Set-Cookie 헤더를 덮어쓰므로, controller는 saveToken을 호출하지 않고 이 쿠키를 entity에 추가한다. */
     public ResponseCookie cookie(CsrfToken token) {
         return ResponseCookie.from(COOKIE_NAME, token != null ? token.getToken() : "")
                 .httpOnly(false)

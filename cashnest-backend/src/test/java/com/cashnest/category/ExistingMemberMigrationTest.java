@@ -10,8 +10,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
- * D3, data model section 4 default-category required test 3. The probe runs in its own schema (d3_probe) of the
- * test database, so the tables of the application context (schema public) are not touched or mixed.
+ * D3, 데이터 모델 4절 기본 카테고리 필수 테스트 3. probe는 테스트 데이터베이스의 자체 schema(d3_probe)에서
+ * 실행하므로, 애플리케이션 context의 테이블(schema public)을 건드리거나 섞지 않는다.
  */
 class ExistingMemberMigrationTest extends CategoryApiTestSupport {
 

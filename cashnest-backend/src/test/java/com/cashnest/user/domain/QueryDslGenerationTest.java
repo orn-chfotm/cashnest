@@ -10,8 +10,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
- * D2: the first entities generate Q classes and a QueryDSL query runs. Q classes are looked up by name so this
- * test compiles before the entities exist (assumed names: user.domain.User, user.domain.RefreshToken).
+ * D2: 첫 entity들이 Q class를 생성하고 QueryDSL 쿼리가 실행된다. Q class는 이름으로 찾으므로 이
+ * 테스트는 entity가 생기기 전에도 컴파일된다(가정한 이름: user.domain.User, user.domain.RefreshToken).
  */
 class QueryDslGenerationTest extends ApiTestSupport {
 

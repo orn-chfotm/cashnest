@@ -13,10 +13,10 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
-/** Shared helpers of the category API tests. Rows are written as "TYPE|name|COLOR|ICON|sort_order" literals. */
+/** 카테고리 API 테스트의 공용 도우미. 행은 "TYPE|name|COLOR|ICON|sort_order" 리터럴로 쓴다. */
 public abstract class CategoryApiTestSupport extends ApiTestSupport {
 
-    /** Data model section 4 default list: EXPENSE 12 then INCOME 5, in sort_order (copied letter by letter). */
+    /** 데이터 모델 4절의 기본 목록: EXPENSE 12개 다음 INCOME 5개, sort_order 순(글자 그대로 옮김). */
     protected static final List<String> DEFAULT_ROWS = List.of(
             "EXPENSE|식비|#F97316|UTENSILS|1",
             "EXPENSE|카페·간식|#EAB308|COFFEE|2",
@@ -45,7 +45,7 @@ public abstract class CategoryApiTestSupport extends ApiTestSupport {
     protected static final String BAD_REQUEST_BODY = """
             {"code":"BAD_REQUEST","message":"잘못된 요청입니다.","details":[]}""";
 
-    /** A signed-up and logged-in member. */
+    /** 회원가입하고 로그인한 회원. */
     protected record Member(long id, String email, Cookie accessToken) {
     }
 
@@ -60,7 +60,7 @@ public abstract class CategoryApiTestSupport extends ApiTestSupport {
                 + quote(field) + ",\"reason\":" + quote(reason) + "}]}";
     }
 
-    /** Request carrying the CSRF cookie and header. Pass the member to authenticate, or null for none. */
+    /** CSRF 쿠키와 헤더를 실은 요청. 인증할 회원을 넘기고, 인증하지 않으려면 null을 넘긴다. */
     private static MockHttpServletRequestBuilder withCsrf(MockHttpServletRequestBuilder request, Member member) {
         request.cookie(new Cookie("XSRF-TOKEN", CSRF_TOKEN)).header("X-XSRF-TOKEN", CSRF_TOKEN);
         if (member != null) {
@@ -91,7 +91,7 @@ public abstract class CategoryApiTestSupport extends ApiTestSupport {
         return mockMvc.perform(withCsrf(delete("/api/categories/" + id), member));
     }
 
-    /** DELETE or PUT or POST with an access token but without any CSRF cookie or header. */
+    /** access token은 있지만 CSRF 쿠키와 헤더는 없는 DELETE, PUT 또는 POST. */
     protected ResultActions withoutCsrf(MockHttpServletRequestBuilder request, Member member) throws Exception {
         return mockMvc.perform(request.cookie(member.accessToken())
                 .contentType(MediaType.APPLICATION_JSON).content(validCreateBody()));
@@ -110,7 +110,7 @@ public abstract class CategoryApiTestSupport extends ApiTestSupport {
         return createBody("EXPENSE", "배달", "#EF4444", "PIZZA");
     }
 
-    /** Rows of the user as "TYPE|name|COLOR|ICON|sort_order", ordered by type, sort_order, id. */
+    /** 회원의 행을 "TYPE|name|COLOR|ICON|sort_order" 형태로 type, sort_order, id 순으로 정렬한 것. */
     protected List<String> rowsOf(long userId) {
         return jdbc.queryForList("""
                 SELECT type || '|' || name || '|' || color || '|' || icon || '|' || sort_order
@@ -140,7 +140,7 @@ public abstract class CategoryApiTestSupport extends ApiTestSupport {
                 """, Long.class, userId, type, name, color, icon, sortOrder);
     }
 
-    /** Keeps only {@code keep} rows of the type (the lowest sort_order ones) so a test can reach the last-one case. */
+    /** 해당 유형의 행을 {@code keep}개(sort_order가 가장 낮은 것)만 남겨, 테스트가 마지막 하나 경우에 닿게 한다. */
     protected void keepOnly(long userId, String type, int keep) {
         List<Long> ids = idsOf(userId, type);
         for (Long id : ids.subList(keep, ids.size())) {
@@ -148,7 +148,7 @@ public abstract class CategoryApiTestSupport extends ApiTestSupport {
         }
     }
 
-    /** Expected JSON array of a list response from ids (dynamic) and rows (literal "TYPE|name|COLOR|ICON|sort"). */
+    /** id(동적)와 행(리터럴 "TYPE|name|COLOR|ICON|sort")으로 만든 목록 응답의 기대 JSON 배열. */
     protected static String listJson(List<Long> ids, List<String> rows) {
         List<String> items = new ArrayList<>();
         for (int i = 0; i < rows.size(); i++) {

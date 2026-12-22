@@ -77,7 +77,7 @@ class LoginApiTest extends ApiTestSupport {
                 .andExpect(status().isNoContent());
     }
 
-    /** P3 (W1), regression guard: currently also satisfied */
+    /** P3 (W1), 회귀 방지: 현재도 이미 만족한다 */
     @Test
     void failedLoginIssuesNoCsrfCookie() throws Exception {
         String email = uniqueEmail();
@@ -139,7 +139,7 @@ class LoginApiTest extends ApiTestSupport {
 
     @Test
     void emailLengthBoundaryIs254() throws Exception {
-        // the format is not checked at login, so only the length matters
+        // 로그인에서는 형식을 검사하지 않으므로 길이만 중요하다
         String email254 = "a".repeat(254);
         String email255 = "a".repeat(255);
 
@@ -187,7 +187,7 @@ class LoginApiTest extends ApiTestSupport {
         Instant after = Instant.now();
 
         String raw = SetCookie.find(result.getResponse(), "refresh_token").orElseThrow().value();
-        assertThat(raw).matches("[A-Za-z0-9_-]{43}"); // 32 bytes, Base64URL, no padding
+        assertThat(raw).matches("[A-Za-z0-9_-]{43}"); // 32바이트, Base64URL, padding 없음
         List<Map<String, Object>> rows = refreshRows(userId);
         assertThat(rows).hasSize(1);
         String hash = (String) rows.get(0).get("token_hash");

@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.MvcResult;
 
-/** Security path rule (PM Q5-A): /api/auth/**, Swagger, /error are open; everything else needs authentication. */
+/** Security 경로 규칙(PM Q5-A): /api/auth/**, Swagger, /error는 열려 있고 나머지는 모두 인증이 필요하다. */
 class SecurityPathTest extends ApiTestSupport {
 
     private static final String NOT_FOUND_BODY = """

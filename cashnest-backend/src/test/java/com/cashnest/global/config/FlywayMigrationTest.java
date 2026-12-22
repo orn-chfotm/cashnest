@@ -8,7 +8,7 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Value;
 
-/** D1: V1 and V2 match data model sections 2 and 3, and the app starts with ddl-auto validate. */
+/** D1: V1과 V2는 데이터 모델 2, 3절과 일치하고, 앱은 ddl-auto validate로 시작된다. */
 class FlywayMigrationTest extends ApiTestSupport {
 
     @Value("${spring.jpa.hibernate.ddl-auto}")

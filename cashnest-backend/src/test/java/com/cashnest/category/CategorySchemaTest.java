@@ -11,7 +11,7 @@ import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataIntegrityViolationException;
 
-/** D1, D2, D4 (data model section 4 default-category required test 1). */
+/** D1, D2, D4(데이터 모델 4절 기본 카테고리 필수 테스트 1). */
 class CategorySchemaTest extends CategoryApiTestSupport {
 
     static final List<String> ICONS = List.of("UTENSILS", "COFFEE", "BUS", "HOUSE", "SHOPPING_BASKET", "HEART_PULSE",
@@ -41,7 +41,7 @@ class CategorySchemaTest extends CategoryApiTestSupport {
                 """, String.class, table, type);
     }
 
-    /** The quoted codes in a CHECK definition, e.g. 'RED'::character varying gives RED. */
+    /** CHECK 정의에 따옴표로 묶인 코드. 예: 'RED'::character varying에서 RED를 얻는다. */
     private List<String> codesIn(String checkDefinition) {
         List<String> codes = new ArrayList<>();
         Matcher matcher = Pattern.compile("'([A-Z_]+)'").matcher(checkDefinition);
@@ -75,7 +75,7 @@ class CategorySchemaTest extends CategoryApiTestSupport {
         assertThat(constraints("categories", "p")).hasSize(1).allMatch(def -> def.endsWith(" PRIMARY KEY (id)"));
         assertThat(constraints("categories", "f"))
                 .containsExactly("fk_categories_user FOREIGN KEY (user_id) REFERENCES users(id)");
-        // only the (id, user_id) unique: no unique on the name
+        // (id, user_id) unique만 있고 이름에는 unique가 없다
         assertThat(constraints("categories", "u")).containsExactly("uk_categories_id_user_id UNIQUE (id, user_id)");
         assertThat(constraints("categories", "c").stream().map(def -> def.substring(0, def.indexOf(' '))).toList())
                 .containsExactlyInAnyOrder("ck_categories_type", "ck_categories_icon");
@@ -117,7 +117,7 @@ class CategorySchemaTest extends CategoryApiTestSupport {
                 .containsExactlyInAnyOrderElementsOf(ICONS);
     }
 
-    /** D2, required test 1: letter-by-letter literals, middle dot included. */
+    /** D2, 필수 테스트 1: 가운뎃점을 포함해 글자 그대로의 리터럴. */
     @Test
     void defaultCategoriesHoldTheListInSortOrder() {
         List<String> rows = jdbc.queryForList("""
@@ -150,17 +150,17 @@ class CategorySchemaTest extends CategoryApiTestSupport {
                 .isInstanceOf(DataIntegrityViolationException.class).hasMessageContaining(constraint);
     }
 
-    /** D4: the CHECK constraints of categories reject codes outside the fixed lists. */
+    /** D4: categories의 CHECK 제약은 고정 목록에 없는 코드를 거부한다. */
     @Test
     void categoriesCheckRejectsValuesOutsideTheLists() throws Exception {
         long userId = signupAndGetId(uniqueEmail());
-        insertRow(userId, "EXPENSE", "정상", "#EF4444", "TAG", 99); // a valid row passes, so the failures below are the CHECKs
+        insertRow(userId, "EXPENSE", "정상", "#EF4444", "TAG", 99); // 유효한 행은 통과하므로 아래의 실패는 CHECK 때문이다
 
         assertCategoryInsertRejected(userId, "SAVING", "#EF4444", "TAG", "ck_categories_type");
         assertCategoryInsertRejected(userId, "EXPENSE", "#EF4444", "ROCKET", "ck_categories_icon");
     }
 
-    /** D4: the CHECK constraints of default_categories reject codes outside the fixed lists. */
+    /** D4: default_categories의 CHECK 제약은 고정 목록에 없는 코드를 거부한다. */
     @Test
     void defaultCategoriesCheckRejectsValuesOutsideTheLists() {
         String sql = "INSERT INTO default_categories (type, name, color, icon, sort_order, created_at, updated_at) "
@@ -177,7 +177,7 @@ class CategorySchemaTest extends CategoryApiTestSupport {
         }
     }
 
-    /** D1: no unique on the name, and the same name, color and icon can be stored twice. */
+    /** D1: 이름에 unique가 없으므로 같은 이름, 색상, 아이콘을 두 번 저장할 수 있다. */
     @Test
     void sameNameColorAndIconCanBeStoredTwice() throws Exception {
         long userId = signupAndGetId(uniqueEmail());

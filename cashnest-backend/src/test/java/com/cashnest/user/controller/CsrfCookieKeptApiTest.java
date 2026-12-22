@@ -15,12 +15,12 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 /**
- * Authenticated requests must not delete the XSRF-TOKEN cookie. Earlier tests attached a fresh token to every request
- * and so could not see the cookie being deleted; these tests keep a browser-like cookie jar instead.
+ * 인증된 요청이 XSRF-TOKEN 쿠키를 삭제해서는 안 된다. 이전 테스트는 요청마다 새 토큰을 붙여서
+ * 쿠키가 삭제되는 것을 볼 수 없었으므로, 이 테스트들은 대신 브라우저와 같은 cookie jar를 유지한다.
  */
 class CsrfCookieKeptApiTest extends ApiTestSupport {
 
-    /** Minimal browser cookie store: applies every Set-Cookie of a response and sends the stored cookies back. */
+    /** 최소한의 브라우저 쿠키 저장소: 응답의 Set-Cookie를 모두 적용하고 저장된 쿠키를 다시 보낸다. */
     private static final class CookieJar {
         private final Map<String, String> cookies = new LinkedHashMap<>();
 
@@ -117,7 +117,7 @@ class CsrfCookieKeptApiTest extends ApiTestSupport {
         assertBothAuthCookiesDeleted(logout);
     }
 
-    /** Regression: logout still deletes only the auth cookies it always deleted, and an unauthenticated POST is 403. */
+    /** 회귀: 로그아웃은 여전히 원래 삭제하던 인증 쿠키만 삭제하고, 인증되지 않은 POST는 403이다. */
     @Test
     void unauthenticatedPostWithoutCsrfStillForbidden() throws Exception {
         mockMvc.perform(post("/api/auth/logout")).andExpect(status().isForbidden());

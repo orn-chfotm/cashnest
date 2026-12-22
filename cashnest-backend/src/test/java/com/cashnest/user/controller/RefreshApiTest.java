@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.MvcResult;
 
-/** R3 (R1 and R2 are in UsersMeApiTest) */
+/** R3 (R1과 R2는 UsersMeApiTest에 있다) */
 class RefreshApiTest extends ApiTestSupport {
 
     @Test

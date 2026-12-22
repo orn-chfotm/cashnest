@@ -12,9 +12,9 @@ import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
 
 /**
- * The application must fail to start when JWT_SECRET is missing, empty, or shorter than 32 UTF-8 bytes, and the
- * failure must not print the value. The value is passed as a command line argument, which wins over the Gradle
- * system property.
+ * JWT_SECRET이 없거나, 비어 있거나, UTF-8로 32바이트보다 짧으면 애플리케이션은 시작에 실패해야 하고,
+ * 실패 메시지가 그 값을 출력해서는 안 된다. 값은 명령줄 인자로 넘기며, 이는 Gradle
+ * 시스템 프로퍼티보다 우선한다.
  */
 class JwtSecretStartupTest {
 
@@ -34,7 +34,7 @@ class JwtSecretStartupTest {
         }
     }
 
-    /** Returns the startup failure, or null when the application started. */
+    /** 시작 실패를 돌려주고, 애플리케이션이 시작됐으면 null을 돌려준다. */
     private static Throwable startWith(String... args) {
         try (ConfigurableApplicationContext ignored = new SpringApplicationBuilder(
                         CashnestBackendApplication.class, TestcontainersConfiguration.class)
@@ -62,7 +62,7 @@ class JwtSecretStartupTest {
 
     @Test
     void multiByteSecretIsMeasuredInBytes() {
-        // 11 characters but 31 bytes
+        // 11자이지만 31바이트
         assertThat(startWith("--JWT_SECRET=" + "가".repeat(10) + "a")).isNotNull();
     }
 
