@@ -9,7 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
-// Must stay a synchronous @EventListener: it runs in the signup transaction, so a failed copy rolls the signup back.
+// 동기 @EventListener여야 한다. 회원가입 트랜잭션 안에서 실행되므로 복사가 실패하면 회원가입도 롤백된다.
 @Component
 @RequiredArgsConstructor
 public class DefaultCategoryCopyListener {

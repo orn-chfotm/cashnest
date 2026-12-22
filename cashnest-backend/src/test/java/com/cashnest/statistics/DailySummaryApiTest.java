@@ -8,10 +8,10 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.test.json.JsonCompareMode;
 
-/** DS1 to DS7 (ledger plan 2.14) and the daily-summary required tests (2.12). */
+/** DS1~DS7(ledger 계획 2.14)과 daily-summary 필수 테스트(2.12). */
 class DailySummaryApiTest extends DailySummaryTestSupport {
 
-    // DS1, DS3: literal response shape and per-day amounts
+    // DS1, DS3: 응답 형태와 날짜별 금액을 값 그대로 검증한다
     @Test
     void returnsStrictShapeWithDailyIncomeExpenseAndCount() throws Exception {
         Member member = newMember();
@@ -27,7 +27,7 @@ class DailySummaryApiTest extends DailySummaryTestSupport {
                         dailyItemJson("2026-12-15", 0, 700, 1)), JsonCompareMode.STRICT));
     }
 
-    // DS2: both ends of the month are included, the neighbours are not
+    // DS2: 달의 처음과 끝 날짜는 포함하고 인접한 달의 날짜는 포함하지 않는다
     @Test
     void monthRangeIncludesFirstAndLastDayAndExcludesNeighbours() throws Exception {
         Member member = newMember();
@@ -72,7 +72,7 @@ class DailySummaryApiTest extends DailySummaryTestSupport {
                         dailyItemJson("2028-02-29", 0, 100, 1)), JsonCompareMode.STRICT));
     }
 
-    // DS3: days without a ledger are absent, DS4: a month without ledgers is 0, 0 and []
+    // DS3: 거래가 없는 날은 응답에 없다, DS4: 거래가 없는 달은 0, 0, []이다
     @Test
     void daysWithoutLedgersAreNotInItems() throws Exception {
         Member member = newMember();
@@ -96,7 +96,7 @@ class DailySummaryApiTest extends DailySummaryTestSupport {
                 .andExpect(content().json(summaryJson("2026-12", 0, 0), JsonCompareMode.STRICT));
     }
 
-    // DS3: date ascending whatever the insertion order, count is income plus expense ledgers
+    // DS3: 입력 순서와 관계없이 날짜 오름차순이고, count는 수입·지출 거래 수의 합이다
     @Test
     void itemsAreOrderedByDateAscendingWithCount() throws Exception {
         Member member = newMember();
@@ -115,7 +115,7 @@ class DailySummaryApiTest extends DailySummaryTestSupport {
                         dailyItemJson("2026-12-20", 0, 7, 1)), JsonCompareMode.STRICT));
     }
 
-    // DS4: month totals are the sum of the daily values, whatever the category, and exceed the int range
+    // DS4: 달 합계는 카테고리와 관계없이 날짜별 값의 합이며 int 범위를 넘는다
     @Test
     void monthTotalsAreTheSumOfDailyValuesRegardlessOfCategory() throws Exception {
         Member member = newMember();
@@ -133,7 +133,7 @@ class DailySummaryApiTest extends DailySummaryTestSupport {
                         dailyItemJson("2026-12-25", 3_000_000_000L, 0, 1)), JsonCompareMode.STRICT));
     }
 
-    // DS5: another member's ledgers on the same dates are not counted
+    // DS5: 같은 날짜의 다른 회원 거래는 집계하지 않는다
     @Test
     void otherMembersLedgersAreExcludedEvenOnTheSameDate() throws Exception {
         Member member = newMember();
@@ -155,7 +155,7 @@ class DailySummaryApiTest extends DailySummaryTestSupport {
                         dailyItemJson("2026-12-11", 0, 8, 1)), JsonCompareMode.STRICT));
     }
 
-    // DS6: format errors
+    // DS6: 형식 오류
     @ParameterizedTest
     @ValueSource(strings = {"2026-13", "2026-1", "abc", "2026-00", "202612", "2026-12-01"})
     void malformedYearMonthReturnsInvalidInputOnYearMonth(String yearMonth) throws Exception {
@@ -166,7 +166,7 @@ class DailySummaryApiTest extends DailySummaryTestSupport {
                 .andExpect(content().json(yearMonthInvalidBody(), JsonCompareMode.STRICT));
     }
 
-    // DS6: out of range (PL decision: same response as a format error)
+    // DS6: 범위 밖 값(PL 결정: 형식 오류와 같은 응답)
     @ParameterizedTest
     @ValueSource(strings = {"1999-12", "2100-01"})
     void yearMonthOutOfRangeReturnsInvalidInputOnYearMonth(String yearMonth) throws Exception {
@@ -177,7 +177,7 @@ class DailySummaryApiTest extends DailySummaryTestSupport {
                 .andExpect(content().json(yearMonthInvalidBody(), JsonCompareMode.STRICT));
     }
 
-    // DS6: boundaries 2000-01 and 2099-12 are accepted, including their first and last day
+    // DS6: 경계값 2000-01과 2099-12는 첫날과 마지막 날까지 포함해 허용한다
     @Test
     void lowerBoundaryYearMonth200001IsAccepted() throws Exception {
         Member member = newMember();
@@ -207,7 +207,7 @@ class DailySummaryApiTest extends DailySummaryTestSupport {
                         dailyItemJson("2099-12-31", 0, 100, 1)), JsonCompareMode.STRICT));
     }
 
-    // DS6: queries that are not defined (type, categoryId, ...) are ignored
+    // DS6: 정의하지 않은 쿼리(type, categoryId 등)는 무시한다
     @Test
     void undefinedQueriesAreIgnored() throws Exception {
         Member member = newMember();
@@ -220,7 +220,7 @@ class DailySummaryApiTest extends DailySummaryTestSupport {
                         dailyItemJson("2026-12-10", 1000, 100, 2)), JsonCompareMode.STRICT));
     }
 
-    // DS6: 401 without a login
+    // DS6: 로그인하지 않으면 401
     @Test
     void withoutLoginReturnsUnauthorized() throws Exception {
         getDailySummary(null, "?yearMonth=2026-12")

@@ -11,7 +11,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.json.JsonCompareMode;
 
-/** G7, G8: GET /api/tags autocomplete: values, ownership, order, limit, keyword rules and the same-name first item. */
+/** G7, G8: GET /api/tags 자동완성: 값, 소유권, 순서, 개수 제한, keyword 규칙, 같은 이름 항목 우선. */
 class TagSearchApiTest extends LedgerSearchTestSupport {
 
     private static final long BASE = 1_700_000_000L;
@@ -22,7 +22,7 @@ class TagSearchApiTest extends LedgerSearchTestSupport {
                 .andExpect(content().json(UNAUTHORIZED_BODY, JsonCompareMode.STRICT));
     }
 
-    /** G7: usageCount is the link count and lastUsedAt the newest link created_at as UTC ISO-8601. */
+    /** G7: usageCount는 연결 개수이고 lastUsedAt은 가장 최근 연결의 created_at을 UTC ISO-8601로 나타낸 값이다. */
     @Test
     void returnsUsageCountAndLastUsedAt() throws Exception {
         Member member = newMember();
@@ -36,7 +36,7 @@ class TagSearchApiTest extends LedgerSearchTestSupport {
                         + quote(Instant.ofEpochSecond(BASE + 100).toString()) + "}]}", JsonCompareMode.STRICT));
     }
 
-    /** G7: tags of other members and tags without any link are not returned. */
+    /** G7: 다른 회원의 태그와 연결이 하나도 없는 태그는 돌려주지 않는다. */
     @Test
     void excludesOtherMembersTagsAndTagsWithoutLinks() throws Exception {
         Member member = newMember();
@@ -65,7 +65,7 @@ class TagSearchApiTest extends LedgerSearchTestSupport {
                         + quote(Instant.ofEpochSecond(BASE).toString()) + "}]}", JsonCompareMode.STRICT));
     }
 
-    /** G7: lastUsedAt descending, then id ascending. */
+    /** G7: lastUsedAt 내림차순, 그다음 id 오름차순. */
     @Test
     void ordersByLastUsedAtDescThenIdAsc() throws Exception {
         Member member = newMember();
@@ -81,7 +81,7 @@ class TagSearchApiTest extends LedgerSearchTestSupport {
         assertThat(tagNames(getTags(member))).containsExactly("newest", "tiefirst", "tiesecond", "oldest");
     }
 
-    /** G7: the order uses the newest link, not the number of links. */
+    /** G7: 순서는 연결 개수가 아니라 가장 최근 연결을 기준으로 한다. */
     @Test
     void ordersByTheNewestLinkNotByUsageCount() throws Exception {
         Member member = newMember();
@@ -145,8 +145,8 @@ class TagSearchApiTest extends LedgerSearchTestSupport {
     }
 
     /**
-     * G8 required: 점심 was used longest ago and 점심1..점심20 are newer. keyword=점심 gives 20 tags, 점심 first,
-     * then the newest 19 of the others, and 점심1 (the oldest of the 20) is left out.
+     * G8 필수: 점심은 가장 오래전에 쓰였고 점심1..점심20은 그보다 최근이다. keyword=점심이면 태그 20개가 나오며
+     * 점심이 먼저, 그다음 나머지 중 가장 최근 19개이고, 점심1(20개 중 가장 오래된 것)은 빠진다.
      */
     @Test
     void sameNameTagIsFirstEvenWhenItIsTheOldestAndTheListHas20() throws Exception {
@@ -165,7 +165,7 @@ class TagSearchApiTest extends LedgerSearchTestSupport {
         assertThat(names).hasSize(20).containsExactlyElementsOf(expected).doesNotContain("점심1");
     }
 
-    /** G8: the same tag is not listed twice when it would be first anyway. */
+    /** G8: 어차피 맨 앞에 올 태그는 두 번 나열되지 않는다. */
     @Test
     void sameNameTagIsNotListedTwice() throws Exception {
         Member member = newMember();
@@ -176,7 +176,7 @@ class TagSearchApiTest extends LedgerSearchTestSupport {
         assertThat(tagNames(getTags(member, "keyword", "점심"))).containsExactly("점심", "점심2", "점심밥");
     }
 
-    /** G8: the same-name rule ignores case, and the stored form (Lunch) is returned. */
+    /** G8: 같은 이름 규칙은 대소문자를 무시하며, 저장된 표기(Lunch)를 돌려준다. */
     @Test
     void sameNameTagIgnoresCaseAndKeepsTheStoredName() throws Exception {
         Member member = newMember();
@@ -189,7 +189,7 @@ class TagSearchApiTest extends LedgerSearchTestSupport {
         assertThat(tagNames(getTags(member, "keyword", " LUNCH "))).first().isEqualTo("Lunch");
     }
 
-    /** G8: a same-name tag with no link is not put first, and another member's same-name tag does not count. */
+    /** G8: 연결이 없는 같은 이름 태그는 맨 앞에 두지 않고, 다른 회원의 같은 이름 태그는 세지 않는다. */
     @Test
     void sameNameTagWithoutLinksIsNotFirst() throws Exception {
         Member member = newMember();
@@ -202,7 +202,7 @@ class TagSearchApiTest extends LedgerSearchTestSupport {
         assertThat(tagNames(getTags(member, "keyword", "점심"))).containsExactly("점심2", "점심1");
     }
 
-    /** G8: no same-name tag means the plain prefix order. */
+    /** G8: 같은 이름 태그가 없으면 단순 접두사 순서이다. */
     @Test
     void withoutASameNameTagThePlainPrefixOrderApplies() throws Exception {
         Member member = newMember();

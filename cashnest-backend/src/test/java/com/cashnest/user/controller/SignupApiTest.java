@@ -20,7 +20,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.MvcResult;
 
-/** S1, S2, S3, S4, S5, S6 (S7 is in UserRegisteredEventTest) */
+/** S1, S2, S3, S4, S5, S6 (S7은 UserRegisteredEventTest에 있다) */
 class SignupApiTest extends ApiTestSupport {
 
     private static String invalid(String field, String reason) {

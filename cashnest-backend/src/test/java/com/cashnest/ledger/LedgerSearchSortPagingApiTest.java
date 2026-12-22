@@ -8,10 +8,10 @@ import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** Q5, Q7: sort order with the id desc tiebreak, page boundaries and the size limits. */
+/** Q5, Q7: id desc로 동순위를 가르는 정렬 순서, 페이지 경계, size 제한. */
 class LedgerSearchSortPagingApiTest extends LedgerSearchTestSupport {
 
-    /** Default sort is ledgerDate desc, and ledgers of the same date come in id desc. */
+    /** 기본 정렬은 ledgerDate desc이고, 날짜가 같은 거래는 id desc 순이다. */
     @Test
     void defaultSortIsLedgerDateDescThenIdDesc() throws Exception {
         Member member = newMember();
@@ -52,7 +52,7 @@ class LedgerSearchSortPagingApiTest extends LedgerSearchTestSupport {
                 .containsExactly(bigSecond, bigFirst, middle, small);
     }
 
-    /** Several sort parameters apply in the order given. */
+    /** 정렬 파라미터가 여러 개이면 준 순서대로 적용된다. */
     @Test
     void severalSortParametersApplyInOrder() throws Exception {
         Member member = newMember();
@@ -68,7 +68,7 @@ class LedgerSearchSortPagingApiTest extends LedgerSearchTestSupport {
                 .containsExactly(dec2Small, dec2Big, dec1Small, dec1Big);
     }
 
-    /** Page boundaries: 5 ledgers with size 2 are pages of 2, 2, 1, and a page past the end is empty. */
+    /** 페이지 경계: 거래 5건을 size 2로 나누면 2, 2, 1건 페이지가 되고, 끝을 넘긴 페이지는 비어 있다. */
     @Test
     void pagesSplitAtTheSizeAndReportTotals() throws Exception {
         Member member = newMember();
@@ -105,7 +105,7 @@ class LedgerSearchSortPagingApiTest extends LedgerSearchTestSupport {
                 .andExpect(jsonPath("$.data.totalPages").value(2));
     }
 
-    /** The default size is 20, and a size over 100 is handled as 100. */
+    /** 기본 size는 20이고, 100을 넘는 size는 100으로 처리된다. */
     @Test
     void defaultSizeIs20AndSizeAbove100IsHandledAs100() throws Exception {
         Member member = newMember();

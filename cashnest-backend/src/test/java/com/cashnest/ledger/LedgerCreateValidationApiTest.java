@@ -7,7 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import org.junit.jupiter.api.Test;
 import org.springframework.test.json.JsonCompareMode;
 
-/** L2: DTO validation messages and boundaries of the create and update request (contract section 4). */
+/** L2: 생성·수정 요청의 DTO 검증 메시지와 경계값(계약 4절). */
 class LedgerCreateValidationApiTest extends LedgerApiTestSupport {
 
     private static final String DATE_RANGE_REASON = "거래일은 2000-01-01부터 2099-12-31까지 입력할 수 있습니다.";
@@ -57,7 +57,7 @@ class LedgerCreateValidationApiTest extends LedgerApiTestSupport {
                 "EXPENSE|1|2026-12-01|점심|카드|" + category, "EXPENSE|10000000000|2026-12-01|점심|카드|" + category);
     }
 
-    /** The range message belongs to field ledgerDateInRange (the AssertTrue method isLedgerDateInRange). */
+    /** 범위 메시지는 필드 ledgerDateInRange에 속한다(AssertTrue 메서드 isLedgerDateInRange). */
     @Test
     void ledgerDateRangeBoundaries() throws Exception {
         Member member = newMember();
@@ -71,7 +71,7 @@ class LedgerCreateValidationApiTest extends LedgerApiTestSupport {
 
         accepts(member, Body.valid(category).withText("ledgerDate", "2000-01-01"));
         accepts(member, Body.valid(category).withText("ledgerDate", "2099-12-31"));
-        accepts(member, Body.valid(category).withText("ledgerDate", "2050-06-15")); // a future date inside the range
+        accepts(member, Body.valid(category).withText("ledgerDate", "2050-06-15")); // 범위 안의 미래 날짜
 
         assertThat(ledgerCountOf(member.id())).isEqualTo(3);
     }
@@ -86,7 +86,7 @@ class LedgerCreateValidationApiTest extends LedgerApiTestSupport {
         assertThat(ledgerCountOf(member.id())).isZero();
 
         accepts(member, Body.valid(category).withText("memo", "가".repeat(200)));
-        accepts(member, Body.valid(category).withText("memo", " " + "가".repeat(200) + " ")); // 202 chars, 200 trimmed
+        accepts(member, Body.valid(category).withText("memo", " " + "가".repeat(200) + " ")); // 202자, trim하면 200자
 
         assertThat(ledgerRowsOf(member.id())).containsExactly(
                 "EXPENSE|12000|2026-12-01|" + "가".repeat(200) + "|카드|" + category,
@@ -108,7 +108,7 @@ class LedgerCreateValidationApiTest extends LedgerApiTestSupport {
         assertThat(ledgerCountOf(member.id())).isEqualTo(2);
     }
 
-    /** The same rules apply to PUT (the request is the same as for create). */
+    /** 같은 규칙이 PUT에도 적용된다(요청이 생성과 같다). */
     @Test
     void updateRequestIsValidatedTheSameWay() throws Exception {
         Member member = newMember();

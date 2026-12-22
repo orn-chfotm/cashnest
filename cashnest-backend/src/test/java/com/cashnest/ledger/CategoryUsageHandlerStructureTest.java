@@ -11,8 +11,8 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 /**
- * K8 and K9: the handler interface lives in category and is implemented by ledger, and the old transaction names are
- * gone from the category code (the constraint name is fk_ledgers_category).
+ * K8, K9: handler 인터페이스는 category에 있고 ledger가 구현하며, 옛 트랜잭션 이름은 category 코드에서
+ * 사라졌다(제약 이름은 fk_ledgers_category).
  */
 class CategoryUsageHandlerStructureTest {
 

@@ -11,12 +11,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
- * Q6, R8: the tags of a result page are loaded without one query per ledger. The evidence is the number of SQL
- * statements Hibernate prepares for one search request: it is the same few statements for 1 ledger and for 30.
+ * Q6, R8: 결과 페이지의 태그는 거래마다 쿼리를 날리지 않고 불러온다. 근거는 검색 요청 하나에 Hibernate가
+ * 준비하는 SQL 문 개수이며, 거래가 1건이든 30건이든 같은 몇 개의 문장이다.
  */
 class LedgerSearchQueryCountApiTest extends LedgerSearchTestSupport {
 
-    /** Page of ledgers (category fetch join) + links with tags for those ids + count. */
+    /** 거래 페이지(카테고리 fetch join) + 그 id들의 태그가 달린 연결 + count. */
     private static final long MAX_STATEMENTS = 3;
 
     @Autowired

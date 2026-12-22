@@ -1,11 +1,11 @@
-# Production profile. Secrets come from the server's environment variables; no defaults and no .env import.
+# 운영 프로필. 비밀값은 서버의 환경 변수에서 가져오며, 기본값과 .env import는 없다.
 spring:
   datasource:
     url: ${DB_URL}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
 
-# Do not expose the API list in production
+# 운영에서는 API 목록을 노출하지 않는다
 springdoc:
   api-docs:
     enabled: false

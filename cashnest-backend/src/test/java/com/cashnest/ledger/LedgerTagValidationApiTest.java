@@ -10,7 +10,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.json.JsonCompareMode;
 
-/** G2: tag messages, the element field name tags[n], and the limits of 10 tags and 20 characters. */
+/** G2: 태그 메시지, 요소 필드 이름 tags[n], 태그 10개와 20자 제한. */
 class LedgerTagValidationApiTest extends LedgerApiTestSupport {
 
     private static final String PATTERN_REASON = "태그는 한글, 영문, 숫자만 입력할 수 있습니다.";
@@ -30,7 +30,7 @@ class LedgerTagValidationApiTest extends LedgerApiTestSupport {
         return Body.tags(names.toArray(new String[0]));
     }
 
-    /** 11 tags are rejected, 10 are accepted, and a duplicate that is removed before the check does not count. */
+    /** 태그 11개는 거부되고 10개는 허용되며, 검사 전에 제거되는 중복은 개수에 포함되지 않는다. */
     @Test
     void tenTagsAreTheLimitAfterRemovingDuplicates() throws Exception {
         Member member = newMember();
@@ -48,7 +48,7 @@ class LedgerTagValidationApiTest extends LedgerApiTestSupport {
         assertThat(tagCountOf(member.id())).isEqualTo(10);
     }
 
-    /** An empty or blank tag fails the not-blank rule (the pattern rule may add its own detail). */
+    /** 빈 태그나 공백 태그는 not-blank 규칙에 걸린다(pattern 규칙이 자기 detail을 더할 수 있다). */
     @Test
     void emptyAndBlankTagsAreRejectedWithTheNotBlankMessage() throws Exception {
         Member member = newMember();
@@ -81,7 +81,7 @@ class LedgerTagValidationApiTest extends LedgerApiTestSupport {
         assertThat(tagNamesOf(member.id())).containsExactly("가".repeat(20), "나".repeat(20));
     }
 
-    /** Spaces inside, symbols and jamo-only text are rejected with the pattern message, field = element position. */
+    /** 내부 공백, 기호, 자모만 있는 텍스트는 pattern 메시지로 거부되며 field는 요소 위치이다. */
     @Test
     void tagCharactersAreLimitedToHangulLettersAndDigits() throws Exception {
         Member member = newMember();
@@ -96,7 +96,7 @@ class LedgerTagValidationApiTest extends LedgerApiTestSupport {
         assertThat(tagCountOf(member.id())).isZero();
     }
 
-    /** One invalid tag stops the whole request: valid tags beside it are not created. */
+    /** 잘못된 태그 하나가 요청 전체를 막는다: 옆의 올바른 태그도 만들어지지 않는다. */
     @Test
     void invalidRequestCreatesNoTags() throws Exception {
         Member member = newMember();

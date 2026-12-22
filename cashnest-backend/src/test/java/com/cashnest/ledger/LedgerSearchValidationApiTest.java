@@ -7,7 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import org.junit.jupiter.api.Test;
 import org.springframework.test.json.JsonCompareMode;
 
-/** Q3 keyword length, Q4 date range and format errors, Q5 sort whitelist: 400 INVALID_INPUT bodies. */
+/** Q3 keyword 길이, Q4 날짜 범위와 형식 오류, Q5 정렬 허용 목록: 400 INVALID_INPUT 본문. */
 class LedgerSearchValidationApiTest extends LedgerSearchTestSupport {
 
     private static final String FORMAT_REASON = "형식이 올바르지 않습니다.";
@@ -44,7 +44,7 @@ class LedgerSearchValidationApiTest extends LedgerSearchTestSupport {
         }
     }
 
-    /** PL decision: a date outside 2000-01-01..2099-12-31 is a format error of that parameter. */
+    /** PL 결정: 2000-01-01..2099-12-31 밖의 날짜는 그 파라미터의 형식 오류이다. */
     @Test
     void datesOutsideTheSupportedRangeAreRejectedAndTheBoundsAreAccepted() throws Exception {
         Member member = newMember();
@@ -72,7 +72,7 @@ class LedgerSearchValidationApiTest extends LedgerSearchTestSupport {
                 .andExpect(content().json(invalidInputBody("tagId", FORMAT_REASON), JsonCompareMode.STRICT));
     }
 
-    /** Q5: a field outside ledgerDate and amount is 400 INVALID_INPUT. */
+    /** Q5: ledgerDate와 amount 밖의 필드는 400 INVALID_INPUT이다. */
     @Test
     void sortOutsideTheWhitelistIsRejected() throws Exception {
         Member member = newMember();

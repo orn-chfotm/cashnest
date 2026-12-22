@@ -11,8 +11,8 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 
 /**
- * Architecture section 8, required tests 2 and 3. The database is Testcontainers (from ApiTestSupport),
- * so the test does not depend on the .env import of the local profile.
+ * 아키텍처 8절, 필수 테스트 2, 3. 데이터베이스는 Testcontainers(ApiTestSupport에서 온다)이므로
+ * 이 테스트는 local 프로필의 .env import에 의존하지 않는다.
  */
 @ActiveProfiles("local")
 class LocalTestAccountEnabledTest extends ApiTestSupport {

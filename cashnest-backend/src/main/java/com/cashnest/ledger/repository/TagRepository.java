@@ -6,6 +6,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface TagRepository extends JpaRepository<Tag, Long> {
 
-    // Tag names are Hangul syllables, ASCII letters and digits only, so upper() and lower() compare the same way.
+    // 태그 이름은 한글 음절, ASCII 문자, 숫자만 쓰므로 upper()와 lower()의 비교 결과가 같다.
     Optional<Tag> findByUserIdAndNameIgnoreCase(Long userId, String name);
 }

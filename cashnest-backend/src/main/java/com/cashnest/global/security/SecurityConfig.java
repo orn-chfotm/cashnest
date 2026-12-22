@@ -10,7 +10,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.context.RequestAttributeSecurityContextRepository;
 
-// HttpSecurity only exists in a web application (JwtSecretStartupTest starts the context without a web server).
+// HttpSecurity는 웹 애플리케이션에만 있다(JwtSecretStartupTest는 웹 서버 없이 context를 띄운다).
 @Configuration
 @ConditionalOnWebApplication
 public class SecurityConfig {

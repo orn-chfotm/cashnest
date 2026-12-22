@@ -11,10 +11,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.test.json.JsonCompareMode;
 
 /**
- * X1 to X5 and data model section 4 delete required tests 1 to 3 (category side, no action query). The tests on
- * the real ledgers table (fk_ledgers_category, actions, rollback) are in the ledger package
- * ({@code CategoryLedgerDeleteApiTest}). The probe table here only checks that another constraint name is not
- * answered as CATEGORY_IN_USE (R3).
+ * X1~X5와 데이터 모델 4절 삭제 필수 테스트 1~3(카테고리 쪽, action 쿼리 없음). 실제 ledgers 테이블을 쓰는
+ * 테스트(fk_ledgers_category, action, 롤백)는 ledger 패키지({@code CategoryLedgerDeleteApiTest})에 있다.
+ * 여기의 probe 테이블은 다른 제약 이름이 CATEGORY_IN_USE로 응답되지 않는지만 확인한다(R3).
  */
 class CategoryDeleteApiTest extends CategoryApiTestSupport {
 
@@ -27,7 +26,7 @@ class CategoryDeleteApiTest extends CategoryApiTestSupport {
         jdbc.execute("DROP TABLE IF EXISTS " + PROBE_TABLE);
     }
 
-    /** X1, delete required test 2. */
+    /** X1, 삭제 필수 테스트 2. */
     @Test
     void deletesACategoryWhenTheTypeHasMoreThanOne() throws Exception {
         Member member = newMember();
@@ -41,7 +40,7 @@ class CategoryDeleteApiTest extends CategoryApiTestSupport {
         assertThat(rowsOf(member.id())).containsExactlyElementsOf(expected);
     }
 
-    /** X1: a copied default category is deleted the same way, and the remaining rows are not renumbered. */
+    /** X1: 복사된 기본 카테고리도 같은 방식으로 삭제되며, 남은 행의 번호는 다시 매기지 않는다. */
     @Test
     void remainingRowsKeepTheirSortOrder() throws Exception {
         Member member = newMember();
@@ -53,12 +52,12 @@ class CategoryDeleteApiTest extends CategoryApiTestSupport {
                 "INCOME|금융수입|#22C55E|LANDMARK|4", "INCOME|기타|#6B7280|ELLIPSIS|5");
     }
 
-    /** X1, delete required test 2: two left of the type is enough, whatever the other type has. */
+    /** X1, 삭제 필수 테스트 2: 다른 유형에 무엇이 있든 해당 유형이 두 개 남아 있으면 충분하다. */
     @Test
     void deletesDownToTheLastTwoAndTheOtherTypeDoesNotMatter() throws Exception {
         Member member = newMember();
         keepOnly(member.id(), "INCOME", 2);
-        keepOnly(member.id(), "EXPENSE", 1); // the other type is down to one
+        keepOnly(member.id(), "EXPENSE", 1); // 다른 유형은 하나만 남긴다
 
         deleteCategory(member, idsOf(member.id(), "INCOME").get(0)).andExpect(status().isNoContent());
 
@@ -66,7 +65,7 @@ class CategoryDeleteApiTest extends CategoryApiTestSupport {
         assertThat(idsOf(member.id(), "EXPENSE")).hasSize(1);
     }
 
-    /** X2, delete required test 1 (category side): the only category of a type is kept. */
+    /** X2, 삭제 필수 테스트 1(카테고리 쪽): 유형의 하나뿐인 카테고리는 삭제되지 않는다. */
     @Test
     void lastCategoryOfTheTypeIsNotDeleted() throws Exception {
         Member member = newMember();
@@ -81,7 +80,7 @@ class CategoryDeleteApiTest extends CategoryApiTestSupport {
         assertThat(idsOf(member.id(), "EXPENSE")).hasSize(12);
     }
 
-    /** X2: the count is per type, so one expense is not "the last" when two exist, even after the income is gone. */
+    /** X2: 개수는 유형별로 센다. 따라서 지출이 둘 있으면 수입이 모두 없어져도 지출 하나는 "마지막"이 아니다. */
     @Test
     void lastCheckCountsOnlyTheSameType() throws Exception {
         Member member = newMember();
@@ -96,11 +95,11 @@ class CategoryDeleteApiTest extends CategoryApiTestSupport {
         assertThat(idsOf(member.id(), "EXPENSE")).hasSize(1);
     }
 
-    /** X2: another member's rows of the type are not counted. */
+    /** X2: 다른 회원의 같은 유형 행은 세지 않는다. */
     @Test
     void lastCheckIgnoresOtherMembersRows() throws Exception {
         Member member = newMember();
-        newMember(); // another member also has income categories
+        newMember(); // 다른 회원도 수입 카테고리를 가지고 있다
         keepOnly(member.id(), "INCOME", 1);
 
         deleteCategory(member, idsOf(member.id(), "INCOME").get(0))
@@ -108,7 +107,7 @@ class CategoryDeleteApiTest extends CategoryApiTestSupport {
                 .andExpect(content().json(CATEGORY_LAST_IN_TYPE_BODY, JsonCompareMode.STRICT));
     }
 
-    /** X3, delete required test 3. */
+    /** X3, 삭제 필수 테스트 3. */
     @Test
     void unknownIdReturnsNotFound() throws Exception {
         Member member = newMember();
@@ -118,7 +117,7 @@ class CategoryDeleteApiTest extends CategoryApiTestSupport {
                 .andExpect(content().json(CATEGORY_NOT_FOUND_BODY, JsonCompareMode.STRICT));
     }
 
-    /** X3, delete required test 3: another member's category is 404 and stays, even when it is that member's last. */
+    /** X3, 삭제 필수 테스트 3: 다른 회원의 카테고리는 그 회원의 마지막 카테고리여도 404이며 그대로 남는다. */
     @Test
     void anotherMembersCategoryReturnsNotFoundAndStays() throws Exception {
         Member member = newMember();
@@ -166,8 +165,8 @@ class CategoryDeleteApiTest extends CategoryApiTestSupport {
     }
 
     /**
-     * R3 (regression guard): a foreign key violation of another constraint name is not CATEGORY_IN_USE. It is
-     * rethrown and answered by the common handler as 500 INTERNAL_ERROR, and the category stays.
+     * R3(회귀 방지): 다른 제약 이름의 foreign key 위반은 CATEGORY_IN_USE가 아니다. 다시 던져져
+     * 공통 핸들러가 500 INTERNAL_ERROR로 응답하고, 카테고리는 그대로 남는다.
      */
     @Test
     void foreignKeyViolationOfAnotherConstraintIsNotCategoryInUse() throws Exception {

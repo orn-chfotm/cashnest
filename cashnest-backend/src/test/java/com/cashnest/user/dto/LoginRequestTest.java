@@ -8,7 +8,7 @@ import jakarta.validation.Validator;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** L3: login validation does not use the signup rules; only blank and length limits are checked. */
+/** L3: 로그인 검증은 가입 규칙을 쓰지 않으며, 공백과 길이 제한만 검사한다. */
 class LoginRequestTest {
 
     private static final String PASSWORD_REQUIRED = "비밀번호를 입력해주세요.";
@@ -42,7 +42,7 @@ class LoginRequestTest {
         assertThat(messages("user@example.com", null, "password")).containsExactly(PASSWORD_REQUIRED);
         assertThat(messages("user@example.com", "", "password")).containsExactly(PASSWORD_REQUIRED);
         assertThat(messages("user@example.com", "   ", "password")).containsExactly(PASSWORD_REQUIRED);
-        assertThat(messages("user@example.com", "admin", "password")).isEmpty(); // 5 chars, no complexity
+        assertThat(messages("user@example.com", "admin", "password")).isEmpty(); // 5자, 복잡도 규칙 없음
         assertThat(messages("user@example.com", "has space inside", "password")).isEmpty();
     }
 

@@ -32,7 +32,7 @@ public class TagQueryRepositoryImpl implements TagQueryRepository {
         List<OrderSpecifier<?>> orders = new ArrayList<>();
         if (keyword != null) {
             query.where(tag.name.likeIgnoreCase(LikePattern.startsWith(keyword), LikePattern.ESCAPE));
-            // the tag named exactly as the keyword is first even when it was used longest ago
+            // 이름이 키워드와 정확히 같은 태그는 가장 오래전에 사용했더라도 맨 앞에 온다
             orders.add(new CaseBuilder().when(tag.name.equalsIgnoreCase(keyword)).then(0).otherwise(1).asc());
         }
         orders.add(ledgerTag.createdAt.max().desc());

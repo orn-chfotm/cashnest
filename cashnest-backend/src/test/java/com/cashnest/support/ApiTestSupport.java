@@ -30,8 +30,8 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
 /**
- * Base for API tests: security filter chain applied (BE test doc rule 1), real PostgreSQL (Testcontainers),
- * no profile. Every test uses its own unique e-mail, so tests do not depend on table cleanup.
+ * API 테스트의 기반: security 필터 체인 적용(BE 테스트 문서 규칙 1), 실제 PostgreSQL(Testcontainers),
+ * 프로필 없음. 테스트마다 고유한 이메일을 쓰므로 테이블 정리에 의존하지 않는다.
  */
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest
@@ -81,7 +81,7 @@ public abstract class ApiTestSupport {
         return "{\"email\":" + quote(email) + ",\"password\":" + quote(password) + "}";
     }
 
-    /** POST carrying a matching XSRF-TOKEN cookie and X-XSRF-TOKEN header. */
+    /** 서로 일치하는 XSRF-TOKEN 쿠키와 X-XSRF-TOKEN 헤더를 실은 POST. */
     protected static MockHttpServletRequestBuilder csrfPost(String path) {
         return post(path)
                 .cookie(new Cookie("XSRF-TOKEN", CSRF_TOKEN))
@@ -114,7 +114,7 @@ public abstract class ApiTestSupport {
         return loginRequest(email, VALID_PASSWORD, cookies).andExpect(status().isNoContent()).andReturn();
     }
 
-    /** Signs up a new user and logs in. Returns the login result. */
+    /** 새 사용자를 가입시키고 로그인한다. 로그인 결과를 돌려준다. */
     protected MvcResult signupAndLogin(String email) throws Exception {
         signupAndGetId(email);
         return loginOk(email);
@@ -134,7 +134,7 @@ public abstract class ApiTestSupport {
         return jdbc.queryForList("SELECT token_hash FROM refresh_tokens WHERE user_id = ?", userId);
     }
 
-    /** expires_at of the only refresh_tokens row of the user. */
+    /** 사용자의 유일한 refresh_tokens 행의 expires_at. */
     protected Instant refreshExpiresAt(long userId) {
         return jdbc.queryForObject("SELECT expires_at FROM refresh_tokens WHERE user_id = ?",
                 (rs, rowNum) -> rs.getObject(1, OffsetDateTime.class).toInstant(), userId);

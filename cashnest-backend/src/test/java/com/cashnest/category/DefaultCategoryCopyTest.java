@@ -8,7 +8,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-/** Data model section 4 default-category required tests 2, 4, 9 (E1, E2, E4). */
+/** 데이터 모델 4절 기본 카테고리 필수 테스트 2, 4, 9(E1, E2, E4). */
 class DefaultCategoryCopyTest extends CategoryApiTestSupport {
 
     @Autowired
@@ -18,7 +18,7 @@ class DefaultCategoryCopyTest extends CategoryApiTestSupport {
         return jdbc.queryForObject("SELECT count(*) FROM categories", Integer.class);
     }
 
-    /** E1, required tests 2 and 9: type, name, color, icon and sort_order of the template. */
+    /** E1, 필수 테스트 2, 9: 템플릿의 type, name, color, icon, sort_order. */
     @Test
     void signupCopiesTheSeventeenTemplateRows() throws Exception {
         long userId = signupAndGetId(uniqueEmail());
@@ -26,11 +26,11 @@ class DefaultCategoryCopyTest extends CategoryApiTestSupport {
         assertThat(rowsOf(userId)).containsExactlyElementsOf(DEFAULT_ROWS);
     }
 
-    /** E1: other members' rows and the template do not change. */
+    /** E1: 다른 회원의 행과 템플릿은 바뀌지 않는다. */
     @Test
     void signupLeavesOtherMembersAndTheTemplateUnchanged() throws Exception {
         long otherId = signupAndGetId(uniqueEmail());
-        keepOnly(otherId, "EXPENSE", 3); // the other member changed its own categories
+        keepOnly(otherId, "EXPENSE", 3); // 다른 회원이 자기 카테고리를 바꿨다
         List<String> otherBefore = rowsOf(otherId);
         List<String> templateBefore = jdbc.queryForList(
                 "SELECT type || '|' || name || '|' || color || '|' || icon || '|' || sort_order "
@@ -46,7 +46,7 @@ class DefaultCategoryCopyTest extends CategoryApiTestSupport {
                 .containsExactlyElementsOf(templateBefore);
     }
 
-    /** E1: each signup gets its own copy. */
+    /** E1: 회원가입마다 각자의 복사본을 받는다. */
     @Test
     void twoSignupsEachGetSeventeenRows() throws Exception {
         long first = signupAndGetId(uniqueEmail());
@@ -56,7 +56,7 @@ class DefaultCategoryCopyTest extends CategoryApiTestSupport {
         assertThat(countOf(second)).isEqualTo(17);
     }
 
-    /** E4: the local test account goes through the same registration method (UserService.register). */
+    /** E4: local 테스트 계정도 같은 가입 메서드(UserService.register)를 거친다. */
     @Test
     void registerMethodUsedByTheTestAccountCopiesTheRows() {
         long userId = userService.register(uniqueEmail(), VALID_PASSWORD).id();
@@ -65,8 +65,8 @@ class DefaultCategoryCopyTest extends CategoryApiTestSupport {
     }
 
     /**
-     * E2, required test 4. The copy is broken at the database (a CHECK that rejects every new categories row),
-     * so the test does not depend on how the listener copies (JDBC or JPA) and runs the real listener.
+     * E2, 필수 테스트 4. 복사를 데이터베이스에서 깨뜨리므로(새 categories 행을 모두 거부하는 CHECK),
+     * 이 테스트는 listener가 복사하는 방식(JDBC 또는 JPA)에 의존하지 않고 실제 listener를 실행한다.
      */
     @Test
     void failingCopyRollsBackTheSignup() throws Exception {

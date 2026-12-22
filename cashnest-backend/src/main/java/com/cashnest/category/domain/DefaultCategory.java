@@ -13,7 +13,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.Immutable;
 
-/** The template copied to each member at signup. The application only reads it. */
+/** 회원가입 때 각 회원에게 복사하는 템플릿. 애플리케이션은 읽기만 한다. */
 @Entity
 @Immutable
 @Table(name = "default_categories")

@@ -14,8 +14,8 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.test.json.JsonCompareMode;
 
 /**
- * DS6 default month: without yearMonth the month is {@code YearMonth.now(clock)}. The clock is fixed at
- * 2028-02-29T15:30:00Z, which is 2028-03-01 00:30 in Asia/Seoul, so a UTC-based default (2028-02) fails.
+ * DS6 기본 달: yearMonth가 없으면 달은 {@code YearMonth.now(clock)}이다. clock을 2028-02-29T15:30:00Z로
+ * 고정했고 이는 Asia/Seoul로 2028-03-01 00:30이므로, UTC 기준 기본값(2028-02)이면 실패한다.
  */
 @Import(DailySummaryDefaultMonthApiTest.FixedClockConfig.class)
 class DailySummaryDefaultMonthApiTest extends DailySummaryTestSupport {

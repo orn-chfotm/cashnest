@@ -6,9 +6,9 @@ import java.util.List;
 public interface TagQueryRepository {
 
     /**
-     * The member's tags that have at least one link, newest link first (then id ascending), at most {@code limit}.
-     * With a keyword only names starting with it (case ignored, % and _ literal) are listed, and the tag whose name
-     * equals the keyword (case ignored) comes first.
+     * 회원의 태그 중 연결이 하나 이상 있는 것을 최근 연결순(그다음 id 오름차순)으로 최대 {@code limit}개 조회한다.
+     * 키워드가 있으면 그 키워드로 시작하는 이름(대소문자 무시, % 와 _ 는 문자 그대로)만 나열하고, 이름이
+     * 키워드와 같은(대소문자 무시) 태그를 맨 앞에 둔다.
      */
     List<TagSuggestionResponse> findSuggestions(Long userId, String keyword, int limit);
 }

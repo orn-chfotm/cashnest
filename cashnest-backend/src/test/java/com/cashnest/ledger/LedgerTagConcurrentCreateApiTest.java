@@ -9,13 +9,13 @@ import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.ResultActions;
 
 /**
- * G6: two requests create the same tag at the same time. PostgreSQL aborts the transaction after a unique violation,
- * so the service has to create the tag in a way that leaves the request transaction usable (PL decision: a separate
- * REQUIRES_NEW transaction, then find it again).
+ * G6: 두 요청이 같은 태그를 동시에 만든다. PostgreSQL은 unique 위반 뒤에 트랜잭션을 중단하므로,
+ * 서비스는 요청 트랜잭션을 계속 쓸 수 있는 방식으로 태그를 만들어야 한다(PL 결정: 별도의
+ * REQUIRES_NEW 트랜잭션으로 만든 뒤 다시 찾는다).
  *
- * The race is built without threads: {@link LedgerSqlHook} inserts the same lower(name) tag on another connection and
- * commits it right before the service's INSERT INTO tags runs. The service found no such tag a moment earlier, so its
- * INSERT violates uk_tags_user_id_lower_name and it must reuse the tag that is already there.
+ * 경쟁 상황은 스레드 없이 만든다: {@link LedgerSqlHook}이 서비스의 INSERT INTO tags가 실행되기 직전에 다른 연결에서
+ * lower(name)이 같은 태그를 넣고 커밋한다. 서비스는 조금 전에 그런 태그를 찾지 못했으므로 INSERT가
+ * uk_tags_user_id_lower_name을 위반하고, 이미 있는 태그를 재사용해야 한다.
  */
 class LedgerTagConcurrentCreateApiTest extends LedgerApiTestSupport {
 
@@ -43,7 +43,7 @@ class LedgerTagConcurrentCreateApiTest extends LedgerApiTestSupport {
         assertThat(ledgerCountOf(member.id())).isEqualTo(1);
     }
 
-    /** The conflict of one tag does not lose the other new tag of the same request. */
+    /** 한 태그의 충돌이 같은 요청의 다른 새 태그를 잃게 하지 않는다. */
     @Test
     void otherNewTagsOfTheRequestAreStillCreated() throws Exception {
         Member member = newMember();
@@ -61,7 +61,7 @@ class LedgerTagConcurrentCreateApiTest extends LedgerApiTestSupport {
         assertThat(linksOf(ledger)).containsOnlyKeys(competingTagId, tagIdOf(member.id(), "회사"));
     }
 
-    /** The same race while updating a ledger. */
+    /** 거래를 수정하는 중의 같은 경쟁 상황. */
     @Test
     void putReusesATagCreatedByAnotherRequestMeanwhile() throws Exception {
         Member member = newMember();

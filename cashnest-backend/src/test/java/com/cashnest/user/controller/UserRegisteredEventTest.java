@@ -19,7 +19,7 @@ import org.springframework.test.context.event.ApplicationEvents;
 import org.springframework.test.context.event.RecordApplicationEvents;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
-/** S7: the registration service publishes UserRegisteredEvent(userId) inside the same transaction. */
+/** S7: 가입 service는 같은 트랜잭션 안에서 UserRegisteredEvent(userId)를 발행한다. */
 @RecordApplicationEvents
 @Import(UserRegisteredEventTest.ListenerConfig.class)
 class UserRegisteredEventTest extends ApiTestSupport {
