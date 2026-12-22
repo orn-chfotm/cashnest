@@ -102,7 +102,7 @@ public class CategoryService {
         try {
             usageHandler.moveLedgers(userId, source.getId(), to);
         } catch (DataIntegrityViolationException e) {
-            // The target was deleted after it was found: the same constraint, told apart by this step.
+            // 옮길 카테고리를 찾은 뒤 삭제된 경우다. 같은 제약 위반이므로 이 단계에서 구분한다.
             if (isViolationOf(e, LEDGER_FK)) {
                 throw new ApplicationException(CategoryExceptionCode.CATEGORY_MOVE_TARGET_NOT_FOUND, e);
             }
@@ -125,7 +125,7 @@ public class CategoryService {
                 .orElseThrow(() -> new ApplicationException(CategoryExceptionCode.CATEGORY_NOT_FOUND));
     }
 
-    // Hibernate reports the violated constraint name in the cause chain.
+    // Hibernate는 위반한 제약 이름을 cause 체인에 담아 알려준다.
     private boolean isViolationOf(Throwable error, String constraintName) {
         for (Throwable t = error; t != null; t = t.getCause()) {
             if (t instanceof ConstraintViolationException cve && constraintName.equalsIgnoreCase(cve.getConstraintName())) {

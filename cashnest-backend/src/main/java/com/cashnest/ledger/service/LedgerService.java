@@ -53,7 +53,7 @@ public class LedgerService {
     public LedgerResponse create(Long userId, LedgerRequest request) {
         Category category = findCategory(userId, request);
         Ledger ledger = request.toEntity(userId, category);
-        // the INSERT runs at save (identity id), so the category foreign key is checked inside this call
+        // INSERT가 save에서 실행되므로(identity id) 카테고리 외래 키 검사가 이 호출 안에서 일어난다
         flushLedgers(() -> ledgerRepository.saveAndFlush(ledger));
         ledger.replaceTags(resolveTags(userId, request.tags()));
         return LedgerResponse.from(ledger);
@@ -86,7 +86,7 @@ public class LedgerService {
         Ledger ledger = findOwned(userId, id);
         Category category = findCategory(userId, request);
         ledger.update(request.toUpdate(category));
-        // flush before the tags are created: a category deleted meanwhile must not leave new tags behind
+        // 태그를 만들기 전에 flush한다. 그 사이 카테고리가 삭제돼도 새 태그가 남으면 안 된다
         flushLedgers(ledgerRepository::flush);
         ledger.replaceTags(resolveTags(userId, request.tags()));
         return LedgerResponse.from(ledger);
@@ -116,7 +116,7 @@ public class LedgerService {
         return category;
     }
 
-    // The category may have been deleted after it was found; only the foreign key notices it.
+    // 카테고리를 찾은 뒤 삭제됐을 수 있으며, 이는 외래 키만 알아챈다.
     private void flushLedgers(Runnable write) {
         try {
             write.run();

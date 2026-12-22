@@ -49,7 +49,7 @@ public class AuthController {
         this.csrfCookieRepository = csrfCookieRepository;
     }
 
-    // Reading the token makes Spring Security write the XSRF-TOKEN cookie (the token is deferred until accessed).
+    // 토큰을 읽어야 Spring Security가 XSRF-TOKEN 쿠키를 쓴다(토큰은 접근할 때까지 생성이 미뤄진다).
     @Operation(summary = "CSRF 쿠키 발급", description = "CSRF token을 XSRF-TOKEN 쿠키로 발급한다. 쿠키가 없으면 가입·로그인 전에 호출한다.")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "발급 성공. XSRF-TOKEN 쿠키를 설정한다.")
@@ -91,7 +91,7 @@ public class AuthController {
             @CookieValue(name = AuthCookieFactory.REFRESH_TOKEN, required = false) String refreshToken,
             HttpServletRequest httpRequest) {
         TokenPair tokens = authService.login(request.email(), request.password(), refreshToken);
-        // A fresh CSRF token per login; the cookie attributes come from the same repository as GET /api/auth/csrf.
+        // 로그인마다 새 CSRF 토큰을 만든다. 쿠키 속성은 GET /api/auth/csrf와 같은 repository에서 가져온다.
         CsrfToken csrfToken = csrfCookieRepository.generateToken(httpRequest);
         return ResponseEntity.noContent()
                 .header(HttpHeaders.SET_COOKIE, cookies.accessToken(tokens.accessToken()).toString())
@@ -100,7 +100,7 @@ public class AuthController {
                 .build();
     }
 
-    // The failure response must carry the cookie deletions, so it is built here instead of thrown as an exception.
+    // 실패 응답이 쿠키 삭제를 함께 실어야 하므로 예외로 던지지 않고 여기서 만든다.
     @Operation(summary = "토큰 재발급", description = "refresh token으로 새 access token을 발급한다.")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "재발급 성공. access_token 쿠키를 새로 설정한다."),

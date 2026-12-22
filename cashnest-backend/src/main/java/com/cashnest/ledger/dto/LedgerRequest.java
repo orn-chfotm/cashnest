@@ -88,7 +88,7 @@ public record LedgerRequest(
         return stripped.isEmpty() ? null : stripped;
     }
 
-    // NFC, no surrounding spaces, and the first spelling of names that differ only in letter case.
+    // NFC로 정규화하고, 앞뒤 공백을 지우며, 대소문자만 다른 이름은 먼저 나온 표기만 남긴다.
     private static List<String> normalize(List<String> names) {
         if (names == null) {
             return List.of();
