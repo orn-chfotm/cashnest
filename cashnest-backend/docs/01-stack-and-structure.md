@@ -44,7 +44,7 @@
 
 확인 결과:
 - Spring AI 2.1.0: v2.1.0 `pom.xml`의 `spring-boot.version`이 4.2.0이다. `OPENAI_API_KEY` 없이 `@SpringBootTest` 컨텍스트 로딩이 통과했다.
-- springdoc 3.2.1: 컨트롤러가 없는 상태에서 `/v3/api-docs`, `/swagger-ui/index.html`이 200이다. swagger-core가 요구하는 Jackson 3.2.3을 Boot BOM이 3.1.8로 맞춘다. 컨트롤러 스키마 생성은 첫 API(auth)에서 확인한다.
+- springdoc 3.2.1: 컨트롤러가 없는 상태에서 `/v3/api-docs`, `/swagger-ui/index.html`이 200이다. swagger-core가 요구하는 Jackson 3.2.3을 Boot BOM이 3.1.8로 맞춘다. 컨트롤러가 있는 상태(18개 API)에서 /v3/api-docs 200은 SecurityPathTest가 확인한다. 응답 코드·오류 스키마 등 생성 내용은 [Swagger 문서화](api/02-swagger.md) 규칙 8에서 확인한다(⚠ 검증 전).
 - QueryDSL: `querydsl-apt`에는 7.8.x 패치가 없어 7.8을 쓴다(런타임 7.8.2와 다르다). `QBaseTimeEntity` 생성과 `JPAQueryFactory` Bean 로딩만 확인했다. 첫 엔티티(auth)에서 Q클래스 생성과 쿼리 실행을 테스트로 확인하고, apt 패치가 나오면 버전을 맞춘다.
 - Flyway: 위 두 모듈 구성에서 자동 설정이 동작한다. 마이그레이션이 0개면 WARN `No migrations found` 후 정상 기동한다. 둘 중 하나를 뺀 구성은 시험하지 않았다.
 - Testcontainers: `testcontainers-postgresql` + `postgres:16-alpine`로 동작한다.
@@ -88,9 +88,11 @@ cashnest-backend/
 | JSON | Jackson 3. `ObjectMapper` 등은 `tools.jackson.*`를 import한다. 어노테이션(`@JsonFormat` 등)은 `com.fasterxml.jackson.annotation` 그대로다. `com.fasterxml.jackson.databind`·`com.fasterxml.jackson.core`는 import하지 않는다(Jackson 2가 classpath에 함께 있어 자동 import가 잘못 고를 수 있다) |
 | 설정 분리 | `application.yml`(모든 프로파일 공통), `application-local.yml`(로컬 개발: `127.0.0.1` 바인딩, `.env` import), `application-prod.yml`(배포용: DB 접속 정보는 실행 환경의 환경변수로만 받고 기본값·`.env` import 없음, springdoc API 문서·Swagger UI 끔). dev 프로파일은 두지 않는다. 프로파일은 yml에 고정하지 않고 실행할 때 지정한다(`--spring.profiles.active=local` 등). 비밀값은 커밋하지 않는다 |
 | AI 호출 | `ai` 패키지 서비스 계층에 한정, 모델명·온도는 `application.yml` 설정값 |
+| API 문서·주석 | controller에 `@Tag`·`@Operation`·`@ApiResponses`, 공통 오류(401·403·500)는 `global/config/OpenApiConfig`, 실패 스키마는 `FailResponse` ([Swagger 문서화](api/02-swagger.md)). Javadoc은 service public 메서드 필수, controller에는 쓰지 않음 ([Javadoc](comment/01-javadoc.md)) |
+| 주석·문서화 문자열 | 한글. Javadoc과 Swagger 어노테이션 설명(summary·description 등) 포함. 영어는 식별자·기술 용어에만 ([기준](../../docs/ai-process/05-code-language.md)) |
 
 API 형식(경로, 응답, 페이징, 금액, 날짜)은 루트 아키텍처의 공통 규약을 따른다.
-주제별 상세 규칙: [Repository](persistence/01-repository.md) · [Entity](persistence/02-entity.md) · [DTO record](dto/01-record.md) · [객체 변환](dto/02-conversion.md) · [입력 검증](dto/03-validation.md) · [응답 형식](api/01-response.md) · [쿠키 인증](security/01-cookie-auth.md)
+주제별 상세 규칙: [Repository](persistence/01-repository.md) · [Entity](persistence/02-entity.md) · [DTO record](dto/01-record.md) · [객체 변환](dto/02-conversion.md) · [입력 검증](dto/03-validation.md) · [응답 형식](api/01-response.md) · [쿠키 인증](security/01-cookie-auth.md) · [Swagger 문서화](api/02-swagger.md) · [Javadoc](comment/01-javadoc.md)
 
 ## 4. 로컬 실행
 

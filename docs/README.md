@@ -32,6 +32,8 @@
   - [exception/02-exception-code.md](../cashnest-backend/docs/exception/02-exception-code.md) — 공통·도메인 예외 코드 enum
   - [exception/03-handling.md](../cashnest-backend/docs/exception/03-handling.md) — GlobalExceptionHandler, Security 예외, 로그
   - [api/01-response.md](../cashnest-backend/docs/api/01-response.md) — 성공·실패·페이지 응답 형식, FE 처리
+  - [api/02-swagger.md](../cashnest-backend/docs/api/02-swagger.md) — controller swagger 어노테이션, 공통 오류 응답, DTO @Schema
+  - [comment/01-javadoc.md](../cashnest-backend/docs/comment/01-javadoc.md) — Javadoc 대상·내용, swagger 설명과 나누기
   - [security/01-cookie-auth.md](../cashnest-backend/docs/security/01-cookie-auth.md) — 인증 쿠키 발급, JWT 필터, CSRF
   - [test/01-test.md](../cashnest-backend/docs/test/01-test.md) — BE 테스트 실행, 실제 DB, 필수 대상, 보안 필터 적용
 - [cashnest-frontend/docs/01-stack-and-structure.md](../cashnest-frontend/docs/01-stack-and-structure.md) — FE 스택, 디렉터리 구조, 구현 규약
@@ -92,6 +94,7 @@
 - [02-workflow.md](ai-process/02-workflow.md) — 요청→기획→작업 분리→PA 구현→리뷰→통합 흐름, 브랜치 전략
 - [03-step-feedback.md](ai-process/03-step-feedback.md) — 단계별 콜백 hook, 결과 블록 형식, 디자인 시안 채택 절차
 - [04-cto-approval.md](ai-process/04-cto-approval.md) — CTO 변경 제안, 사용자 승인, 승인 범위 수정 규칙
+- [05-code-language.md](ai-process/05-code-language.md) — 소스 주석·Javadoc·TSDoc·Swagger 설명 문자열의 언어(한글 기본, 영어는 식별자·기술 용어)
 
 ### ai-feedback/
 - [2026-11-30-split-docs-by-topic.md](ai-feedback/2026-11-30-split-docs-by-topic.md) — 구현 규칙 문서는 주제별로 나누고 예시 코드를 넣는다

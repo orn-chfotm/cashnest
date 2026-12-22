@@ -1,0 +1,4 @@
+{
+  "decision": "approved",
+  "note": "사용자가 추천대로 승인: (1) 공통 오류 401·403·500은 B(OpenApiCustomizer로 자동 추가, 메서드에는 API별 오류만), (2) Javadoc은 service public 메서드 필수·controller에는 쓰지 않음, (3) 문서는 api/02-swagger.md와 comment/01-javadoc.md 두 파일. 실패 스키마 FailResponse, method 속성 제거, 성공 응답은 반환 타입에서 생성. 적용 순서: source-comment-korean을 먼저 적용하고 {{LANG_RULE}} 자리를 그 문서 링크로 채운다."
+}
