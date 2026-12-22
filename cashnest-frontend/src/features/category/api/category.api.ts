@@ -14,7 +14,7 @@ export async function createCategory(request: CategoryCreateRequest): Promise<Ca
   return response.data.data;
 }
 
-// Browser lookup for the ledger popup's category step (the pages load their lists on the server)
+// 거래 팝업의 카테고리 단계를 위한 브라우저 조회(페이지는 목록을 서버에서 불러온다)
 export async function listCategories(type: CategoryType): Promise<Category[]> {
   const response = await api.get<SuccessResponse<Category[]>>('/api/categories', { params: { type } });
   return response.data.data;
@@ -30,7 +30,7 @@ export async function getLedgerCount(id: number): Promise<LedgerCount> {
   return response.data.data;
 }
 
-// Without options the request has no query (backward compatible with the existing callers)
+// options가 없으면 요청에 쿼리가 없다(기존 호출부와 호환)
 export async function deleteCategory(id: number, options?: CategoryDeleteOptions): Promise<void> {
   const query = new URLSearchParams();
   if (options?.ledgerAction) {

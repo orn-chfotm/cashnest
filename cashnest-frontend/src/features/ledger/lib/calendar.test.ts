@@ -9,7 +9,7 @@ import {
   toCalendarHref,
 } from './calendar';
 
-const NOW = new Date('2026-12-17T03:00:00Z'); // Asia/Seoul 2026-12-17
+const NOW = new Date('2026-12-17T03:00:00Z'); // Asia/Seoul 기준 2026-12-17
 const INITIAL = { month: '2026-12', date: '2026-12-17' };
 
 describe('parseCalendarQuery (H2, Q11)', () => {
@@ -114,7 +114,7 @@ describe('toCalendarHref', () => {
 
 describe('buildMonthGrid (H3, Q13 Sunday start)', () => {
   it('puts blanks before the 1st equal to its weekday number', () => {
-    const grid = buildMonthGrid('2026-12'); // 2026-12-01 is Tuesday
+    const grid = buildMonthGrid('2026-12'); // 2026-12-01은 화요일
     expect(grid.leadingBlanks).toBe(2);
     expect(grid.daysInMonth).toBe(31);
     expect(grid.weekCount).toBe(5);
@@ -134,7 +134,7 @@ describe('buildMonthGrid (H3, Q13 Sunday start)', () => {
   });
 
   it('needs 6 weeks when the 1st is a Saturday of a 31-day month', () => {
-    const grid = buildMonthGrid('2027-05'); // 2027-05-01 is Saturday
+    const grid = buildMonthGrid('2027-05'); // 2027-05-01은 토요일
     expect(grid.leadingBlanks).toBe(6);
     expect(grid.weekCount).toBe(6);
     expect(grid.cells).toHaveLength(42);

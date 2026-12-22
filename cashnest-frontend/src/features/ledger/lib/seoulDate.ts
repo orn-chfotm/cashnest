@@ -1,5 +1,5 @@
-// Dates are YYYY-MM-DD / YYYY-MM strings. Asia/Seoul has no DST (fixed UTC+9), so the "today"
-// calculation needs no library and gives the same result on a UTC server and in the browser.
+// 날짜는 YYYY-MM-DD / YYYY-MM 문자열이다. Asia/Seoul은 DST가 없어(UTC+9 고정) "오늘"
+// 계산에 라이브러리가 필요 없고, UTC 서버와 브라우저에서 결과가 같다.
 const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
 const WEEKDAY_LABELS = ['일', '월', '화', '수', '목', '금', '토'];
 const DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -27,7 +27,7 @@ export function daysInMonth(month: string): number {
   return new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
 }
 
-// Sunday = 0
+// 일요일 = 0
 export function weekdayOf(date: string): number {
   const [year, month, day] = date.split('-').map(Number);
   return new Date(Date.UTC(year, month - 1, day)).getUTCDay();
@@ -43,7 +43,7 @@ export function formatDateHeading(date: string): string {
   return `${formatKoreanDate(date)} (${WEEKDAY_LABELS[weekdayOf(date)]})`;
 }
 
-// ISO-8601 UTC instant -> '12월 14일 12:30' in Asia/Seoul
+// ISO-8601 UTC 시각 -> Asia/Seoul 기준 '12월 14일 12:30'
 export function formatLastUsed(instant: string): string {
   const kst = new Date(new Date(instant).getTime() + KST_OFFSET_MS).toISOString();
   const time = kst.slice(11, 16);

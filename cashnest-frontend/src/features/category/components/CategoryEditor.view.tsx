@@ -20,14 +20,14 @@ const LAST_IN_TYPE_GUIDE = '유형마다 카테고리가 하나 이상 있어야
 
 interface CategoryEditorProps {
   type: CategoryType;
-  category?: Category; // present = edit, absent = create
-  onClose: () => void; // cancel and after a successful save
-  onSaved?: (saved: Category) => void; // after a successful save, before onClose (the picker selects the new one)
-  onDelete?: () => void; // edit only. Absent = no delete button
-  deleteDisabled?: boolean; // the last category of its type
+  category?: Category; // 있으면 수정, 없으면 생성
+  onClose: () => void; // 취소 및 저장 성공 후
+  onSaved?: (saved: Category) => void; // 저장 성공 후, onClose 전(picker가 새 카테고리를 선택한다)
+  onDelete?: () => void; // 수정에서만 쓴다. 없으면 삭제 버튼이 없다
+  deleteDisabled?: boolean; // 해당 유형의 마지막 카테고리
 }
 
-// Editor body only (no overlay), so the manage screen and the ledger topic's picker can both wrap it.
+// 편집기 본문만 둔다(오버레이 없음). 관리 화면과 거래 topic의 picker가 각각 감싸 쓸 수 있다.
 export function CategoryEditorView({ type, category, onClose, onSaved, onDelete, deleteDisabled }: CategoryEditorProps) {
   const { values, errors, onChange, onSelectColor, onSelectIcon, onSubmit, isPending } = useCategoryForm({
     type,

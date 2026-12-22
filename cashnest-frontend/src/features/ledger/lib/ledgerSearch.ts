@@ -15,7 +15,7 @@ function positiveInteger(value: string | string[] | undefined): number | undefin
   return raw !== undefined && /^[1-9]\d*$/.test(raw) ? Number(raw) : undefined;
 }
 
-// URL searchParams -> search condition. Values are not validated against the BE (it answers 400 with details).
+// URL searchParams -> 검색 조건. 값을 BE 기준으로 검증하지 않는다(BE가 `details`와 함께 400으로 응답한다).
 export function parseLedgerSearch(params: SearchParams): LedgerSearch {
   const type = first(params.type);
   const page = first(params.page);
@@ -36,7 +36,7 @@ export function parseLedgerSearch(params: SearchParams): LedgerSearch {
   return condition;
 }
 
-// Search condition -> query string. Only set values; page only above 0. % and _ are only url-encoded.
+// 검색 조건 -> 쿼리 문자열. 값이 있는 것만 넣고, page는 0보다 클 때만 넣는다. %와 _는 url 인코딩만 한다.
 export function toSearchQuery(condition: LedgerSearch): string {
   const query = new URLSearchParams();
   if (condition.from) query.set('from', condition.from);
@@ -61,7 +61,7 @@ export interface LedgerDayGroup {
   items: LedgerResponse[];
 }
 
-// Groups the items of the current page only, in first-seen order (V6)
+// 현재 페이지의 항목만 처음 나온 순서대로 묶는다 (V6)
 export function groupLedgersByDate(items: LedgerResponse[]): LedgerDayGroup[] {
   const groups = new Map<string, LedgerDayGroup>();
   items.forEach((item) => {

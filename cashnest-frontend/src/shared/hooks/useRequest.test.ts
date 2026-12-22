@@ -19,7 +19,7 @@ describe('useRequest', () => {
     let pending = Promise.resolve();
     act(() => {
       pending = result.current.run(first);
-      result.current.run(second); // same render: isPending is not updated yet
+      result.current.run(second); // 같은 render: isPending이 아직 갱신되지 않았다
     });
 
     expect(result.current.isPending).toBe(true);

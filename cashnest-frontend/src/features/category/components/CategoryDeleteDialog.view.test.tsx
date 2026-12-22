@@ -15,7 +15,7 @@ vi.mock('../api/category.api', () => ({
   getLedgerCount: vi.fn(),
 }));
 vi.mock('@/shared/api/handleRequestError', () => ({ handleRequestError: vi.fn() }));
-// The dialog parts need a Dialog root; the body is tested on its own with plain elements.
+// Dialog 하위 부품은 Dialog 루트가 필요하므로, 본문은 일반 요소로 바꿔 단독으로 테스트한다.
 vi.mock('@/shared/ui/dialog', () => ({
   DialogTitle: ({ children, className }: { children: React.ReactNode; className?: string }) => (
     <h2 className={className}>{children}</h2>

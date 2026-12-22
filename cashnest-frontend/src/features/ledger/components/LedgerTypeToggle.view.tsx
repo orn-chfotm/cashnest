@@ -14,11 +14,11 @@ const OPTIONS: { type: LedgerType; label: string; checkedClass: string }[] = [
   { type: 'INCOME', label: '수입', checkedClass: 'bg-green-700 text-white' },
 ];
 
-// Pill toggle as a radio group: the selection is carried by aria-checked, arrows move it, Space/Enter press the button.
+// 라디오 그룹으로 동작하는 알약형 토글: 선택은 aria-checked로 나타내고, 화살표 키로 옮기며, Space/Enter로 버튼을 누른다.
 export function LedgerTypeToggleView({ value, onChange }: LedgerTypeToggleProps) {
   const radios = useRef<Record<LedgerType, HTMLButtonElement | null>>({ EXPENSE: null, INCOME: null });
 
-  // Two options: every arrow key means "the other one" (and wraps around)
+  // 옵션이 둘이므로 모든 화살표 키는 "다른 쪽"을 뜻한다(처음과 끝은 이어진다)
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) {
       return;

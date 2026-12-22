@@ -4,7 +4,7 @@ import { normalizeTag, TAG_MAX_COUNT, TAG_MAX_LENGTH, TAG_PATTERN } from './tag.
 
 export interface LedgerFormInput {
   type: LedgerType;
-  categoryId: string; // '' = not selected
+  categoryId: string; // '' = 선택 안 함
   amount: string;
   ledgerDate: string;
   memo: string;
@@ -75,7 +75,7 @@ const blankToNull = (value: string) => {
   return trimmed === '' ? null : trimmed;
 };
 
-// Call only after validateLedgerForm passed
+// `validateLedgerForm`을 통과한 뒤에만 호출한다
 export function toLedgerRequest(values: LedgerFormInput): LedgerRequest {
   return {
     type: values.type,
@@ -88,7 +88,7 @@ export function toLedgerRequest(values: LedgerFormInput): LedgerRequest {
   };
 }
 
-// BE detail field -> form field. `tags[0]` is a tags error, the range check field is the date.
+// BE detail의 field -> 폼 필드. `tags[0]`은 tags 오류이고, 범위 검사 필드는 날짜다.
 const FIELD_OF_DETAIL: Record<string, keyof LedgerFormInput> = {
   type: 'type',
   categoryId: 'categoryId',
@@ -109,7 +109,7 @@ export function mapLedgerFieldErrors(details: { field: string; reason: string }[
     if (!target) {
       unmatched.push(reason);
     } else if (!errors[target]) {
-      errors[target] = reason; // first message per field
+      errors[target] = reason; // 필드마다 첫 메시지만 쓴다
     }
   });
   return { errors, unmatched };

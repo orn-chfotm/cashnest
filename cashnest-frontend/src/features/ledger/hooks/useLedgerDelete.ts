@@ -27,7 +27,7 @@ export function useLedgerDelete(ledgerId: number, onClose: () => void) {
           error.response?.status === HttpStatus.NOT_FOUND &&
           error.response.data?.code === 'LEDGER_NOT_FOUND'
         ) {
-          notify(messageOf(error)); // already gone: close the popup and show the fresh list
+          notify(messageOf(error)); // 이미 없는 거래: 팝업을 닫고 새 목록을 보여준다
           router.refresh();
           onClose();
           return;

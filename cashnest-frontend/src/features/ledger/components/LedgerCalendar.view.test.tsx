@@ -18,8 +18,8 @@ const refresh = vi.fn();
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push, replace, refresh }) }));
 vi.mock('../api/ledgerDay.api', () => ({ getLedgerDayPage: vi.fn() }));
 vi.mock('@/shared/api/handleRequestError', () => ({ handleRequestError: vi.fn() }));
-// The popup is PA6's and has its own tests: here it is a stand-in that shows how the home opened it
-// and lets a test play its save, delete and close callbacks.
+// 팝업은 PA6의 것이며 자체 테스트가 있다. 여기서는 홈이 팝업을 어떻게 열었는지 보여 주고
+// 테스트가 저장·삭제·닫기 콜백을 직접 호출할 수 있게 하는 대역이다.
 vi.mock('./LedgerFormDialog.view', () => ({
   LedgerFormDialogView: (props: LedgerFormDialogProps) =>
     props.open ? (
@@ -110,7 +110,7 @@ describe('LedgerCalendarView header (H7, H8, H10)', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: '캘린더' })).toBeTruthy();
     expect(screen.getByRole('link', { name: '검색' }).getAttribute('href')).toBe('/ledgers');
-    // desktop header button and the mobile floating button
+    // 데스크톱 헤더 버튼과 모바일 떠 있는 버튼
     expect(screen.getAllByRole('button', { name: '거래 등록' })).toHaveLength(2);
   });
 });

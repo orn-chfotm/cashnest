@@ -21,7 +21,7 @@ interface LedgerFormPanelProps {
   onClose: () => void;
   onSaved?: (saved: LedgerResponse) => void;
   onDeleted?: () => void;
-  guardRef: MutableRefObject<CloseGuard | null>; // the dialog asks it before every close attempt
+  guardRef: MutableRefObject<CloseGuard | null>; // 다이얼로그가 닫으려는 모든 시도 전에 이것에 묻는다
   amountRef: RefObject<HTMLInputElement | null>;
 }
 
@@ -34,7 +34,7 @@ interface ConfirmLineProps {
   disabled?: boolean;
 }
 
-// The footer turns into this red line instead of opening another modal (B-plan 2d)
+// 다른 모달을 여는 대신 푸터가 이 빨간 줄로 바뀐다(B-plan 2d)
 function ConfirmLine({ message, cancel, confirm, onCancel, onConfirm, disabled }: ConfirmLineProps) {
   return (
     <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2">
@@ -51,7 +51,7 @@ function ConfirmLine({ message, cancel, confirm, onCancel, onConfirm, disabled }
   );
 }
 
-// Dialog body of the create/edit popup: the form step, the category step and the footer.
+// 등록·수정 팝업의 다이얼로그 본문: 폼 단계, 카테고리 단계, 푸터.
 export function LedgerFormPanelView({
   categories,
   ledger,
@@ -78,7 +78,7 @@ export function LedgerFormPanelView({
     };
   });
 
-  // Back from the category step: focus the row that opened it (R30)
+  // 카테고리 단계에서 돌아옴: 그 단계를 연 행에 포커스를 둔다(R30)
   useEffect(() => {
     if (wasInPicker.current && !inPicker) {
       categoryButton.current?.focus();
@@ -86,7 +86,7 @@ export function LedgerFormPanelView({
     wasInPicker.current = inPicker;
   }, [inPicker]);
 
-  // The confirm line is gone again: the focus returns to the save button
+  // 확인 줄이 다시 사라짐: 포커스가 저장 버튼으로 돌아온다
   useEffect(() => {
     if (hadConfirm.current && confirm === 'none') {
       saveButton.current?.focus();

@@ -15,18 +15,18 @@ const TYPE_LABEL: Record<CategoryType, string> = { EXPENSE: '지출', INCOME: '�
 interface CategoryPickerProps {
   type: CategoryType;
   selectedId: number | null;
-  onSelect: (category: Category) => void; // a chosen or newly registered category
-  onClose: () => void; // back to the form without choosing
+  onSelect: (category: Category) => void; // 선택했거나 새로 등록한 카테고리
+  onClose: () => void; // 선택하지 않고 폼으로 돌아간다
 }
 
-// A step of the ledger popup (not a dialog itself): choose or register only. No edit or delete (structure rule 3).
+// 거래 팝업의 한 단계(자체가 dialog는 아님): 선택과 등록만 한다. 수정·삭제는 없다(구조 규칙 3).
 export function CategoryPickerView({ type, selectedId, onSelect, onClose }: CategoryPickerProps) {
   const { categories, failed, reload } = useCategoryPicker(type);
   const [registering, setRegistering] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const rows = useRef<(HTMLButtonElement | null)[]>([]);
 
-  // A step change moves the focus to the head of the new step (R30)
+  // 단계가 바뀌면 포커스를 새 단계의 제목으로 옮긴다(R30)
   useEffect(() => {
     heading.current?.focus();
   }, []);
@@ -37,7 +37,7 @@ export function CategoryPickerView({ type, selectedId, onSelect, onClose }: Cate
     0,
   );
 
-  // Arrows only move the focus. Choosing leaves the step, so it stays with Enter/Space/click.
+  // 화살표 키는 포커스만 옮긴다. 선택하면 단계를 벗어나므로 Enter/Space/클릭으로만 선택한다.
   const onRowKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
     const move: Record<string, number> = {
       ArrowDown: index + 1,
@@ -127,7 +127,7 @@ export function CategoryPickerView({ type, selectedId, onSelect, onClose }: Cate
         ＋ 새 카테고리 등록
       </Button>
 
-      {/* Nested dialog over the ledger popup (F9): register only, the new category is chosen at once */}
+      {/* 거래 팝업 위의 중첩 dialog(F9): 등록만 하며, 새 카테고리는 바로 선택된다 */}
       <Dialog open={registering} onOpenChange={(open) => !open && setRegistering(false)}>
         {registering && (
           <DialogContent>

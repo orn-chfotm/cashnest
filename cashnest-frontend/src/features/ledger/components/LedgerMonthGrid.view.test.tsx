@@ -42,7 +42,7 @@ describe('LedgerMonthGridView (H3, H4)', () => {
 
     const cells = Array.from(document.querySelectorAll('tbody td'));
 
-    expect(cells).toHaveLength(35); // 2 blanks + 31 days + 2 blanks
+    expect(cells).toHaveLength(35); // 빈 칸 2 + 31일 + 빈 칸 2
     expect(cells[0].querySelector('button')).toBeNull();
     expect(cells[1].querySelector('button')).toBeNull();
     expect(cells[2].querySelector('button')).not.toBeNull();
