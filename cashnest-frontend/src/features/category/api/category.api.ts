@@ -14,10 +14,10 @@ export async function createCategory(request: CategoryCreateRequest): Promise<Ca
   return response.data.data;
 }
 
-// Browser lookup for the ledger popup's category step (skeleton: not implemented yet)
+// Browser lookup for the ledger popup's category step (the pages load their lists on the server)
 export async function listCategories(type: CategoryType): Promise<Category[]> {
-  void type;
-  return [];
+  const response = await api.get<SuccessResponse<Category[]>>('/api/categories', { params: { type } });
+  return response.data.data;
 }
 
 export async function updateCategory(id: number, request: CategoryUpdateRequest): Promise<Category> {

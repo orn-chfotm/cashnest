@@ -19,7 +19,7 @@ const FIELDS = ['name', 'color', 'icon'] as const;
 interface UseCategoryFormOptions {
   type: CategoryType; // screen type: used for create only, an update never changes the type
   category?: Category; // present = edit
-  onDone: () => void;
+  onDone: (saved: Category) => void; // the saved category: the ledger popup's picker selects a newly created one
 }
 
 export function useCategoryForm({ type, category, onDone }: UseCategoryFormOptions) {
@@ -59,13 +59,11 @@ export function useCategoryForm({ type, category, onDone }: UseCategoryFormOptio
 
     run(
       async () => {
-        if (category) {
-          await updateCategory(category.id, toCategoryUpdateRequest(values));
-        } else {
-          await createCategory(toCategoryCreateRequest(type, values));
-        }
+        const saved = category
+          ? await updateCategory(category.id, toCategoryUpdateRequest(values))
+          : await createCategory(toCategoryCreateRequest(type, values));
         router.refresh();
-        onDone();
+        onDone(saved);
       },
       (error) => handleFormError(error, FIELDS, setErrors),
     );
