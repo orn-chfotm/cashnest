@@ -191,7 +191,7 @@ public abstract class LedgerApiTestSupport extends CategoryApiTestSupport {
                 """, String.class, ledgerId);
     }
 
-    /** 거래의 연결을 tag_id 대 "link id|created_at epoch 초"로 돌려준다. */
+    /** 거래의 연결을 tag_id를 키, "link id|created_at epoch 초"를 값으로 하는 map으로 돌려준다. */
     protected Map<Long, String> linksOf(long ledgerId) {
         Map<Long, String> links = new LinkedHashMap<>();
         jdbc.query("""

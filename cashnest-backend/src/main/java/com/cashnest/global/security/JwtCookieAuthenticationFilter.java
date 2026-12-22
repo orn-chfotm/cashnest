@@ -30,8 +30,8 @@ public class JwtCookieAuthenticationFilter extends OncePerRequestFilter {
                 SecurityContext context = SecurityContextHolder.createEmptyContext();
                 context.setAuthentication(authentication);
                 SecurityContextHolder.setContext(context);
-                // SessionManagementFilter가 context를 이미 저장된 것으로 보게 한다. 그러면 이 요청을 새 로그인으로
-                // 취급해 XSRF-TOKEN 쿠키를 지우지 않는다(CsrfAuthenticationStrategy).
+                // SessionManagementFilter가 context를 이미 저장된 것으로 보게 한다. 그래야 이 요청을 새 로그인으로 취급하지 않고,
+                // 따라서 XSRF-TOKEN 쿠키도 지우지 않는다(CsrfAuthenticationStrategy).
                 contextRepository.saveContext(context, request, response);
             });
         }

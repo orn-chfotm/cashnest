@@ -16,7 +16,7 @@ public class LedgerSqlHook implements StatementInspector {
     private static volatile Runnable action;
     private static volatile boolean fired;
 
-    /** 소문자로 바꾼 문장이 {@code sqlPrefix}로 시작하는 다음 문장이 동작을 한 번 실행시킨다. */
+    /** 소문자로 바꾼 내용이 {@code sqlPrefix}로 시작하는 다음 SQL 문이 동작을 한 번 실행시킨다. */
     public static void arm(String sqlPrefix, Runnable onStatement) {
         fired = false;
         action = onStatement;

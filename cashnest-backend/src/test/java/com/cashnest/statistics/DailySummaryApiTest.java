@@ -115,7 +115,7 @@ class DailySummaryApiTest extends DailySummaryTestSupport {
                         dailyItemJson("2026-12-20", 0, 7, 1)), JsonCompareMode.STRICT));
     }
 
-    // DS4: 달 합계는 카테고리와 관계없이 날짜별 값의 합이며 int 범위를 넘을 수 있다
+    // DS4: 달 합계는 카테고리와 관계없이 날짜별 값의 합이며 int 범위를 넘는다
     @Test
     void monthTotalsAreTheSumOfDailyValuesRegardlessOfCategory() throws Exception {
         Member member = newMember();
