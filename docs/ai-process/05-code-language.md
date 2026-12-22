@@ -101,7 +101,7 @@ const 거래목록 = await getLedgers();
 
 | 영역 | 범위 | 변환 상태 |
 |---|---|---|
-| FE | `cashnest-frontend/src/` 전체(테스트 파일 포함) | 변환 전(일괄 변환 승인됨, 순서: FE → BE swagger 병합 → Lombok 전환 병합 → BE) |
+| FE | `cashnest-frontend/src/` 전체(테스트 파일 포함) | 변환 완료(2026-12-22, 5c83987) |
 | BE | `cashnest-backend/src/main/`, `cashnest-backend/src/test/` | 변환 전(일괄 변환 승인됨, 순서: FE → BE swagger 병합 → Lombok 전환 병합 → BE) |
 
 - 변환 작업: 주석·문서화 문자열만 바꾸는 별도 커밋으로 한다. 코드·문자열 값·포맷은 바꾸지 않는다. 규칙 1·2대로 한글로 쓰고, 영어는 식별자·기술 용어·코드 값에만 남긴다. 뜻을 바꾸지 않는다(번역하면서 내용을 고치거나 줄이지 않는다).
