@@ -10,6 +10,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+/** 회원이 거래에 붙이는 카테고리. 가입 때 기본 카테고리에서 복사된 것도 같은 형태다. */
 @Entity
 @Table(name = "categories")
 public class Category extends BaseTimeEntity {

@@ -1,5 +1,6 @@
 package com.cashnest.category.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Constraint;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
@@ -10,9 +11,16 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-/** Query of DELETE /api/categories/{id}. A target category is required for MOVE and allowed only for MOVE. */
+/** DELETE /api/categories/{id}의 조회 조건. 옮길 카테고리는 MOVE일 때만 필수이고 MOVE일 때만 줄 수 있다. */
 @CategoryDeleteQuery.ValidCombination
-public record CategoryDeleteQuery(LedgerAction ledgerAction, Long targetCategoryId) {
+public record CategoryDeleteQuery(
+        @Schema(description = "그 카테고리를 쓰는 거래의 처리 방법. 없으면 거래가 있을 때 삭제하지 않는다. "
+                + "MOVE는 거래를 옮긴 뒤 삭제하고, DELETE는 거래를 함께 삭제한다(되돌릴 수 없다).",
+                example = "MOVE")
+        LedgerAction ledgerAction,
+
+        @Schema(description = "거래를 옮길 카테고리 id. 같은 유형의 다른 카테고리여야 한다.", example = "7")
+        Long targetCategoryId) {
 
     public enum LedgerAction {
         MOVE, DELETE
