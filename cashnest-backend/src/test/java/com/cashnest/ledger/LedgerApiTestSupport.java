@@ -19,8 +19,8 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 /**
- * Shared helpers of the ledger API tests. Fixtures (ledgers, tags, links) are written with JDBC, so a test of one API
- * does not depend on another API. Every test creates its own member.
+ * ledger API 테스트의 공용 도우미. fixture(거래, 태그, 연결)는 JDBC로 쓰므로 한 API의 테스트가
+ * 다른 API에 의존하지 않는다. 테스트마다 자기 회원을 만든다.
  */
 @TestPropertySource(properties =
         "spring.jpa.properties.hibernate.session_factory.statement_inspector=com.cashnest.ledger.LedgerSqlHook")
@@ -31,7 +31,7 @@ public abstract class LedgerApiTestSupport extends CategoryApiTestSupport {
     protected static final String LEDGER_CATEGORY_TYPE_MISMATCH_BODY = """
             {"code":"LEDGER_CATEGORY_TYPE_MISMATCH","message":"거래 유형과 카테고리 유형이 다릅니다.","details":[]}""";
 
-    /** 2020-01-01T00:00:00Z, the created_at of fixture links that a PUT must keep. */
+    /** 2020-01-01T00:00:00Z, PUT이 유지해야 하는 fixture 연결의 created_at. */
     protected static final long OLD_LINK_EPOCH = 1577836800L;
 
     @AfterEach
@@ -39,12 +39,12 @@ public abstract class LedgerApiTestSupport extends CategoryApiTestSupport {
         LedgerSqlHook.disarm();
     }
 
-    /** Request body builder: values are raw JSON, so a test can send null, a number, or a wrong type. */
+    /** 요청 본문 빌더: 값이 JSON 원문이므로 테스트가 null, 숫자, 잘못된 타입을 보낼 수 있다. */
     protected static final class Body {
 
         private final Map<String, String> fields = new LinkedHashMap<>();
 
-        /** A valid EXPENSE request: 12000 won, 2026-12-01, memo, payment method, tags 점심 and 회사. */
+        /** 올바른 EXPENSE 요청: 12000원, 2026-12-01, 메모, 결제 수단, 태그 점심과 회사. */
         static Body valid(long categoryId) {
             return new Body()
                     .with("type", quote("EXPENSE"))
@@ -85,7 +85,7 @@ public abstract class LedgerApiTestSupport extends CategoryApiTestSupport {
         }
     }
 
-    // ---- requests
+    // ---- 요청
 
     private static MockHttpServletRequestBuilder authorize(MockHttpServletRequestBuilder request, Member member,
                                                            boolean csrf) {
@@ -98,7 +98,7 @@ public abstract class LedgerApiTestSupport extends CategoryApiTestSupport {
         return request;
     }
 
-    /** Sends the request with the member's access token and, for POST, PUT and DELETE, a matching CSRF pair. */
+    /** 회원의 access token과, POST·PUT·DELETE에는 짝이 맞는 CSRF 쌍을 붙여 요청을 보낸다. */
     protected ResultActions send(MockHttpServletRequestBuilder request, Member member, boolean csrf, String body)
             throws Exception {
         authorize(request, member, csrf);
@@ -124,7 +124,7 @@ public abstract class LedgerApiTestSupport extends CategoryApiTestSupport {
         return send(get("/api/ledgers/" + id), member, false, null);
     }
 
-    // ---- fixtures
+    // ---- fixture
 
     protected long insertLedger(long userId, long categoryId, String type, long amount, String date, String memo,
                                 String paymentMethod) {
@@ -142,7 +142,7 @@ public abstract class LedgerApiTestSupport extends CategoryApiTestSupport {
                 """, Long.class, userId, name);
     }
 
-    /** A ledger_tags row whose created_at is {@code createdAtEpoch} seconds. */
+    /** created_at이 {@code createdAtEpoch}초인 ledger_tags 행. */
     protected long insertLink(long ledgerId, long tagId, long createdAtEpoch) {
         return jdbc.queryForObject("""
                 INSERT INTO ledger_tags (ledger_id, tag_id, created_at, updated_at)
@@ -150,9 +150,9 @@ public abstract class LedgerApiTestSupport extends CategoryApiTestSupport {
                 """, Long.class, ledgerId, tagId, createdAtEpoch, createdAtEpoch);
     }
 
-    // ---- reads
+    // ---- 조회
 
-    /** Ledger rows as "TYPE|amount|date|memo|payment_method|category_id", null as {@code <null>}, ordered by id. */
+    /** 거래 행을 "TYPE|amount|date|memo|payment_method|category_id" 형태로, null은 {@code <null>}로, id 순으로 돌려준다. */
     protected List<String> ledgerRowsOf(long userId) {
         return jdbc.queryForList("""
                 SELECT type || '|' || amount || '|' || ledger_date || '|' || coalesce(memo, '<null>') || '|'
@@ -169,7 +169,7 @@ public abstract class LedgerApiTestSupport extends CategoryApiTestSupport {
         return jdbc.queryForObject("SELECT count(*) FROM ledgers WHERE user_id = ?", Integer.class, userId);
     }
 
-    /** Tag names of the member in code-unit order (collation C), so a test does not depend on the DB locale. */
+    /** 회원의 태그 이름을 코드 단위 순서(collation C)로 돌려주므로 테스트가 DB 로케일에 의존하지 않는다. */
     protected List<String> tagNamesOf(long userId) {
         return jdbc.queryForList("SELECT name FROM tags WHERE user_id = ? ORDER BY name COLLATE \"C\"",
                 String.class, userId);
@@ -183,7 +183,7 @@ public abstract class LedgerApiTestSupport extends CategoryApiTestSupport {
         return jdbc.queryForObject("SELECT id FROM tags WHERE user_id = ? AND name = ?", Long.class, userId, name);
     }
 
-    /** Names of the tags linked to the ledger, in code-unit order. */
+    /** 거래에 연결된 태그 이름을 코드 단위 순서로 돌려준다. */
     protected List<String> linkedTagNames(long ledgerId) {
         return jdbc.queryForList("""
                 SELECT t.name FROM ledger_tags lt JOIN tags t ON t.id = lt.tag_id
@@ -191,7 +191,7 @@ public abstract class LedgerApiTestSupport extends CategoryApiTestSupport {
                 """, String.class, ledgerId);
     }
 
-    /** Links of the ledger as tag_id to "link id|created_at epoch seconds". */
+    /** 거래의 연결을 tag_id 대 "link id|created_at epoch 초"로 돌려준다. */
     protected Map<Long, String> linksOf(long ledgerId) {
         Map<Long, String> links = new LinkedHashMap<>();
         jdbc.query("""
@@ -207,9 +207,9 @@ public abstract class LedgerApiTestSupport extends CategoryApiTestSupport {
         return jdbc.queryForObject("SELECT count(*) FROM ledger_tags WHERE ledger_id = ?", Integer.class, ledgerId);
     }
 
-    // ---- expected JSON
+    // ---- 기대 JSON
 
-    /** {@code { "data": LedgerResponse }} with literal field values. */
+    /** 필드 값을 그대로 쓴 {@code { "data": LedgerResponse }}. */
     protected static String ledgerJson(long id, String type, long amount, String date, long categoryId,
                                        String categoryName, String color, String icon, String memo,
                                        String paymentMethod, String tagsJson) {
@@ -227,7 +227,7 @@ public abstract class LedgerApiTestSupport extends CategoryApiTestSupport {
                 + ",\"paymentMethod\":" + quote(paymentMethod) + ",\"tags\":" + tagsJson + "}";
     }
 
-    /** Tag array JSON from alternating id and name arguments. */
+    /** id와 이름을 번갈아 받은 인자로 만든 태그 배열 JSON. */
     protected static String tagsJson(Object... idAndNamePairs) {
         List<String> items = new ArrayList<>();
         for (int i = 0; i < idAndNamePairs.length; i += 2) {

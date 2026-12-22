@@ -7,7 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import org.junit.jupiter.api.Test;
 import org.springframework.test.json.JsonCompareMode;
 
-/** L6: GET, PUT and DELETE of one ledger, including other members' and missing ledgers. */
+/** L6: 거래 하나의 GET, PUT, DELETE. 다른 회원의 거래와 없는 거래를 포함한다. */
 class LedgerCrudApiTest extends LedgerApiTestSupport {
 
     @Test
@@ -41,7 +41,7 @@ class LedgerCrudApiTest extends LedgerApiTestSupport {
                 .andExpect(content().json(LEDGER_NOT_FOUND_BODY, JsonCompareMode.STRICT));
     }
 
-    /** L6: PUT replaces everything, the type too (INCOME with an INCOME category), and tags are replaced. */
+    /** L6: PUT은 유형까지 전부 교체하고(INCOME 카테고리의 INCOME), 태그도 교체한다. */
     @Test
     void putReplacesEveryField() throws Exception {
         Member member = newMember();
@@ -63,7 +63,7 @@ class LedgerCrudApiTest extends LedgerApiTestSupport {
         assertThat(ledgerIdsOf(member.id())).containsExactly(ledger);
     }
 
-    /** L6: changing the type without a matching category is 400 and the row stays. */
+    /** L6: 맞는 카테고리 없이 유형을 바꾸면 400이고 행은 그대로 남는다. */
     @Test
     void putWithATypeThatDiffersFromTheCategoryTypeIsRejected() throws Exception {
         Member member = newMember();
@@ -78,7 +78,7 @@ class LedgerCrudApiTest extends LedgerApiTestSupport {
         assertThat(tagCountOf(member.id())).isZero();
     }
 
-    /** L6: PUT with another member's category (or a missing one) is 404 CATEGORY_NOT_FOUND, the row stays. */
+    /** L6: 다른 회원의 카테고리(또는 없는 카테고리)로 PUT하면 404 CATEGORY_NOT_FOUND이고 행은 그대로 남는다. */
     @Test
     void putWithACategoryThatIsNotOwnedIsNotFound() throws Exception {
         Member member = newMember();
@@ -97,7 +97,7 @@ class LedgerCrudApiTest extends LedgerApiTestSupport {
         assertThat(tagCountOf(member.id())).isZero();
     }
 
-    /** L6: another member's ledger and a missing ledger are 404 LEDGER_NOT_FOUND, and the other row is unchanged. */
+    /** L6: 다른 회원의 거래와 없는 거래는 404 LEDGER_NOT_FOUND이고, 다른 행은 바뀌지 않는다. */
     @Test
     void putOfAnotherMembersOrMissingLedgerIsNotFoundAndChangesNothing() throws Exception {
         Member member = newMember();
@@ -133,7 +133,7 @@ class LedgerCrudApiTest extends LedgerApiTestSupport {
         assertThat(ledgerIdsOf(member.id())).containsExactly(kept);
     }
 
-    /** L6: after a delete, GET, PUT and a second DELETE are 404 LEDGER_NOT_FOUND. */
+    /** L6: 삭제 후의 GET, PUT, 두 번째 DELETE는 404 LEDGER_NOT_FOUND이다. */
     @Test
     void deletedLedgerIsNotFoundForGetPutAndDelete() throws Exception {
         Member member = newMember();

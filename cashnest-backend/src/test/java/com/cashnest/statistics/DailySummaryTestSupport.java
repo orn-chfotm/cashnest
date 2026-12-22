@@ -7,10 +7,10 @@ import java.util.List;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
-/** Shared helpers of the daily-summary API tests. Every test creates its own member. */
+/** daily-summary API 테스트의 공용 도우미. 테스트마다 자기 회원을 만든다. */
 public abstract class DailySummaryTestSupport extends LedgerApiTestSupport {
 
-    /** Calls GET /api/statistics/daily-summary{query} ({@code query} is "" or "?yearMonth=..."). */
+    /** GET /api/statistics/daily-summary{query}를 호출한다({@code query}는 "" 또는 "?yearMonth=..."). */
     protected ResultActions getDailySummary(Member member, String query) throws Exception {
         MockHttpServletRequestBuilder request = get("/api/statistics/daily-summary" + query);
         if (member != null) {
@@ -27,17 +27,17 @@ public abstract class DailySummaryTestSupport extends LedgerApiTestSupport {
         return idOf(member.id(), "INCOME", name);
     }
 
-    /** Inserts an EXPENSE ledger of the default category 식비. */
+    /** 기본 카테고리 식비의 EXPENSE 거래를 넣는다. */
     protected void expense(Member member, String date, long amount) {
         insertLedger(member.id(), expenseCategory(member, "식비"), "EXPENSE", amount, date, null, null);
     }
 
-    /** Inserts an INCOME ledger of the default category 월급. */
+    /** 기본 카테고리 월급의 INCOME 거래를 넣는다. */
     protected void income(Member member, String date, long amount) {
         insertLedger(member.id(), incomeCategory(member, "월급"), "INCOME", amount, date, null, null);
     }
 
-    // ---- expected JSON (literal values)
+    // ---- 기대 JSON(값 그대로)
 
     protected static String summaryJson(String yearMonth, long income, long expense, String... items) {
         return "{\"data\":{\"yearMonth\":" + quote(yearMonth) + ",\"income\":" + income + ",\"expense\":" + expense

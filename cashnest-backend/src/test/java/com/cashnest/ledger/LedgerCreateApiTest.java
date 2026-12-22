@@ -8,10 +8,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.ResultActions;
 
-/** L1, L3, L4, L5: POST /api/ledgers response, normalization, decimal amount, category checks. */
+/** L1, L3, L4, L5: POST /api/ledgers의 응답, 정규화, 소수 금액, 카테고리 검사. */
 class LedgerCreateApiTest extends LedgerApiTestSupport {
 
-    /** L1: every field of LedgerResponse, tags sorted by name, nothing else in the body. */
+    /** L1: LedgerResponse의 모든 필드, 이름순으로 정렬된 태그, 본문에 그 밖의 것은 없다. */
     @Test
     void createsALedgerAndReturnsTheFullResponse() throws Exception {
         Member member = newMember();
@@ -29,7 +29,7 @@ class LedgerCreateApiTest extends LedgerApiTestSupport {
         assertThat(linkedTagNames(id)).containsExactly("점심", "회사");
     }
 
-    /** L1: an INCOME ledger shows the INCOME category's current name, color and icon code. */
+    /** L1: INCOME 거래는 INCOME 카테고리의 현재 이름, 색상, 아이콘 코드를 보여 준다. */
     @Test
     void incomeLedgerResponseCarriesTheCategoryValues() throws Exception {
         Member member = newMember();
@@ -46,7 +46,7 @@ class LedgerCreateApiTest extends LedgerApiTestSupport {
                 tagsJson(tagIdOf(member.id(), "월급날"), "월급날")), JsonCompareMode.STRICT));
     }
 
-    /** L1: without memo, payment method and tags the body has null, null and an empty array. */
+    /** L1: 메모, 결제 수단, 태그가 없으면 본문은 null, null, 빈 배열이다. */
     @Test
     void optionalFieldsAreNullAndTagsAreAnEmptyArray() throws Exception {
         Member member = newMember();
@@ -61,7 +61,7 @@ class LedgerCreateApiTest extends LedgerApiTestSupport {
         assertThat(ledgerRowsOf(member.id())).containsExactly("EXPENSE|12000|2026-12-01|<null>|<null>|" + category);
     }
 
-    /** L3: leading and trailing spaces are removed (stored and returned). */
+    /** L3: 앞뒤 공백은 제거된다(저장값과 응답 모두). */
     @Test
     void memoAndPaymentMethodAreTrimmed() throws Exception {
         Member member = newMember();
@@ -77,7 +77,7 @@ class LedgerCreateApiTest extends LedgerApiTestSupport {
         assertThat(ledgerRowsOf(member.id())).containsExactly("EXPENSE|12000|2026-12-01|점심 식사|현금|" + category);
     }
 
-    /** L3: blank or empty text becomes null (stored and returned). */
+    /** L3: 공백이거나 빈 문자열은 null이 된다(저장값과 응답 모두). */
     @Test
     void blankMemoAndPaymentMethodBecomeNull() throws Exception {
         Member member = newMember();
@@ -92,7 +92,7 @@ class LedgerCreateApiTest extends LedgerApiTestSupport {
         assertThat(ledgerRowsOf(member.id())).containsExactly("EXPENSE|12000|2026-12-01|<null>|<null>|" + category);
     }
 
-    /** L4: a decimal amount is rejected (400) and no row is stored, so it is not cut to an integer. */
+    /** L4: 소수 금액은 거부되고(400) 행이 저장되지 않으므로 정수로 잘리지 않는다. */
     @Test
     void decimalAmountIsRejectedAndNothingIsStored() throws Exception {
         Member member = newMember();
@@ -107,7 +107,7 @@ class LedgerCreateApiTest extends LedgerApiTestSupport {
         assertThat(tagCountOf(member.id())).isZero();
     }
 
-    /** L4: an enum value outside the two types is a body reading error, BAD_REQUEST without details. */
+    /** L4: 두 유형 밖의 enum 값은 본문 읽기 오류이며 details 없는 BAD_REQUEST이다. */
     @Test
     void unknownTypeIsBadRequest() throws Exception {
         Member member = newMember();
@@ -120,7 +120,7 @@ class LedgerCreateApiTest extends LedgerApiTestSupport {
         assertThat(ledgerCountOf(member.id())).isZero();
     }
 
-    /** L5: a category id that does not exist is 404 CATEGORY_NOT_FOUND and nothing is created. */
+    /** L5: 존재하지 않는 카테고리 id는 404 CATEGORY_NOT_FOUND이고 아무것도 만들어지지 않는다. */
     @Test
     void missingCategoryIsNotFound() throws Exception {
         Member member = newMember();
@@ -133,7 +133,7 @@ class LedgerCreateApiTest extends LedgerApiTestSupport {
         assertThat(tagCountOf(member.id())).isZero();
     }
 
-    /** L5: a category of another member is the same 404 CATEGORY_NOT_FOUND. */
+    /** L5: 다른 회원의 카테고리도 같은 404 CATEGORY_NOT_FOUND이다. */
     @Test
     void categoryOfAnotherMemberIsNotFound() throws Exception {
         Member member = newMember();
@@ -149,7 +149,7 @@ class LedgerCreateApiTest extends LedgerApiTestSupport {
         assertThat(tagCountOf(member.id())).isZero();
     }
 
-    /** L5: an INCOME ledger with an EXPENSE category, and the reverse, are 400 LEDGER_CATEGORY_TYPE_MISMATCH. */
+    /** L5: EXPENSE 카테고리의 INCOME 거래와 그 반대는 400 LEDGER_CATEGORY_TYPE_MISMATCH이다. */
     @Test
     void typeDifferentFromTheCategoryTypeIsRejected() throws Exception {
         Member member = newMember();
@@ -167,7 +167,7 @@ class LedgerCreateApiTest extends LedgerApiTestSupport {
         assertThat(tagCountOf(member.id())).isZero();
     }
 
-    /** L5: the owner check comes first, so another member's category of a different type is still 404. */
+    /** L5: 소유자 검사가 먼저이므로 유형이 다른 다른 회원의 카테고리도 404이다. */
     @Test
     void anotherMembersCategoryIsNotFoundEvenWhenTheTypeDiffers() throws Exception {
         Member member = newMember();

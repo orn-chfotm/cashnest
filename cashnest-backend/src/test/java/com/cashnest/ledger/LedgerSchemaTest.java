@@ -12,7 +12,7 @@ import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataIntegrityViolationException;
 
-/** M1 to M5 (data model sections 5 and 6): V4 creates ledgers, tags and ledger_tags exactly as documented. */
+/** M1~M5(데이터 모델 5·6절): V4가 ledgers, tags, ledger_tags를 문서대로 만든다. */
 class LedgerSchemaTest extends LedgerApiTestSupport {
 
     private List<String> columns(String table) {
@@ -55,7 +55,7 @@ class LedgerSchemaTest extends LedgerApiTestSupport {
         return codes;
     }
 
-    /** M1: V4 is the only new file (V1 to V3 keep their descriptions, no V5). */
+    /** M1: V4가 유일한 새 파일이다(V1~V3은 설명을 유지하고 V5는 없다). */
     @Test
     void migrationHistoryEndsWithV4() {
         List<String> history = jdbc.queryForList(
@@ -82,7 +82,7 @@ class LedgerSchemaTest extends LedgerApiTestSupport {
                 "updated_at timestamp with time zone NOT NULL");
     }
 
-    /** M2, M5: the owner FK is composite and refers to the unique (id, user_id) of categories. */
+    /** M2, M5: 소유자 FK는 복합 키이며 categories의 unique (id, user_id)를 참조한다. */
     @Test
     void ledgersConstraintsMatchDataModel() {
         assertThat(constraints("ledgers", "p")).hasSize(1).allMatch(def -> def.endsWith(" PRIMARY KEY (id)"));
@@ -153,7 +153,7 @@ class LedgerSchemaTest extends LedgerApiTestSupport {
                 "CREATE INDEX idx_ledger_tags_tag_id ON public.ledger_tags USING btree (tag_id)");
     }
 
-    /** M4: no ON DELETE action on any of the new foreign keys (NO ACTION). */
+    /** M4: 새 외래 키에는 ON DELETE 동작이 없다(NO ACTION). */
     @Test
     void newForeignKeysUseNoActionOnDelete() {
         List<String> notDefault = jdbc.queryForList("""
@@ -165,7 +165,7 @@ class LedgerSchemaTest extends LedgerApiTestSupport {
         assertThat(notDefault).isEmpty();
     }
 
-    /** M5: the composite FK rejects a category of another member. */
+    /** M5: 복합 FK는 다른 회원의 카테고리를 거부한다. */
     @Test
     void ledgerOfAnotherMembersCategoryIsRejectedByTheCompositeForeignKey() throws Exception {
         Member owner = newMember();
@@ -181,7 +181,7 @@ class LedgerSchemaTest extends LedgerApiTestSupport {
         assertThat(ledgerCountOf(owner.id())).isEqualTo(1);
     }
 
-    /** M5: a category that does not exist is rejected by the same constraint. */
+    /** M5: 존재하지 않는 카테고리도 같은 제약이 거부한다. */
     @Test
     void ledgerOfAMissingCategoryIsRejectedByTheCompositeForeignKey() throws Exception {
         Member member = newMember();
@@ -190,7 +190,7 @@ class LedgerSchemaTest extends LedgerApiTestSupport {
                 .isInstanceOf(DataIntegrityViolationException.class).hasMessageContaining("fk_ledgers_category");
     }
 
-    /** M2: type CHECK and the amount CHECK edges (1 and 10,000,000,000 pass, 0 and 10,000,000,001 fail). */
+    /** M2: type CHECK와 amount CHECK의 경계(1과 10,000,000,000은 통과, 0과 10,000,000,001은 실패). */
     @Test
     void ledgerChecksRejectValuesOutsideTheLimits() throws Exception {
         Member member = newMember();
@@ -208,7 +208,7 @@ class LedgerSchemaTest extends LedgerApiTestSupport {
         assertThat(ledgerCountOf(member.id())).isEqualTo(2);
     }
 
-    /** M3: ck_tags_name allows 1 to 20 Hangul syllables, letters and digits only. */
+    /** M3: ck_tags_name은 한글 음절, 영문자, 숫자만 1~20자 허용한다. */
     @Test
     void tagNameCheckRejectsInvalidNames() throws Exception {
         Member member = newMember();
@@ -221,13 +221,13 @@ class LedgerSchemaTest extends LedgerApiTestSupport {
             assertThatThrownBy(() -> insertTag(member.id(), invalid))
                     .isInstanceOf(DataIntegrityViolationException.class).hasMessageContaining("ck_tags_name");
         }
-        // 21 characters never reach the CHECK: the VARCHAR(20) column (data model section 5) rejects them first
+        // 21자는 CHECK에 닿지 않는다: VARCHAR(20) 컬럼(데이터 모델 5절)이 먼저 거부한다
         assertThatThrownBy(() -> insertTag(member.id(), "가".repeat(21)))
                 .isInstanceOf(DataIntegrityViolationException.class).hasMessageContaining("value too long");
         assertThat(tagCountOf(member.id())).isEqualTo(3);
     }
 
-    /** M3: the same name in another letter case is the same tag of a member, not of another member. */
+    /** M3: 대소문자만 다른 같은 이름은 한 회원 안에서는 같은 태그이고, 다른 회원과는 같은 태그가 아니다. */
     @Test
     void tagNameIsUniqueIgnoringCaseWithinAMemberOnly() throws Exception {
         Member member = newMember();
@@ -243,7 +243,7 @@ class LedgerSchemaTest extends LedgerApiTestSupport {
         assertThat(tagNamesOf(other.id())).containsExactly("lunch");
     }
 
-    /** M4: a tag is linked to a ledger once. */
+    /** M4: 태그는 거래에 한 번만 연결된다. */
     @Test
     void sameTagCannotBeLinkedToALedgerTwice() throws Exception {
         Member member = newMember();
@@ -258,7 +258,7 @@ class LedgerSchemaTest extends LedgerApiTestSupport {
         assertThat(linkCountOf(ledger)).isEqualTo(1);
     }
 
-    /** M2: memo and payment method are stored as given (nullable columns). */
+    /** M2: 메모와 결제 수단은 준 그대로 저장된다(null 허용 컬럼). */
     @Test
     void nullableColumnsAcceptNull() throws Exception {
         Member member = newMember();

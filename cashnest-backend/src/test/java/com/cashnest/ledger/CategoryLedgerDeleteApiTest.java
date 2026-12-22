@@ -12,9 +12,9 @@ import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.ResultActions;
 
 /**
- * Data model section 4 delete required tests (1) (with an action), (3) (delete part) and (4) to (9), plus the real
- * ledgers table versions of the former probe-table tests (K9). Fixtures are JDBC rows; every test has its own members.
- * The races are imitated with {@link LedgerSqlHook}: another connection commits a change right before a statement.
+ * 데이터 모델 4절 삭제 필수 테스트 (1)(action 있음), (3)(삭제 부분), (4)~(9)와 예전 probe 테이블 테스트의
+ * 실제 ledgers 테이블 버전(K9). fixture는 JDBC 행이고 테스트마다 자기 회원을 가진다.
+ * 경쟁 상황은 {@link LedgerSqlHook}으로 흉내 낸다. 다른 연결이 문장 실행 직전에 변경을 커밋한다.
  */
 class CategoryLedgerDeleteApiTest extends LedgerApiTestSupport {
 
@@ -40,13 +40,13 @@ class CategoryLedgerDeleteApiTest extends LedgerApiTestSupport {
         }
     }
 
-    /** Ids of the member's ledgers whose updated_at is newer than the fixture value. */
+    /** updated_at이 fixture 값보다 새로운 회원 거래의 id 목록. */
     private List<Long> touchedLedgerIds(long userId) {
         return jdbc.queryForList("SELECT id FROM ledgers WHERE user_id = ? AND updated_at > to_timestamp(?) ORDER BY id",
                 Long.class, userId, OLD_LINK_EPOCH);
     }
 
-    /** Fixture of two members used by the MOVE and DELETE tests. */
+    /** MOVE·DELETE 테스트가 쓰는 두 회원의 fixture. */
     private final class World {
 
         final Member member;
@@ -95,9 +95,9 @@ class CategoryLedgerDeleteApiTest extends LedgerApiTestSupport {
         }
     }
 
-    // ---- (4) no action
+    // ---- (4) action 없음
 
-    /** (4): ledgers use the category and no action is given: 409, nothing changes. */
+    /** (4): 거래가 카테고리를 쓰는데 action이 없으면 409이고 아무것도 바뀌지 않는다. */
     @Test
     void categoryUsedByLedgersIsNotDeletedWithoutAnAction() throws Exception {
         World w = new World();
@@ -111,7 +111,7 @@ class CategoryLedgerDeleteApiTest extends LedgerApiTestSupport {
         assertThat(touchedLedgerIds(w.member.id())).isEmpty();
     }
 
-    /** (2)/(4): a category of the member that no ledger uses is deleted although other categories are used. */
+    /** (2)/(4): 다른 카테고리가 쓰이고 있어도, 거래가 쓰지 않는 회원의 카테고리는 삭제된다. */
     @Test
     void unusedCategoryIsDeletedWhileOtherCategoriesHaveLedgers() throws Exception {
         World w = new World();
@@ -124,7 +124,7 @@ class CategoryLedgerDeleteApiTest extends LedgerApiTestSupport {
         assertThat(ledgerRowsOf(w.member.id())).containsExactlyElementsOf(w.originalMemberRows());
     }
 
-    /** No ledgers: the action is irrelevant and only the category is deleted. */
+    /** 거래가 없으면 action은 상관없고 카테고리만 삭제된다. */
     @Test
     void anActionIsHarmlessWhenNoLedgerUsesTheCategory() throws Exception {
         Member member = newMember();
@@ -158,10 +158,10 @@ class CategoryLedgerDeleteApiTest extends LedgerApiTestSupport {
                 "EXPENSE|2000|2026-12-02|<null>|<null>|" + w.target,
                 "EXPENSE|3000|2026-12-03|셋|현금|" + w.bystander);
         assertThat(ledgerRowsOf(w.other.id())).containsExactlyElementsOf(w.otherMemberRows());
-        // updated_at of only the moved ledgers changes
+        // 옮긴 거래의 updated_at만 바뀐다
         assertThat(touchedLedgerIds(w.member.id())).containsExactly(w.sourceLedger1, w.sourceLedger2);
         assertThat(touchedLedgerIds(w.other.id())).isEmpty();
-        // tag links are kept as they were
+        // 태그 연결은 그대로 유지된다
         assertThat(linksOf(w.sourceLedger1)).isEqualTo(linksBefore1);
         assertThat(linksOf(w.sourceLedger2)).isEqualTo(linksBefore2);
         assertThat(linksOf(w.bystanderLedger)).isEqualTo(bystanderLinks);
@@ -191,7 +191,7 @@ class CategoryLedgerDeleteApiTest extends LedgerApiTestSupport {
         assertThat(touchedLedgerIds(w.member.id())).isEmpty();
     }
 
-    // ---- (1) last in type, with an action
+    // ---- (1) 유형의 마지막 카테고리, action 있음
 
     @Test
     void lastCategoryOfTheTypeIsKeptEvenWithAnActionAndItsLedgersStay() throws Exception {
@@ -203,7 +203,7 @@ class CategoryLedgerDeleteApiTest extends LedgerApiTestSupport {
 
         deleteWith(member, onlyIncome, "?ledgerAction=DELETE").andExpect(status().isConflict())
                 .andExpect(content().json(CATEGORY_LAST_IN_TYPE_BODY, JsonCompareMode.STRICT));
-        // the check comes before the target check, so even an expense target gives LAST_IN_TYPE
+        // 이 검사가 대상 검사보다 먼저이므로 지출 유형 대상이어도 LAST_IN_TYPE이 나온다
         deleteWith(member, onlyIncome, "?ledgerAction=MOVE&targetCategoryId=" + expense)
                 .andExpect(status().isConflict())
                 .andExpect(content().json(CATEGORY_LAST_IN_TYPE_BODY, JsonCompareMode.STRICT));
@@ -212,7 +212,7 @@ class CategoryLedgerDeleteApiTest extends LedgerApiTestSupport {
         assertThat(ledgerRowsOf(member.id())).containsExactly("INCOME|9000|2026-12-01|월급|<null>|" + onlyIncome);
     }
 
-    // ---- (3) ownership
+    // ---- (3) 소유권
 
     @Test
     void anotherMembersCategoryIsNotFoundWithAnActionAndNothingChanges() throws Exception {
@@ -229,7 +229,7 @@ class CategoryLedgerDeleteApiTest extends LedgerApiTestSupport {
         assertThat(ledgerRowsOf(w.member.id())).containsExactlyElementsOf(w.originalMemberRows());
     }
 
-    // ---- (7) MOVE target checks
+    // ---- (7) MOVE 대상 검사
 
     @Test
     void missingOrAnotherMembersTargetIsNotFound() throws Exception {
@@ -266,7 +266,7 @@ class CategoryLedgerDeleteApiTest extends LedgerApiTestSupport {
         assertThat(touchedLedgerIds(w.member.id())).isEmpty();
     }
 
-    // ---- (8) query values
+    // ---- (8) 쿼리 값
 
     @Test
     void unknownLedgerActionIsInvalidInputOnLedgerAction() throws Exception {
@@ -305,7 +305,7 @@ class CategoryLedgerDeleteApiTest extends LedgerApiTestSupport {
         assertThat(ledgerRowsOf(w.member.id())).containsExactlyElementsOf(w.originalMemberRows());
     }
 
-    /** K3: the query value check comes before the ownership check. */
+    /** K3: 쿼리 값 검사가 소유권 검사보다 먼저이다. */
     @Test
     void queryValueErrorComesBeforeTheOwnershipCheck() throws Exception {
         Member member = newMember();
@@ -314,11 +314,11 @@ class CategoryLedgerDeleteApiTest extends LedgerApiTestSupport {
                 .andExpect(content().json(invalidInputBody("ledgerAction", INVALID_FORMAT), JsonCompareMode.STRICT));
     }
 
-    // ---- (9) atomicity (K7)
+    // ---- (9) 원자성(K7)
 
     /**
-     * (9) MOVE: right before the category DELETE statement another connection commits a ledger that uses the category.
-     * The flush violates fk_ledgers_category: 409 CATEGORY_IN_USE and the moved ledgers go back.
+     * (9) MOVE: 카테고리 DELETE 문 직전에 다른 연결이 그 카테고리를 쓰는 거래를 커밋한다.
+     * flush가 fk_ledgers_category를 위반한다: 409 CATEGORY_IN_USE이고 옮긴 거래는 원래대로 돌아간다.
      */
     @Test
     void moveIsRolledBackWhenTheCategoryDeleteViolatesTheForeignKey() throws Exception {
@@ -341,7 +341,7 @@ class CategoryLedgerDeleteApiTest extends LedgerApiTestSupport {
         assertThat(linkCountOf(w.sourceLedger1)).isEqualTo(2);
     }
 
-    /** (9) DELETE: same race; the deleted ledgers and their links come back. */
+    /** (9) DELETE: 같은 경쟁 상황이며, 삭제한 거래와 그 연결이 되살아난다. */
     @Test
     void deleteIsRolledBackWhenTheCategoryDeleteViolatesTheForeignKey() throws Exception {
         World w = new World();
@@ -364,8 +364,8 @@ class CategoryLedgerDeleteApiTest extends LedgerApiTestSupport {
     }
 
     /**
-     * K7, MOVE target deleted during the processing: the bulk UPDATE violates fk_ledgers_category and the service
-     * answers 404 CATEGORY_MOVE_TARGET_NOT_FOUND (the same constraint name as above, told apart by the step).
+     * K7, 처리 중 MOVE 대상이 삭제됨: 일괄 UPDATE가 fk_ledgers_category를 위반하고 서비스는
+     * 404 CATEGORY_MOVE_TARGET_NOT_FOUND로 응답한다(위와 같은 제약 이름이며 단계로 구분한다).
      */
     @Test
     void moveTargetDeletedMeanwhileIsMoveTargetNotFound() throws Exception {
@@ -383,11 +383,11 @@ class CategoryLedgerDeleteApiTest extends LedgerApiTestSupport {
         assertThat(touchedLedgerIds(w.member.id())).isEmpty();
     }
 
-    // ---- K9: the former probe-table tests, now on the real ledgers table (composite FK)
+    // ---- K9: 예전 probe 테이블 테스트, 이제 실제 ledgers 테이블(복합 FK) 기준
 
     /**
-     * X4 on the real table: nothing uses the category when the service checks, then another connection commits a
-     * ledger of it right before the DELETE statement. The flush violates fk_ledgers_category: 409 CATEGORY_IN_USE.
+     * 실제 테이블에서의 X4: 서비스가 검사할 때는 카테고리를 쓰는 곳이 없고, DELETE 문 직전에 다른 연결이
+     * 그 카테고리의 거래를 커밋한다. flush가 fk_ledgers_category를 위반한다: 409 CATEGORY_IN_USE.
      */
     @Test
     void ledgerSavedMeanwhileMakesTheDeleteFlushAnInUseConflict() throws Exception {
@@ -404,7 +404,7 @@ class CategoryLedgerDeleteApiTest extends LedgerApiTestSupport {
         assertThat(ledgerRowsOf(member.id())).containsExactly("EXPENSE|5000|2026-12-05|경합|<null>|" + referenced);
     }
 
-    /** X4 on the real table: a category nothing references is deleted while another one of the member has ledgers. */
+    /** 실제 테이블에서의 X4: 회원의 다른 카테고리에 거래가 있어도, 아무도 참조하지 않는 카테고리는 삭제된다. */
     @Test
     void unreferencedCategoryIsDeletedWhileAnotherCategoryHasLedgers() throws Exception {
         Member member = newMember();

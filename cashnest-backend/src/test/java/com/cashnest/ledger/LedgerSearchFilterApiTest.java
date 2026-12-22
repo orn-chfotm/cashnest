@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.ResultActions;
 
-/** Q1, Q2, Q3, Q7: GET /api/ledgers filters, keyword matching as literal text, ownership and 401. */
+/** Q1, Q2, Q3, Q7: GET /api/ledgers의 필터, 문자 그대로의 keyword 매칭, 소유권, 401. */
 class LedgerSearchFilterApiTest extends LedgerSearchTestSupport {
 
     @Test
@@ -17,7 +17,7 @@ class LedgerSearchFilterApiTest extends LedgerSearchTestSupport {
                 .andExpect(content().json(UNAUTHORIZED_BODY, JsonCompareMode.STRICT));
     }
 
-    /** Q1: the response is PageResponse in data; each item is a LedgerResponse with its tags in name order. */
+    /** Q1: 응답은 data 안의 PageResponse이고, 각 항목은 태그가 이름순인 LedgerResponse이다. */
     @Test
     void searchReturnsOnlyOwnLedgersAsAPageOfLedgerResponses() throws Exception {
         Member member = newMember();
@@ -47,7 +47,7 @@ class LedgerSearchFilterApiTest extends LedgerSearchTestSupport {
                 JsonCompareMode.STRICT));
     }
 
-    /** Q2: from and to are inclusive, and from = to returns that day only. */
+    /** Q2: from과 to는 경계를 포함하고, from = to이면 그 날만 돌려준다. */
     @Test
     void fromAndToAreInclusiveAndSameDayReturnsThatDayOnly() throws Exception {
         Member member = newMember();
@@ -106,7 +106,7 @@ class LedgerSearchFilterApiTest extends LedgerSearchTestSupport {
         assertThat(itemIds(getLedgers(member, "tagId", String.valueOf(work)))).containsExactly(both);
     }
 
-    /** Q2: another member's categoryId or tagId is 200 with no items, never 404 and never their ledgers. */
+    /** Q2: 다른 회원의 categoryId나 tagId는 항목 없는 200이며, 404도 아니고 그 회원의 거래도 나오지 않는다. */
     @Test
     void anotherMembersCategoryOrTagGivesAnEmptyPage() throws Exception {
         Member member = newMember();
@@ -123,7 +123,7 @@ class LedgerSearchFilterApiTest extends LedgerSearchTestSupport {
                 .andExpect(content().json(emptyPageJson(), JsonCompareMode.STRICT));
     }
 
-    /** Q2: all conditions are ANDed. */
+    /** Q2: 모든 조건은 AND로 결합된다. */
     @Test
     void conditionsAreCombinedWithAnd() throws Exception {
         Member member = newMember();
@@ -150,7 +150,7 @@ class LedgerSearchFilterApiTest extends LedgerSearchTestSupport {
 
     // ---- keyword (Q3)
 
-    /** Q3 required: % and _ are searched as the characters themselves, not as wildcards. */
+    /** Q3 필수: %와 _는 와일드카드가 아니라 문자 자체로 검색된다. */
     @Test
     void keywordPercentAndUnderscoreAreLiteral() throws Exception {
         Member member = newMember();
@@ -166,7 +166,7 @@ class LedgerSearchFilterApiTest extends LedgerSearchTestSupport {
         assertThat(itemMemos(getLedgers(member, "keyword", "_"))).containsExactly("a_b");
     }
 
-    /** R14: the escape character itself (! in the chosen scheme, and the backslash) is searched as text too. */
+    /** R14: 이스케이프 문자 자체(선택한 방식의 !와 백슬래시)도 문자로 검색된다. */
     @Test
     void keywordEscapeCharactersThemselvesAreLiteral() throws Exception {
         Member member = newMember();
@@ -199,7 +199,7 @@ class LedgerSearchFilterApiTest extends LedgerSearchTestSupport {
         assertThat(itemMemos(getLedgers(member, "keyword", "ning la"))).containsExactly("Morning LATTE time");
     }
 
-    /** Q3: only the memo is searched, not the payment method or the tag names. */
+    /** Q3: 메모만 검색하고 결제 수단이나 태그 이름은 검색하지 않는다. */
     @Test
     void keywordDoesNotSearchPaymentMethodOrTagNames() throws Exception {
         Member member = newMember();
