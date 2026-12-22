@@ -8,18 +8,18 @@ import type { LedgerResponse } from '../types/ledger.types';
 
 interface UseDayLedgersOptions {
   date: string;
-  resetKey: number; // changes after a save or delete: the extra pages are dropped
-  first: PageResult<LedgerResponse>; // page 0 from the server
+  resetKey: number; // 저장이나 삭제 뒤 바뀐다: 추가로 불러온 페이지를 버린다
+  first: PageResult<LedgerResponse>; // 서버에서 받은 0번 페이지
 }
 
 interface ExtraPages {
-  key: string; // the date and reset key the pages were fetched for
+  key: string; // 페이지를 조회한 날짜와 reset key
   items: LedgerResponse[];
   last: PageResult<LedgerResponse> | null;
 }
 
-// Home date list over 100 ledgers (H6): page 0 comes from the server, the next pages are fetched
-// in the browser on request. Pages fetched for another date or before a save are ignored.
+// 거래가 100건을 넘는 홈 날짜 목록(H6): 0번 페이지는 서버에서 오고, 다음 페이지는 요청할 때
+// 브라우저에서 조회한다. 다른 날짜나 저장 전에 조회한 페이지는 무시한다.
 export function useDayLedgers({ date, resetKey, first }: UseDayLedgersOptions) {
   const key = `${date}:${resetKey}`;
   const [extra, setExtra] = useState<ExtraPages>({ key, items: [], last: null });
@@ -38,7 +38,7 @@ export function useDayLedgers({ date, resetKey, first }: UseDayLedgersOptions) {
     run(async () => {
       const next = await getLedgerDayPage(date, last.page + 1);
       if (currentKey.current !== key) {
-        return; // the date or the list changed while the request was running
+        return; // 요청이 진행되는 동안 날짜나 목록이 바뀌었다
       }
       setExtra({ key, items: [...items, ...next.items], last: next });
     });

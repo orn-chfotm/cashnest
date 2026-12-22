@@ -1,4 +1,4 @@
-// Inline confirm texts that are not in the API contract (Q15). Kept in one place.
+// API 계약에 없는 인라인 확인 문구 (Q15). 한곳에 모아 둔다.
 export const LEDGER_DELETE_CONFIRM = {
   message: '이 거래를 삭제할까요? 되돌릴 수 없습니다.',
   cancel: '취소',

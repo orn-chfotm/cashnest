@@ -14,7 +14,7 @@ export function searchLedgers(condition: LedgerSearch): Promise<ServerResult<Pag
   return serverGet<PageResult<LedgerResponse>>(query ? `/api/ledgers?${query}` : '/api/ledgers');
 }
 
-// Home calendar: always sends yearMonth explicitly (H1)
+// 홈 캘린더: `yearMonth`를 항상 명시해서 보낸다 (H1)
 export function getLedgerCalendar(query: CalendarQuery): Promise<ServerResult<DailySummaryResponse>> {
   return serverGet<DailySummaryResponse>(`/api/statistics/daily-summary?yearMonth=${query.month}`);
 }

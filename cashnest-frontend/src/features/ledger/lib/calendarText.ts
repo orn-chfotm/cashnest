@@ -2,8 +2,8 @@ import type { LedgerType } from '../types/ledger.types';
 import type { DayMarks } from './calendar';
 import { formatWon } from './ledgerFormat';
 
-// Summary line of the selected day, drawn from its daily-summary item (H6): '지출 -6,250원 · 2건'.
-// Income only when there is some; expense also when both are 0 (a day without an item shows 0 won).
+// 선택한 날짜의 요약 줄. 그날의 daily-summary 항목으로 만든다 (H6): '지출 -6,250원 · 2건'.
+// 수입은 있을 때만 보여주고, 지출은 둘 다 0일 때도 보여준다(항목이 없는 날은 0원으로 표시).
 export function formatSummaryLine({ income, expense, count }: Pick<DayMarks, 'income' | 'expense' | 'count'>): string {
   const parts: string[] = [];
   if (income > 0) {
@@ -16,12 +16,12 @@ export function formatSummaryLine({ income, expense, count }: Pick<DayMarks, 'in
   return parts.join(' · ');
 }
 
-// Desktop day cell amount: signed, without the won unit to fit the cell (H4)
+// 데스크톱 날짜 칸의 금액: 부호를 붙이고, 칸에 맞도록 원 단위는 뺀다 (H4)
 export function formatCellAmount(type: LedgerType, amount: number): string {
   return `${type === 'INCOME' ? '+' : '-'}${formatWon(amount).slice(0, -1)}`;
 }
 
-// Month head totals (H11). Income +, expense -, the balance by its own sign, 0 without a sign.
+// 월 헤더 합계 (H11). 수입은 +, 지출은 -, 잔액은 자기 부호를 따르고, 0은 부호 없이 표시한다.
 export function formatMonthTotal(kind: 'income' | 'expense' | 'balance', amount: number): string {
   if (amount === 0) {
     return '0원';
@@ -30,8 +30,8 @@ export function formatMonthTotal(kind: 'income' | 'expense' | 'balance', amount:
   return `${negative ? '-' : '+'}${formatWon(Math.abs(amount))}`;
 }
 
-// The part of a day cell's accessible name that tells what the cell holds: the amounts on desktop,
-// only whether income and expense exist on mobile where the cell shows dots (H4).
+// 날짜 칸의 접근 가능한 이름 중 칸에 무엇이 들어 있는지 알려 주는 부분: 데스크톱은 금액,
+// 칸이 점을 보여주는 모바일은 수입과 지출이 있는지 여부만 알려 준다 (H4).
 export function describeDayMarks(marks: DayMarks, mode: 'amount' | 'dot'): string {
   const parts: string[] = [];
   if (marks.hasIncomeDot) {
