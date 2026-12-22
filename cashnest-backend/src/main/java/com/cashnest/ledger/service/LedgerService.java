@@ -16,6 +16,7 @@ import com.cashnest.ledger.repository.LedgerRepository;
 import com.cashnest.ledger.repository.TagRepository;
 import java.util.ArrayList;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
@@ -24,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional(readOnly = true)
+@RequiredArgsConstructor
 public class LedgerService {
 
     private static final String CATEGORY_FK = "fk_ledgers_category";
@@ -33,15 +35,6 @@ public class LedgerService {
     private final CategoryRepository categoryRepository;
     private final TagRepository tagRepository;
     private final TagCreator tagCreator;
-
-    public LedgerService(LedgerRepository ledgerRepository, LedgerQueryRepository ledgerQueryRepository,
-                         CategoryRepository categoryRepository, TagRepository tagRepository, TagCreator tagCreator) {
-        this.ledgerRepository = ledgerRepository;
-        this.ledgerQueryRepository = ledgerQueryRepository;
-        this.categoryRepository = categoryRepository;
-        this.tagRepository = tagRepository;
-        this.tagCreator = tagCreator;
-    }
 
     /**
      * 거래를 등록한다. 요청의 태그 이름이 내 태그에 없으면 새로 만들어 붙인다.

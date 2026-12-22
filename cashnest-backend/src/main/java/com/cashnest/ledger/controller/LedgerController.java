@@ -16,6 +16,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -34,13 +35,10 @@ import org.springframework.web.bind.annotation.RestController;
 @SecurityRequirement(name = "cookieAuth")
 @RestController
 @RequestMapping("/api/ledgers")
+@RequiredArgsConstructor
 public class LedgerController {
 
     private final LedgerService ledgerService;
-
-    public LedgerController(LedgerService ledgerService) {
-        this.ledgerService = ledgerService;
-    }
 
     @Operation(summary = "거래 등록", description = "로그인한 회원의 거래를 등록한다.")
     @ApiResponses({

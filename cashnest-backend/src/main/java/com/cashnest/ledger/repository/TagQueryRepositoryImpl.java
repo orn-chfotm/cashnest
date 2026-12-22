@@ -11,16 +11,14 @@ import com.querydsl.jpa.impl.JPAQuery;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import java.util.ArrayList;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
 @Repository
+@RequiredArgsConstructor
 public class TagQueryRepositoryImpl implements TagQueryRepository {
 
     private final JPAQueryFactory queryFactory;
-
-    public TagQueryRepositoryImpl(JPAQueryFactory queryFactory) {
-        this.queryFactory = queryFactory;
-    }
 
     @Override
     public List<TagSuggestionResponse> findSuggestions(Long userId, String keyword, int limit) {

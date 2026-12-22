@@ -22,9 +22,12 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
 @Entity
 @Table(name = "ledgers")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Ledger extends BaseTimeEntity {
 
     @Id
@@ -56,9 +59,6 @@ public class Ledger extends BaseTimeEntity {
 
     @OneToMany(mappedBy = "ledger", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<LedgerTag> tagLinks = new ArrayList<>();
-
-    protected Ledger() {
-    }
 
     private Ledger(Long userId, LedgerUpdate values) {
         this.userId = userId;

@@ -9,10 +9,13 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
 /** 회원이 거래에 붙이는 카테고리. 가입 때 기본 카테고리에서 복사된 것도 같은 형태다. */
 @Entity
 @Table(name = "categories")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Category extends BaseTimeEntity {
 
     @Id
@@ -38,9 +41,6 @@ public class Category extends BaseTimeEntity {
 
     @Column(name = "sort_order", nullable = false)
     private int sortOrder;
-
-    protected Category() {
-    }
 
     private Category(Long userId, CategoryType type, String name, String color, CategoryIcon icon,
                      int sortOrder) {

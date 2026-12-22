@@ -8,6 +8,7 @@ import com.cashnest.user.domain.User;
 import com.cashnest.user.domain.UserRegisteredEvent;
 import com.cashnest.user.dto.UserResponse;
 import com.cashnest.user.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -16,18 +17,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional(readOnly = true)
+@RequiredArgsConstructor
 public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final ApplicationEventPublisher eventPublisher;
-
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder,
-                       ApplicationEventPublisher eventPublisher) {
-        this.userRepository = userRepository;
-        this.passwordEncoder = passwordEncoder;
-        this.eventPublisher = eventPublisher;
-    }
 
     /**
      * 회원을 만들고 가입 이벤트를 발행한다. 로컬 테스트 계정 생성에도 쓴다.
