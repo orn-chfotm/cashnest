@@ -29,7 +29,7 @@ cashnest-frontend/src/
 ├─ app/                              # 주소
 │  ├─ (auth)/login/page.tsx          # /login
 │  ├─ (main)/layout.tsx              # 메뉴가 있는 공통 레이아웃
-│  ├─ (main)/page.tsx                # / 홈 캘린더
+│  ├─ (main)/calendar/page.tsx       # /calendar 캘린더 (/는 현재 next.config.ts redirects로 /calendar에 307)
 │  ├─ (main)/ledgers/
 │  │  ├─ page.tsx                    # /ledgers 거래 검색
 │  │  ├─ loading.tsx
@@ -83,8 +83,8 @@ import type { LedgerType } from '@/features/ledger/types/ledger.types';
 
 ✅ 올바른 예
 ```tsx
-// app/(main)/page.tsx
-export default async function HomePage({
+// app/(main)/calendar/page.tsx
+export default async function CalendarPage({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -172,7 +172,7 @@ app/(auth)/settings/page.tsx
 app/(main)/settings/page.tsx
 ```
 
-홈 `/`는 `(main)/page.tsx` 하나만 둔다. `app/page.tsx`와 `(main)/page.tsx`를 함께 두면 같은 URL이 되어 충돌한다.
+로그인 후 첫 화면은 캘린더 `/calendar`(`(main)/calendar/page.tsx`)다. 로그인·회원가입 성공 뒤와 앱 안의 링크는 `/calendar`를 직접 가리킨다. `/`에는 현재 page를 두지 않고(`app/page.tsx`, `(main)/page.tsx` 모두 없음) `next.config.ts`의 `redirects()`에서 `{ source: '/', destination: '/calendar', permanent: false }`로 임시(307) 리다이렉트한다. 쿼리(`month`·`date`)는 그대로 넘어간다. 나중에 `/`에 다른 페이지를 둘 수 있으므로 영구 리다이렉트(308)는 쓰지 않는다(브라우저가 캐시해 되돌리기 어렵다). `/`에 page를 추가하면 이 redirect를 함께 지운다. redirects는 `proxy.ts`보다 먼저 실행되므로 로그인 쿠키가 없으면 `/` → `/calendar` → `/login` 순서로 이동한다.
 
 ## 규칙 5. page.tsx는 조립만 한다
 

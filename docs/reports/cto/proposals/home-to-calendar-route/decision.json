@@ -1,0 +1,4 @@
+{
+  "decision": "approved",
+  "note": "사용자가 A안으로 승인: next.config.ts redirects로 / → /calendar 307 임시 리다이렉트, 쿼리 유지, 앱 안 이동은 /calendar 직접, 화면·메뉴·문서 표기 '캘린더'. 사용자 참고사항: 추후 index(/) 페이지에 다른 페이지를 추가할 가능성이 있다. 그래서 permanent(308)를 쓰지 않고 307을 유지하며, 문서에는 / 를 '현재는 /calendar로 리다이렉트'로 쓰고 / 가 캘린더라고 고정하는 표현은 피한다."
+}
