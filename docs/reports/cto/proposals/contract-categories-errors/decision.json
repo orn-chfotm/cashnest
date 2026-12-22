@@ -1,0 +1,4 @@
+{
+  "decision": "approved",
+  "note": "사용자가 추천대로 승인: A안. 계약 §3 GET /api/categories 끝에 '오류: 400 `INVALID_INPUT`(type 값 오류. details field는 `type`), 401.'을 추가한다. GET API라 CSRF 403은 넣지 않는다."
+}

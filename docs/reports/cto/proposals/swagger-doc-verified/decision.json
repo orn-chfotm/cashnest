@@ -1,0 +1,4 @@
+{
+  "decision": "revise",
+  "note": "사용자가 A-3으로 결정: 문서를 먼저 고치지 않는다. PL/PA가 OpenApiDocsTest에 'GET /api/ledgers(쿼리 객체 LedgerSearchCondition)의 파라미터에 dateRangeValid·sortValid가 없다'는 단언을 추가해 query 객체 @AssertTrue 노출 여부를 확인하고(노출되면 @Schema(hidden = true)로 고친 뒤 단언), 그 결과를 근거로 ⚠를 남기지 않는 swagger-doc-verified-r2를 CTO가 새로 작성한다. 코드 확인은 현재 FE 주석 변환 PL이 끝난 뒤 진행한다."
+}

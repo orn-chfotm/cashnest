@@ -344,6 +344,7 @@ if (!errors.password && values.passwordConfirm !== values.password) {
 | `@NotNull` | 빈 문자열이 아닌지 |
 | `@NotBlank` | `value.trim() !== ''` |
 | `@Positive` / `@PositiveOrZero` | `> 0` / `>= 0` |
+| `@Min(n)` / `@Max(n)` | `>= n` / `<= n` |
 | `@Size(min, max)` | `value.length` 범위 |
 
 BE 제한 값이나 문구를 바꾸면 같은 작업에서 검증 함수도 바꾼다. DB 조회가 필요한 검증(중복 등)은 FE에 만들지 않고 BE 응답을 표시한다.

@@ -1,0 +1,4 @@
+{
+  "decision": "approved",
+  "note": "사용자가 추천대로 승인: ① amount는 A1(계약·BE 문서 예제를 코드의 @Min(value = 1, ...)에 맞춤, 코드 변경 없음), ② 태그 정규식은 T1(계약을 코드의 `*`에 맞추고 '빈 값은 @NotBlank만 오류를 낸다'를 덧붙임). 대상 5개 문서: docs/project/03-api-contract.md(54·58줄), cashnest-backend/docs/dto/01-record.md, dto/02-conversion.md, dto/03-validation.md, cashnest-frontend/docs/form/01-validation.md."
+}

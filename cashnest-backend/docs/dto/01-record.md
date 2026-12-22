@@ -23,7 +23,7 @@
 public record LedgerCreateRequest(
         @NotNull(message = "카테고리를 선택해주세요.") Long categoryId,
         @NotNull(message = "거래 유형을 선택해주세요.") CategoryType type,
-        @NotNull(message = "금액을 입력해주세요.") @Positive(message = "금액은 0원보다 커야 합니다.") Long amount,
+        @NotNull(message = "금액을 입력해주세요.") @Min(value = 1, message = "금액은 0원보다 커야 합니다.") Long amount,
         @NotNull(message = "거래일을 입력해주세요.") LocalDate ledgerDate,
         @Size(max = 200, message = "메모는 {max}자 이하로 입력해주세요.") String memo
 ) {
