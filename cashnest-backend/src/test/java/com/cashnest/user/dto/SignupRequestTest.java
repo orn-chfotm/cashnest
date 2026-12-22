@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
-/** S2, S3, S4 boundary values. */
+/** S2, S3, S4 경계값. */
 class SignupRequestTest {
 
     private static final String VALID_PASSWORD = "Abcd1234!@#$";
@@ -40,7 +40,7 @@ class SignupRequestTest {
                 .toList();
     }
 
-    /** A valid e-mail of exactly {@code length} characters: 64-char local part and dot-separated domain labels of at most 63. */
+    /** 정확히 {@code length}자인 유효한 이메일: 로컬 파트 64자와 점으로 구분한 최대 63자의 도메인 label. */
     private static String emailOfLength(int length) {
         StringBuilder domain = new StringBuilder();
         int remaining = length - 65;
@@ -74,22 +74,22 @@ class SignupRequestTest {
 
     @Test
     void passwordMissingLetterDigitOrSpecialIsRejected() {
-        assertThat(passwordMessages("12345678!@#$")).containsExactly(PASSWORD_PATTERN); // no letter
-        assertThat(passwordMessages("Abcdefgh!@#$")).containsExactly(PASSWORD_PATTERN); // no digit
-        assertThat(passwordMessages("Abcd12345678")).containsExactly(PASSWORD_PATTERN); // no special
+        assertThat(passwordMessages("12345678!@#$")).containsExactly(PASSWORD_PATTERN); // 문자 없음
+        assertThat(passwordMessages("Abcdefgh!@#$")).containsExactly(PASSWORD_PATTERN); // 숫자 없음
+        assertThat(passwordMessages("Abcd12345678")).containsExactly(PASSWORD_PATTERN); // 특수문자 없음
     }
 
     @Test
     void passwordWithSpaceOrHangulIsRejected() {
-        assertThat(passwordMessages("Abcd 234!@#$")).containsExactly(PASSWORD_PATTERN); // 12 chars with space
-        assertThat(passwordMessages("Abcd1234!@가나")).containsExactly(PASSWORD_PATTERN); // 12 chars with Hangul
-        assertThat(passwordMessages("Abcd1234!@\t$")).containsExactly(PASSWORD_PATTERN); // 12 chars with tab
+        assertThat(passwordMessages("Abcd 234!@#$")).containsExactly(PASSWORD_PATTERN); // 공백이 있는 12자
+        assertThat(passwordMessages("Abcd1234!@가나")).containsExactly(PASSWORD_PATTERN); // 한글이 있는 12자
+        assertThat(passwordMessages("Abcd1234!@\t$")).containsExactly(PASSWORD_PATTERN); // 탭이 있는 12자
     }
 
     @Test
     void passwordOnlyAsciiPrintableBoundaryCharactersAreAccepted() {
-        assertThat(passwordMessages("Aa1!~~~~~~~~")).isEmpty(); // '!' (0x21) and '~' (0x7E)
-        assertThat(passwordMessages("Aa1!\u007f~~~~~~~")).containsExactly(PASSWORD_PATTERN); // DEL (0x7F)
+        assertThat(passwordMessages("Aa1!~~~~~~~~")).isEmpty(); // '!'(0x21)와 '~'(0x7E)
+        assertThat(passwordMessages("Aa1!\u007f~~~~~~~")).containsExactly(PASSWORD_PATTERN); // DEL(0x7F)
     }
 
     @Test

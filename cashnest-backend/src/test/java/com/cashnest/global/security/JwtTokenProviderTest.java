@@ -19,12 +19,12 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.core.Authentication;
 
-/** JWT specification from the PL decision: HS256, UTF-8 bytes of JWT_SECRET, claims sub/iat/exp, 30 minutes. */
+/** PL 결정의 JWT 명세: HS256, JWT_SECRET의 UTF-8 바이트, claim sub/iat/exp, 30분. */
 class JwtTokenProviderTest {
 
     private static final String SECRET = "test-only-provider-secret-0123456789-abcdef";
     private static final String OTHER_SECRET = "test-only-other-secret-0123456789-abcdefgh";
-    // looks like Base64 on purpose: it must be used as raw UTF-8 bytes, never decoded
+    // 일부러 Base64처럼 보이게 했다. 디코딩하지 않고 UTF-8 바이트 그대로 써야 한다
     private static final String BASE64_LOOKING_SECRET = "dGVzdC1vbmx5LWJhc2U2NC1zZWNyZXQ=";
     private static final Instant NOW = Instant.parse("2026-12-14T03:00:00Z");
 
@@ -159,8 +159,8 @@ class JwtTokenProviderTest {
 
     @Test
     void secretLengthIsMeasuredInBytesNotCharacters() {
-        String koreanTenCharsPlusOne = "가".repeat(10) + "a"; // 11 characters, 31 bytes
-        String koreanElevenChars = "가".repeat(11); // 11 characters, 33 bytes
+        String koreanTenCharsPlusOne = "가".repeat(10) + "a"; // 11자, 31바이트
+        String koreanElevenChars = "가".repeat(11); // 11자, 33바이트
 
         assertThatThrownBy(() -> new JwtTokenProvider(koreanTenCharsPlusOne, Clock.systemUTC()))
                 .isInstanceOf(RuntimeException.class);

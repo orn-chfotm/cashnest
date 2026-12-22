@@ -13,7 +13,7 @@ import org.springframework.test.json.JsonCompareMode;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** P4 (W6): Spring Security exceptions thrown in a controller are not turned into 500 by GlobalExceptionHandler. */
+/** P4 (W6): controller에서 던진 Spring Security 예외를 GlobalExceptionHandler가 500으로 바꾸지 않는다. */
 @Import(SecurityExceptionRethrowTest.ThrowingController.class)
 class SecurityExceptionRethrowTest extends ApiTestSupport {
 

@@ -8,7 +8,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.json.JsonCompareMode;
 
-/** G1 to G4, data model section 4 required test 7 (list part). */
+/** G1~G4, 데이터 모델 4절 필수 테스트 7(목록 부분). */
 class CategoryListApiTest extends CategoryApiTestSupport {
 
     private static final List<String> EXPENSE_ROWS = DEFAULT_ROWS.subList(0, 12);
@@ -45,14 +45,14 @@ class CategoryListApiTest extends CategoryApiTestSupport {
                         listJson(idsOf(member.id(), "INCOME"), INCOME_ROWS), JsonCompareMode.STRICT));
     }
 
-    /** G2: sort_order ascending, ties by id ascending (a row inserted later with a lower sort_order comes first). */
+    /** G2: sort_order 오름차순, 같으면 id 오름차순(나중에 넣었어도 sort_order가 낮은 행이 먼저 나온다). */
     @Test
     void orderIsSortOrderThenId() throws Exception {
         Member member = newMember();
         long lowest = insertRow(member.id(), "INCOME", "맨앞", "#EF4444", "TAG", 0);
         long tieWithThird = insertRow(member.id(), "INCOME", "용돈동순위", "#EF4444", "TAG", 3);
         List<Long> base = idsOf(member.id(), "INCOME");
-        // base order by (sort_order, id): lowest, 월급, 부수입, 용돈, 용돈동순위, 금융수입, 기타
+        // (sort_order, id) 기준 순서: lowest, 월급, 부수입, 용돈, 용돈동순위, 금융수입, 기타
         List<Long> expectedIds = List.of(lowest, base.get(1), base.get(2), base.get(3), tieWithThird,
                 base.get(5), base.get(6));
         List<String> expectedRows = List.of("INCOME|맨앞|#EF4444|TAG|0", INCOME_ROWS.get(0), INCOME_ROWS.get(1),

@@ -11,10 +11,10 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.test.json.JsonCompareMode;
 
-/** U1 to U4, data model section 4 required tests 5, 7, 10. */
+/** U1~U4, 데이터 모델 4절 필수 테스트 5, 7, 10. */
 class CategoryUpdateApiTest extends CategoryApiTestSupport {
 
-    /** U2, required test 5: a copied default category can be changed (name, color and icon). */
+    /** U2, 필수 테스트 5: 복사된 기본 카테고리를 바꿀 수 있다(이름, 색상, 아이콘). */
     @Test
     void copiedDefaultCategoryCanBeChanged() throws Exception {
         Member member = newMember();
@@ -42,7 +42,7 @@ class CategoryUpdateApiTest extends CategoryApiTestSupport {
         assertThat(rowsOf(member.id())).contains("INCOME|급여|#3B82F6|WALLET|1");
     }
 
-    /** U1: the type and the sort_order do not change; a type sent in the body is ignored. */
+    /** U1: 유형과 sort_order는 바뀌지 않으며, 본문에 보낸 유형은 무시한다. */
     @Test
     void typeAndSortOrderStayTheSame() throws Exception {
         Member member = newMember();
@@ -57,7 +57,7 @@ class CategoryUpdateApiTest extends CategoryApiTestSupport {
         assertThat(rowsOf(member.id())).contains("EXPENSE|버스|#0EA5E9|TRAIN|3");
     }
 
-    /** The new name may equal another category's name. */
+    /** 새 이름은 다른 카테고리의 이름과 같아도 된다. */
     @Test
     void renamingToAnExistingNameIsAllowed() throws Exception {
         Member member = newMember();
@@ -140,7 +140,7 @@ class CategoryUpdateApiTest extends CategoryApiTestSupport {
         assertThat(rowsOf(member.id())).containsExactlyElementsOf(DEFAULT_ROWS);
     }
 
-    /** Required test 10: color or icon outside the fixed lists, or unreadable JSON: BAD_REQUEST and no change. */
+    /** 필수 테스트 10: 고정 목록에 없는 색상·아이콘이나 읽을 수 없는 JSON은 BAD_REQUEST이며 변경되지 않는다. */
     @ParameterizedTest
     @ValueSource(strings = {
             "{\"name\":\"외식\",\"color\":\"#EF4444\",\"icon\":\"ROCKET\"}",
@@ -157,7 +157,7 @@ class CategoryUpdateApiTest extends CategoryApiTestSupport {
         assertThat(rowsOf(member.id())).containsExactlyElementsOf(DEFAULT_ROWS);
     }
 
-    /** P7, required test 10: a color that is not #RRGGBB (including the old codes) is INVALID_INPUT on color. */
+    /** P7, 필수 테스트 10: #RRGGBB가 아닌 색상(옛 코드 포함)은 color 필드의 INVALID_INPUT이다. */
     @ParameterizedTest
     @ValueSource(strings = {"#FFF", "red", "RED", "#GGGGGG", "#A1B2C3FF"})
     void malformedColorIsRejectedAndTheRowIsUnchanged(String color) throws Exception {
@@ -171,7 +171,7 @@ class CategoryUpdateApiTest extends CategoryApiTestSupport {
         assertThat(rowsOf(member.id())).containsExactlyElementsOf(DEFAULT_ROWS);
     }
 
-    /** P7, Q8-a: an empty color reports the color field with the select message (details count not asserted). */
+    /** P7, Q8-a: 빈 색상은 선택 안내 메시지와 함께 color 필드로 보고한다(details 개수는 단언하지 않는다). */
     @Test
     void emptyColorIsRejectedAndTheRowIsUnchanged() throws Exception {
         Member member = newMember();
@@ -186,7 +186,7 @@ class CategoryUpdateApiTest extends CategoryApiTestSupport {
         assertThat(rowsOf(member.id())).containsExactlyElementsOf(DEFAULT_ROWS);
     }
 
-    /** P6, required test 12: lower case and surrounding spaces are normalized to upper case #RRGGBB. */
+    /** P6, 필수 테스트 12: 소문자와 앞뒤 공백은 대문자 #RRGGBB로 정규화된다. */
     @ParameterizedTest
     @ValueSource(strings = {"#a1b2c3|#A1B2C3", " #ef4444 |#EF4444"})
     void colorIsNormalizedBeforeSaving(String pair) throws Exception {
@@ -202,7 +202,7 @@ class CategoryUpdateApiTest extends CategoryApiTestSupport {
         assertThat(rowsOf(member.id())).contains("EXPENSE|외식|" + p[1] + "|TAG|1");
     }
 
-    /** P8: colors outside the palette are accepted. */
+    /** P8: 팔레트에 없는 색상도 받아들인다. */
     @ParameterizedTest
     @ValueSource(strings = {"#7A3E9D", "#FFFFFF", "#000000"})
     void colorOutsideThePaletteIsAccepted(String color) throws Exception {
@@ -214,7 +214,7 @@ class CategoryUpdateApiTest extends CategoryApiTestSupport {
         assertThat(rowsOf(member.id())).contains("EXPENSE|외식|" + color + "|TAG|1");
     }
 
-    /** U3, required test 7. */
+    /** U3, 필수 테스트 7. */
     @Test
     void unknownIdReturnsNotFound() throws Exception {
         Member member = newMember();
@@ -224,7 +224,7 @@ class CategoryUpdateApiTest extends CategoryApiTestSupport {
                 .andExpect(content().json(CATEGORY_NOT_FOUND_BODY, JsonCompareMode.STRICT));
     }
 
-    /** U3, required test 7: another member's category looks like a missing one and stays unchanged. */
+    /** U3, 필수 테스트 7: 다른 회원의 카테고리는 없는 것처럼 보이며 변경되지 않는다. */
     @Test
     void anotherMembersCategoryReturnsNotFoundAndStaysUnchanged() throws Exception {
         Member member = newMember();
