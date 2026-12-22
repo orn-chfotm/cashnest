@@ -22,16 +22,20 @@ interface CategoryEditorProps {
   type: CategoryType;
   category?: Category; // present = edit, absent = create
   onClose: () => void; // cancel and after a successful save
+  onSaved?: (saved: Category) => void; // after a successful save, before onClose (the picker selects the new one)
   onDelete?: () => void; // edit only. Absent = no delete button
   deleteDisabled?: boolean; // the last category of its type
 }
 
 // Editor body only (no overlay), so the manage screen and the ledger topic's picker can both wrap it.
-export function CategoryEditorView({ type, category, onClose, onDelete, deleteDisabled }: CategoryEditorProps) {
+export function CategoryEditorView({ type, category, onClose, onSaved, onDelete, deleteDisabled }: CategoryEditorProps) {
   const { values, errors, onChange, onSelectColor, onSelectIcon, onSubmit, isPending } = useCategoryForm({
     type,
     category,
-    onDone: onClose,
+    onDone: (saved) => {
+      onSaved?.(saved);
+      onClose();
+    },
   });
   const guideId = useId();
   const nameId = useId();

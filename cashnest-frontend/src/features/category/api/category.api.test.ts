@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from '@/shared/api/client';
-import { createCategory, deleteCategory, getLedgerCount, updateCategory } from './category.api';
+import { createCategory, deleteCategory, getLedgerCount, listCategories, updateCategory } from './category.api';
 
 vi.mock('@/shared/api/client', () => ({ api: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() } }));
 
@@ -51,6 +51,14 @@ describe('category api', () => {
     await deleteCategory(5, { ledgerAction: 'DELETE' });
 
     expect(api.delete).toHaveBeenCalledWith('/api/categories/5?ledgerAction=DELETE');
+  });
+
+  it('listCategories gets /api/categories with the type query and returns the unwrapped list (P1)', async () => {
+    vi.mocked(api.get).mockResolvedValue({ status: 200, data: { data: [category] } });
+
+    await expect(listCategories('EXPENSE')).resolves.toEqual([category]);
+
+    expect(api.get).toHaveBeenCalledWith('/api/categories', { params: { type: 'EXPENSE' } });
   });
 
   it('getLedgerCount gets /api/categories/{id}/ledger-count and returns the unwrapped data (X2)', async () => {
