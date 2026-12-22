@@ -4,7 +4,7 @@ import { LedgerCalendarView } from '@/features/ledger/components/LedgerCalendar.
 import { DAY_PAGE_SIZE, parseCalendarQuery } from '@/features/ledger/lib/calendar';
 import { getSeoulToday } from '@/features/ledger/lib/seoulDate';
 
-export default async function HomePage({
+export default async function CalendarPage({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;

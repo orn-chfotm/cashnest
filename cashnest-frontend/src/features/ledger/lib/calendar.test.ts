@@ -107,8 +107,8 @@ describe('getAdjacentMonths (H5)', () => {
 });
 
 describe('toCalendarHref', () => {
-  it('builds the home url with month and date', () => {
-    expect(toCalendarHref({ month: '2026-12', date: '2026-12-20' })).toBe('/?month=2026-12&date=2026-12-20');
+  it('builds the calendar url with month and date', () => {
+    expect(toCalendarHref({ month: '2026-12', date: '2026-12-20' })).toBe('/calendar?month=2026-12&date=2026-12-20');
   });
 });
 

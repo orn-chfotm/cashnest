@@ -72,7 +72,7 @@ describe('useSignupForm (H1)', () => {
     expect(vi.mocked(signup).mock.invocationCallOrder[0]).toBeLessThan(
       vi.mocked(login).mock.invocationCallOrder[0],
     );
-    expect(push).toHaveBeenCalledWith('/');
+    expect(push).toHaveBeenCalledWith('/calendar');
   });
 
   it('does not request when the confirm field is empty', async () => {
