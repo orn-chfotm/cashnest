@@ -7,8 +7,8 @@ export interface SavedToast {
   href: string;
 }
 
-// Toast shown on the home after a save. Same date as the selected one: no toast (F6, F12).
-// The year is shown when it differs from the selected date's year.
+// 저장 뒤 홈에 보여주는 토스트. 선택한 날짜와 같은 날짜면 토스트가 없다 (F6, F12).
+// 선택한 날짜와 연도가 다르면 연도를 함께 보여준다.
 export function getSavedToast(savedDate: string, selectedDate: string): SavedToast | null {
   if (savedDate === selectedDate) {
     return null;

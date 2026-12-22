@@ -18,6 +18,6 @@ export function validateTag(input: string, tags: string[]): string | undefined {
   return undefined;
 }
 
-// '새로 만들기': passes the rules and no existing tag has the same name (ignoring case)
+// '새로 만들기': 규칙을 통과하고 같은 이름(대소문자 무시)의 기존 태그가 없다
 export const canCreateTag = (input: string, tags: string[], suggestions: TagSuggestion[]) =>
   validateTag(input, tags) === undefined && !suggestions.some((item) => isSameTag(item.name, input));

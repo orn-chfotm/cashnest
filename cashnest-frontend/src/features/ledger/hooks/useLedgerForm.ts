@@ -27,15 +27,15 @@ import type {
 
 interface UseLedgerFormOptions {
   categories: CategoryOption[];
-  ledger?: LedgerResponse; // present = edit popup, initial values are this ledger
-  selectedDate?: string | null; // date selected in the calendar (the + button and "add here", Q8)
-  today: string; // Asia/Seoul today computed on the server (H3)
-  onSaved: (saved: LedgerResponse) => void; // after router.refresh()
-  onClose?: () => void; // the edited ledger is gone (404): the popup must close
-  onCategoryStale?: () => void; // the chosen category is gone or mismatched: reload categories
+  ledger?: LedgerResponse; // 있으면 수정 팝업이고 초기값은 이 거래다
+  selectedDate?: string | null; // 캘린더에서 선택한 날짜(+ 버튼과 "여기에 추가", Q8)
+  today: string; // 서버에서 계산한 Asia/Seoul 기준 오늘 (H3)
+  onSaved: (saved: LedgerResponse) => void; // `router.refresh()` 뒤에 호출
+  onClose?: () => void; // 수정하던 거래가 없어졌다(404): 팝업을 닫아야 한다
+  onCategoryStale?: () => void; // 고른 카테고리가 없어졌거나 맞지 않는다: 카테고리를 다시 불러온다
 }
 
-// First category of the type in the response order. null when the type has none (F3).
+// 응답 순서에서 해당 유형의 첫 카테고리. 그 유형에 카테고리가 없으면 null (F3).
 const firstOf = (categories: CategoryOption[], type: LedgerType) =>
   categories.find((category) => category.type === type) ?? null;
 
@@ -91,9 +91,9 @@ const isSame = (a: LedgerFormInput, b: LedgerFormInput) =>
 export function useLedgerForm(options: UseLedgerFormOptions) {
   const { categories, ledger, selectedDate, onSaved, onClose, onCategoryStale } = options;
   const router = useRouter();
-  const [initial] = useState(() => initialValues(options)); // the values "changed" is judged against
+  const [initial] = useState(() => initialValues(options)); // "변경됨"을 판단하는 기준 값
   const [values, setValues] = useState<LedgerFormInput>(initial);
-  const [selectedCategory, setSelectedCategory] = useState(() => initialCategory(options)); // display only
+  const [selectedCategory, setSelectedCategory] = useState(() => initialCategory(options)); // 표시용
   const [step, setStep] = useState<LedgerFormStep>('form');
   const [errors, setErrors] = useState<FormErrors<LedgerFormInput>>({});
   const [notice, setNotice] = useState<string>();
@@ -109,13 +109,13 @@ export function useLedgerForm(options: UseLedgerFormOptions) {
     if (type === values.type) {
       return;
     }
-    const first = firstOf(categories, type); // changing the type selects the first category of that type
+    const first = firstOf(categories, type); // 유형을 바꾸면 그 유형의 첫 카테고리를 선택한다
     setValues((current) => ({ ...current, type, categoryId: String(first?.id ?? '') }));
     setSelectedCategory(first);
     setErrors((current) => ({ ...current, categoryId: undefined }));
   };
 
-  // Chosen or newly registered in the category step. It may not be in `categories` yet.
+  // 카테고리 단계에서 고르거나 새로 등록한 카테고리. 아직 `categories`에 없을 수 있다.
   const onSelectCategory = (category: CategoryOption) => {
     setValues((current) => ({ ...current, categoryId: String(category.id) }));
     setSelectedCategory(category);
@@ -150,7 +150,7 @@ export function useLedgerForm(options: UseLedgerFormOptions) {
       setNotice(messageOf(error));
       setValues((current) => ({ ...current, categoryId: '' }));
       setSelectedCategory(null);
-      router.refresh(); // the server page loads the categories again
+      router.refresh(); // 서버 페이지가 카테고리를 다시 불러온다
       onCategoryStale?.();
       return;
     }
@@ -190,7 +190,7 @@ export function useLedgerForm(options: UseLedgerFormOptions) {
     notice,
     step,
     isEdit: ledger !== undefined,
-    isDateFromSelection: ledger === undefined && selectedDate != null, // the "선택한 날짜" label (Q8)
+    isDateFromSelection: ledger === undefined && selectedDate != null, // "선택한 날짜" 라벨 (Q8)
     isDirty: !isSame(values, initial),
     isPending,
     selectedCategory,

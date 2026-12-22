@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { toSearchHref, toSearchQuery } from '../lib/ledgerSearch';
 import type { CategoryOption, LedgerSearch, LedgerType } from '../types/ledger.types';
 
-// The tag of the filter: the url only has the id, so the name is null until a result or a pick tells it
+// 필터의 태그: url에는 id만 있으므로 결과나 선택이 알려 주기 전까지 이름은 null이다
 export interface FilterTag {
   id: number;
   name: string | null;
@@ -34,12 +34,12 @@ function fromCondition(condition: LedgerSearch, tagName: string | undefined, pre
   };
 }
 
-// The input state of the filter panel. The url (condition) changes only on search (V6): inputs never query.
+// 필터 패널의 입력 상태. url(조건)은 검색할 때만 바뀐다(V6): 입력만으로는 조회하지 않는다.
 export function useLedgerSearchFilter(condition: LedgerSearch, categories: CategoryOption[], tagName?: string) {
   const router = useRouter();
   const [values, setValues] = useState(() => fromCondition(condition, tagName, null));
 
-  // The url changed (search, page link, back): the inputs follow it
+  // url이 바뀌면(검색, 페이지 링크, 뒤로 가기) 입력이 그에 따른다
   const key = toSearchQuery(condition);
   const [syncedKey, setSyncedKey] = useState(key);
   if (key !== syncedKey) {
@@ -50,7 +50,7 @@ export function useLedgerSearchFilter(condition: LedgerSearch, categories: Categ
   const setField = (field: 'from' | 'to' | 'categoryId' | 'keyword', value: string) =>
     setValues((previous) => ({ ...previous, [field]: value }));
 
-  // A category of the other type cannot match: drop it
+  // 다른 유형의 카테고리는 맞을 수 없으므로 버린다
   const selectType = (type: LedgerType | '') =>
     setValues((previous) => {
       const category = categories.find((item) => String(item.id) === previous.categoryId);
