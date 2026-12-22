@@ -14,7 +14,7 @@ import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.util.WebUtils;
 
-// Not a @Component: it is created in SecurityConfig so it is only registered in the security filter chain.
+// @Component가 아니다. SecurityConfig에서 만들어 security 필터 체인에만 등록되도록 한다.
 @RequiredArgsConstructor
 public class JwtCookieAuthenticationFilter extends OncePerRequestFilter {
 
@@ -30,8 +30,8 @@ public class JwtCookieAuthenticationFilter extends OncePerRequestFilter {
                 SecurityContext context = SecurityContextHolder.createEmptyContext();
                 context.setAuthentication(authentication);
                 SecurityContextHolder.setContext(context);
-                // Lets SessionManagementFilter see the context as already saved, so it does not treat this request as a
-                // new login and clear the XSRF-TOKEN cookie (CsrfAuthenticationStrategy).
+                // SessionManagementFilter가 context를 이미 저장된 것으로 보게 한다. 그러면 이 요청을 새 로그인으로
+                // 취급해 XSRF-TOKEN 쿠키를 지우지 않는다(CsrfAuthenticationStrategy).
                 contextRepository.saveContext(context, request, response);
             });
         }

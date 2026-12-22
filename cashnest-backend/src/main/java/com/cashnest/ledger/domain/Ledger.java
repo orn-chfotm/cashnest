@@ -78,7 +78,7 @@ public class Ledger extends BaseTimeEntity {
         this.paymentMethod = values.paymentMethod();
     }
 
-    /** Keeps the link rows of tags that stay (their created_at is kept), removes the others, adds the new ones. */
+    /** 남는 태그의 연결 행은 유지하고(created_at도 유지), 나머지는 제거하며, 새 태그는 추가한다. */
     public void replaceTags(List<Tag> newTags) {
         Set<Long> wanted = new HashSet<>();
         newTags.forEach(tag -> wanted.add(tag.getId()));

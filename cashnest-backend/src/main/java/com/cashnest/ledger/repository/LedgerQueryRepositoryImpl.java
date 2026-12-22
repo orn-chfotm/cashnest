@@ -95,8 +95,8 @@ public class LedgerQueryRepositoryImpl implements LedgerQueryRepository {
         return new PageImpl<>(withTags(pageLedgers), pageable, total == null ? 0 : total);
     }
 
-    // The tag links of the page's ledgers in one query. The ledgers are already managed, so the fetch join fills
-    // their tagLinks; the rows are not paged, so the collection fetch join cannot cut a ledger's tags.
+    // 페이지에 속한 거래들의 태그 연결을 쿼리 한 번으로 가져온다. 거래들은 이미 관리 상태이므로 fetch join이
+    // tagLinks를 채우고, 이 행들은 페이징하지 않으므로 컬렉션 fetch join이 거래의 태그를 잘라내지 않는다.
     private List<Ledger> withTags(List<Ledger> pageLedgers) {
         if (pageLedgers.isEmpty()) {
             return pageLedgers;

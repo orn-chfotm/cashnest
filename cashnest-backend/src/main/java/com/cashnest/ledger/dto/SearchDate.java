@@ -11,7 +11,7 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 import java.time.LocalDate;
 
-/** A search date must be between 2000-01-01 and 2099-12-31; outside it is reported like a format error. */
+/** 검색 날짜는 2000-01-01부터 2099-12-31 사이여야 한다. 이 범위를 벗어나면 형식 오류와 같게 보고한다. */
 @Documented
 @Constraint(validatedBy = SearchDate.Validator.class)
 @Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.RECORD_COMPONENT})

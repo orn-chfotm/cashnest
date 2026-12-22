@@ -1,6 +1,6 @@
 package com.cashnest.ledger.repository;
 
-/** LIKE patterns that search the user's text literally: ! is the escape character, so ! % _ lose their meaning. */
+/** 사용자가 입력한 텍스트를 그대로 검색하는 LIKE 패턴. !가 escape 문자이므로 ! % _ 는 특별한 뜻을 잃는다. */
 final class LikePattern {
 
     static final char ESCAPE = '!';

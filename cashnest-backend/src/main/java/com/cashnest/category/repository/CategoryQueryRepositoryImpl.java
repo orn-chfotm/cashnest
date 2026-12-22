@@ -22,7 +22,7 @@ public class CategoryQueryRepositoryImpl implements CategoryQueryRepository {
         return queryFactory
                 .selectFrom(category)
                 .where(category.userId.eq(userId), typeEq(type))
-                // type is stored as an enum string, so 'EXPENSE' < 'INCOME' puts EXPENSE first when no type filter is given.
+                // type은 enum 문자열로 저장되므로 'EXPENSE' < 'INCOME'이어서, 유형 필터가 없으면 EXPENSE가 먼저 나온다.
                 .orderBy(category.type.asc(), category.sortOrder.asc(), category.id.asc())
                 .fetch();
     }
