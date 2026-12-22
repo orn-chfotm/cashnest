@@ -63,6 +63,7 @@ class OpenApiDocsTest extends ApiTestSupport {
 
     @Test
     void noContentResponsesHaveNoBody() {
+        assertThat(responseCodes("/api/ledgers/{id}", "delete")).contains("204");
         assertThat(operation("/api/ledgers/{id}", "delete", "responses", "204", "content")).isNull();
         assertThat(responseCodes("/api/auth/refresh", "post")).contains("204", "401").doesNotContain("200");
     }
@@ -70,6 +71,7 @@ class OpenApiDocsTest extends ApiTestSupport {
     @Test
     void securityParametersAreHidden() {
         assertThat(parameterNames("/api/ledgers/{id}", "get")).contains("id").doesNotContain("userId");
+        assertThat(responseCodes("/api/auth/csrf", "get")).contains("204");
         assertThat(parameterNames("/api/auth/csrf", "get")).doesNotContain("csrfToken");
     }
 
