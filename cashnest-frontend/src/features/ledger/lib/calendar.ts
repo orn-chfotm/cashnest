@@ -56,7 +56,7 @@ export function moveMonth(month: string, delta: -1 | 1, today: string): Calendar
 }
 
 export function toCalendarHref(query: CalendarQuery): string {
-  return `/?month=${query.month}&date=${query.date}`;
+  return `/calendar?month=${query.month}&date=${query.date}`;
 }
 
 export interface MonthGrid {

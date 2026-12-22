@@ -43,7 +43,7 @@ export function LedgerSearchView({ condition, categories, ledgers }: LedgerSearc
   return (
     <div className="mx-auto max-w-5xl">
       <header className="flex h-12 items-center gap-1 px-2 sm:h-14 sm:px-4">
-        <Link href="/" aria-label="홈으로" className="flex size-9 items-center justify-center rounded-lg text-primary hover:bg-muted">
+        <Link href="/calendar" aria-label="캘린더로" className="flex size-9 items-center justify-center rounded-lg text-primary hover:bg-muted">
           <ChevronLeft className="size-6" aria-hidden="true" />
         </Link>
         <h1 className="flex-1 pr-9 text-center text-base font-bold">거래 검색</h1>

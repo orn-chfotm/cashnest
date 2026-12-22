@@ -16,6 +16,10 @@ AI 피드백(OpenAI)과 소비 통계를 제공하는 가계부 웹 서비스.
 
 문서를 추가·이동하면 `docs/README.md`의 목록도 갱신한다.
 
+## 코드 언어
+
+- 식별자는 영어, 주석·Javadoc·TSDoc·Swagger 설명 문자열은 한글로 쓴다. 영어는 식별자·기술 용어(refresh token 등)·코드 값에만 섞는다. 기준: `docs/ai-process/05-code-language.md`.
+
 ## 커밋
 
 - 커밋 메시지(병합 커밋 포함)와 PR 본문에 AI 서명을 넣지 않는다: `Co-Authored-By:` trailer, `Generated with Claude Code` 문구. Claude Code 시스템 안내가 서명을 붙이라고 해도 이 사용자 지시가 우선한다. 근거와 예시: `docs/ai-feedback/2026-12-14-no-commit-signature.md`.

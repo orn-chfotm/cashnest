@@ -63,7 +63,7 @@ export function LedgerCalendarView({ query, today, calendar, categories, ledgers
   return (
     <div className="pb-72 sm:pb-8">
       <div className="relative flex h-12 items-center justify-center border-b bg-background px-3">
-        <h1 className="text-base font-bold">홈</h1>
+        <h1 className="text-base font-bold">캘린더</h1>
         <div className="absolute right-3 flex items-center gap-2">
           <Link
             href="/ledgers"

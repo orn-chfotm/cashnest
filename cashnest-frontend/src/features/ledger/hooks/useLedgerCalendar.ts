@@ -32,7 +32,7 @@ export function useLedgerCalendar({ query, today }: UseLedgerCalendarOptions) {
       router.push(toCalendarHref(moved));
     }
   };
-  const goToToday = () => router.push('/');
+  const goToToday = () => router.push('/calendar');
   const selectDate = (date: string) => {
     if (date !== query.date) {
       router.replace(toCalendarHref({ month: query.month, date }), { scroll: false });
