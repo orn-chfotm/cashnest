@@ -11,7 +11,7 @@ export default async function LedgersPage({
   const condition = parseLedgerSearch(await searchParams);
   const [ledgers, categories] = await Promise.all([
     searchLedgers(condition), // features/ledger
-    getCategories(), // features/category: the filter and the edit popup share the list
+    getCategories(), // features/category: 필터와 수정 팝업이 목록을 함께 쓴다
   ]);
 
   if (!categories.ok) {

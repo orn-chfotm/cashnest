@@ -13,11 +13,11 @@ const TABS: LedgerAction[] = ['MOVE', 'DELETE'];
 
 interface CategoryDeleteDialogProps {
   category: Category;
-  candidates: Category[]; // other categories of the same type (move targets)
+  candidates: Category[]; // 같은 유형의 다른 카테고리(이동 대상)
   onClose: () => void;
 }
 
-// Body of the delete window. Looks up the ledger count first, then a simple confirmation (0) or the handling choice (1+).
+// 삭제 창의 본문. 먼저 거래 수를 조회한 뒤, 단순 확인(0건) 또는 처리 방법 선택(1건 이상)을 보여준다.
 export function CategoryDeleteDialogView({ category, candidates, onClose }: CategoryDeleteDialogProps) {
   const { count, tab, selectTab, targetId, selectTarget, confirming, onExecute, onBack, onFinalDelete, isPending, message } =
     useCategoryDelete({ categoryId: category.id, candidates, onDone: onClose });

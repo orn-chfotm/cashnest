@@ -8,11 +8,11 @@ import type {
 
 export interface CategoryFormInput {
   name: string;
-  color: string; // #RRGGBB, '' = not selected
+  color: string; // #RRGGBB, '' = 선택 안 함
   icon: CategoryIcon | '';
 }
 
-const NAME_MAX = 20; // BE: @Size(max = 20) on the trimmed name
+const NAME_MAX = 20; // BE: 앞뒤 공백을 제거한 이름에 @Size(max = 20)
 const COLOR_PATTERN = /^#[0-9A-F]{6}$/;
 
 export function validateCategoryForm(values: CategoryFormInput): FormErrors<CategoryFormInput> {
@@ -35,7 +35,7 @@ export function validateCategoryForm(values: CategoryFormInput): FormErrors<Cate
   return errors;
 }
 
-// Call only after validateCategoryForm passed (color and icon are selected).
+// validateCategoryForm을 통과한 뒤에만 호출한다(색상과 아이콘이 선택된 상태).
 export function toCategoryCreateRequest(type: CategoryType, values: CategoryFormInput): CategoryCreateRequest {
   return { type, ...toCategoryUpdateRequest(values) };
 }

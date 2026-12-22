@@ -12,7 +12,7 @@ export const api = axios.create({
   xsrfHeaderName: 'X-XSRF-TOKEN',
 });
 
-// the instance without interceptors used for token refresh
+// 토큰 재발급에 쓰는, interceptor가 없는 인스턴스
 export const refreshClient = axios.create({
   xsrfCookieName: 'XSRF-TOKEN',
   xsrfHeaderName: 'X-XSRF-TOKEN',

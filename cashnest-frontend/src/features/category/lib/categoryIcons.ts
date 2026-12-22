@@ -39,7 +39,7 @@ import {
 } from 'lucide-react';
 import type { CategoryIcon } from '../types/category.types';
 
-// Codes are lucide-react names in UPPER_SNAKE_CASE (data model section 4).
+// 코드는 UPPER_SNAKE_CASE로 쓴 lucide-react 이름이다(데이터 모델 4절).
 export const CATEGORY_ICONS: Record<CategoryIcon, LucideIcon> = {
   UTENSILS: Utensils,
   COFFEE: Coffee,

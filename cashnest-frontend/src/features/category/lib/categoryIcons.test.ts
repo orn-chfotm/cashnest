@@ -2,7 +2,7 @@ import * as lucide from 'lucide-react';
 import { describe, expect, it } from 'vitest';
 import { CATEGORY_ICONS } from './categoryIcons';
 
-// docs/project/04-data-model.md section 4 icon codes (36) with the lucide-react export name of each
+// docs/project/04-data-model.md 4절 아이콘 코드(36개)와 각각의 lucide-react export 이름
 const DOCUMENTED_ICONS: [code: string, lucideName: string][] = [
   ['UTENSILS', 'Utensils'],
   ['COFFEE', 'Coffee'],

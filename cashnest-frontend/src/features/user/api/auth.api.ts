@@ -11,7 +11,7 @@ export async function signup(values: SignupRequest): Promise<SignupResponse> {
 
 export async function login(values: LoginRequest): Promise<void> {
   await ensureCsrfCookie();
-  await api.post('/api/auth/login', values); // 204, tokens are stored by Set-Cookie
+  await api.post('/api/auth/login', values); // 204, 토큰은 Set-Cookie로 저장된다
 }
 
 export async function logout(): Promise<void> {

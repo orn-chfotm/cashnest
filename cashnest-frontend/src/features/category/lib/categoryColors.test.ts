@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CATEGORY_PALETTE, getIconColorOn } from './categoryColors';
 
-// docs/project/04-data-model.md section 4 palette (12): name and HEX
+// docs/project/04-data-model.md 4절 팔레트(12색): 이름과 HEX
 const DOCUMENTED_PALETTE = [
   ['RED', '#EF4444'],
   ['ORANGE', '#F97316'],
