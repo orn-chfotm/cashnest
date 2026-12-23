@@ -66,7 +66,7 @@ cashnest-backend/
    │  │  ├─ exception/   # BaseException, ApplicationException, AuthException
    │  │  └─ handler/     # GlobalExceptionHandler
    │  └─ response/       # SuccessResponse, FailResponse, PageResponse
-   ├─ user/              # 회원, 소셜 계정
+   ├─ user/              # 사용자, 소셜 계정
    ├─ ledger/       # 거래, 정기 거래
    ├─ category/
    ├─ upload/            # 엑셀/CSV, 영수증

@@ -1,0 +1,4 @@
+{
+  "decision": "approved",
+  "note": "사용자가 추천대로 승인: A안((가) 코드와 맞춰야 하는 BE 규칙 표·예시, (나) 용어 통일 설명 문장). (다) docs/project 기획·설계 문서의 '회원'과 FE 화면 문구는 바꾸지 않는다(03-api-contract.md 7·43~45·59·66행 포함). 조건부 적용: 병합된 AuthController(2e05435) 확인 결과 @Tag description이 '가입'이므로 02-swagger.md 31·375행과 05-code-language.md 34행의 '회원가입'은 '가입'으로 적용한다. 코드의 병합 상태는 develop-ledger 2e05435 기준이다."
+}

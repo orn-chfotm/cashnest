@@ -21,7 +21,7 @@
 
 ✅ 올바른 예
 ```java
-/** 회원의 거래 1건을 카테고리·태그와 함께 조회한다. 태그마다 쿼리를 따로 실행하지 않는다. */
+/** 사용자의 거래 1건을 카테고리·태그와 함께 조회한다. 태그마다 쿼리를 따로 실행하지 않는다. */
 Optional<Ledger> findOwnedWithDetails(Long userId, Long id);
 ```
 
@@ -29,7 +29,7 @@ Optional<Ledger> findOwnedWithDetails(Long userId, Long id);
 ```java
 /**
  * 거래를 조회한다.
- * @param userId 회원 id
+ * @param userId 사용자 id
  * @param id 거래 id
  * @return 거래
  */
@@ -56,8 +56,8 @@ Optional<Ledger> findOwnedWithDetails(Long userId, Long id); // ❌ 이름과 �
 /**
  * 거래를 요청 내용으로 전체 교체하고 태그 연결을 다시 맞춘다.
  *
- * @throws ApplicationException {@code LEDGER_NOT_FOUND}: 거래가 없거나 다른 회원의 거래일 때,
- *         {@code CATEGORY_NOT_FOUND}: 카테고리가 없거나 다른 회원의 카테고리일 때(처리 중 삭제 포함),
+ * @throws ApplicationException {@code LEDGER_NOT_FOUND}: 거래가 없거나 다른 사용자의 거래일 때,
+ *         {@code CATEGORY_NOT_FOUND}: 카테고리가 없거나 다른 사용자의 카테고리일 때(처리 중 삭제 포함),
  *         {@code LEDGER_CATEGORY_TYPE_MISMATCH}: 거래 유형과 카테고리 유형이 다를 때
  */
 @Transactional
@@ -77,7 +77,7 @@ public record LedgerSearchCondition(/* ... */) {
 ```java
 // ❌ controller에 Javadoc: @Operation과 같은 내용을 두 곳에서 관리한다
 /** 거래를 등록한다. */
-@Operation(summary = "거래 등록", description = "로그인한 회원의 거래를 등록한다.")
+@Operation(summary = "거래 등록", description = "로그인한 사용자의 거래를 등록한다.")
 @PostMapping
 public SuccessResponse<LedgerResponse> create(/* ... */) {
     // ...

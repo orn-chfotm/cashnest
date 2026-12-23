@@ -143,7 +143,7 @@ return ResponseEntity.noContent()
 - 저장: SHA-256 16진수를 `token_hash`에 저장한다. 원문은 저장하지 않는다.
 - 조회: `token_hash`로 찾은 뒤 `expires_at`이 현재보다 뒤인지 확인한다.
 - 교체 없음: 재발급은 `access_token` 쿠키만 `Set-Cookie`로 보낸다.
-- 로그인 때 이전 쿠키의 행과 같은 회원의 만료 행을 삭제한다.
+- 로그인 때 이전 쿠키의 행과 같은 사용자의 만료 행을 삭제한다.
 
 ❌ 금지 예
 ```java

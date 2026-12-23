@@ -28,7 +28,7 @@
 ✅ 올바른 예
 ```java
 // user/controller/AuthController.java
-@Tag(name = "인증", description = "회원가입, 로그인, 토큰 재발급, 로그아웃")
+@Tag(name = "인증", description = "가입, 로그인, 토큰 재발급, 로그아웃")
 @RestController
 public class AuthController {
 
@@ -54,7 +54,7 @@ public class AuthController {
 @ApiResponses({
         @ApiResponse(responseCode = "204", description = "삭제 성공"),
         @ApiResponse(responseCode = "404",
-                description = "`CATEGORY_NOT_FOUND`: 카테고리가 없거나 다른 회원의 카테고리다. "
+                description = "`CATEGORY_NOT_FOUND`: 카테고리가 없거나 다른 사용자의 카테고리다. "
                         + "`CATEGORY_MOVE_TARGET_NOT_FOUND`: 거래를 옮길 카테고리가 없다.",
                 content = @Content(schema = @Schema(implementation = FailResponse.class)))
         // 400, 409 ...
@@ -87,7 +87,7 @@ public void delete(/* ... */) {
 
 ✅ 올바른 예
 ```java
-@ApiResponse(responseCode = "404", description = "`LEDGER_NOT_FOUND`: 거래가 없거나 다른 회원의 거래다.",
+@ApiResponse(responseCode = "404", description = "`LEDGER_NOT_FOUND`: 거래가 없거나 다른 사용자의 거래다.",
         content = @Content(schema = @Schema(implementation = FailResponse.class)))
 ```
 
@@ -108,14 +108,14 @@ content = @Content(schema = @Schema(implementation = ApplicationException.class)
 
 ✅ 올바른 예
 ```java
-@Operation(summary = "거래 등록", description = "로그인한 회원의 거래를 등록한다.")
+@Operation(summary = "거래 등록", description = "로그인한 사용자의 거래를 등록한다.")
 @ApiResponses({
         @ApiResponse(responseCode = "201", description = "등록 성공"),
         @ApiResponse(responseCode = "400",
                 description = "`INVALID_INPUT`: 입력값 검증 실패(`details`에 필드별 이유). "
                         + "`LEDGER_CATEGORY_TYPE_MISMATCH`: 거래 유형과 카테고리 유형이 다르다.",
                 content = @Content(schema = @Schema(implementation = FailResponse.class))),
-        @ApiResponse(responseCode = "404", description = "`CATEGORY_NOT_FOUND`: 카테고리가 없거나 다른 회원의 카테고리다.",
+        @ApiResponse(responseCode = "404", description = "`CATEGORY_NOT_FOUND`: 카테고리가 없거나 다른 사용자의 카테고리다.",
                 content = @Content(schema = @Schema(implementation = FailResponse.class)))
 })
 @PostMapping
@@ -198,7 +198,7 @@ public class OpenApiConfig {
 | controller | `@Tag(name)` | `@SecurityRequirement` |
 |---|---|---|
 | `AuthController` | 인증 | 없음 |
-| `UserController` | 회원 | `cookieAuth` |
+| `UserController` | 사용자 | `cookieAuth` |
 | `CategoryController` | 카테고리 | `cookieAuth` |
 | `LedgerController` | 거래 | `cookieAuth` |
 | `TagController` | 태그 | `cookieAuth` |
@@ -261,7 +261,7 @@ public ResponseEntity<Void> csrf(@Parameter(hidden = true) CsrfToken csrfToken) 
 ❌ 금지 예
 ```java
 // ❌ userId를 파라미터로 설명: 클라이언트가 보내는 값이 아니다(인증 쿠키에서 꺼낸다)
-@Parameter(description = "회원 id") @AuthenticationPrincipal Long userId
+@Parameter(description = "사용자 id") @AuthenticationPrincipal Long userId
 
 // ❌ hidden이 없으면 csrfToken이 클라이언트가 보내는 파라미터처럼 문서에 나온다
 public ResponseEntity<Void> csrf(CsrfToken csrfToken)
@@ -338,6 +338,7 @@ public boolean isLedgerDateInRange()
 | 검증 메서드(요청 본문) | `LedgerRequest` 스키마의 properties에 `ledgerDateInRange`가 없다 |
 | 검증 메서드(query) | `GET /api/ledgers`의 parameters에 `dateRangeValid`·`sortValid`가 없다 |
 | 보안 표시 | `GET /api/ledgers`의 `security`에 `cookieAuth`가 있고 `POST /api/auth/login`에는 없다 |
+| 태그 이름 | tags의 name에 `사용자`가 있고 `회원`이 없다 |
 
 - `prod` 프로파일은 API 문서·Swagger UI를 끈다(`application-prod.yml`, [스택 문서 §4 확인 결과](../01-stack-and-structure.md)). 이 테스트는 테스트 프로파일에서 실행한다.
 - 화면 확인: `local` 프로파일로 실행한 뒤 `http://127.0.0.1:8080/swagger-ui/index.html`(8080을 쓸 수 없으면 `--server.port`로 바꾼다)에서 태그 6개와 각 API의 응답 코드를 본다.
@@ -362,7 +363,7 @@ public boolean isLedgerDateInRange()
 | 보안 표시 | `GET /api/ledgers`에 `cookieAuth`가 있고 `POST /api/auth/login`에는 없다 |
 | 미디어 타입 | 성공 `*/*`, 선언한 실패 `application/json` |
 | 배열 example | `LedgerRequest.tags` example이 `["점심","회사"]` 배열로 생성된다 |
-| 화면 | operation 18, 태그 6(거래, 카테고리, 인증, 회원, 태그, 통계), securitySchemes `cookieAuth` |
+| 화면 | operation 18, 태그 6(거래, 카테고리, 인증, 사용자, 태그, 통계), securitySchemes `cookieAuth`(사용자 태그 이름은 용어 통일 병합 `2e05435`에서 바꿨다. 화면은 다시 확인하지 않았고 이름은 `OpenApiDocsTest`가 확인한다) |
 
 확인 범위 밖: 로그인한 뒤 Swagger UI에서 실제 요청을 실행하는 것(규칙 5의 쿠키·CSRF 안내)은 확인하지 않았다. 생성 문서의 내용만 확인했다.
 
@@ -372,7 +373,7 @@ public boolean isLedgerDateInRange()
 
 ✅ 올바른 예
 ```java
-@Tag(name = "인증", description = "회원가입, 로그인, 토큰 재발급, 로그아웃")
+@Tag(name = "인증", description = "가입, 로그인, 토큰 재발급, 로그아웃")
 @Operation(summary = "토큰 재발급", description = "refresh token으로 새 access token을 발급한다.")
 @ApiResponse(responseCode = "401", description = "`AUTH_REFRESH_INVALID`: refresh token이 없거나 만료됐다.", /* ... */)
 @Parameter(description = "refresh token 쿠키(HttpOnly). 브라우저가 자동으로 보낸다.")

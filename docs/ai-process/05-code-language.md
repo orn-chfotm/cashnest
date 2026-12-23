@@ -31,7 +31,7 @@
  */
 ```
 ```java
-@Tag(name = "인증", description = "회원가입, 로그인, 로그아웃, 토큰 재발급")
+@Tag(name = "인증", description = "가입, 로그인, 로그아웃, 토큰 재발급")
 @Operation(summary = "토큰 재발급", description = "refresh token으로 새 access token을 발급한다.")
 @ApiResponse(responseCode = "401", description = "refresh token이 없거나 만료됨")
 ```
