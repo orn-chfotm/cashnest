@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { LogoutButtonView } from './LogoutButton.view';
 
-// 로그인 후 화면의 임시 헤더(H10, Q10): 브랜드, 메뉴(캘린더·설정만), 회원, 로그아웃.
+// 로그인 후 화면의 임시 헤더(H10, Q10): 브랜드, 메뉴(캘린더·설정만), 사용자, 로그아웃.
 // 공통 내비게이션(통계 포함)은 이후 topic에서 만든다.
 export function MainHeaderView({ email }: { email: string }) {
   return (
