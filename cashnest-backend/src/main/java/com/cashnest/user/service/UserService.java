@@ -25,7 +25,7 @@ public class UserService {
     private final ApplicationEventPublisher eventPublisher;
 
     /**
-     * 회원을 만들고 가입 이벤트를 발행한다. 로컬 테스트 계정 생성에도 쓴다.
+     * 사용자를 만들고 가입 이벤트를 발행한다. 로컬 테스트 계정 생성에도 쓴다.
      *
      * @param email 앞뒤 공백을 지우고 소문자로 바꾼 이메일
      * @throws ApplicationException {@code USER_EMAIL_DUPLICATED}: 이미 가입된 이메일일 때(동시 가입으로 유일 제약을 위반한 경우 포함)
@@ -47,9 +47,9 @@ public class UserService {
     }
 
     /**
-     * 로그인한 회원의 정보를 조회한다.
+     * 로그인한 사용자의 정보를 조회한다.
      *
-     * @throws AuthException {@code UNAUTHORIZED}: 토큰은 유효하지만 회원이 이미 삭제됐을 때
+     * @throws AuthException {@code UNAUTHORIZED}: 토큰은 유효하지만 사용자가 이미 삭제됐을 때
      */
     public UserResponse getMe(Long userId) {
         return userRepository.findById(userId)

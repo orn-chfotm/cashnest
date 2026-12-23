@@ -7,7 +7,7 @@ import java.util.List;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
-/** daily-summary API 테스트의 공용 도우미. 테스트마다 자기 회원을 만든다. */
+/** daily-summary API 테스트의 공용 도우미. 테스트마다 자기 사용자를 만든다. */
 public abstract class DailySummaryTestSupport extends LedgerApiTestSupport {
 
     /** GET /api/statistics/daily-summary{query}를 호출한다({@code query}는 "" 또는 "?yearMonth=..."). */

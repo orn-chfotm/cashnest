@@ -46,13 +46,13 @@ public abstract class LedgerSearchTestSupport extends LedgerApiTestSupport {
         return JsonPath.read(bodyOf(result), "$.data[*].name");
     }
 
-    /** 연결만 필요한 fixture를 위한 회원의 거래(카테고리 식비, EXPENSE 1000원, 2026-12-01). */
+    /** 연결만 필요한 fixture를 위한 사용자의 거래(카테고리 식비, EXPENSE 1000원, 2026-12-01). */
     protected long insertPlainLedger(Member member) {
         return insertLedger(member.id(), idOf(member.id(), "EXPENSE", "식비"), "EXPENSE", 1000, "2026-12-01", "기본",
                 null);
     }
 
-    /** 태그를 회원의 새 거래에 연결하며, 생성 시각은 {@code createdAtEpoch}초이다. */
+    /** 태그를 사용자의 새 거래에 연결하며, 생성 시각은 {@code createdAtEpoch}초이다. */
     protected void useTag(Member member, long tagId, long createdAtEpoch) {
         insertLink(insertPlainLedger(member), tagId, createdAtEpoch);
     }

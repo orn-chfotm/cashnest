@@ -6,7 +6,7 @@ import org.hibernate.resource.jdbc.spi.StatementInspector;
 /**
  * Hibernate가 특정 접두사로 시작하는 첫 SQL 문을 실행하기 직전에 동작 하나를 실행하는 테스트 대역.
  * 동작은 다른 연결(autocommit)에서 실행되므로 그 변경은 문장이 실행되기 전에 커밋된다.
- * 스레드 없이 두 가지 경쟁 상황을 만든다: "서비스가 카테고리를 찾은 뒤 삭제됨"(L7)과 "서비스가 찾아본 뒤
+ * 스레드 없이 두 가지 경쟁 상황을 만든다: "service가 카테고리를 찾은 뒤 삭제됨"(L7)과 "service가 찾아본 뒤
  * lower(name)이 같은 태그가 만들어짐"(G6). {@link LedgerApiTestSupport}의
  * {@code spring.jpa.properties.hibernate.session_factory.statement_inspector}로 등록한다.
  */

@@ -26,11 +26,11 @@ class DefaultCategoryCopyTest extends CategoryApiTestSupport {
         assertThat(rowsOf(userId)).containsExactlyElementsOf(DEFAULT_ROWS);
     }
 
-    /** E1: 다른 회원의 행과 템플릿은 바뀌지 않는다. */
+    /** E1: 다른 사용자의 행과 템플릿은 바뀌지 않는다. */
     @Test
     void signupLeavesOtherMembersAndTheTemplateUnchanged() throws Exception {
         long otherId = signupAndGetId(uniqueEmail());
-        keepOnly(otherId, "EXPENSE", 3); // 다른 회원이 자기 카테고리를 바꿨다
+        keepOnly(otherId, "EXPENSE", 3); // 다른 사용자가 자기 카테고리를 바꿨다
         List<String> otherBefore = rowsOf(otherId);
         List<String> templateBefore = jdbc.queryForList(
                 "SELECT type || '|' || name || '|' || color || '|' || icon || '|' || sort_order "
@@ -46,7 +46,7 @@ class DefaultCategoryCopyTest extends CategoryApiTestSupport {
                 .containsExactlyElementsOf(templateBefore);
     }
 
-    /** E1: 회원가입마다 각자의 복사본을 받는다. */
+    /** E1: 가입마다 각자의 복사본을 받는다. */
     @Test
     void twoSignupsEachGetSeventeenRows() throws Exception {
         long first = signupAndGetId(uniqueEmail());

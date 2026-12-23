@@ -106,7 +106,7 @@ class LedgerSearchFilterApiTest extends LedgerSearchTestSupport {
         assertThat(itemIds(getLedgers(member, "tagId", String.valueOf(work)))).containsExactly(both);
     }
 
-    /** Q2: 다른 회원의 categoryId나 tagId는 항목 없는 200이며, 404도 아니고 그 회원의 거래도 나오지 않는다. */
+    /** Q2: 다른 사용자의 categoryId나 tagId는 항목 없는 200이며, 404도 아니고 그 사용자의 거래도 나오지 않는다. */
     @Test
     void anotherMembersCategoryOrTagGivesAnEmptyPage() throws Exception {
         Member member = newMember();

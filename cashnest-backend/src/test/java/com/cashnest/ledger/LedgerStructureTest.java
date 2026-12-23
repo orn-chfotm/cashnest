@@ -19,7 +19,7 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 /**
- * L8: 의존 방향(ledger는 category와 global을 쓸 수 있고 ledger를 쓰는 곳은 없다)과 엔티티의 모양
+ * L8: 의존 방향(ledger는 category와 global을 쓸 수 있고 ledger를 쓰는 곳은 없다)과 entity의 모양
  * (userId는 Long, category는 LAZY ManyToOne, tags는 orphanRemoval 컬렉션, repository).
  */
 class LedgerStructureTest {

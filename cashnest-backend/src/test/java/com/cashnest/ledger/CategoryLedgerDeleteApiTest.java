@@ -13,7 +13,7 @@ import org.springframework.test.web.servlet.ResultActions;
 
 /**
  * 데이터 모델 4절 삭제 필수 테스트 (1)(action 있음), (3)(삭제 부분), (4)~(9)와 예전 probe 테이블 테스트의
- * 실제 ledgers 테이블 버전(K9). fixture는 JDBC 행이고 테스트마다 자기 회원을 가진다.
+ * 실제 ledgers 테이블 버전(K9). fixture는 JDBC 행이고 테스트마다 자기 사용자를 가진다.
  * 경쟁 상황은 {@link LedgerSqlHook}으로 흉내 낸다. 다른 연결이 문장 실행 직전에 변경을 커밋한다.
  */
 class CategoryLedgerDeleteApiTest extends LedgerApiTestSupport {
@@ -40,13 +40,13 @@ class CategoryLedgerDeleteApiTest extends LedgerApiTestSupport {
         }
     }
 
-    /** updated_at이 fixture 값보다 새로운 회원 거래의 id 목록. */
+    /** updated_at이 fixture 값보다 새로운 사용자 거래의 id 목록. */
     private List<Long> touchedLedgerIds(long userId) {
         return jdbc.queryForList("SELECT id FROM ledgers WHERE user_id = ? AND updated_at > to_timestamp(?) ORDER BY id",
                 Long.class, userId, OLD_LINK_EPOCH);
     }
 
-    /** MOVE·DELETE 테스트가 쓰는 두 회원의 fixture. */
+    /** MOVE·DELETE 테스트가 쓰는 두 사용자의 fixture. */
     private final class World {
 
         final Member member;
@@ -111,7 +111,7 @@ class CategoryLedgerDeleteApiTest extends LedgerApiTestSupport {
         assertThat(touchedLedgerIds(w.member.id())).isEmpty();
     }
 
-    /** (2)/(4): 다른 카테고리가 쓰이고 있어도, 거래가 쓰지 않는 회원의 카테고리는 삭제된다. */
+    /** (2)/(4): 다른 카테고리가 쓰이고 있어도, 거래가 쓰지 않는 사용자의 카테고리는 삭제된다. */
     @Test
     void unusedCategoryIsDeletedWhileOtherCategoriesHaveLedgers() throws Exception {
         World w = new World();
@@ -364,7 +364,7 @@ class CategoryLedgerDeleteApiTest extends LedgerApiTestSupport {
     }
 
     /**
-     * K7, 처리 중 MOVE 대상이 삭제됨: 일괄 UPDATE가 fk_ledgers_category를 위반하고 서비스는
+     * K7, 처리 중 MOVE 대상이 삭제됨: 일괄 UPDATE가 fk_ledgers_category를 위반하고 service는
      * 404 CATEGORY_MOVE_TARGET_NOT_FOUND로 응답한다(위와 같은 제약 이름이며 단계로 구분한다).
      */
     @Test
@@ -386,7 +386,7 @@ class CategoryLedgerDeleteApiTest extends LedgerApiTestSupport {
     // ---- K9: 예전 probe 테이블 테스트, 이제 실제 ledgers 테이블(복합 FK) 기준
 
     /**
-     * 실제 테이블에서의 X4: 서비스가 검사할 때는 카테고리를 쓰는 곳이 없고, DELETE 문 직전에 다른 연결이
+     * 실제 테이블에서의 X4: service가 검사할 때는 카테고리를 쓰는 곳이 없고, DELETE 문 직전에 다른 연결이
      * 그 카테고리의 거래를 커밋한다. flush가 fk_ledgers_category를 위반한다: 409 CATEGORY_IN_USE.
      */
     @Test
@@ -404,7 +404,7 @@ class CategoryLedgerDeleteApiTest extends LedgerApiTestSupport {
         assertThat(ledgerRowsOf(member.id())).containsExactly("EXPENSE|5000|2026-12-05|경합|<null>|" + referenced);
     }
 
-    /** 실제 테이블에서의 X4: 회원의 다른 카테고리에 거래가 있어도, 아무도 참조하지 않는 카테고리는 삭제된다. */
+    /** 실제 테이블에서의 X4: 사용자의 다른 카테고리에 거래가 있어도, 아무도 참조하지 않는 카테고리는 삭제된다. */
     @Test
     void unreferencedCategoryIsDeletedWhileAnotherCategoryHasLedgers() throws Exception {
         Member member = newMember();

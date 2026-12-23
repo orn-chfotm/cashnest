@@ -45,7 +45,7 @@ public abstract class CategoryApiTestSupport extends ApiTestSupport {
     protected static final String BAD_REQUEST_BODY = """
             {"code":"BAD_REQUEST","message":"잘못된 요청입니다.","details":[]}""";
 
-    /** 회원가입하고 로그인한 회원. */
+    /** 가입하고 로그인한 사용자. */
     protected record Member(long id, String email, Cookie accessToken) {
     }
 
@@ -60,7 +60,7 @@ public abstract class CategoryApiTestSupport extends ApiTestSupport {
                 + quote(field) + ",\"reason\":" + quote(reason) + "}]}";
     }
 
-    /** CSRF 쿠키와 헤더를 실은 요청. 인증할 회원을 넘기고, 인증하지 않으려면 null을 넘긴다. */
+    /** CSRF 쿠키와 헤더를 실은 요청. 인증할 사용자를 넘기고, 인증하지 않으려면 null을 넘긴다. */
     private static MockHttpServletRequestBuilder withCsrf(MockHttpServletRequestBuilder request, Member member) {
         request.cookie(new Cookie("XSRF-TOKEN", CSRF_TOKEN)).header("X-XSRF-TOKEN", CSRF_TOKEN);
         if (member != null) {
@@ -110,7 +110,7 @@ public abstract class CategoryApiTestSupport extends ApiTestSupport {
         return createBody("EXPENSE", "배달", "#EF4444", "PIZZA");
     }
 
-    /** 회원의 행을 "TYPE|name|COLOR|ICON|sort_order" 형태로 type, sort_order, id 순으로 정렬한 것. */
+    /** 사용자의 행을 "TYPE|name|COLOR|ICON|sort_order" 형태로 type, sort_order, id 순으로 정렬한 것. */
     protected List<String> rowsOf(long userId) {
         return jdbc.queryForList("""
                 SELECT type || '|' || name || '|' || color || '|' || icon || '|' || sort_order
@@ -140,7 +140,7 @@ public abstract class CategoryApiTestSupport extends ApiTestSupport {
                 """, Long.class, userId, type, name, color, icon, sortOrder);
     }
 
-    /** 해당 유형의 행을 {@code keep}개(sort_order가 가장 낮은 것)만 남겨, 테스트가 마지막 하나 경우에 닿게 한다. */
+    /** 해당 유형의 행 중 sort_order가 가장 낮은 {@code keep}개만 남겨, 테스트가 마지막 하나가 남은 경우를 다룰 수 있게 한다. */
     protected void keepOnly(long userId, String type, int keep) {
         List<Long> ids = idsOf(userId, type);
         for (Long id : ids.subList(keep, ids.size())) {

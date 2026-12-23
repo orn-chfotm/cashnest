@@ -133,7 +133,7 @@ class LedgerCreateApiTest extends LedgerApiTestSupport {
         assertThat(tagCountOf(member.id())).isZero();
     }
 
-    /** L5: 다른 회원의 카테고리도 같은 404 CATEGORY_NOT_FOUND이다. */
+    /** L5: 다른 사용자의 카테고리도 같은 404 CATEGORY_NOT_FOUND이다. */
     @Test
     void categoryOfAnotherMemberIsNotFound() throws Exception {
         Member member = newMember();
@@ -167,7 +167,7 @@ class LedgerCreateApiTest extends LedgerApiTestSupport {
         assertThat(tagCountOf(member.id())).isZero();
     }
 
-    /** L5: 소유자 검사가 먼저이므로 유형이 다른 다른 회원의 카테고리도 404이다. */
+    /** L5: 소유자 검사가 먼저이므로 유형이 다른 다른 사용자의 카테고리도 404이다. */
     @Test
     void anotherMembersCategoryIsNotFoundEvenWhenTheTypeDiffers() throws Exception {
         Member member = newMember();

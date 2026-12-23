@@ -7,7 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import org.junit.jupiter.api.Test;
 import org.springframework.test.json.JsonCompareMode;
 
-/** L6: 거래 하나의 GET, PUT, DELETE. 다른 회원의 거래와 없는 거래를 포함한다. */
+/** L6: 거래 하나의 GET, PUT, DELETE. 다른 사용자의 거래와 없는 거래를 포함한다. */
 class LedgerCrudApiTest extends LedgerApiTestSupport {
 
     @Test
@@ -78,7 +78,7 @@ class LedgerCrudApiTest extends LedgerApiTestSupport {
         assertThat(tagCountOf(member.id())).isZero();
     }
 
-    /** L6: 다른 회원의 카테고리(또는 없는 카테고리)로 PUT하면 404 CATEGORY_NOT_FOUND이고 행은 그대로 남는다. */
+    /** L6: 다른 사용자의 카테고리(또는 없는 카테고리)로 PUT하면 404 CATEGORY_NOT_FOUND이고 행은 그대로 남는다. */
     @Test
     void putWithACategoryThatIsNotOwnedIsNotFound() throws Exception {
         Member member = newMember();
@@ -97,7 +97,7 @@ class LedgerCrudApiTest extends LedgerApiTestSupport {
         assertThat(tagCountOf(member.id())).isZero();
     }
 
-    /** L6: 다른 회원의 거래와 없는 거래는 404 LEDGER_NOT_FOUND이고, 다른 행은 바뀌지 않는다. */
+    /** L6: 다른 사용자의 거래와 없는 거래는 404 LEDGER_NOT_FOUND이고, 다른 행은 바뀌지 않는다. */
     @Test
     void putOfAnotherMembersOrMissingLedgerIsNotFoundAndChangesNothing() throws Exception {
         Member member = newMember();

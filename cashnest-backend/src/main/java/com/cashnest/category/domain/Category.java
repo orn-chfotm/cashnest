@@ -12,7 +12,7 @@ import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
-/** 회원이 거래에 붙이는 카테고리. 가입 때 기본 카테고리에서 복사된 것도 같은 형태다. */
+/** 사용자가 거래에 붙이는 카테고리. 가입 때 기본 카테고리에서 복사된 것도 같은 형태다. */
 @Entity
 @Table(name = "categories")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)

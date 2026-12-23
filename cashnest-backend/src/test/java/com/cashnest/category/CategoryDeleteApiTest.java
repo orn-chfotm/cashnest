@@ -80,7 +80,7 @@ class CategoryDeleteApiTest extends CategoryApiTestSupport {
         assertThat(idsOf(member.id(), "EXPENSE")).hasSize(12);
     }
 
-    /** X2: 개수는 유형별로 센다. 따라서 지출이 둘 있으면 수입이 모두 없어져도 지출 하나는 "마지막"이 아니다. */
+    /** X2: 개수는 유형별로 센다. 따라서 지출이 둘 있으면 수입이 없어진 뒤에도 지출 하나는 "마지막"이 아니다. */
     @Test
     void lastCheckCountsOnlyTheSameType() throws Exception {
         Member member = newMember();
@@ -95,11 +95,11 @@ class CategoryDeleteApiTest extends CategoryApiTestSupport {
         assertThat(idsOf(member.id(), "EXPENSE")).hasSize(1);
     }
 
-    /** X2: 다른 회원의 같은 유형 행은 세지 않는다. */
+    /** X2: 다른 사용자의 같은 유형 행은 세지 않는다. */
     @Test
     void lastCheckIgnoresOtherMembersRows() throws Exception {
         Member member = newMember();
-        newMember(); // 다른 회원도 수입 카테고리를 가지고 있다
+        newMember(); // 다른 사용자도 수입 카테고리를 가지고 있다
         keepOnly(member.id(), "INCOME", 1);
 
         deleteCategory(member, idsOf(member.id(), "INCOME").get(0))
@@ -117,7 +117,7 @@ class CategoryDeleteApiTest extends CategoryApiTestSupport {
                 .andExpect(content().json(CATEGORY_NOT_FOUND_BODY, JsonCompareMode.STRICT));
     }
 
-    /** X3, 삭제 필수 테스트 3: 다른 회원의 카테고리는 그 회원의 마지막 카테고리여도 404이며 그대로 남는다. */
+    /** X3, 삭제 필수 테스트 3: 다른 사용자의 카테고리는 그 사용자의 마지막 카테고리여도 404이며 그대로 남는다. */
     @Test
     void anotherMembersCategoryReturnsNotFoundAndStays() throws Exception {
         Member member = newMember();
@@ -166,7 +166,7 @@ class CategoryDeleteApiTest extends CategoryApiTestSupport {
 
     /**
      * R3(회귀 방지): 다른 제약 이름의 foreign key 위반은 CATEGORY_IN_USE가 아니다. 다시 던져져
-     * 공통 핸들러가 500 INTERNAL_ERROR로 응답하고, 카테고리는 그대로 남는다.
+     * 공통 handler가 500 INTERNAL_ERROR로 응답하고, 카테고리는 그대로 남는다.
      */
     @Test
     void foreignKeyViolationOfAnotherConstraintIsNotCategoryInUse() throws Exception {

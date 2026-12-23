@@ -29,7 +29,7 @@ public class CategoryService {
     private final CategoryQueryRepository categoryQueryRepository;
     private final CategoryUsageHandler usageHandler;
 
-    /** 회원의 카테고리를 조회한다. 유형을 주지 않으면 두 유형 모두이고 EXPENSE가 먼저 나온다. */
+    /** 사용자의 카테고리를 조회한다. 유형을 주지 않으면 두 유형 모두이고 EXPENSE가 먼저 나온다. */
     public List<CategoryResponse> list(Long userId, CategoryListQuery query) {
         return categoryQueryRepository.findAllOrdered(userId, query.type()).stream()
                 .map(CategoryResponse::from)
@@ -47,7 +47,7 @@ public class CategoryService {
     /**
      * 카테고리의 이름·색상·아이콘을 바꾼다. 유형은 바꿀 수 없다.
      *
-     * @throws ApplicationException {@code CATEGORY_NOT_FOUND}: 카테고리가 없거나 다른 회원의 카테고리일 때
+     * @throws ApplicationException {@code CATEGORY_NOT_FOUND}: 카테고리가 없거나 다른 사용자의 카테고리일 때
      */
     @Transactional
     public CategoryResponse update(Long userId, Long id, CategoryUpdateRequest request) {
@@ -60,9 +60,9 @@ public class CategoryService {
      * 카테고리를 삭제한다. 거래 처리(이동·삭제)와 카테고리 삭제는 한 트랜잭션이라 함께 성공하거나 함께 실패한다.
      * 처리 방법이 없으면 그 카테고리를 쓰는 거래가 있을 때 삭제하지 않는다.
      *
-     * @throws ApplicationException {@code CATEGORY_NOT_FOUND}: 카테고리가 없거나 다른 회원의 카테고리일 때,
+     * @throws ApplicationException {@code CATEGORY_NOT_FOUND}: 카테고리가 없거나 다른 사용자의 카테고리일 때,
      *         {@code CATEGORY_LAST_IN_TYPE}: 그 유형의 마지막 카테고리일 때,
-     *         {@code CATEGORY_MOVE_TARGET_NOT_FOUND}: 옮길 카테고리가 없거나 다른 회원의 카테고리일 때(처리 중 삭제 포함),
+     *         {@code CATEGORY_MOVE_TARGET_NOT_FOUND}: 옮길 카테고리가 없거나 다른 사용자의 카테고리일 때(처리 중 삭제 포함),
      *         {@code CATEGORY_MOVE_TARGET_INVALID}: 옮길 카테고리가 삭제할 카테고리 자신이거나 다른 유형일 때,
      *         {@code CATEGORY_IN_USE}: 처리 방법 없이 거래가 쓰는 카테고리를 삭제하려 했을 때(처리 중 거래가 추가된 경우 포함)
      */
@@ -106,9 +106,9 @@ public class CategoryService {
     }
 
     /**
-     * 그 카테고리를 쓰는 회원의 거래 수를 센다.
+     * 그 카테고리를 쓰는 사용자의 거래 수를 센다.
      *
-     * @throws ApplicationException {@code CATEGORY_NOT_FOUND}: 카테고리가 없거나 다른 회원의 카테고리일 때
+     * @throws ApplicationException {@code CATEGORY_NOT_FOUND}: 카테고리가 없거나 다른 사용자의 카테고리일 때
      */
     public LedgerCountResponse ledgerCount(Long userId, Long id) {
         findOwned(userId, id);

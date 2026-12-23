@@ -47,7 +47,7 @@ class CategoryCreateApiTest extends CategoryApiTestSupport {
                         JsonCompareMode.STRICT));
     }
 
-    /** P2, 필수 테스트 8: 회원·유형별 sort_order 최댓값 + 1. */
+    /** P2, 필수 테스트 8: 사용자·유형별 sort_order 최댓값 + 1. */
     @Test
     void newCategoryGoesAfterTheLastOfItsType() throws Exception {
         Member member = newMember();
@@ -59,7 +59,7 @@ class CategoryCreateApiTest extends CategoryApiTestSupport {
         assertThat(rows).contains("EXPENSE|배달|#EF4444|PIZZA|13", "INCOME|이자|#22C55E|COINS|6");
     }
 
-    /** P2: 최댓값은 회원의 행을 기준으로 구하며 빈 번호를 채우지 않는다(삭제된 행이 있어도 번호를 다시 매기지 않는다). */
+    /** P2: 최댓값은 사용자의 행을 기준으로 구하며 빈 번호를 채우지 않는다(삭제된 행이 있어도 번호를 다시 매기지 않는다). */
     @Test
     void sortOrderIsMaxPlusOneEvenWithGaps() throws Exception {
         Member member = newMember();
@@ -83,7 +83,7 @@ class CategoryCreateApiTest extends CategoryApiTestSupport {
                 .containsExactly("INCOME|이자|#22C55E|COINS|1");
     }
 
-    /** P2: 다른 회원의 카테고리는 세지 않는다. */
+    /** P2: 다른 사용자의 카테고리는 세지 않는다. */
     @Test
     void sortOrderIgnoresOtherMembers() throws Exception {
         Member member = newMember();

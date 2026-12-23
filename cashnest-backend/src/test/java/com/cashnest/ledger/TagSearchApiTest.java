@@ -36,7 +36,7 @@ class TagSearchApiTest extends LedgerSearchTestSupport {
                         + quote(Instant.ofEpochSecond(BASE + 100).toString()) + "}]}", JsonCompareMode.STRICT));
     }
 
-    /** G7: 다른 회원의 태그와 연결이 하나도 없는 태그는 돌려주지 않는다. */
+    /** G7: 다른 사용자의 태그와 연결이 하나도 없는 태그는 돌려주지 않는다. */
     @Test
     void excludesOtherMembersTagsAndTagsWithoutLinks() throws Exception {
         Member member = newMember();
@@ -189,7 +189,7 @@ class TagSearchApiTest extends LedgerSearchTestSupport {
         assertThat(tagNames(getTags(member, "keyword", " LUNCH "))).first().isEqualTo("Lunch");
     }
 
-    /** G8: 연결이 없는 같은 이름 태그는 맨 앞에 두지 않고, 다른 회원의 같은 이름 태그는 세지 않는다. */
+    /** G8: 연결이 없는 같은 이름 태그는 맨 앞에 두지 않고, 다른 사용자의 같은 이름 태그는 세지 않는다. */
     @Test
     void sameNameTagWithoutLinksIsNotFirst() throws Exception {
         Member member = newMember();

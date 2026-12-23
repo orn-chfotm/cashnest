@@ -32,7 +32,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return ResponseEntity.status(code.getHttpStatus()).body(FailResponse.of(code));
     }
 
-    // Security 핸들러가 401·403을 정하도록 다시 던진다. 이것이 없으면 아래의 catch-all이 500으로 응답한다.
+    // Security handler가 401·403을 정하도록 다시 던진다. 이것이 없으면 아래의 catch-all이 500으로 응답한다.
     @ExceptionHandler({AccessDeniedException.class, AuthenticationException.class})
     public void rethrowSecurity(RuntimeException e) {
         throw e;
