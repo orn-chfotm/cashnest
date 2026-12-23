@@ -42,7 +42,7 @@ export interface Category {
   id: number;
   type: CategoryType;
   name: string;
-  color: string; // #RRGGBB uppercase HEX
+  color: string; // #RRGGBB 대문자 HEX
   icon: CategoryIcon;
 }
 
@@ -57,4 +57,16 @@ export interface CategoryUpdateRequest {
   name: string;
   color: string;
   icon: CategoryIcon;
+}
+
+export type LedgerAction = 'MOVE' | 'DELETE';
+
+export interface LedgerCount {
+  ledgerCount: number;
+}
+
+// DELETE /api/categories/{id}의 쿼리: 해당 카테고리를 쓰는 거래를 어떻게 처리할지
+export interface CategoryDeleteOptions {
+  ledgerAction?: LedgerAction;
+  targetCategoryId?: number; // MOVE일 때만
 }

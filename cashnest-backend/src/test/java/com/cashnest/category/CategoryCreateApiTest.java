@@ -13,7 +13,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.ResultActions;
 
-/** P1 to P5, data model section 4 required tests 6, 8, 10, 11. */
+/** P1~P5, 데이터 모델 4절 필수 테스트 6, 8, 10, 11. */
 class CategoryCreateApiTest extends CategoryApiTestSupport {
 
     private long createdId(Member member, String name) {
@@ -34,7 +34,7 @@ class CategoryCreateApiTest extends CategoryApiTestSupport {
         assertThat(rowsOf(member.id())).contains("EXPENSE|배달|#EF4444|PIZZA|13");
     }
 
-    /** P1: the name is stored without leading and trailing spaces. */
+    /** P1: 이름은 앞뒤 공백 없이 저장된다. */
     @Test
     void nameIsTrimmedBeforeSaving() throws Exception {
         Member member = newMember();
@@ -47,7 +47,7 @@ class CategoryCreateApiTest extends CategoryApiTestSupport {
                         JsonCompareMode.STRICT));
     }
 
-    /** P2, required test 8: max sort_order of the member and type + 1. */
+    /** P2, 필수 테스트 8: 사용자·유형별 sort_order 최댓값 + 1. */
     @Test
     void newCategoryGoesAfterTheLastOfItsType() throws Exception {
         Member member = newMember();
@@ -59,7 +59,7 @@ class CategoryCreateApiTest extends CategoryApiTestSupport {
         assertThat(rows).contains("EXPENSE|배달|#EF4444|PIZZA|13", "INCOME|이자|#22C55E|COINS|6");
     }
 
-    /** P2: the max is taken over the rows of the member, not the gaps (deleted rows do not renumber). */
+    /** P2: 최댓값은 사용자의 행을 기준으로 구하며 빈 번호를 채우지 않는다(삭제된 행이 있어도 번호를 다시 매기지 않는다). */
     @Test
     void sortOrderIsMaxPlusOneEvenWithGaps() throws Exception {
         Member member = newMember();
@@ -71,7 +71,7 @@ class CategoryCreateApiTest extends CategoryApiTestSupport {
         assertThat(rowsOf(member.id())).contains("EXPENSE|배달|#EF4444|PIZZA|41");
     }
 
-    /** P2: the first category of a type gets 1. */
+    /** P2: 유형의 첫 카테고리는 1을 받는다. */
     @Test
     void firstCategoryOfATypeGetsSortOrderOne() throws Exception {
         Member member = newMember();
@@ -83,7 +83,7 @@ class CategoryCreateApiTest extends CategoryApiTestSupport {
                 .containsExactly("INCOME|이자|#22C55E|COINS|1");
     }
 
-    /** P2: another member's categories do not count. */
+    /** P2: 다른 사용자의 카테고리는 세지 않는다. */
     @Test
     void sortOrderIgnoresOtherMembers() throws Exception {
         Member member = newMember();
@@ -95,7 +95,7 @@ class CategoryCreateApiTest extends CategoryApiTestSupport {
         assertThat(rowsOf(member.id())).contains("EXPENSE|배달|#EF4444|PIZZA|13");
     }
 
-    /** P3, required test 6: the name of a copied default category can be used again. */
+    /** P3, 필수 테스트 6: 복사된 기본 카테고리의 이름을 다시 쓸 수 있다. */
     @Test
     void sameNameAsAnExistingCategoryOfTheTypeIsCreated() throws Exception {
         Member member = newMember();
@@ -105,7 +105,7 @@ class CategoryCreateApiTest extends CategoryApiTestSupport {
         assertThat(rowsOf(member.id())).contains("EXPENSE|식비|#F97316|UTENSILS|1", "EXPENSE|식비|#EF4444|PIZZA|13");
     }
 
-    /** P3, required test 11: name, color and icon all the same, twice. */
+    /** P3, 필수 테스트 11: 이름, 색상, 아이콘이 모두 같은 카테고리를 두 번 만든다. */
     @Test
     void identicalCategoryCanBeCreatedTwice() throws Exception {
         Member member = newMember();
@@ -139,7 +139,7 @@ class CategoryCreateApiTest extends CategoryApiTestSupport {
         assertThat(countOf(member.id())).isEqualTo(17);
     }
 
-    /** P4: 22 characters with the surrounding spaces, 20 after trimming. */
+    /** P4: 앞뒤 공백을 포함해 22자, 공백을 제거하면 20자. */
     @Test
     void twentyTwoCharactersWithSurroundingSpacesIsAcceptedAndTrimmed() throws Exception {
         Member member = newMember();
@@ -216,7 +216,7 @@ class CategoryCreateApiTest extends CategoryApiTestSupport {
                 .andExpect(jsonPath("$.details[?(@.field=='icon')].reason").value("아이콘을 선택해주세요."));
     }
 
-    /** P5, required test 10: values outside the fixed lists are BAD_REQUEST without details; no row is added. */
+    /** P5, 필수 테스트 10: 고정 목록에 없는 값은 details 없이 BAD_REQUEST이며 행이 추가되지 않는다. */
     @ParameterizedTest
     @ValueSource(strings = {
             "{\"type\":\"SAVING\",\"name\":\"배달\",\"color\":\"#EF4444\",\"icon\":\"PIZZA\"}",
@@ -233,7 +233,7 @@ class CategoryCreateApiTest extends CategoryApiTestSupport {
         assertThat(rowsOf(member.id())).containsExactlyElementsOf(DEFAULT_ROWS);
     }
 
-    /** P7, required test 10: a color that is not #RRGGBB (including the old codes) is INVALID_INPUT on color. */
+    /** P7, 필수 테스트 10: #RRGGBB가 아닌 색상(옛 코드 포함)은 color 필드의 INVALID_INPUT이다. */
     @ParameterizedTest
     @ValueSource(strings = {"#FFF", "red", "RED", "#GGGGGG", "#A1B2C3FF"})
     void malformedColorIsRejected(String color) throws Exception {
@@ -246,7 +246,7 @@ class CategoryCreateApiTest extends CategoryApiTestSupport {
         assertThat(rowsOf(member.id())).containsExactlyElementsOf(DEFAULT_ROWS);
     }
 
-    /** P7, Q8-a: an empty color reports the color field with the select message (details count not asserted). */
+    /** P7, Q8-a: 빈 색상은 선택 안내 메시지와 함께 color 필드로 보고한다(details 개수는 단언하지 않는다). */
     @Test
     void emptyColorIsRejected() throws Exception {
         Member member = newMember();
@@ -260,7 +260,7 @@ class CategoryCreateApiTest extends CategoryApiTestSupport {
         assertThat(rowsOf(member.id())).containsExactlyElementsOf(DEFAULT_ROWS);
     }
 
-    /** P6, required test 12: lower case and surrounding spaces are normalized to upper case #RRGGBB. */
+    /** P6, 필수 테스트 12: 소문자와 앞뒤 공백은 대문자 #RRGGBB로 정규화된다. */
     @ParameterizedTest
     @ValueSource(strings = {"#a1b2c3|#A1B2C3", " #ef4444 |#EF4444"})
     void colorIsNormalizedBeforeSaving(String pair) throws Exception {
@@ -276,7 +276,7 @@ class CategoryCreateApiTest extends CategoryApiTestSupport {
         assertThat(rowsOf(member.id())).contains("EXPENSE|배달|" + p[1] + "|PIZZA|13");
     }
 
-    /** P8: colors outside the palette are accepted. */
+    /** P8: 팔레트에 없는 색상도 받아들인다. */
     @ParameterizedTest
     @ValueSource(strings = {"#7A3E9D", "#FFFFFF", "#000000"})
     void colorOutsideThePaletteIsAccepted(String color) throws Exception {

@@ -39,7 +39,7 @@ function DialogOverlay({
   )
 }
 
-// variant "sheet": bottom sheet below 640px (sm), centered modal from sm. variant "center": always centered.
+// variant "sheet": 640px(sm) 미만에서는 하단 시트, sm부터는 가운데 모달. variant "center": 항상 가운데에 둔다.
 function DialogContent({
   className,
   children,

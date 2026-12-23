@@ -8,9 +8,13 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
+/** 발급한 refresh token. 원문이 아니라 SHA-256 해시(tokenHash)만 저장한다. */
 @Entity
 @Table(name = "refresh_tokens")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class RefreshToken extends BaseTimeEntity {
 
     @Id
@@ -25,9 +29,6 @@ public class RefreshToken extends BaseTimeEntity {
 
     @Column(name = "expires_at", nullable = false)
     private Instant expiresAt;
-
-    protected RefreshToken() {
-    }
 
     private RefreshToken(Long userId, String tokenHash, Instant expiresAt) {
         this.userId = userId;

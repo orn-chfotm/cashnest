@@ -1,0 +1,214 @@
+package com.cashnest.ledger;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.text.Normalizer;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.springframework.test.json.JsonCompareMode;
+
+/** G7, G8: GET /api/tags 자동완성: 값, 소유권, 순서, 개수 제한, keyword 규칙, 같은 이름 항목 우선. */
+class TagSearchApiTest extends LedgerSearchTestSupport {
+
+    private static final long BASE = 1_700_000_000L;
+
+    @Test
+    void autocompleteWithoutLoginIsUnauthorized() throws Exception {
+        getTags(null).andExpect(status().isUnauthorized())
+                .andExpect(content().json(UNAUTHORIZED_BODY, JsonCompareMode.STRICT));
+    }
+
+    /** G7: usageCount는 연결 개수이고 lastUsedAt은 가장 최근 연결의 created_at을 UTC ISO-8601로 나타낸 값이다. */
+    @Test
+    void returnsUsageCountAndLastUsedAt() throws Exception {
+        Member member = newMember();
+        long lunch = insertTag(member.id(), "점심");
+        useTag(member, lunch, BASE);
+        useTag(member, lunch, BASE + 100);
+        useTag(member, lunch, BASE - 1000);
+
+        getTags(member).andExpect(status().isOk()).andExpect(content().json(
+                "{\"data\":[{\"id\":" + lunch + ",\"name\":\"점심\",\"usageCount\":3,\"lastUsedAt\":"
+                        + quote(Instant.ofEpochSecond(BASE + 100).toString()) + "}]}", JsonCompareMode.STRICT));
+    }
+
+    /** G7: 다른 사용자의 태그와 연결이 하나도 없는 태그는 돌려주지 않는다. */
+    @Test
+    void excludesOtherMembersTagsAndTagsWithoutLinks() throws Exception {
+        Member member = newMember();
+        Member other = newMember();
+        long used = insertTag(member.id(), "사용");
+        insertTag(member.id(), "미사용");
+        useTag(member, used, BASE);
+        long othersTag = insertTag(other.id(), "남의태그");
+        useTag(other, othersTag, BASE + 500);
+
+        assertThat(tagNames(getTags(member))).containsExactly("사용");
+    }
+
+    @Test
+    void anotherMembersTagWithTheSameNameIsNotCounted() throws Exception {
+        Member member = newMember();
+        Member other = newMember();
+        long mine = insertTag(member.id(), "점심");
+        useTag(member, mine, BASE);
+        long theirs = insertTag(other.id(), "점심");
+        useTag(other, theirs, BASE + 500);
+        useTag(other, theirs, BASE + 600);
+
+        getTags(member).andExpect(content().json(
+                "{\"data\":[{\"id\":" + mine + ",\"name\":\"점심\",\"usageCount\":1,\"lastUsedAt\":"
+                        + quote(Instant.ofEpochSecond(BASE).toString()) + "}]}", JsonCompareMode.STRICT));
+    }
+
+    /** G7: lastUsedAt 내림차순, 그다음 id 오름차순. */
+    @Test
+    void ordersByLastUsedAtDescThenIdAsc() throws Exception {
+        Member member = newMember();
+        long oldest = insertTag(member.id(), "oldest");
+        long tieFirst = insertTag(member.id(), "tiefirst");
+        long tieSecond = insertTag(member.id(), "tiesecond");
+        long newest = insertTag(member.id(), "newest");
+        useTag(member, oldest, BASE);
+        useTag(member, tieSecond, BASE + 50);
+        useTag(member, tieFirst, BASE + 50);
+        useTag(member, newest, BASE + 90);
+
+        assertThat(tagNames(getTags(member))).containsExactly("newest", "tiefirst", "tiesecond", "oldest");
+    }
+
+    /** G7: 순서는 연결 개수가 아니라 가장 최근 연결을 기준으로 한다. */
+    @Test
+    void ordersByTheNewestLinkNotByUsageCount() throws Exception {
+        Member member = newMember();
+        long often = insertTag(member.id(), "often");
+        long recent = insertTag(member.id(), "recent");
+        useTag(member, often, BASE);
+        useTag(member, often, BASE + 1);
+        useTag(member, often, BASE + 2);
+        useTag(member, recent, BASE + 10);
+
+        assertThat(tagNames(getTags(member))).containsExactly("recent", "often");
+    }
+
+    @Test
+    void returnsAtMost20Tags() throws Exception {
+        Member member = newMember();
+        List<String> expected = new ArrayList<>();
+        for (int i = 1; i <= 25; i++) {
+            useTag(member, insertTag(member.id(), "tag" + i), BASE + i);
+        }
+        for (int i = 25; i >= 6; i--) {
+            expected.add("tag" + i);
+        }
+
+        assertThat(tagNames(getTags(member))).containsExactlyElementsOf(expected);
+    }
+
+    @Test
+    void keywordMatchesTheNamePrefixIgnoringCase() throws Exception {
+        Member member = newMember();
+        useTag(member, insertTag(member.id(), "Apple"), BASE);
+        useTag(member, insertTag(member.id(), "apricot"), BASE + 10);
+        useTag(member, insertTag(member.id(), "banana"), BASE + 20);
+        useTag(member, insertTag(member.id(), "pineapple"), BASE + 30);
+
+        assertThat(tagNames(getTags(member, "keyword", "ap"))).containsExactly("apricot", "Apple");
+        assertThat(tagNames(getTags(member, "keyword", "AP"))).containsExactly("apricot", "Apple");
+        assertThat(tagNames(getTags(member, "keyword", "pple"))).isEmpty();
+    }
+
+    @Test
+    void keywordIsTrimmedAndNormalizedToNfc() throws Exception {
+        Member member = newMember();
+        useTag(member, insertTag(member.id(), "점심"), BASE);
+        useTag(member, insertTag(member.id(), "저녁"), BASE + 10);
+        String decomposed = Normalizer.normalize("점", Normalizer.Form.NFD);
+        assertThat(decomposed).isNotEqualTo("점");
+
+        assertThat(tagNames(getTags(member, "keyword", "  점  "))).containsExactly("점심");
+        assertThat(tagNames(getTags(member, "keyword", decomposed))).containsExactly("점심");
+    }
+
+    @Test
+    void keywordOf20CharactersIsAcceptedAnd21IsRejected() throws Exception {
+        Member member = newMember();
+
+        getTags(member, "keyword", "a".repeat(20)).andExpect(status().isOk());
+        getTags(member, "keyword", "a".repeat(21)).andExpect(status().isBadRequest())
+                .andExpect(content().json(invalidInputBody("keyword", "검색어는 20자 이하로 입력해주세요."),
+                        JsonCompareMode.STRICT));
+    }
+
+    /**
+     * G8 필수: 점심은 가장 오래전에 쓰였고 점심1..점심20은 그보다 최근이다. keyword=점심이면 태그 20개가 나오며
+     * 점심이 먼저, 그다음 나머지 중 가장 최근 19개이고, 점심1(20개 중 가장 오래된 것)은 빠진다.
+     */
+    @Test
+    void sameNameTagIsFirstEvenWhenItIsTheOldestAndTheListHas20() throws Exception {
+        Member member = newMember();
+        useTag(member, insertTag(member.id(), "점심"), BASE - 1000);
+        for (int i = 1; i <= 20; i++) {
+            useTag(member, insertTag(member.id(), "점심" + i), BASE + i * 10L);
+        }
+        List<String> expected = new ArrayList<>(List.of("점심"));
+        for (int i = 20; i >= 2; i--) {
+            expected.add("점심" + i);
+        }
+
+        List<String> names = tagNames(getTags(member, "keyword", "점심"));
+
+        assertThat(names).hasSize(20).containsExactlyElementsOf(expected).doesNotContain("점심1");
+    }
+
+    /** G8: 어차피 맨 앞에 올 태그는 두 번 나열되지 않는다. */
+    @Test
+    void sameNameTagIsNotListedTwice() throws Exception {
+        Member member = newMember();
+        useTag(member, insertTag(member.id(), "점심"), BASE + 100);
+        useTag(member, insertTag(member.id(), "점심밥"), BASE);
+        useTag(member, insertTag(member.id(), "점심2"), BASE + 50);
+
+        assertThat(tagNames(getTags(member, "keyword", "점심"))).containsExactly("점심", "점심2", "점심밥");
+    }
+
+    /** G8: 같은 이름 규칙은 대소문자를 무시하며, 저장된 표기(Lunch)를 돌려준다. */
+    @Test
+    void sameNameTagIgnoresCaseAndKeepsTheStoredName() throws Exception {
+        Member member = newMember();
+        useTag(member, insertTag(member.id(), "Lunch"), BASE);
+        useTag(member, insertTag(member.id(), "lunchbox"), BASE + 100);
+        useTag(member, insertTag(member.id(), "lunchtime"), BASE + 200);
+
+        assertThat(tagNames(getTags(member, "keyword", "lunch")))
+                .containsExactly("Lunch", "lunchtime", "lunchbox");
+        assertThat(tagNames(getTags(member, "keyword", " LUNCH "))).first().isEqualTo("Lunch");
+    }
+
+    /** G8: 연결이 없는 같은 이름 태그는 맨 앞에 두지 않고, 다른 사용자의 같은 이름 태그는 세지 않는다. */
+    @Test
+    void sameNameTagWithoutLinksIsNotFirst() throws Exception {
+        Member member = newMember();
+        Member other = newMember();
+        insertTag(member.id(), "점심");
+        useTag(member, insertTag(member.id(), "점심1"), BASE);
+        useTag(member, insertTag(member.id(), "점심2"), BASE + 10);
+        useTag(other, insertTag(other.id(), "점심"), BASE + 999);
+
+        assertThat(tagNames(getTags(member, "keyword", "점심"))).containsExactly("점심2", "점심1");
+    }
+
+    /** G8: 같은 이름 태그가 없으면 단순 접두사 순서이다. */
+    @Test
+    void withoutASameNameTagThePlainPrefixOrderApplies() throws Exception {
+        Member member = newMember();
+        useTag(member, insertTag(member.id(), "점심1"), BASE);
+        useTag(member, insertTag(member.id(), "점심2"), BASE + 10);
+
+        assertThat(tagNames(getTags(member, "keyword", "점심"))).containsExactly("점심2", "점심1");
+    }
+}

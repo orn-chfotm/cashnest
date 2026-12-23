@@ -1,0 +1,5 @@
+{
+  "status": "applied",
+  "at": "2026-12-22T05:52:42.822Z",
+  "report": "[\"af278678f65a79970\",\"contract-notation-apply\",[\"contract-categories-errors\",\"contract-code-notation-sync\"],[\"cashnest-backend/docs/dto/01-record.md\",\"cashnest-backend/docs/dto/02-conversion.md\",\"cashnest-backend/docs/dto/03-validation.md\",\"cashnest-frontend/docs/form/01-validation.md\",\"docs/project/03-api-contract.md\"]]"
+}

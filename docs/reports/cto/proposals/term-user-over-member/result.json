@@ -1,0 +1,5 @@
+{
+  "status": "applied",
+  "at": "2026-12-23T08:30:52.812Z",
+  "report": "[\"ad0e08c55f16817d3\",\"term-user-over-member\",[\"term-user-over-member\"],[\"cashnest-backend/docs/01-stack-and-structure.md\",\"cashnest-backend/docs/api/02-swagger.md\",\"cashnest-backend/docs/comment/01-javadoc.md\",\"cashnest-backend/docs/security/01-cookie-auth.md\",\"cashnest-backend/docs/test/01-test.md\",\"cashnest-frontend/docs/component/03-ui.md\",\"docs/ai-process/05-code-language.md\"]]"
+}

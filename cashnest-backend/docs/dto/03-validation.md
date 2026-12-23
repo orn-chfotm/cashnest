@@ -142,7 +142,7 @@ public record LedgerCreateRequest(
         CategoryType type,
 
         @NotNull(message = "금액을 입력해주세요.")
-        @Positive(message = "금액은 0원보다 커야 합니다.")
+        @Min(value = 1, message = "금액은 0원보다 커야 합니다.")
         Long amount,                                  // 필수: @NotNull + 범위
 
         @NotNull(message = "거래일을 입력해주세요.")

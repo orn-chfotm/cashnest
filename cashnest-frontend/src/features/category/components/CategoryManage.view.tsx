@@ -7,7 +7,7 @@ import { cn } from 'cn';
 import { buttonVariants } from '@/shared/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/shared/ui/dialog';
 import type { Category, CategoryType } from '../types/category.types';
-import { CategoryDeleteConfirmView } from './CategoryDeleteConfirm.view';
+import { CategoryDeleteDialogView } from './CategoryDeleteDialog.view';
 import { CategoryEditorView } from './CategoryEditor.view';
 import { CategoryIconView } from './CategoryIcon.view';
 
@@ -99,8 +99,12 @@ export function CategoryManageView({ type, categories }: CategoryManageProps) {
 
       <Dialog open={overlay?.kind === 'delete'} onOpenChange={(open) => !open && close()}>
         {overlay?.kind === 'delete' && (
-          <DialogContent variant="center">
-            <CategoryDeleteConfirmView category={overlay.category} onClose={close} />
+          <DialogContent>
+            <CategoryDeleteDialogView
+              category={overlay.category}
+              candidates={categories.filter((c) => c.id !== overlay.category.id)}
+              onClose={close}
+            />
           </DialogContent>
         )}
       </Dialog>

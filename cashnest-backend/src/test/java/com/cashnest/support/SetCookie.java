@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** A parsed Set-Cookie response header. Attribute names are lower-cased; flag attributes have an empty value. */
+/** 파싱한 Set-Cookie 응답 헤더. 속성 이름은 소문자로 바꾸며, 플래그 속성은 값이 비어 있다. */
 public record SetCookie(String name, String value, Map<String, String> attributes) {
 
     public static List<SetCookie> all(HttpServletResponse response) {

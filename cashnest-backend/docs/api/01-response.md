@@ -51,11 +51,10 @@ public record FailResponse(String code, String message, List<Detail> details) {
 // ledger/controller/LedgerController.java
 @RestController
 @RequestMapping("/api/ledgers")
+@RequiredArgsConstructor
 public class LedgerController {
 
     private final LedgerService ledgerService;
-
-    // 생성자 ...
 
     @GetMapping("/{id}")
     public SuccessResponse<LedgerResponse> get(

@@ -109,7 +109,7 @@ cashnest/
 ### 4.2 소셜 로그인 (카카오/네이버)
 1. FE → `GET /oauth2/authorization/{kakao|naver}` 페이지 이동 (Next.js가 BE로 전달, Spring OAuth2 Client)
 2. 제공자 인증 후 BE 콜백에서 사용자 조회/생성 (`provider` + `providerId`로 식별)
-3. BE가 두 토큰 쿠키를 설정한 뒤 FE 화면으로 리다이렉트
+3. BE가 두 토큰 쿠키를 설정한 뒤 FE 캘린더 화면(/calendar)으로 리다이렉트
 
 ### 4.3 재발급과 로그아웃
 - 화면 요청: Access Token 쿠키가 없으면 Next.js `proxy.ts`가 렌더링 전에 `POST /api/auth/refresh`를 호출해 새 쿠키를 서버 렌더링과 브라우저에 반영

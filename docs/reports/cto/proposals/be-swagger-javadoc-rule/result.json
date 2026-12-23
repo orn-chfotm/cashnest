@@ -1,0 +1,5 @@
+{
+  "status": "applied",
+  "at": "2026-12-22T02:59:56.893Z",
+  "report": "[\"a398d6e40fce38536\",\"apply-source-comment-korean-and-be-swagger-javadoc-rule\",[\"be-swagger-javadoc-rule\",\"source-comment-korean\"],[\".claude/agents/cto/cto.md\",\".claude/agents/pa/pa.md\",\".claude/agents/pl/pl.md\",\"CLAUDE.md\",\"cashnest-backend/CLAUDE.md\",\"cashnest-backend/docs/01-stack-and-structure.md\",\"cashnest-backend/docs/api/02-swagger.md\",\"cashnest-backend/docs/comment/01-javadoc.md\",\"cashnest-frontend/docs/01-stack-and-structure.md\",\"docs/README.md\",\"docs/ai-process/05-code-language.md\"]]"
+}

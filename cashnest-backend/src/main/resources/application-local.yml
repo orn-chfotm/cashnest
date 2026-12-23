@@ -3,7 +3,7 @@ server:
 
 spring:
   config:
-    import: optional:file:.env[.properties] # relative to the working directory: cashnest-backend
+    import: optional:file:.env[.properties] # 작업 디렉터리 기준: cashnest-backend
   datasource:
     url: ${DB_URL}
     username: ${DB_USERNAME}
@@ -11,10 +11,10 @@ spring:
   jpa:
     properties:
       hibernate:
-        format_sql: true # multi-line SQL
+        format_sql: true # 여러 줄 SQL
 
 logging:
   level:
-    org.hibernate.SQL: debug # SQL statements
-    org.hibernate.orm.jdbc.bind: trace # bound parameter values (local only: includes password/token hashes)
-    org.springframework.web.servlet.DispatcherServlet: debug # one line per request
+    org.hibernate.SQL: debug # SQL 문
+    org.hibernate.orm.jdbc.bind: trace # 바인딩된 파라미터 값(local 전용: 비밀번호·토큰 해시 포함)
+    org.springframework.web.servlet.DispatcherServlet: debug # 요청당 한 줄

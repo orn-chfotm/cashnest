@@ -1,0 +1,4 @@
+{
+  "decision": "approved",
+  "note": "사용자가 추천대로 승인: A안(52행 ⚠ 해제와 확인 결과 기록 + persistence/01-repository.md 규칙 1 예제를 @RequiredArgsConstructor로 정리), 문구 하위 선택 가(확인하지 않은 것은 '확인하지 않은 것: ...'으로 적고 ⚠는 남기지 않음). 적용은 BE 주석 변환 PL(comment-ko-be)이 끝난 뒤에 한다."
+}

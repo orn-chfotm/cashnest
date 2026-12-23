@@ -60,7 +60,7 @@ describe('useLoginForm (H2)', () => {
     await submit(result);
 
     expect(login).toHaveBeenCalledWith(VALID);
-    expect(push).toHaveBeenCalledWith('/');
+    expect(push).toHaveBeenCalledWith('/calendar');
   });
 
   it('sends 401 to the common handler and does not make a field error', async () => {

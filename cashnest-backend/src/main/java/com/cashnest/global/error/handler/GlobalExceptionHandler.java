@@ -32,7 +32,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return ResponseEntity.status(code.getHttpStatus()).body(FailResponse.of(code));
     }
 
-    // Rethrow so the Security handlers decide 401 or 403. Without this the catch-all below answers 500.
+    // Security handler가 401·403을 정하도록 다시 던진다. 이것이 없으면 아래의 catch-all이 500으로 응답한다.
     @ExceptionHandler({AccessDeniedException.class, AuthenticationException.class})
     public void rethrowSecurity(RuntimeException e) {
         throw e;
@@ -56,14 +56,14 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 .body(FailResponse.of(SystemExceptionCode.INVALID_INPUT, details));
     }
 
-    // The default message of a type conversion failure exposes Java type names, so use a fixed one.
+    // 타입 변환 실패의 기본 메시지는 Java 타입 이름을 노출하므로 고정 메시지를 쓴다.
     private String reasonOf(FieldError error) {
         return error.isBindingFailure()
                 ? "형식이 올바르지 않습니다."
                 : Objects.toString(error.getDefaultMessage(), "");
     }
 
-    // All other Spring MVC standard exceptions pass through here. Keep the status, unify the body.
+    // 그 밖의 Spring MVC 표준 예외는 모두 여기를 거친다. 상태는 유지하고 본문은 통일한다.
     @Override
     protected ResponseEntity<Object> handleExceptionInternal(
             Exception e, Object body, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
@@ -83,7 +83,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         };
     }
 
-    // 5xx: ERROR with stack trace, 404: INFO, other 4xx: WARN
+    // 5xx: 스택 트레이스와 함께 ERROR, 404: INFO, 그 밖의 4xx: WARN
     private void writeLog(HttpStatusCode status, String code, Exception e) {
         if (status.is5xxServerError()) {
             log.error("code={}", code, e);

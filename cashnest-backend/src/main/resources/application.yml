@@ -1,7 +1,10 @@
 spring:
   autoconfigure:
-    # login is checked by AuthService; no default in-memory user with a generated password
+    # 로그인은 AuthService가 검사하므로, 비밀번호를 생성하는 기본 in-memory 사용자는 두지 않는다
     exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
+  jackson:
+    deserialization:
+      accept-float-as-int: false # 소수 금액은 정수로 잘라내지 않고 400으로 처리한다
   jpa:
     open-in-view: false
     hibernate:
@@ -13,5 +16,5 @@ cashnest:
 
 logging:
   level:
-    org.hibernate.SQL: info # SQL statements (parameters shown as ?)
-    org.springframework.web.servlet.DispatcherServlet: info # one line per request
+    org.hibernate.SQL: info # SQL 문(파라미터는 ?로 표시)
+    org.springframework.web.servlet.DispatcherServlet: info # 요청당 한 줄

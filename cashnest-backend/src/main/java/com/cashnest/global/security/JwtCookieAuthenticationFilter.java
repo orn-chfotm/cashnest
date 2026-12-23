@@ -6,6 +6,7 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.RequestAttributeSecurityContextRepository;
@@ -13,15 +14,12 @@ import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.util.WebUtils;
 
-// Not a @Component: it is created in SecurityConfig so it is only registered in the security filter chain.
+// @Component가 아니다. SecurityConfig에서 만들어 security 필터 체인에만 등록되도록 한다.
+@RequiredArgsConstructor
 public class JwtCookieAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtTokenProvider tokenProvider;
     private final SecurityContextRepository contextRepository = new RequestAttributeSecurityContextRepository();
-
-    public JwtCookieAuthenticationFilter(JwtTokenProvider tokenProvider) {
-        this.tokenProvider = tokenProvider;
-    }
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
@@ -32,8 +30,8 @@ public class JwtCookieAuthenticationFilter extends OncePerRequestFilter {
                 SecurityContext context = SecurityContextHolder.createEmptyContext();
                 context.setAuthentication(authentication);
                 SecurityContextHolder.setContext(context);
-                // Lets SessionManagementFilter see the context as already saved, so it does not treat this request as a
-                // new login and clear the XSRF-TOKEN cookie (CsrfAuthenticationStrategy).
+                // SessionManagementFilter가 context를 이미 저장된 것으로 보게 한다. 그래야 이 요청을 새 로그인으로 취급하지 않고,
+                // 따라서 XSRF-TOKEN 쿠키도 지우지 않는다(CsrfAuthenticationStrategy).
                 contextRepository.saveContext(context, request, response);
             });
         }

@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 
-/** D4: BE enums equal the fixed lists of data model section 4 (36 icons, 2 types). */
+/** D4: BE enum은 데이터 모델 4절의 고정 목록(아이콘 36개, 유형 2개)과 같다. */
 class CategoryEnumTest {
 
     @Test

@@ -1,0 +1,4 @@
+{
+  "decision": "approved",
+  "note": "사용자가 추천대로 승인: A안(저장소 local 설정). docs/ai-process/02-workflow.md에 한 줄을 추가하고, 승인 후 `git config core.longpaths true`를 이 저장소 local 설정으로 한 번 실행한다. --global은 쓰지 않는다. 효과는 다음 PA 정리 때 확인하므로 그 전까지 검증 중으로 보고한다."
+}

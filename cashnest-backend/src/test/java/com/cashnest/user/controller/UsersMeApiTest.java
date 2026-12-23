@@ -21,7 +21,7 @@ import org.springframework.test.web.servlet.MvcResult;
 /** R1, R2 */
 class UsersMeApiTest extends ApiTestSupport {
 
-    // fake key set by build.gradle.kts for tests
+    // 테스트용으로 build.gradle.kts가 설정한 가짜 키
     private static final SecretKey TEST_KEY =
             Keys.hmacShaKeyFor(System.getProperty("JWT_SECRET").getBytes(StandardCharsets.UTF_8));
     private static final SecretKey OTHER_KEY =

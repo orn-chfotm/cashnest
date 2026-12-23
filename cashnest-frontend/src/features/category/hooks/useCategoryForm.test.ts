@@ -150,6 +150,20 @@ describe('useCategoryForm edit (F3, F7)', () => {
     expect(onDone).toHaveBeenCalledTimes(1);
   });
 
+  it('hands the saved category to onDone so a caller can select the new one (P3)', async () => {
+    const created: Category = { ...EXISTING, id: 9, name: '배달', color: '#EF4444', icon: 'PIZZA' };
+    vi.mocked(createCategory).mockResolvedValue(created);
+    const onDone = vi.fn();
+    const { result } = renderHook(() => useCategoryForm({ type: 'EXPENSE', onDone }));
+    type(result, '배달');
+    act(() => result.current.onSelectColor('#EF4444'));
+    act(() => result.current.onSelectIcon('PIZZA'));
+
+    await submit(result);
+
+    expect(onDone).toHaveBeenCalledWith(created);
+  });
+
   it('clears only the changed field error', async () => {
     const { result } = renderHook(() => useCategoryForm({ type: 'EXPENSE', onDone: vi.fn() }));
     await submit(result);

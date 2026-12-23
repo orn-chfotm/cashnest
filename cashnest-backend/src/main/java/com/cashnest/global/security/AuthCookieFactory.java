@@ -4,6 +4,7 @@ import java.time.Duration;
 import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Component;
 
+/** access token·refresh token 쿠키를 같은 속성(HttpOnly, Secure, SameSite=Lax, Path=/)으로 만든다. 삭제 쿠키도 같은 속성이어야 지워진다. */
 @Component
 public class AuthCookieFactory {
 

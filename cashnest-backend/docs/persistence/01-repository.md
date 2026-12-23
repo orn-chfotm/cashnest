@@ -51,15 +51,11 @@ public interface LedgerQueryRepository {
 ```java
 // ledger/repository/LedgerQueryRepositoryImpl.java
 @Repository
+@RequiredArgsConstructor
 public class LedgerQueryRepositoryImpl implements LedgerQueryRepository {
 
     private final JPAQueryFactory queryFactory;
     private final EntityManager entityManager;
-
-    public LedgerQueryRepositoryImpl(JPAQueryFactory queryFactory, EntityManager entityManager) {
-        this.queryFactory = queryFactory;
-        this.entityManager = entityManager;
-    }
 
     @Override
     public Optional<Ledger> findDetail(Long id, Long userId) {
@@ -106,12 +102,11 @@ public interface LedgerRepository extends JpaRepository<Ledger, Long> {
 // ledger/service/LedgerService.java
 @Service
 @Transactional(readOnly = true)
+@RequiredArgsConstructor
 public class LedgerService {
 
     private final LedgerRepository ledgerRepository;           // JPA 제공 함수
     private final LedgerQueryRepository ledgerQueryRepository; // QueryDSL
-
-    // 생성자 ...
 
     public PageResponse<LedgerSummaryResponse> search(
             Long userId, LedgerSearchCondition condition, Pageable pageable) {

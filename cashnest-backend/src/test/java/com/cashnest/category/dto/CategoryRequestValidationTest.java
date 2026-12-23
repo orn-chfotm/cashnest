@@ -14,7 +14,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
-/** P4, U1: DTO boundary values and the contract messages (the name is checked after trimming). */
+/** P4, U1: DTO 경계값과 계약 메시지(이름은 공백을 제거한 뒤 검사한다). */
 class CategoryRequestValidationTest {
 
     private static final String NAME_REQUIRED = "카테고리 이름을 입력해주세요.";
@@ -82,7 +82,7 @@ class CategoryRequestValidationTest {
         assertThat(descriptions(validator.validate(update(null)))).containsExactly("name: " + NAME_REQUIRED);
     }
 
-    /** P7: not #RRGGBB (after normalization) gives the format message; the old codes are rejected too. */
+    /** P7: (정규화 후) #RRGGBB가 아니면 형식 메시지가 나오며, 옛 코드도 거부된다. */
     @ParameterizedTest
     @ValueSource(strings = {"#FFF", "red", "RED", "#GGGGGG", "#A1B2C3FF"})
     void malformedColorGivesTheFormatMessage(String color) {
@@ -93,7 +93,7 @@ class CategoryRequestValidationTest {
                 .containsExactly("color: 색상 형식이 올바르지 않습니다.");
     }
 
-    /** P6: the compact constructor strips and upper-cases the color. */
+    /** P6: compact constructor가 색상의 공백을 제거하고 대문자로 바꾼다. */
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {"#a1b2c3|#A1B2C3", "' #ef4444 '|#EF4444","#7A3E9D|#7A3E9D"})
     void colorIsNormalizedAndAccepted(String input, String expected) {

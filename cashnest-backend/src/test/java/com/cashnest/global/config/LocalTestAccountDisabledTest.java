@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
-/** Architecture section 8, required test 1: without the local profile there is no Bean and no account. */
+/** 아키텍처 8절, 필수 테스트 1: local 프로필이 없으면 Bean도 계정도 없다. */
 class LocalTestAccountDisabledTest extends ApiTestSupport {
 
     @Autowired

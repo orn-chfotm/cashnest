@@ -9,8 +9,8 @@ interface CategoryIconProps {
   className?: string;
 }
 
-// Decorative: the category name is always shown next to it, so it is hidden from assistive technology.
-// The background is a user-chosen runtime color, so it is the one inline style allowed (UI rule 3 exception).
+// 장식용이다. 옆에 카테고리 이름이 항상 보이므로 보조 기술에는 숨긴다.
+// 배경은 사용자가 고른 런타임 색이라 허용되는 유일한 인라인 style이다(UI 규칙 3의 예외).
 export function CategoryIconView({ color, icon, className }: CategoryIconProps) {
   const Icon = CATEGORY_ICONS[icon];
 

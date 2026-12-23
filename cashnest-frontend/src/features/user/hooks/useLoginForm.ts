@@ -35,7 +35,7 @@ export function useLoginForm() {
     run(
       async () => {
         await login(values);
-        router.push('/');
+        router.push('/calendar');
       },
       (error) => handleFormError(error, FIELDS, setErrors),
     );

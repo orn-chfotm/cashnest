@@ -5,21 +5,17 @@ import com.cashnest.category.repository.CategoryRepository;
 import com.cashnest.category.repository.DefaultCategoryRepository;
 import com.cashnest.user.domain.UserRegisteredEvent;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
-// Must stay a synchronous @EventListener: it runs in the signup transaction, so a failed copy rolls the signup back.
+// 동기 @EventListener여야 한다. 가입 트랜잭션 안에서 실행되므로 복사가 실패하면 가입도 롤백된다.
 @Component
+@RequiredArgsConstructor
 public class DefaultCategoryCopyListener {
 
     private final DefaultCategoryRepository defaultCategoryRepository;
     private final CategoryRepository categoryRepository;
-
-    public DefaultCategoryCopyListener(DefaultCategoryRepository defaultCategoryRepository,
-                                       CategoryRepository categoryRepository) {
-        this.defaultCategoryRepository = defaultCategoryRepository;
-        this.categoryRepository = categoryRepository;
-    }
 
     @EventListener
     public void on(UserRegisteredEvent event) {

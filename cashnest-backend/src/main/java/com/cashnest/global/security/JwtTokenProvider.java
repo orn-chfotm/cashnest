@@ -28,7 +28,7 @@ public class JwtTokenProvider {
     private final Clock clock;
 
     public JwtTokenProvider(@Value("${cashnest.jwt.secret}") String secret, Clock clock) {
-        // the message must never contain the secret value
+        // 메시지에 비밀값이 절대 들어가면 안 된다
         if (secret == null || secret.getBytes(StandardCharsets.UTF_8).length < MIN_SECRET_BYTES) {
             throw new IllegalStateException("JWT secret must be at least " + MIN_SECRET_BYTES + " bytes in UTF-8");
         }
@@ -46,7 +46,7 @@ public class JwtTokenProvider {
                 .compact();
     }
 
-    /** Returns empty for a missing, malformed, unsigned, wrongly signed or expired token. Never throws. */
+    /** 토큰이 없거나, 형식이 잘못됐거나, 서명이 없거나, 서명이 틀렸거나, 만료됐으면 빈 값을 돌려준다. 예외를 던지지 않는다. */
     public Optional<Authentication> authenticate(String token) {
         if (token == null || token.isBlank()) {
             return Optional.empty();

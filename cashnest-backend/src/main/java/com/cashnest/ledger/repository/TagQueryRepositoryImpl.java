@@ -1,0 +1,42 @@
+package com.cashnest.ledger.repository;
+
+import static com.cashnest.ledger.domain.QLedgerTag.ledgerTag;
+import static com.cashnest.ledger.domain.QTag.tag;
+
+import com.cashnest.ledger.dto.QTagSuggestionResponse;
+import com.cashnest.ledger.dto.TagSuggestionResponse;
+import com.querydsl.core.types.OrderSpecifier;
+import com.querydsl.core.types.dsl.CaseBuilder;
+import com.querydsl.jpa.impl.JPAQuery;
+import com.querydsl.jpa.impl.JPAQueryFactory;
+import java.util.ArrayList;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Repository;
+
+@Repository
+@RequiredArgsConstructor
+public class TagQueryRepositoryImpl implements TagQueryRepository {
+
+    private final JPAQueryFactory queryFactory;
+
+    @Override
+    public List<TagSuggestionResponse> findSuggestions(Long userId, String keyword, int limit) {
+        JPAQuery<TagSuggestionResponse> query = queryFactory
+                .select(new QTagSuggestionResponse(tag.id, tag.name, ledgerTag.count(), ledgerTag.createdAt.max()))
+                .from(ledgerTag)
+                .join(ledgerTag.tag, tag)
+                .where(tag.userId.eq(userId))
+                .groupBy(tag.id, tag.name);
+
+        List<OrderSpecifier<?>> orders = new ArrayList<>();
+        if (keyword != null) {
+            query.where(tag.name.likeIgnoreCase(LikePattern.startsWith(keyword), LikePattern.ESCAPE));
+            // 이름이 키워드와 정확히 같은 태그는 가장 오래전에 사용했더라도 맨 앞에 온다
+            orders.add(new CaseBuilder().when(tag.name.equalsIgnoreCase(keyword)).then(0).otherwise(1).asc());
+        }
+        orders.add(ledgerTag.createdAt.max().desc());
+        orders.add(tag.id.asc());
+        return query.orderBy(orders.toArray(OrderSpecifier[]::new)).limit(limit).fetch();
+    }
+}

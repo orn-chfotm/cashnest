@@ -1,0 +1,4 @@
+{
+  "decision": "approved",
+  "note": "사용자가 추천대로 승인: A안(⚠ 해제·확인 결과 기록과 규칙 반영을 함께), A-1(@ParameterObject 쿼리 record에는 @Schema(hidden = true)를 붙이지 않고 테스트로 고정), Swagger UI 실행은 ⚠ 없이 '확인 범위 밖'으로 기록. 대상은 cashnest-backend/docs/api/02-swagger.md와 cashnest-backend/docs/01-stack-and-structure.md."
+}

@@ -7,9 +7,12 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
 @Entity
 @Table(name = "users")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class User extends BaseTimeEntity {
 
     @Id
@@ -21,9 +24,6 @@ public class User extends BaseTimeEntity {
 
     @Column(name = "password_hash", nullable = false, length = 100)
     private String passwordHash;
-
-    protected User() {
-    }
 
     private User(String email, String passwordHash) {
         this.email = email;

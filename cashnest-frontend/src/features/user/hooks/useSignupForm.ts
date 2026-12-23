@@ -51,7 +51,7 @@ export function useSignupForm() {
       const request = toSignupRequest(values);
       await signup(request);
       await login(request);
-      router.push('/');
+      router.push('/calendar');
     }, onError);
   };
 
