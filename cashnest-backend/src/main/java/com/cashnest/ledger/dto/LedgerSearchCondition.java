@@ -27,10 +27,10 @@ public record LedgerSearchCondition(
         @Schema(example = "EXPENSE")
         CategoryType type,
 
-        @Schema(description = "카테고리 id. 다른 회원의 id면 결과가 없다.", example = "1")
+        @Schema(description = "카테고리 id. 다른 사용자의 id면 결과가 없다.", example = "1")
         Long categoryId,
 
-        @Schema(description = "태그 id(하나). 다른 회원의 id면 결과가 없다.", example = "3")
+        @Schema(description = "태그 id(하나). 다른 사용자의 id면 결과가 없다.", example = "3")
         Long tagId,
 
         @Schema(description = "메모에서 찾을 검색어. 대소문자를 무시하고 부분 일치하며 %와 _도 글자 그대로 찾는다.", example = "점심")
