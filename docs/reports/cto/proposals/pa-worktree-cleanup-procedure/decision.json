@@ -1,0 +1,4 @@
+{
+  "decision": "approved",
+  "note": "사용자가 추천대로 승인: A안(문서만 바꾸고 hook과 권한은 그대로 둔다). docs/ai-process/02-workflow.md 2절에 PL의 PA worktree 정리 절차를 명시하고, .claude/agents/pl/pl.md 8번을 교체한다. 삭제는 .claude/worktrees/<name> 단위로만 한다."
+}

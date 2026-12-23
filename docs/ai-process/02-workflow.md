@@ -17,10 +17,10 @@ PL: Reviewer 호출(필수 대상 또는 필요 시) → develop-<topic> 통합 
 4. PL이 `develop`에서 통합 브랜치 `develop-<topic>`을 만들고, PA를 호출한다. 지시서에 목표, 관련 문서 경로, 수용 기준, 공유 파일 주의, 고려점, PA 브랜치명(`develop-<topic>-PA1` …)을 넣는다. PL은 `develop-<topic>`을 메인 작업 폴더에 체크아웃한 상태로 PA를 호출하고, 마지막 PA가 끝날 때까지 메인 작업 폴더의 브랜치를 바꾸지 않는다(메인 세션도 같다). PA worktree는 호출 시점의 메인 작업 폴더 HEAD에서 만들어진다(`.claude/settings.json`의 `worktree.baseRef: head`. 이 설정은 이 프로젝트의 모든 worktree 생성에 적용된다).
 5. 코드 구현은 8절의 위험도별 TDD를 따른다. PA는 최초 시작 시 worktree HEAD가 `develop-<topic>`의 최신 커밋과 같은지 확인한다. 실패·보류로 끝나도 변경이 있으면 자기 브랜치에 커밋하고 해시를 보고한다. 재개는 다음 순서로 한다.
    - 동일 PA 세션과 worktree를 이어서 사용할 수 있는지 먼저 확인한다. 지원되면 그대로 재개하고, 브랜치·HEAD·미커밋 변경과 기존 지시의 범위를 확인한다. 디자인 의존 작업은 재개 시에도 채택 상태를 확인한다.
-   - 동일 세션 재개가 지원되지 않으면, 이전 PA가 종료됐고 `git -C <worktree> status --porcelain`이 비어 있는지 확인한 뒤 해당 worktree만 제거한다(브랜치는 보존). 새 격리 worktree로 호출하며 `resume: develop-<topic>-PA<N> <마지막 커밋>`과 단계·수정 횟수·검증 증거 경로를 전달한다. PA는 해당 브랜치를 체크아웃해 HEAD를 확인한다.
+   - 동일 세션 재개가 지원되지 않으면, 이전 PA가 종료됐고 `git -C <worktree> status --porcelain`이 비어 있는지 확인한 뒤 해당 worktree만 2절의 정리 절차로 제거한다(브랜치는 보존). 새 격리 worktree로 호출하며 `resume: develop-<topic>-PA<N> <마지막 커밋>`과 단계·수정 횟수·검증 증거 경로를 전달한다. PA는 해당 브랜치를 체크아웃해 HEAD를 확인한다.
    - 새 격리 호출로 전환할 때 미커밋 변경이 있거나, 작업 중 권한이 거부되면 보존하고 그 작업만 보류한다. 새 PA에 이전 worktree로 이동해 쓰게 하거나, 다른 역할로 권한 거부를 우회하지 않는다. 단순 재보고를 위해 새 커밋을 만들지 않는다.
 6. PL은 필수 리뷰 대상(6절)이거나 필요하다고 판단하면 Reviewer를 호출한다. 필수 지적이 나오면 7절의 자동 수정 규칙을 따른다.
-7. PL이 병합 전 `git diff`로 보호 경로 변경 여부를 확인하고 PA 브랜치를 `develop-<topic>`에 병합한 뒤 9절에 따라 통합 빌드·테스트를 확인한다. PA가 정상 종료(수용 기준 충족, 빌드·테스트 통과, 병합 성공)된 경우에만 해당 PA 브랜치(worktree 포함)를 삭제한다. 결과는 PM에게 보고한다. API·화면 동작이 바뀐 통합에서는 PL이 로컬 실행 확인도 한다. `cashnest-backend/.env`가 있는 메인 작업 폴더에서 DB(compose), BE(`local` 프로파일), FE를 실행하고 테스트 계정(`admin@cashnest.local`)으로 수용 기준의 흐름을 HTTP 요청(쿠키·CSRF 헤더 포함)으로 확인한다. PA worktree에는 `.env`가 없으므로 실행 확인을 하지 않는다. 확인한 흐름, 명령, 결과는 `docs/reports/pl/` 최종 보고에 남긴다. 브라우저에서만 확인할 수 있는 항목(쿠키 속성의 브라우저 동작, 화면)은 사용자 검수 항목으로 넘긴다.
+7. PL이 병합 전 `git diff`로 보호 경로 변경 여부를 확인하고 PA 브랜치를 `develop-<topic>`에 병합한 뒤 9절에 따라 통합 빌드·테스트를 확인한다. PA가 정상 종료(수용 기준 충족, 빌드·테스트 통과, 병합 성공)된 경우에만 해당 PA 브랜치를 삭제하고 worktree는 2절의 정리 절차로 지운다. 결과는 PM에게 보고한다. API·화면 동작이 바뀐 통합에서는 PL이 로컬 실행 확인도 한다. `cashnest-backend/.env`가 있는 메인 작업 폴더에서 DB(compose), BE(`local` 프로파일), FE를 실행하고 테스트 계정(`admin@cashnest.local`)으로 수용 기준의 흐름을 HTTP 요청(쿠키·CSRF 헤더 포함)으로 확인한다. PA worktree에는 `.env`가 없으므로 실행 확인을 하지 않는다. 확인한 흐름, 명령, 결과는 `docs/reports/pl/` 최종 보고에 남긴다. 브라우저에서만 확인할 수 있는 항목(쿠키 속성의 브라우저 동작, 화면)은 사용자 검수 항목으로 넘긴다.
 8. 사용자가 `develop-<topic>`을 검수한 뒤 `develop`에 병합한다. PL은 `develop`에 병합하지 않는다.
 9. `main` 병합 시점은 사용자가 정한다. push는 사용자 확인 후에 한다.
 
@@ -35,6 +35,9 @@ PL: Reviewer 호출(필수 대상 또는 필요 시) → develop-<topic> 통합 
 
 - `<topic>`은 태스크 주제를 영문 kebab-case로 쓴다. 예: `develop-category`, `develop-category-PA1`
 - 비정상 종료·보류된 PA 브랜치는 삭제하지 않고 PL이 원인과 함께 PM에게 보고한다.
+- 이 저장소는 git 설정 `core.longpaths=true`를 쓴다(메인 작업 폴더의 `.git/config`. 커밋되지 않으므로 새로 clone하면 `git config core.longpaths true`를 다시 실행한다). 이 설정이 없으면 Windows 경로 한도(260자)를 넘는 BE 테스트 리포트 때문에 `git worktree remove`가 'Filename too long'으로 실패하고 폴더가 남는다. 설정 여부는 `git config core.longpaths`로 확인한다.
+- PA worktree 정리(PL): 대상은 정상 종료해 병합한 PA의 worktree, 또는 §1-5 재호출 전에 clean을 확인한 worktree다. 명령은 Bash 호출 하나에 하나씩, worktree 하나씩 실행한다. (1) `git -C <worktree> status --porcelain`을 확인한다. 추적 파일 변경이 있으면 지우지 않고 보류한다. 미추적 파일만 있으면 파일 이름을 보고에 적는다. (2) `git worktree remove <worktree>`를 실행한다. 미추적 파일 때문에 거부되면 (1)에서 추적 파일 변경이 없다고 확인한 경우에만 `--force`를 붙인다. (3) 실패했거나 폴더가 남았으면 `rm -rf <worktree 절대 경로>`로 지운다. Windows 경로 한도(260자)를 넘는 BE 테스트 리포트(`cashnest-backend/build/reports/tests/...`) 때문에 git이 'Filename too long'으로 폴더를 다 지우지 못하는 경우다. (4) `git worktree prune`을 실행하고, `git worktree list`와 `.claude/worktrees/` 목록으로 남은 것이 없는지 확인해 보고에 남긴다. 병합된 하네스 브랜치(`worktree-agent-*`)도 `git branch -d`로 지운다.
+- 삭제 명령에는 `.claude/worktrees/<name>`까지 적는다. 보호 경로 hook은 이 하위 폴더 삭제를 허용하지만, `.claude/worktrees` 자체를 가리키는 쓰기 명령은 막는다(`rm -rf .claude/worktrees`, `cd .claude/worktrees && rm -rf <name>`). 진행 중인 다른 PA의 worktree를 지우지 않도록 하위 폴더 하나씩만 지운다.
 
 ## 3. 작업 분리 기준
 
