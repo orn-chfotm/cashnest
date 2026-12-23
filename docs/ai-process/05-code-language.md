@@ -102,7 +102,7 @@ const 거래목록 = await getLedgers();
 | 영역 | 범위 | 변환 상태 |
 |---|---|---|
 | FE | `cashnest-frontend/src/` 전체(테스트 파일 포함) | 변환 완료(2026-12-22, 5c83987) |
-| BE | `cashnest-backend/src/main/`, `cashnest-backend/src/test/` | 변환 전(일괄 변환 승인됨, 순서: FE → BE swagger 병합 → Lombok 전환 병합 → BE) |
+| BE | `cashnest-backend/src/main/`, `cashnest-backend/src/test/` | 변환 완료(2026-12-22, 98e9539) |
 
 - 변환 작업: 주석·문서화 문자열만 바꾸는 별도 커밋으로 한다. 코드·문자열 값·포맷은 바꾸지 않는다. 규칙 1·2대로 한글로 쓰고, 영어는 식별자·기술 용어·코드 값에만 남긴다. 뜻을 바꾸지 않는다(번역하면서 내용을 고치거나 줄이지 않는다).
 - 변환하지 않는 것: 규칙 3의 대상(테스트 이름, 로그·예외 메시지 등 문자열, 도구 지시 주석 `eslint-disable-*`·`@ts-expect-error`·`@SuppressWarnings`, 도구가 생성한 파일의 원래 주석, 외부에서 가져온 코드·라이선스 문구), 주석 처리된 코드, 그대로 인용한 외부 문구(스펙·오류 메시지 원문). 생성 파일에 우리가 덧붙인 주석(예: `shared/ui/dialog.tsx`의 variant 설명)은 변환한다.
