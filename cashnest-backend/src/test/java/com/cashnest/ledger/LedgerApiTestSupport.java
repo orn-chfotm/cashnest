@@ -20,7 +20,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 
 /**
  * ledger API 테스트의 공용 도우미. fixture(거래, 태그, 연결)는 JDBC로 쓰므로 한 API의 테스트가
- * 다른 API에 의존하지 않는다. 테스트마다 자기 회원을 만든다.
+ * 다른 API에 의존하지 않는다. 테스트마다 자기 사용자를 만든다.
  */
 @TestPropertySource(properties =
         "spring.jpa.properties.hibernate.session_factory.statement_inspector=com.cashnest.ledger.LedgerSqlHook")
@@ -98,7 +98,7 @@ public abstract class LedgerApiTestSupport extends CategoryApiTestSupport {
         return request;
     }
 
-    /** 회원의 access token과, POST·PUT·DELETE에는 짝이 맞는 CSRF 쌍을 붙여 요청을 보낸다. */
+    /** 사용자의 access token과, POST·PUT·DELETE에는 짝이 맞는 CSRF 쌍을 붙여 요청을 보낸다. */
     protected ResultActions send(MockHttpServletRequestBuilder request, Member member, boolean csrf, String body)
             throws Exception {
         authorize(request, member, csrf);
@@ -169,7 +169,7 @@ public abstract class LedgerApiTestSupport extends CategoryApiTestSupport {
         return jdbc.queryForObject("SELECT count(*) FROM ledgers WHERE user_id = ?", Integer.class, userId);
     }
 
-    /** 회원의 태그 이름을 코드 단위 순서(collation C)로 돌려주므로 테스트가 DB 로케일에 의존하지 않는다. */
+    /** 사용자의 태그 이름을 코드 단위 순서(collation C)로 돌려주므로 테스트가 DB 로케일에 의존하지 않는다. */
     protected List<String> tagNamesOf(long userId) {
         return jdbc.queryForList("SELECT name FROM tags WHERE user_id = ? ORDER BY name COLLATE \"C\"",
                 String.class, userId);

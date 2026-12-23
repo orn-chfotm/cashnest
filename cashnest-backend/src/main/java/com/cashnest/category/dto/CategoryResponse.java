@@ -5,7 +5,7 @@ import com.cashnest.category.domain.CategoryIcon;
 import com.cashnest.category.domain.CategoryType;
 import io.swagger.v3.oas.annotations.media.Schema;
 
-/** 카테고리 응답. 가입 때 복사된 기본 카테고리와 회원이 만든 카테고리는 구별하지 않는다. */
+/** 카테고리 응답. 가입 때 복사된 기본 카테고리와 사용자가 만든 카테고리는 구별하지 않는다. */
 public record CategoryResponse(
         @Schema(example = "1")
         Long id,

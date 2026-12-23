@@ -70,7 +70,7 @@ class LedgerTagApiTest extends LedgerApiTestSupport {
         assertThat(tagCountOf(member.id())).isZero();
     }
 
-    /** G3: 회원의 기존 태그는 입력한 대소문자와 관계없이 저장된 표기 그대로 재사용된다. */
+    /** G3: 사용자의 기존 태그는 입력한 대소문자와 관계없이 저장된 표기 그대로 재사용된다. */
     @Test
     void existingTagIsReusedWithItsStoredSpelling() throws Exception {
         Member member = newMember();
@@ -86,7 +86,7 @@ class LedgerTagApiTest extends LedgerApiTestSupport {
         assertThat(tagNamesOf(member.id())).containsExactly("Lunch");
     }
 
-    /** G3: 같은 태그를 한 회원의 거래 두 개가 공유한다. */
+    /** G3: 같은 태그를 한 사용자의 거래 두 개가 공유한다. */
     @Test
     void twoLedgersShareOneTag() throws Exception {
         Member member = newMember();
@@ -101,7 +101,7 @@ class LedgerTagApiTest extends LedgerApiTestSupport {
         }
     }
 
-    /** G3: 다른 회원의 같은 이름 태그는 사용되지도 바뀌지도 않는다. */
+    /** G3: 다른 사용자의 같은 이름 태그는 사용되지도 바뀌지도 않는다. */
     @Test
     void anotherMembersTagIsNotUsed() throws Exception {
         Member member = newMember();

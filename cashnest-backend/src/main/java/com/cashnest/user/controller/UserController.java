@@ -13,7 +13,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-@Tag(name = "회원", description = "로그인한 회원 정보 조회")
+@Tag(name = "사용자", description = "로그인한 사용자 정보 조회")
 @SecurityRequirement(name = "cookieAuth")
 @RestController
 @RequiredArgsConstructor
@@ -21,7 +21,7 @@ public class UserController {
 
     private final UserService userService;
 
-    @Operation(summary = "내 정보 조회", description = "로그인한 회원의 id와 이메일을 조회한다.")
+    @Operation(summary = "내 정보 조회", description = "로그인한 사용자의 id와 이메일을 조회한다.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "조회 성공")
     })

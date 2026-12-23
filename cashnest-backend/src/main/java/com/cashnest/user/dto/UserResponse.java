@@ -3,7 +3,7 @@ package com.cashnest.user.dto;
 import com.cashnest.user.domain.User;
 import io.swagger.v3.oas.annotations.media.Schema;
 
-/** POST /api/auth/signup, GET /api/users/me의 회원 응답. */
+/** POST /api/auth/signup, GET /api/users/me의 사용자 응답. */
 public record UserResponse(
         @Schema(example = "1")
         Long id,

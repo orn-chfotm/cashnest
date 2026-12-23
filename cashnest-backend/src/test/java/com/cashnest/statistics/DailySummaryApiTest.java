@@ -133,7 +133,7 @@ class DailySummaryApiTest extends DailySummaryTestSupport {
                         dailyItemJson("2026-12-25", 3_000_000_000L, 0, 1)), JsonCompareMode.STRICT));
     }
 
-    // DS5: 같은 날짜의 다른 회원 거래는 집계하지 않는다
+    // DS5: 같은 날짜의 다른 사용자 거래는 집계하지 않는다
     @Test
     void otherMembersLedgersAreExcludedEvenOnTheSameDate() throws Exception {
         Member member = newMember();

@@ -9,8 +9,8 @@ import org.springframework.test.json.JsonCompareMode;
 
 /**
  * L7(경쟁 상황을 흉내 내는 방법은 PL 결정): {@link LedgerSqlHook}이 거래 INSERT 또는 UPDATE 문이 실행되기 직전에
- * 다른 연결에서 카테고리를 삭제한다. 서비스는 이미 카테고리를 찾았으므로 데이터베이스 외래 키
- * {@code fk_ledgers_category}만 이를 잡아낸다. 서비스는 거기서 flush하고 404 CATEGORY_NOT_FOUND로 응답해야 한다.
+ * 다른 연결에서 카테고리를 삭제한다. service는 이미 카테고리를 찾았으므로 데이터베이스 외래 키
+ * {@code fk_ledgers_category}만 이를 잡아낸다. service는 거기서 flush하고 404 CATEGORY_NOT_FOUND로 응답해야 한다.
  */
 class LedgerCategoryRaceApiTest extends LedgerApiTestSupport {
 

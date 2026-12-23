@@ -19,7 +19,7 @@ class CategoryLedgerCountApiTest extends LedgerApiTestSupport {
         return "{\"data\":{\"ledgerCount\":" + count + "}}";
     }
 
-    /** (10): 그 카테고리의 내 거래만 세고, 다른 카테고리나 다른 회원의 거래는 세지 않는다. */
+    /** (10): 그 카테고리의 내 거래만 세고, 다른 카테고리나 다른 사용자의 거래는 세지 않는다. */
     @Test
     void countsMyLedgersOfTheCategoryOnly() throws Exception {
         Member member = newMember();
@@ -46,7 +46,7 @@ class CategoryLedgerCountApiTest extends LedgerApiTestSupport {
                 .andExpect(content().json(countBody(0), JsonCompareMode.STRICT));
     }
 
-    /** (3): 다른 회원의 카테고리와 없는 id는 404 CATEGORY_NOT_FOUND이다. */
+    /** (3): 다른 사용자의 카테고리와 없는 id는 404 CATEGORY_NOT_FOUND이다. */
     @Test
     void anotherMembersOrUnknownCategoryIsNotFound() throws Exception {
         Member member = newMember();

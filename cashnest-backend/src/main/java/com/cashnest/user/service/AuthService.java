@@ -39,7 +39,7 @@ public class AuthService {
 
     /**
      * 이메일과 비밀번호를 확인하고 access token과 새 refresh token을 발급한다. 요청에 이전 refresh token이 있으면 폐기하고,
-     * 이 회원의 만료된 refresh token을 정리한다. refresh token은 해시만 저장한다.
+     * 이 사용자의 만료된 refresh token을 정리한다. refresh token은 해시만 저장한다.
      *
      * @param previousRefreshToken 요청의 refresh_token 쿠키 값. 없으면 null
      * @throws AuthException {@code AUTH_INVALID_CREDENTIALS}: 이메일이 없거나 비밀번호가 맞지 않을 때

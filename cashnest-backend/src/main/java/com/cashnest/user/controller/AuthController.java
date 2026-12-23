@@ -32,7 +32,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-@Tag(name = "인증", description = "회원가입, 로그인, token 재발급, 로그아웃")
+@Tag(name = "인증", description = "가입, 로그인, token 재발급, 로그아웃")
 @RestController
 @RequiredArgsConstructor
 public class AuthController {
@@ -54,7 +54,7 @@ public class AuthController {
         return ResponseEntity.noContent().build();
     }
 
-    @Operation(summary = "회원가입", description = "이메일과 비밀번호로 회원을 만든다. 로그인 쿠키는 발급하지 않는다.")
+    @Operation(summary = "가입", description = "이메일과 비밀번호로 사용자를 만든다. 로그인 쿠키는 발급하지 않는다.")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "가입 성공"),
             @ApiResponse(responseCode = "400", description = "`INVALID_INPUT`: 입력값 검증 실패(`details`에 필드별 이유).",

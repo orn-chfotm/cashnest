@@ -40,7 +40,7 @@ public class LedgerController {
 
     private final LedgerService ledgerService;
 
-    @Operation(summary = "거래 등록", description = "로그인한 회원의 거래를 등록한다.")
+    @Operation(summary = "거래 등록", description = "로그인한 사용자의 거래를 등록한다.")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "등록 성공"),
             @ApiResponse(responseCode = "400",
@@ -48,7 +48,7 @@ public class LedgerController {
                             + "`LEDGER_CATEGORY_TYPE_MISMATCH`: 거래 유형과 카테고리 유형이 다르다.",
                     content = @Content(schema = @Schema(implementation = FailResponse.class))),
             @ApiResponse(responseCode = "404",
-                    description = "`CATEGORY_NOT_FOUND`: 카테고리가 없거나 다른 회원의 카테고리다.",
+                    description = "`CATEGORY_NOT_FOUND`: 카테고리가 없거나 다른 사용자의 카테고리다.",
                     content = @Content(schema = @Schema(implementation = FailResponse.class)))
     })
     @PostMapping
@@ -58,7 +58,7 @@ public class LedgerController {
         return SuccessResponse.of(ledgerService.create(userId, request));
     }
 
-    @Operation(summary = "거래 검색", description = "로그인한 회원의 거래를 조건에 맞게 페이지로 조회한다. 조건을 여러 개 주면 모두 만족하는 거래만 조회한다.")
+    @Operation(summary = "거래 검색", description = "로그인한 사용자의 거래를 조건에 맞게 페이지로 조회한다. 조건을 여러 개 주면 모두 만족하는 거래만 조회한다.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "조회 성공. 조건에 맞는 거래가 없으면 빈 목록이다."),
             @ApiResponse(responseCode = "400",
@@ -73,11 +73,11 @@ public class LedgerController {
         return SuccessResponse.of(ledgerService.search(userId, condition));
     }
 
-    @Operation(summary = "거래 조회", description = "로그인한 회원의 거래 1건을 조회한다.")
+    @Operation(summary = "거래 조회", description = "로그인한 사용자의 거래 1건을 조회한다.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "조회 성공"),
             @ApiResponse(responseCode = "404",
-                    description = "`LEDGER_NOT_FOUND`: 거래가 없거나 다른 회원의 거래다.",
+                    description = "`LEDGER_NOT_FOUND`: 거래가 없거나 다른 사용자의 거래다.",
                     content = @Content(schema = @Schema(implementation = FailResponse.class)))
     })
     @GetMapping("/{id}")
@@ -94,8 +94,8 @@ public class LedgerController {
                             + "`LEDGER_CATEGORY_TYPE_MISMATCH`: 거래 유형과 카테고리 유형이 다르다.",
                     content = @Content(schema = @Schema(implementation = FailResponse.class))),
             @ApiResponse(responseCode = "404",
-                    description = "`LEDGER_NOT_FOUND`: 거래가 없거나 다른 회원의 거래다. "
-                            + "`CATEGORY_NOT_FOUND`: 카테고리가 없거나 다른 회원의 카테고리다.",
+                    description = "`LEDGER_NOT_FOUND`: 거래가 없거나 다른 사용자의 거래다. "
+                            + "`CATEGORY_NOT_FOUND`: 카테고리가 없거나 다른 사용자의 카테고리다.",
                     content = @Content(schema = @Schema(implementation = FailResponse.class)))
     })
     @PutMapping("/{id}")
@@ -105,11 +105,11 @@ public class LedgerController {
         return SuccessResponse.of(ledgerService.update(userId, id, request));
     }
 
-    @Operation(summary = "거래 삭제", description = "로그인한 회원의 거래를 삭제한다.")
+    @Operation(summary = "거래 삭제", description = "로그인한 사용자의 거래를 삭제한다.")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "삭제 성공"),
             @ApiResponse(responseCode = "404",
-                    description = "`LEDGER_NOT_FOUND`: 거래가 없거나 다른 회원의 거래다.",
+                    description = "`LEDGER_NOT_FOUND`: 거래가 없거나 다른 사용자의 거래다.",
                     content = @Content(schema = @Schema(implementation = FailResponse.class)))
     })
     @DeleteMapping("/{id}")

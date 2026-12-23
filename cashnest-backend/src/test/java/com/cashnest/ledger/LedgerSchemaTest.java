@@ -165,7 +165,7 @@ class LedgerSchemaTest extends LedgerApiTestSupport {
         assertThat(notDefault).isEmpty();
     }
 
-    /** M5: 복합 FK는 다른 회원의 카테고리를 거부한다. */
+    /** M5: 복합 FK는 다른 사용자의 카테고리를 거부한다. */
     @Test
     void ledgerOfAnotherMembersCategoryIsRejectedByTheCompositeForeignKey() throws Exception {
         Member owner = newMember();
@@ -227,7 +227,7 @@ class LedgerSchemaTest extends LedgerApiTestSupport {
         assertThat(tagCountOf(member.id())).isEqualTo(3);
     }
 
-    /** M3: 대소문자만 다른 같은 이름은 한 회원 안에서는 같은 태그이고, 다른 회원과는 같은 태그가 아니다. */
+    /** M3: 대소문자만 다른 같은 이름은 한 사용자 안에서는 같은 태그이고, 다른 사용자와는 같은 태그가 아니다. */
     @Test
     void tagNameIsUniqueIgnoringCaseWithinAMemberOnly() throws Exception {
         Member member = newMember();

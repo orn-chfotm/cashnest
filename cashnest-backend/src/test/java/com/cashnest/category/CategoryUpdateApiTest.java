@@ -224,7 +224,7 @@ class CategoryUpdateApiTest extends CategoryApiTestSupport {
                 .andExpect(content().json(CATEGORY_NOT_FOUND_BODY, JsonCompareMode.STRICT));
     }
 
-    /** U3, 필수 테스트 7: 다른 회원의 카테고리는 없는 것처럼 보이며 변경되지 않는다. */
+    /** U3, 필수 테스트 7: 다른 사용자의 카테고리는 없는 것처럼 보이며 변경되지 않는다. */
     @Test
     void anotherMembersCategoryReturnsNotFoundAndStaysUnchanged() throws Exception {
         Member member = newMember();
