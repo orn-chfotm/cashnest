@@ -32,7 +32,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-@Tag(name = "인증", description = "가입, 로그인, token 재발급, 로그아웃")
+@Tag(name = "인증", description = "가입, 로그인, 토큰 재발급, 로그아웃")
 @RestController
 @RequiredArgsConstructor
 public class AuthController {
