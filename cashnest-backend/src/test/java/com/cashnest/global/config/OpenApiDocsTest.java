@@ -108,6 +108,12 @@ class OpenApiDocsTest extends ApiTestSupport {
         assertThat(operation("/api/auth/login", "post", "security")).isNull();
     }
 
+    @Test
+    void userApiTagIsNamedUser() {
+        List<String> tagNames = docs.read("$.tags[*].name");
+        assertThat(tagNames).contains("사용자").doesNotContain("회원");
+    }
+
     private Object operation(String path, String method, String... keys) {
         StringBuilder jsonPath = new StringBuilder("$.paths['" + path + "']." + method);
         for (String key : keys) {
