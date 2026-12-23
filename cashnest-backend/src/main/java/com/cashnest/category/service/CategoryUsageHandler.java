@@ -2,7 +2,7 @@ package com.cashnest.category.service;
 
 import com.cashnest.category.domain.Category;
 
-/** 카테고리 삭제 흐름이 카테고리를 쓰는 도메인에 요구하는 동작(ledger가 구현한다). */
+/** 카테고리 삭제 흐름이 카테고리를 쓰는 domain에 요구하는 동작(ledger가 구현한다). */
 public interface CategoryUsageHandler {
 
     /** 사용자의 거래 중 그 카테고리를 쓰는 거래 수를 센다. */
