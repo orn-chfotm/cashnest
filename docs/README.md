@@ -7,13 +7,14 @@
 | 폴더 | 용도 | 예시 |
 |---|---|---|
 | `project/` | 제품·설계 문서 (요구사항, 아키텍처, ERD, API 명세 등) | 요구사항 정의서, 아키텍처 |
-| `ai-process/` | AI와 협업하는 작업 방식·규칙 (작업 절차, 프롬프트 가이드, 코딩 컨벤션 등) | 기능 구현 절차, 리뷰 체크리스트 |
 | `ai-feedback/` | AI 작업 결과에 대한 피드백·회고 (잘된 점, 수정 요청, 재발 방지 규칙) | 날짜별 피드백 기록 |
 
 | `reports/` | 모든 역할이 작성하는 보고서 (`reports/<role>/YYYY-MM-DD-주제.md`) | 리뷰 보고서, 작업 완료 보고 |
 | `artifacts/` | 모든 역할이 만드는 산출물 (`artifacts/<role>/...`) | 디자인 시안 |
 
-`project/`, `ai-process/`, `ai-feedback/`, 이 README는 역할 중 **CTO만, 사용자가 승인한 범위에서 수정**한다(hook으로 강제, [승인 절차](ai-process/04-cto-approval.md)). `reports/`, `artifacts/`는 모든 역할이 쓸 수 있고(CTO 제안 파일 `reports/cto/proposals/`는 제외) 개별 파일을 아래 목록에 등록하지 않는다. 자세한 규칙은 [ai-process/01-roles.md](ai-process/01-roles.md).
+`project/`, `ai-feedback/`, 이 README는 역할 중 **CTO만, 사용자가 승인한 범위에서 수정**한다(hook으로 강제, [승인 절차](../.claude/docs/ai-process/04-cto-approval.md)). `reports/`, `artifacts/`는 모든 역할이 쓸 수 있고(CTO 제안 파일 `reports/cto/proposals/`는 제외) 개별 파일을 아래 목록에 등록하지 않는다. 자세한 규칙은 [역할과 권한](../.claude/docs/ai-process/01-roles.md).
+
+역할과 작업 절차는 여러 프로젝트가 함께 쓰는 [.claude/docs/ai-process](../.claude/docs/ai-process/README.md)에 있다. 이 프로젝트에만 맞는 내용은 그곳에 넣지 않고 이 README나 `project/`에 둔다.
 
 새 성격의 문서가 생기면 폴더를 추가하고 이 표에 한 줄을 더한다.
 
@@ -53,12 +54,35 @@
 
 ## 작업 전 읽기 기준
 
-- 공통: 루트 `CLAUDE.md`, 이 인덱스, `ai-process/01-roles.md`, `02-workflow.md`, `03-step-feedback.md`, 자기 역할 지침. 보호 경로 변경을 다루는 역할은 `04-cto-approval.md`도 읽는다.
+- 공통: 루트 `CLAUDE.md`, 이 인덱스, 자기 역할 지침, [작업 절차 문서](../.claude/docs/ai-process/README.md) 1절에서 자기 역할이 읽을 절.
 - PM·PL: 해당 기능의 요구사항·API 계약·데이터 모델과 기존 승인·진행 보고를 확인한다. 과거 보고의 미결 항목은 현재 상태로 확인한다.
 - PA: 담당 영역 `CLAUDE.md`와 스택 문서, PL이 지정한 관련 계약·구현 규칙·테스트 문서를 읽는다. 변경 범위가 늘면 해당 주제 문서를 추가한다.
 - Reviewer: 변경 diff와 관련 계약·구현·테스트 규칙, 검증 증거를 확인한다. CTO·Design도 요청 범위에 해당하는 설계·기술 문서를 선택한다.
 - `ai-feedback/`는 인덱스에서 작업과 관련된 항목을 골라 확인한다. 같은 세션에서 이미 읽었고 변경되지 않은 문서는 재독하지 않는다. 새 세션에는 기준 커밋·필수 문서 경로·결정·남은 작업을 전달하고 관련 내용을 확인한다.
 - 읽기 범위를 줄이는 것은 규칙 생략이 아니다. 관련 규칙을 찾을 수 없거나 충돌하면 해당 부분을 확인한다.
+
+## 리뷰 기준
+
+Reviewer가 변경 범위에 맞는 것을 골라 본다.
+
+| 구분 | 문서 | 볼 것 |
+|---|---|---|
+| 공통 | `project/02-architecture.md` | 금액 long, 비밀값 커밋 금지, 도구 호출 시 userId 서버 주입 등 |
+| API 계약 | `project/03-api-contract.md` | 경로, 요청·응답 필드, 상태 코드, 오류 코드, 인증·CSRF, 페이징·정렬, 통계 계산식이 계약과 같은지 |
+| 데이터 모델 | `project/04-data-model.md` | 컬럼·제약·인덱스·소유 FK, 마이그레이션 번호와 topic이 문서와 같은지 |
+| 영역별 | `cashnest-backend/docs/`, `cashnest-frontend/docs/` | 레이어 단방향, 연관관계 LAZY 등 구현 규약 |
+| 주석 언어 | [05-code-language](../.claude/docs/ai-process/05-code-language.md) | BE·FE의 기존 영어 주석은 2026-12-22에 한글로 일괄 변환했다(FE 5c83987, BE 98e9539). diff에 보인 파일에 영어 문장 주석이 남아 있으면 지적한다. 구현자는 그 파일을 고치는 작업에서 한글로 바꾼다 |
+
+## 필수 리뷰 대상
+
+[작업 흐름](../.claude/docs/ai-process/02-workflow.md) 6절의 공통 대상(인증·보안, DB 마이그레이션, `.claude/`)에 더해 아래 업무를 바꾸면 테스트를 먼저 검토하고 리뷰에서 집중해 본다.
+
+- 데이터 소유권 검증
+- 금액 계산
+
+## 로컬 실행
+
+[아키텍처](project/02-architecture.md) 8절을 따른다. `cashnest-backend/.env`가 있는 메인 작업 폴더에서 DB(compose), BE(`local` 프로파일), FE를 실행하고, 테스트 계정(`admin@cashnest.local`)으로 수용 기준의 흐름을 HTTP 요청(쿠키·CSRF 헤더 포함)으로 확인한다. 쿠키 속성의 브라우저 동작은 사용자 검수 항목으로 넘긴다.
 
 ## 규칙 충돌
 
@@ -66,7 +90,7 @@
 |---|---|
 | 프로젝트 공통·FE-BE 연동 | `docs/project/` |
 | BE·FE 구현 | 각 영역의 `docs/` |
-| 작업 절차 | `docs/ai-process/` |
+| 작업 절차 | `.claude/docs/ai-process/` |
 
 기준 문서끼리 다르거나, 역할 지침(`.claude/agents/`)이 기준 문서와 다르거나, 과거 피드백(`ai-feedback/`)이 현재 규칙과 다르면 임의로 고르지 않고 어느 문서의 어느 부분이 다른지 보고한다.
 
@@ -78,7 +102,7 @@
 
 ## 파일 이름 규칙
 
-- `project/`, `ai-process/`: `NN-주제.md` (NN = 읽는 순서, 예: `03-erd.md`)
+- `project/`: `NN-주제.md` (NN = 읽는 순서, 예: `03-erd.md`)
 - `ai-feedback/`: `YYYY-MM-DD-주제.md` (예: `2026-11-19-docs-structure.md`)
 - 영문 소문자 + 하이픈(kebab-case)
 
@@ -89,13 +113,6 @@
 - [02-architecture.md](project/02-architecture.md) — 아키텍처, 기술 스택, 인증·AI 연동 설계
 - [03-api-contract.md](project/03-api-contract.md) — 1차 API 계약 (인증·카테고리·거래·통계의 요청·응답·오류·권한·계산식)
 - [04-data-model.md](project/04-data-model.md) — 테이블·제약·인덱스·소유권·마이그레이션 순서
-
-### ai-process/
-- [01-roles.md](ai-process/01-roles.md) — 역할(CTO/PM/Design/PL/PA/Reviewer)과 쓰기 권한, 소통 규칙
-- [02-workflow.md](ai-process/02-workflow.md) — 요청→기획→작업 분리→PA 구현→리뷰→통합 흐름, 브랜치 전략
-- [03-step-feedback.md](ai-process/03-step-feedback.md) — 단계별 콜백 hook, 결과 블록 형식, 디자인 시안 채택 절차
-- [04-cto-approval.md](ai-process/04-cto-approval.md) — CTO 변경 제안, 사용자 승인, 승인 범위 수정 규칙
-- [05-code-language.md](ai-process/05-code-language.md) — 소스 주석·Javadoc·TSDoc·Swagger 설명 문자열의 언어(한글 기본, 영어는 식별자·기술 용어)
 
 ### ai-feedback/
 - [2026-11-30-split-docs-by-topic.md](ai-feedback/2026-11-30-split-docs-by-topic.md) — 구현 규칙 문서는 주제별로 나누고 예시 코드를 넣는다

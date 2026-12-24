@@ -1,6 +1,6 @@
 # Javadoc
 
-> `import`와 규칙에 무관한 코드는 생략했다(`// ...`). 주석 언어는 [주석 언어 규칙](../../../docs/ai-process/05-code-language.md)을 따른다. 아래 예시는 그 기준(설명은 한글, 코드 식별자·기술 용어는 영어)으로 썼다.
+> `import`와 규칙에 무관한 코드는 생략했다(`// ...`). 주석 언어는 [주석 언어 규칙](../../../.claude/docs/ai-process/05-code-language.md)을 따른다. 아래 예시는 그 기준(설명은 한글, 코드 식별자·기술 용어는 영어)으로 썼다.
 
 관련 문서: [Swagger 문서화](../api/02-swagger.md) · [예외 코드 enum](../exception/02-exception-code.md)
 

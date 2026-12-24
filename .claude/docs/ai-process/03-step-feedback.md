@@ -22,7 +22,7 @@
 | 🕓 승인 대기 | CTO의 제안 중 현재 작업이 의존하는 것이 있음. [사용자 결정](04-cto-approval.md) 필요 |
 | ❓ 판정 불가 | 보완을 요구한 뒤에도 결과 블록을 읽을 수 없음 |
 | ⚠ 보완 요구 | hook이 결과 보고의 보완을 요구함. 같은 agent id의 판정이 뒤에 없으면 보고가 실패한 것이다. SubagentHandback으로 끝난 실행은 보완 요구를 받아도 이어지지 않으므로 호출자가 2절의 보고 복구를 적용한다 |
-| ❓ hook 오류 | hook 실행 중 오류가 나서 판정하지 못함. 결과물은 보존하고 CTO에 hook 점검을 요청한다 |
+| ❓ hook 오류 | hook 실행 중 오류가 나서 판정하지 못함(`harness.config.json`이 없거나 잘못된 경우 포함). 결과물은 보존하고 CTO에 hook 점검을 요청한다 |
 
 ## 2. 결과 블록
 
@@ -32,7 +32,7 @@
 ```step-result
 {
   "status": "success",
-  "task": "category",
+  "task": "post",
   "summary": "한 일 한 줄",
   "reason": "판정 근거",
   "checks": [{ "id": "build", "result": "pass", "evidence": "실행한 명령과 결과, 파일 경로 등" }],
@@ -67,7 +67,7 @@
 | PA | acceptance, build, test, scope, commit |
 | Reviewer | correctness, security, convention |
 
-- `test` 예외(PL·PA): git 변경 파일에 `cashnest-backend/`와 `cashnest-frontend/`가 모두 없으면 `na`를 허용한다. 변경 파일 목록을 구할 수 없으면 허용하지 않는다.
+- `test` 예외(PL·PA): git 변경 파일에 `harness.config.json`의 `testRequiredDirs` 폴더가 모두 없으면 `na`를 허용한다. 변경 파일 목록을 구할 수 없으면 허용하지 않는다.
 
 ### 검증의 구분
 
@@ -90,7 +90,7 @@
 | CTO | decision, docs, proposals | decisions, files, proposals, applied, verifying | 판단의 근거·대안, 수정 문서 존재, 제안서 형식, 보호 문서 수정과 승인의 대응 | 판단·추천, 승인 요청, 처리한 제안 / 제안별 승인·반려·수정 요청 |
 | PL | task-split, merge, build, test, protected-diff | branch | 통합 브랜치 존재와 이름, HEAD 커밋·변경 파일(git) | 통합 결과, 검수할 브랜치 / 최종 검수 |
 | PA | acceptance, build, test, scope, design-match, commit | branch, commit | `commit`이 `develop-<task>-PA<N>`의 최신 커밋이며 통합 브랜치에 없는 새 커밋, 변경 파일(git) | 구현 결과 / 실패 시 확인 |
-| Reviewer | correctness, security, convention, design-match | report, findings | 보고서 존재, 지적 형식, 필수 지적과 성공의 모순 | 필수/권장 지적과 수정점 / 실패 시 확인 |
+| Reviewer | correctness, security, convention, design-match | report, findings, branch, commit | 보고서 존재, 지적 형식, 필수 지적과 성공의 모순, `commit`이 브랜치의 최신 커밋인지. 성공이면 병합할 수 있는 커밋으로 기록 | 필수/권장 지적과 수정점 / 실패 시 확인 |
 
 세부 필드 형식은 `.claude/agents/<role>/<role>.md`를 따른다.
 

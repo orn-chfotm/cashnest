@@ -75,7 +75,7 @@ cashnest-frontend/
 - 로그인 토큰은 BE가 발급한 `HttpOnly` 쿠키에만 둔다. 브라우저 JavaScript는 토큰을 읽거나 저장하지 않는다. Next.js 서버 코드의 쿠키 처리 범위는 [쿠키 인증 규칙 1](auth/01-cookie-auth.md)을 따른다.
 - FE는 외부 API 키를 갖지 않는다. 외부 호출은 BE를 통한다.
 - API 응답은 HTTP 상태 코드로 판단한다. 2xx는 성공(`data` 사용)이다. 브라우저 요청의 실패는 공통 함수에서 `message`를 alert하고, 폼의 입력 오류는 입력창 아래에 표시한다.
-- 주석·TSDoc은 한글로 쓴다. 영어는 식별자·기술 용어에만 섞는다([기준](../../docs/ai-process/05-code-language.md)).
+- 주석·TSDoc은 한글로 쓴다. 영어는 식별자·기술 용어에만 섞는다([기준](../../.claude/docs/ai-process/05-code-language.md)).
 
 주제별 상세 규칙:
 - [structure/01-directory.md](structure/01-directory.md) — app·features·shared 구조, route group
