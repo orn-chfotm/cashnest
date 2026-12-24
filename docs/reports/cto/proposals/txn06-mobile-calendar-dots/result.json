@@ -1,0 +1,5 @@
+{
+  "status": "applied",
+  "at": "2026-12-24T00:58:18.633Z",
+  "report": "[\"a66bb739e6684befd\",\"record-applied-proposals\",[\"bulk-update-updated-at-example\",\"category-color-hex-seed\",\"category-picker-step-term-sync\",\"entity-collection-example-direction\",\"pa-step-result-required-fields\",\"requirements-screen-ledger-search-row\",\"signup-password-confirm-docs\",\"transactions-category-fk-row-sync\",\"txn06-mobile-calendar-dots\"],[\".claude/agents/pa/pa.md\",\"cashnest-backend/docs/persistence/01-repository.md\",\"cashnest-backend/docs/persistence/02-entity.md\",\"cashnest-frontend/docs/form/01-validation.md\",\"cashnest-frontend/docs/structure/01-directory.md\",\"docs/project/01-requirements.md\",\"docs/project/02-architecture.md\",\"docs/project/03-api-contract.md\",\"docs/project/04-data-model.md\"]]"
+}

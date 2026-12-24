@@ -67,3 +67,24 @@ color: yellow
   "proposals": ["refresh-token-store"]
 }
 ```
+- `decision`을 `pass`로 하면 `decisions`에 항목이 1개 이상 있어야 한다(없으면 hook이 보완을 요구한다). 승인된 제안을 적용만 한 경우에도 제안마다 적용한 범위(`decision`), 근거가 된 승인 내용(`why`), 승인되지 않은 선택지 또는 `na`(`alternatives`)를 적는다.
+- 최소 예시(승인된 제안을 적용만 한 경우):
+
+```json
+{
+  "status": "success",
+  "task": "comment-convert-be-done",
+  "summary": "승인된 제안 comment-convert-be-done 적용",
+  "reason": "decision.json이 approved이고 승인된 change대로 대상 줄만 바꿨음을 git diff로 확인했다",
+  "checks": [
+    { "id": "decision", "result": "pass", "evidence": "docs/reports/cto/proposals/comment-convert-be-done/decision.json approved" },
+    { "id": "docs", "result": "pass", "evidence": "docs/ai-process/05-code-language.md 105행만 변경(git diff -U0)" },
+    { "id": "proposals", "result": "na", "evidence": "새 제안 없음. 점검 범위: ..." }
+  ],
+  "fixes": [],
+  "decisions": [{ "decision": "comment-convert-be-done: BE 행 상태 칸만 변경", "why": "승인된 A안과 note가 정한 범위", "alternatives": "B안(병합 뒤 갱신)은 승인되지 않아 적용하지 않음" }],
+  "files": ["docs/ai-process/05-code-language.md"],
+  "applied": ["comment-convert-be-done"]
+}
+```
+- 이미 커밋으로 반영된 승인 제안을 기록만 하는 경우도 같다. 파일은 다시 고치지 않고, 반영 커밋과 현재 파일 내용을 `docs` evidence에 쓰며, `files`에는 대상 파일을 모두 적는다(hook은 대상 파일이 files에 있고 docs가 pass인지만 확인한다).
