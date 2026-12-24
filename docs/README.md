@@ -71,7 +71,7 @@ Reviewer가 변경 범위에 맞는 것을 골라 본다.
 | API 계약 | `project/03-api-contract.md` | 경로, 요청·응답 필드, 상태 코드, 오류 코드, 인증·CSRF, 페이징·정렬, 통계 계산식이 계약과 같은지 |
 | 데이터 모델 | `project/04-data-model.md` | 컬럼·제약·인덱스·소유 FK, 마이그레이션 번호와 topic이 문서와 같은지 |
 | 영역별 | `cashnest-backend/docs/`, `cashnest-frontend/docs/` | 레이어 단방향, 연관관계 LAZY 등 구현 규약 |
-| 주석 언어 | [05-code-language](../.claude/docs/ai-process/05-code-language.md) | BE·FE의 기존 영어 주석은 2026-12-22에 한글로 일괄 변환했다(FE 5c83987, BE 98e9539). diff에 보인 파일에 영어 문장 주석이 남아 있으면 지적한다 |
+| 주석 언어 | [05-code-language](../.claude/docs/ai-process/05-code-language.md) | BE·FE의 기존 영어 주석은 2026-12-22에 한글로 일괄 변환했다(FE 5c83987, BE 98e9539). diff에 보인 파일에 영어 문장 주석이 남아 있으면 지적한다. 구현자는 그 파일을 고치는 작업에서 한글로 바꾼다 |
 
 ## 필수 리뷰 대상
 
