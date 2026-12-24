@@ -1,0 +1,5 @@
+{
+  "branches": { "integration": "develop", "release": "main" },
+  "testRequiredDirs": ["cashnest-backend", "cashnest-frontend"],
+  "protectedDirs": ["cashnest-backend/docs", "cashnest-frontend/docs"]
+}

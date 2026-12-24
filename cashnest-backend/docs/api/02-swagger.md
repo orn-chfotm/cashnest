@@ -14,7 +14,7 @@
 6. controller 클래스에 `@Tag`를 단다. 로그인이 필요한 controller에는 `@SecurityRequirement(name = "cookieAuth")`를 단다.
 7. 파라미터와 DTO 필드는 `@Parameter`, `@Schema`로 설명한다. 검증 어노테이션이 이미 나타내는 제약은 설명에 반복하지 않는다.
 8. 생성 결과를 `/v3/api-docs` 테스트로 확인한다.
-9. 문서화 문자열(`@Tag`, `@Operation`, `@ApiResponse`, `@Parameter`, `@Schema`의 설명)의 언어는 [주석 언어 규칙](../../../docs/ai-process/05-code-language.md)을 따른다. 적용 예는 규칙 9.
+9. 문서화 문자열(`@Tag`, `@Operation`, `@ApiResponse`, `@Parameter`, `@Schema`의 설명)의 언어는 [주석 언어 규칙](../../../.claude/docs/ai-process/05-code-language.md)을 따른다. 적용 예는 규칙 9.
 
 ---
 
@@ -369,7 +369,7 @@ public boolean isLedgerDateInRange()
 
 ## 규칙 9. 문서화 문자열의 언어 (적용 예)
 
-언어 기준은 [주석 언어 규칙](../../../docs/ai-process/05-code-language.md)에 있다. 이 절은 swagger 어노테이션에 적용한 예만 보여준다. 영어로 남기는 것: controller·클래스 이름, refresh token·access token·CSRF·JWT 같은 기술 용어, 코드 식별자·필드명·오류 코드.
+언어 기준은 [주석 언어 규칙](../../../.claude/docs/ai-process/05-code-language.md)에 있다. 이 절은 swagger 어노테이션에 적용한 예만 보여준다. 영어로 남기는 것: controller·클래스 이름, refresh token·access token·CSRF·JWT 같은 기술 용어, 코드 식별자·필드명·오류 코드.
 
 ✅ 올바른 예
 ```java
