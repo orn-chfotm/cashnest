@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { ProgressBarContainer } from '@/shared/progress/ProgressBarContainer';
+import { GlobalProgressBarView } from '@/shared/progress/GlobalProgressBar.view';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -10,7 +10,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="ko">
       <body>
-        <ProgressBarContainer />
+        <GlobalProgressBarView />
         {children}
       </body>
     </html>

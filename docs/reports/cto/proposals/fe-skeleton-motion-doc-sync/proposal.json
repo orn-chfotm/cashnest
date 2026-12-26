@@ -1,0 +1,14 @@
+{
+  "type": "doc",
+  "title": "스켈레톤 움직임 기준을 구현에 맞춘다: pulse와 reduced-motion 정지(불투명도 0.75)는 globals.css의 .skeleton-block이 맡는다",
+  "reason": "dashboard 3차 리뷰 권장 R1. 서버 조회 규칙 문서(01-server-fetch.md 178행)는 '`motion-reduce:animate-none`을 `shared/ui/skeleton.tsx`에 넣는다'고 적었다. 구현은 `globals.css`의 `.skeleton-block`에 pulse(불투명도 1↔0.45, 1.8초)와 `@media (prefers-reduced-motion: reduce)` 정지(애니메이션 없음, 불투명도 0.75)를 두고, `skeleton.tsx`의 `Skeleton`이 그 클래스를 붙인다. 채택 시안(dashboard-skeleton B안)의 'reduced-motion 시 불투명도 0.75 정지'는 Tailwind의 `motion-reduce:animate-none`만으로는 표현되지 않아(애니메이션만 멈추고 불투명도는 정하지 않음) CSS로 모은 것이다. '모든 화면에 같이 적용'이라는 문서 의도는 지켜졌으므로 문서를 구현에 맞춘다. 그대로 두면 다음 PA가 문서대로 `motion-reduce:animate-none`을 추가하거나, Reviewer가 같은 불일치를 다시 지적한다.",
+  "evidence": "docs/reports/review/2026-12-26-dashboard-3.md ④·R1. cashnest-frontend/docs/data/01-server-fetch.md 178행. cashnest-frontend/src/app/globals.css 203~211행(@keyframes skeleton-pulse 1→0.45), 223~226행(.skeleton-block, 1.8s), 236~240행(@media reduce: animation none, opacity 0.75). cashnest-frontend/src/shared/ui/skeleton.tsx 4~10행. docs/artifacts/design/dashboard-skeleton/selection.json note('블록 불투명도 1↔0.45, 1.8초 주기 pulse ... reduced-motion 시 불투명도 0.75 정지').",
+  "change": "cashnest-frontend/docs/data/01-server-fetch.md 한 파일, 178행(스켈레톤 기준의 '움직임' 항목) 1줄을 바꾼다.\n바꾸기 전:\n```\n- 움직임: 블록의 반복 애니메이션은 `motion-reduce:animate-none`으로 `prefers-reduced-motion: reduce`에서 멈춘다(색 블록만 남는다). `shared/ui/skeleton.tsx`에 넣어 모든 화면에 같이 적용한다.\n```\n바꾼 뒤:\n```\n- 움직임: 블록의 pulse(채택 시안 값)와 `prefers-reduced-motion: reduce`에서의 정지는 `globals.css`의 `.skeleton-block`이 맡는다. reduced-motion에서는 애니메이션 없이 정해진 불투명도로 멈춘다. `shared/ui/skeleton.tsx`의 `Skeleton`이 이 클래스를 붙이므로 모든 화면에 같이 적용된다. 화면에서 `animate-pulse` 같은 애니메이션 클래스를 따로 붙이지 않는다. 값(주기·불투명도)은 문서에 옮기지 않고 `globals.css`를 기준으로 한다.\n```\n문서 변경만이라 확인할 hook 사례는 없다. 코드 변경 없음.",
+  "files": [
+    "cashnest-frontend/docs/data/01-server-fetch.md"
+  ],
+  "recommendation": "승인(A). 구현이 채택 시안을 더 정확히 따르므로 문서를 맞춘다. 수치는 문서에 쓰지 않아 시안 값이 바뀌어도 문서를 다시 고치지 않는다.",
+  "alternatives": "A(추천) 문서를 '.skeleton-block(globals.css)이 맡는다'로 바꾸고 수치는 CSS를 기준으로: 장점: 구현과 같고, 시안 값을 바꿔도 문서는 그대로다. 단점: 문서만 보고는 정지 불투명도(0.75)를 알 수 없다.\nB A와 같지만 수치(1↔0.45, 1.8초, 정지 0.75)를 문서에 적는다: 장점: 문서만으로 기준을 안다. 단점: 값을 바꿀 때 CSS·문서를 함께 고쳐야 하고, 어긋나면 또 리뷰 지적이 된다.\nC 코드를 문서에 맞춘다(`skeleton.tsx`에 `animate-pulse motion-reduce:animate-none`, globals.css 블록 제거): 장점: Tailwind 클래스만 쓴다. 단점: 채택 시안의 0.45 하한·1.8초 주기·0.75 정지를 표현하려면 결국 사용자 정의 CSS가 필요하고, 이미 리뷰를 통과한 코드를 다시 바꾼다.",
+  "ifRejected": "문서와 구현이 계속 다르다. 다음 화면을 만드는 PA가 문서대로 `motion-reduce:animate-none`을 넣을 수 있고, Reviewer가 같은 불일치를 다시 지적한다.",
+  "blocking": false
+}

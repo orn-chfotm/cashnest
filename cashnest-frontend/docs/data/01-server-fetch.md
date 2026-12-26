@@ -174,8 +174,8 @@ export function LedgerFilterView({ condition }: { condition: LedgerSearch }) {
 조회 중 화면은 스켈레톤으로 만든다. 기준:
 - 배치: 스켈레톤 마크업은 `features/<domain>/components/<화면>Skeleton.view.tsx`에 두고, `loading.tsx`는 그 view만 렌더한다. 블록 하나는 `shared/ui/skeleton.tsx`(shadcn/ui skeleton)를 쓴다. 헤더·탭바는 `(main)/layout.tsx`가 그리므로 스켈레톤에 넣지 않는다.
 - 모양: 실제 화면의 주요 영역(요약 카드, 탭, 목록 행 등)과 같은 위치·크기로 만들어 데이터가 들어올 때 레이아웃이 크게 움직이지 않게 한다. 실제 텍스트·숫자·가짜 데이터는 넣지 않는다. 외형은 채택한 시안을 따른다.
-- 접근성: 바깥 요소에 `role="status"`와 `aria-busy="true"`를 두고 `<span className="sr-only">불러오는 중입니다.</span>`를 한 번만 넣는다. 블록은 `aria-hidden`으로 숨겨 보조기기가 하나씩 읽지 않게 한다.
-- 움직임: 블록의 반복 애니메이션은 `motion-reduce:animate-none`으로 `prefers-reduced-motion: reduce`에서 멈춘다(색 블록만 남는다). `shared/ui/skeleton.tsx`에 넣어 모든 화면에 같이 적용한다.
+- 접근성: 스켈레톤 view는 바깥을 `shared/ui/skeleton.tsx`의 `SkeletonRegion`으로 감싼다. `SkeletonRegion`이 `role="status"`·`aria-busy="true"`, `<span className="sr-only">불러오는 중입니다.</span>` 한 번, 블록 영역의 `aria-hidden`, 짧은 지연 뒤 페이드인(`.skeleton-region`, reduced-motion에서는 없음)을 맡는다. `className`은 블록 영역에 붙어 화면 배치를 정한다. view에서 이 속성들을 따로 쓰지 않는다. `skeleton.tsx`는 shadcn/ui 파일이지만 `SkeletonRegion`과 `.skeleton-block` 클래스는 프로젝트가 더한 것이므로 `shadcn add skeleton`으로 다시 받을 때 지우지 않는다.
+- 움직임: 블록의 pulse(채택 시안 값)와 `prefers-reduced-motion: reduce`에서의 정지는 `globals.css`의 `.skeleton-block`이 맡는다. reduced-motion에서는 애니메이션 없이 정해진 불투명도로 멈춘다. `shared/ui/skeleton.tsx`의 `Skeleton`이 이 클래스를 붙이므로 모든 화면에 같이 적용된다. 화면에서 `animate-pulse` 같은 애니메이션 클래스를 따로 붙이지 않는다. 값(주기·불투명도)은 문서에 옮기지 않고 `globals.css`를 기준으로 한다.
 - 역할 분담: 스켈레톤은 본문 조회만 맡는다. 이동·요청 진행 표시는 [전역 진행 바](03-global-progress.md)가 맡으므로 스켈레톤에 스피너·진행 바를 넣지 않는다. 이미 그려진 화면의 `router.refresh()`에서는 스켈레톤이 다시 나오지 않는다(진행 바만 보인다).
 - error.tsx와 관계: loading.tsx는 같은 폴더의 error.tsx를 감싸지 않는다. 조회 실패 시 표시는 [서버 오류 화면](../error/01-handling.md)을 따른다.
 
@@ -191,15 +191,14 @@ export default function Loading() {
 
 ```tsx
 // features/ledger/components/LedgerSearchSkeleton.view.tsx
+import { Skeleton, SkeletonRegion } from '@/shared/ui/skeleton';
+
 export function LedgerSearchSkeletonView() {
   return (
-    <div role="status" aria-busy="true" className="p-4">
-      <span className="sr-only">불러오는 중입니다.</span>
-      <div aria-hidden className="space-y-2">
-        <Skeleton className="h-10 w-full" />
-        <Skeleton className="h-14 w-full" />
-      </div>
-    </div>
+    <SkeletonRegion className="space-y-2 p-4">
+      <Skeleton className="h-10 w-full" />
+      <Skeleton className="h-14 w-full" />
+    </SkeletonRegion>
   );
 }
 ```
@@ -209,6 +208,14 @@ export function LedgerSearchSkeletonView() {
 // ❌ 블록마다 문구: 보조기기가 같은 문구를 여러 번 읽는다
 <Skeleton role="status" aria-label="불러오는 중" />
 <Skeleton role="status" aria-label="불러오는 중" />
+```
+
+```tsx
+// ❌ view마다 접근성 틀을 직접 쓴다: 문구·aria-hidden을 빠뜨리기 쉽고 지연 페이드인이 빠진다
+<div role="status" aria-busy="true">
+  <span className="sr-only">불러오는 중입니다.</span>
+  <div aria-hidden>{/* ... */}</div>
+</div>
 ```
 
 ```tsx

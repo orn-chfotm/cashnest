@@ -41,7 +41,7 @@ export const startNavigation = (navigate: () => void) =>
 ```
 
 ```ts
-// 루트의 Client Component(진행 바 컨테이너)
+// shared/progress/useGlobalProgress.ts: 루트 layout의 GlobalProgressBarView가 부르고 visible을 돌려준다
 const [navigating, setNavigating] = useOptimistic(false);
 useEffect(() => { registerNavigationPending(setNavigating); return () => registerNavigationPending(null); }, [setNavigating]);
 const requestCount = useSyncExternalStore(subscribe, getCount, () => 0); // 서버 값 0: 하이드레이션 불일치 없음

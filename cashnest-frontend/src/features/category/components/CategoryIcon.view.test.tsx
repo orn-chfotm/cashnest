@@ -1,5 +1,6 @@
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
+import type { CategoryIcon } from '../types/category.types';
 import { CategoryIconView } from './CategoryIcon.view';
 
 afterEach(cleanup);
@@ -29,6 +30,17 @@ describe('CategoryIconView (F2)', () => {
     expect(dark?.classList.contains('text-white')).toBe(true);
     expect(light?.classList.contains('text-slate-900')).toBe(true);
     expect(light?.classList.contains('text-white')).toBe(false);
+  });
+
+  it('falls back to the ellipsis icon for an unknown code without throwing, keeping the circle and color', () => {
+    const { container } = render(
+      <CategoryIconView color="#EF4444" icon={'UNKNOWN_CODE' as CategoryIcon} />,
+    );
+
+    const circle = container.firstElementChild as HTMLElement;
+    expect(circle.classList.contains('rounded-full')).toBe(true);
+    expect(circle.style.backgroundColor).toBe('rgb(239, 68, 68)');
+    expect(circle.querySelector('svg.lucide-ellipsis')).not.toBeNull();
   });
 
   it('is decorative: hidden from assistive technology', () => {

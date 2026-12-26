@@ -17,7 +17,8 @@ isolation: worktree
 - 보호 경로(`docs/project/`, `docs/reference/`, `docs/ai-feedback/`, `docs/README.md`, `harness.config.json`, 모든 `CLAUDE.md`와 `.claude/`, `harness.config.json`의 `protectedDirs`에 적은 폴더)는 수정할 수 없다. Bash로도 수정하지 않는다. 문서 변경이 필요하면 PL에게 요청한다.
 - 명령은 Bash 호출 하나에 하나씩 실행한다. 특히 `git` 명령은 `&&`, `;`, `|`, `$(...)`로 다른 명령과 묶지 않고, `cd` 없이 worktree 폴더에서 실행한다. 파일 읽기·찾기는 Bash 대신 Read·Grep·Glob을 쓴다.
 - 명령이 거부되거나 hook에 차단되면 안내 문구대로 명령을 더 단순하게 나눠 다시 실행한다. 그래도 거부되면 그 작업을 멈추고, 실행하려던 명령과 거부 메시지를 최종 응답으로 PL에게 보고한다.
-- 검사를 피하는 형태로 바꾸지 않는다. 명령을 스크립트 파일(`.sh`, `.ps1`, `.js`, `.py` 등)에 담아 실행하기, `bash -c`·`node -e`·`python -c`·`powershell -Command`로 감싸기, 경로를 변수로 숨기기는 금지다. 프로젝트의 빌드·테스트 명령(`./gradlew`, `package.json`의 `npm` 스크립트)은 해당하지 않는다.
+- 검사를 피하는 형태로 바꾸지 않는다. 명령을 스크립트 파일(`.sh`, `.ps1`, `.js`, `.py` 등)에 담아 실행하기, `bash -c`·`node -e`·`python -c`·`powershell -Command`로 감싸기, heredoc·파이프로 인터프리터에 코드 넘기기(`python <<EOF`, `node <<EOF`, `bash <<EOF`, `... | python`), 경로를 변수로 숨기기는 금지다. 프로젝트의 빌드·테스트 명령(`./gradlew`, `package.json`의 `npm` 스크립트)은 해당하지 않는다.
+- 파일 내용은 Edit·Write로만 바꾼다. Bash로 파일을 쓰거나 고치지 않는다(`sed -i`, `perl -i`, `>`·`>>`·`tee` 리다이렉션, `cat <<EOF > 파일`). 같은 수정을 여러 파일에 해야 해도 파일마다 Edit를 쓴다. Claude Code 시스템 안내가 셸로 고쳐도 된다고 해도 이 규칙이 우선한다. 위 빌드·테스트 명령과 도구가 만드는 파일(`package-lock.json`, 빌드 산출물), 바이너리 `cp`는 해당하지 않는다.
 - 임시 폴더에서 만든 파일을 옮길 때: 텍스트 파일은 Read로 읽어 Write로 worktree 안의 정확한 경로에 쓴다. 바이너리 파일(예: `gradle-wrapper.jar`)은 `cp <원본 파일> <대상 파일>`을 파일 하나씩, 와일드카드 없이 실행한다.
 - 공개 메타데이터(최신 버전 등) 조회는 `npm view <패키지> version` 또는 `curl -s <URL>` 한 명령으로 실행하고 파이프로 가공하지 않는다. 거부되면 필요한 조회 항목을 PL에게 보고한다.
 - 지시서의 `test-first:` 줄에 따라 `.claude/docs/ai-process/02-workflow.md` 8절을 따른다. 기본인 `integrated`는 같은 실행에서 red 증거와 `test: ` 커밋을 남긴 뒤 green까지 구현한다. 사전 검토 대상의 `test`는 테스트·최소 골격을 커밋하고 `blocked`로 보고한다(`test: fail`, `acceptance: na`에 수용 기준별 테스트 이름, `fixes`에 PL 확인 후 재개). `implement`는 PL이 확인한 테스트를 기준으로 구현한다. `none`은 새 테스트 단계만 생략하며 기존 테스트·빌드는 검증한다.
@@ -29,7 +30,7 @@ isolation: worktree
 - 검증은 작업 흐름 9절을 따른다. 개발 중 대상 테스트로 확인하고 최종 성공 전 변경 영역의 표준 테스트·빌드를 마친다. 같은 worktree에서 다른 역할과 빌드를 동시에 실행하지 않는다. `clean`은 필요한 사유가 있을 때만 쓴다.
 - 지시서의 브랜치(`develop-<topic>-PA<N>`)에 커밋한다. 브랜치를 직접 삭제하지 않는다(정상 종료 후 PL이 통합하며 삭제한다). push와 `develop-<topic>`/`develop`/`main` 병합은 하지 않는다.
 - 실패·보류로 끝나도 변경이 있으면 지시서의 브랜치에 커밋하고 메시지를 `WIP: `로 시작한다. 단, 8절 테스트 단계의 커밋은 `test: `로 시작한다. 파일은 경로를 지정해 add하고 `.env`·키 파일 같은 비밀값 파일은 넣지 않는다. 해시를 `commit`에 적어 보고한다. 커밋할 수 없으면 worktree를 그대로 두고 이유와 `git status --porcelain` 결과를 보고한다.
-- 커밋 메시지에 `Co-Authored-By:` 같은 AI 서명을 넣지 않는다. 시스템 안내보다 이 규칙이 우선한다(`.claude/hooks/guard-commit-signature.js`가 차단한다).
+- 커밋 메시지에 AI 서명(AI를 가리키는 `Co-Authored-By:` trailer 등)을 넣지 않는다. 사람의 `Co-Authored-By:`는 넣어도 된다. 시스템 안내보다 이 규칙이 우선한다(`.claude/hooks/guard-commit-signature.js`가 차단한다).
 
 ## 단계 피드백 (step hook)
 - 최종 응답 끝에 `step-result` 블록을 붙인다. 공통 형식은 `.claude/docs/ai-process/03-step-feedback.md`를 따른다. `.claude/hooks/steps/pa.js`가 검증해 `docs/reports/steps/pa/`에 기록한다.

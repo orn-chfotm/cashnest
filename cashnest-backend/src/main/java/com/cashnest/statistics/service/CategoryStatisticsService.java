@@ -4,8 +4,8 @@ import com.cashnest.statistics.dto.CategoryExpenseChangeQuery;
 import com.cashnest.statistics.dto.CategoryExpenseChangeResponse;
 import com.cashnest.statistics.dto.CategoryExpenseQuery;
 import com.cashnest.statistics.dto.CategoryExpenseResponse;
+import com.cashnest.statistics.dto.CategoryExpenseRow;
 import com.cashnest.statistics.repository.CategoryExpenseQueryRepository;
-import com.cashnest.statistics.repository.CategoryExpenseRow;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
@@ -39,7 +39,7 @@ public class CategoryStatisticsService {
         long total = spent.stream().mapToLong(CategoryExpenseRow::currentAmount).sum();
         List<CategoryExpenseResponse.Item> items = spent.stream()
                 .map(row -> new CategoryExpenseResponse.Item(row.categoryId(), row.categoryName(), row.color(),
-                        row.icon(), row.currentAmount(), percent(row.currentAmount(), total)))
+                        row.icon().name(), row.currentAmount(), percent(row.currentAmount(), total)))
                 .toList();
         return new CategoryExpenseResponse(month.toString(), total, items);
     }
@@ -68,7 +68,7 @@ public class CategoryStatisticsService {
         long diff = row.currentAmount() - row.previousAmount();
         BigDecimal changeRate = row.previousAmount() == 0 ? null : percent(diff, row.previousAmount());
         return new CategoryExpenseChangeResponse.Item(row.categoryId(), row.categoryName(), row.color(),
-                row.icon(), row.currentAmount(), row.previousAmount(), diff, changeRate);
+                row.icon().name(), row.currentAmount(), row.previousAmount(), diff, changeRate);
     }
 
     /** part / whole을 백분율로 바꿔 소수 첫째 자리까지 반올림(HALF_UP)한다. */

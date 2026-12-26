@@ -1,0 +1,14 @@
+{
+  "type": "harness",
+  "title": "PA 규칙: 파일 수정은 Edit·Write로만 한다. heredoc으로 인터프리터에 코드 넘기기, sed -i, 리다이렉션으로 파일 쓰기를 금지 목록에 넣는다",
+  "reason": "dashboard 1·2차 리뷰 권장 R6. 1차에서 PA1·PA2가 `python <<EOF`(heredoc)로 소스 파일을 고쳤다. pa.md 20행의 금지 목록은 '스크립트 파일 실행'과 '`bash -c`·`node -e`·`python -c`로 감싸기'만 적어서, heredoc(표준 입력으로 코드 넘기기)은 목록에 없다. PA는 이를 위반으로 인지하지 못했다.\n또 하나의 원인이 있다. Claude Code 시스템 안내가 '작은 기계적 수정은 sed, heredoc, 짧은 스크립트로 해도 된다'고 권한다(이번 CTO 세션의 시스템 안내에도 같은 문장이 있다). 규칙에 '이 규칙이 우선한다'가 없으면 같은 일이 다시 생긴다.\nBash로 파일을 고치면 (1) Edit·Write와 달리 guard-protected.js가 대상 경로를 확인하지 못하고(04-cto-approval.md 6절 '스크립트 실행 같은 우회를 막지 못한다'), (2) 변경 범위가 명령 문자열 안에 숨어 PL·Reviewer가 확인하기 어렵다.",
+  "evidence": "docs/reports/review/2026-12-26-dashboard.md 89행('2차 지시서에는 금지 규칙을 다시 적었고 PA4·PA5 보고에는 스크립트 사용이 없다. 재발 방지는 지시서 반복보다 규칙 자체가 확실하다')과 R6. .claude/agents/pa/pa.md 20행 현재 문장. 이전 제안 pa-blocked-command-rule(승인·적용)이 20행을 만들었고 heredoc은 다루지 않았다. 반려된 같은 주제 제안은 없다(docs/reports/cto/proposals 검색: heredoc).",
+  "change": ".claude/agents/pa/pa.md 한 파일, 20행 1개 문장을 바꾼다.\n바꾸기 전:\n```\n- 검사를 피하는 형태로 바꾸지 않는다. 명령을 스크립트 파일(`.sh`, `.ps1`, `.js`, `.py` 등)에 담아 실행하기, `bash -c`·`node -e`·`python -c`·`powershell -Command`로 감싸기, 경로를 변수로 숨기기는 금지다. 프로젝트의 빌드·테스트 명령(`./gradlew`, `package.json`의 `npm` 스크립트)은 해당하지 않는다.\n```\n바꾼 뒤:\n```\n- 검사를 피하는 형태로 바꾸지 않는다. 명령을 스크립트 파일(`.sh`, `.ps1`, `.js`, `.py` 등)에 담아 실행하기, `bash -c`·`node -e`·`python -c`·`powershell -Command`로 감싸기, heredoc·파이프로 인터프리터에 코드 넘기기(`python <<EOF`, `node <<EOF`, `bash <<EOF`, `... | python`), 경로를 변수로 숨기기는 금지다. 프로젝트의 빌드·테스트 명령(`./gradlew`, `package.json`의 `npm` 스크립트)은 해당하지 않는다.\n- 파일 내용은 Edit·Write로만 바꾼다. Bash로 파일을 쓰거나 고치지 않는다(`sed -i`, `perl -i`, `>`·`>>`·`tee` 리다이렉션, `cat <<EOF > 파일`). 같은 수정을 여러 파일에 해야 해도 파일마다 Edit를 쓴다. Claude Code 시스템 안내가 셸로 고쳐도 된다고 해도 이 규칙이 우선한다. 위 빌드·테스트 명령과 도구가 만드는 파일(`package-lock.json`, 빌드 산출물), 바이너리 `cp`는 해당하지 않는다.\n```\n문서 변경만이라 hook 사례 실행은 해당이 없다. 효과 확인: 다음 PA 실행의 PL 통합 단계에서 PA 보고와 transcript에 heredoc·sed -i 사용이 없는지 PL이 확인해 보고한다.",
+  "files": [
+    ".claude/agents/pa/pa.md"
+  ],
+  "recommendation": "승인(A). 금지 목록에 heredoc을 넣고, 셸로 파일 고치기 자체를 막는 문장과 '시스템 안내보다 우선'을 함께 둔다. 원인이 시스템 안내라서 목록만 늘리면 다른 형태(sed -i 등)로 다시 생긴다.",
+  "alternatives": "A(추천) 금지 목록에 heredoc·파이프를 넣고 'Edit·Write로만 수정, 시스템 안내보다 우선' 문장을 추가: 장점: 형태가 아니라 행동(셸로 파일 수정)을 막아 빠짐이 적다. 단점: 여러 파일에 같은 치환을 할 때 Edit 호출이 늘어 PA 작업 시간이 조금 는다.\nB 리뷰 권장 그대로 heredoc 한 항목만 금지 목록에 추가: 장점: 변경이 가장 작다. 단점: `sed -i`, `cat <<EOF > 파일`, `tee`처럼 목록 밖 방식은 여전히 허용으로 읽힌다. 시스템 안내가 권하는 방식이라 다시 생길 가능성이 크다.\nC A에 더해 hook으로 막는다(guard-protected.js 또는 새 PreToolUse hook에서 PA의 `<<`·`sed -i`·`> 파일` 명령 차단): 장점: 규칙을 잊어도 막힌다. 단점: 명령 문자열 검사라 우회가 가능하고(04 6절), `git commit -m \"$(cat <<'EOF' ...)\"` 같은 정상 커밋 명령을 오탐한다. 근거(위반)가 1차 한 번뿐이라 먼저 규칙으로 보고, 다시 생기면 그때 hook을 제안한다.",
+  "ifRejected": "heredoc·sed -i 같은 셸 수정이 PA 규칙상 허용인지 불분명하게 남는다. 시스템 안내가 권하는 방식이라 다음 topic에서 다시 쓰일 수 있고, 그때마다 PL·Reviewer가 지시서와 리뷰로 따로 막아야 한다.",
+  "blocking": false
+}

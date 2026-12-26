@@ -1,9 +1,9 @@
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ProgressBarContainer } from './ProgressBarContainer';
+import { GlobalProgressBarView } from './GlobalProgressBar.view';
 import { decreaseRequest, increaseRequest } from './requestCount';
 
-describe('ProgressBarContainer', () => {
+describe('GlobalProgressBarView', () => {
   beforeEach(() => {
     vi.useFakeTimers();
   });
@@ -17,12 +17,12 @@ describe('ProgressBarContainer', () => {
     screen.getByRole('progressbar', { hidden: true }).getAttribute('data-visible') === 'true';
 
   it('처음에는 숨김이지만 요소는 렌더된다', () => {
-    render(<ProgressBarContainer />);
+    render(<GlobalProgressBarView />);
     expect(isVisible()).toBe(false);
   });
 
   it('요청이 200ms 안에 끝나면 보이지 않는다', () => {
-    render(<ProgressBarContainer />);
+    render(<GlobalProgressBarView />);
     act(() => increaseRequest());
     act(() => vi.advanceTimersByTime(150));
     act(() => decreaseRequest());
@@ -31,7 +31,7 @@ describe('ProgressBarContainer', () => {
   });
 
   it('요청 200ms 경과 시 보이고 종료 후 최소 표시 시간 뒤 숨는다', () => {
-    render(<ProgressBarContainer />);
+    render(<GlobalProgressBarView />);
     act(() => increaseRequest());
     act(() => vi.advanceTimersByTime(200));
     expect(isVisible()).toBe(true);
@@ -45,7 +45,7 @@ describe('ProgressBarContainer', () => {
   });
 
   it('동시 요청은 마지막 요청이 끝날 때까지 유지된다', () => {
-    render(<ProgressBarContainer />);
+    render(<GlobalProgressBarView />);
     act(() => {
       increaseRequest();
       increaseRequest();

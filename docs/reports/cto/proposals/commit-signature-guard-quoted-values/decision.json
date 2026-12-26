@@ -1,0 +1,4 @@
+{
+  "decision": "revise",
+  "note": "사용자 답변 (2026-12-15): '전부 승인' + '1. 서명차단은 ai 관련 서명이지 나(사용자) 서명까지 제한하면 안된다.' 현재 hook과 이 제안은 Co-Authored-By 줄 전부(사람 공동 작성자 포함)를 차단한다. AI 서명(Claude·Anthropic·noreply@anthropic.com, Generated with Claude Code 등)만 차단하고 사용자 본인 등 사람의 Co-Authored-By·Signed-off-by는 허용하도록 바꾼 -r2를 만든다. 이 제안의 따옴표 값·--opt=값·gh api 보강은 -r2에 유지"
+}

@@ -1,0 +1,5 @@
+{
+  "status": "applied",
+  "at": "2026-12-14T22:57:35.683Z",
+  "report": "[\"af1e8d0afac3101fb\",\"harness-followup-apply\",[\"step-log-replay-mark\",\"step-report-handback-block-rule\",\"step-retry-log-failsafe\",\"step-retry-resume-wording\"],[\".claude/hooks/lib/step-common.js\",\"docs/ai-process/03-step-feedback.md\"]]"
+}
