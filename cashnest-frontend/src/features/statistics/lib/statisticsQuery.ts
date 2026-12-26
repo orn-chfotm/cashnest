@@ -1,6 +1,8 @@
-import type { StatisticsMonths, StatisticsQuery } from '../types/statistics.types';
+import type { StatisticsMonths, StatisticsQuery, StatisticsTab } from '../types/statistics.types';
 
 type SearchParams = Record<string, string | string[] | undefined>;
+
+const DEFAULT_TAB: StatisticsTab = 'category';
 
 const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
 const MIN_MONTH = '2000-01';
@@ -22,10 +24,23 @@ function getSeoulMonth(now: Date): string {
 export function parseStatisticsQuery(params: SearchParams, now: Date = new Date()): StatisticsQuery {
   const month = first(params.month);
   const months = first(params.months);
+  const tab = first(params.tab);
   return {
     month: month && MONTH_PATTERN.test(month) && isMonthInRange(month) ? month : getSeoulMonth(now),
     months: months === '12' ? 12 : 6,
+    // 기본 탭이거나 잘못된 값이면 tab을 두지 않는다.
+    ...(tab === 'trend' || tab === 'changes' ? { tab } : {}),
   };
+}
+
+/** 현재 탭. 값이 없으면 기본 탭(category)이다. */
+export function getStatisticsTab(query: StatisticsQuery): StatisticsTab {
+  return query.tab ?? DEFAULT_TAB;
+}
+
+/** 탭 전환. month·months는 유지한다. */
+export function withTab(query: StatisticsQuery, tab: StatisticsTab): StatisticsQuery {
+  return { ...query, tab };
 }
 
 function shiftMonth(month: string, delta: number): string | null {
@@ -51,7 +66,14 @@ export function withMonths(query: StatisticsQuery, months: StatisticsMonths): St
   return { ...query, months };
 }
 
-/** 조건 -> 쿼리 문자열 (`month=2026-12&months=6`) */
+/** 조건 -> 쿼리 문자열 (`month=2026-12&months=6`). 기본 탭이 아니면 `&tab=trend`를 붙인다. */
 export function toStatisticsQuery(query: StatisticsQuery): string {
-  return `month=${query.month}&months=${query.months}`;
+  const base = `month=${query.month}&months=${query.months}`;
+  const tab = getStatisticsTab(query);
+  return tab === DEFAULT_TAB ? base : `${base}&tab=${tab}`;
+}
+
+/** 조건 -> 통계 화면 이동 URL */
+export function toStatisticsHref(query: StatisticsQuery): string {
+  return `/statistics?${toStatisticsQuery(query)}`;
 }

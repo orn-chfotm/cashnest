@@ -64,10 +64,15 @@ export interface CategoryExpenseChangesResponse {
 /** 통계 화면 URL 상태 */
 export type StatisticsMonths = 6 | 12;
 
+/** 통계 화면 탭. URL `?tab=` 값이다. */
+export type StatisticsTab = 'category' | 'trend' | 'changes';
+
 export interface StatisticsQuery {
   /** YYYY-MM */
   month: string;
   months: StatisticsMonths;
+  /** 없으면 기본 탭(category). 읽을 때는 getStatisticsTab을 쓴다. */
+  tab?: StatisticsTab;
 }
 
 /** 도넛 차트 조각(라이브러리와 무관한 평범한 객체) */
@@ -90,3 +95,9 @@ export interface TrendBar {
 }
 
 export type ChangeKind = 'increase' | 'decrease' | 'same';
+
+/** 전월 대비 좌우 증감 막대 하나. width는 0~100(%) */
+export interface ChangeBar {
+  width: number;
+  direction: ChangeKind;
+}
