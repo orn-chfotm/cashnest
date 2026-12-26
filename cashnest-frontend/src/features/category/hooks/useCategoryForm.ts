@@ -1,8 +1,8 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { handleFormError } from '@/shared/api/handleFormError';
+import { useAppRouter } from '@/shared/hooks/useAppRouter';
 import { useRequest } from '@/shared/hooks/useRequest';
 import type { FormErrors } from '@/shared/lib/formErrors';
 import { createCategory, updateCategory } from '../api/category.api';
@@ -23,7 +23,7 @@ interface UseCategoryFormOptions {
 }
 
 export function useCategoryForm({ type, category, onDone }: UseCategoryFormOptions) {
-  const router = useRouter();
+  const router = useAppRouter();
   const [values, setValues] = useState<CategoryFormInput>({
     name: category?.name ?? '',
     color: category?.color ?? '',
