@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>dashboard-loading A - 화면 최상단 얇은 진행률 바</title>
+<style>
+:root{--pri:#1e3a8a;--acc:#93c5fd;--surf:#f8fafc;--text:#0f172a;--muted:#475569;--bd:#8493a8;--line:#e2e8f0}
+*{box-sizing:border-box;margin:0}
+body{width:1440px;height:900px;overflow:hidden;background:#0b1530;font:14px/1.4 system-ui,"Malgun Gothic",sans-serif;color:var(--text);padding:8px 16px}
+h1{font-size:14px;color:#fff;margin-bottom:4px}h1 span{font-weight:400;font-size:11.5px;color:#c7d7f5;margin-left:8px}
+.rw{display:flex;gap:14px;align-items:flex-start;margin-bottom:6px}.lab{font-size:11px;color:#c7d7f5;margin-bottom:1px;white-space:nowrap;line-height:14px}
+.fr{position:relative;overflow:hidden;border-radius:6px;background:var(--surf)}.sc{position:absolute;left:0;top:0;transform-origin:0 0;background:var(--surf);overflow:hidden}
+.mu{color:var(--muted)}
+.hdr{background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px}
+.hdr b.lg{font-size:17px;color:var(--pri)}
+.pills{display:flex;background:#f1f5f9;border-radius:999px;padding:3px;gap:2px}.pills span{padding:6px 18px;border-radius:999px;font-size:13.5px;font-weight:600;color:var(--muted)}.pills .on{background:var(--pri);color:#fff}
+.hdr .r{display:flex;gap:12px;align-items:center;font-size:12.5px;color:var(--muted)}.hdr .lo{border:1px solid var(--bd);border-radius:6px;padding:2px 10px;color:var(--text)}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+.ln{height:10px;border-radius:5px;background:#e2e8f0;margin:10px 0}
+.tb{position:absolute;left:0;right:0;bottom:0;height:60px;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);box-shadow:0 -2px 8px #0f172a14}
+.tb div{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11.5px;color:var(--muted);border-top:3px solid transparent}.tb .on{color:var(--pri);font-weight:700;border-top-color:var(--pri)}
+.fab{position:absolute;right:14px;bottom:74px;width:52px;height:52px;border-radius:50%;background:var(--pri);color:#fff;font-size:26px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px #0f172a55}
+.inp{height:40px;border:1px solid var(--bd);border-radius:8px;background:#fff;margin:6px 0 12px;padding:10px 12px;color:#94a3b8;font-size:13px}
+.btnp{height:42px;border-radius:8px;background:var(--pri);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+/* ===== A안 진행 바: 화면 최상단 고정, 3px, 진행률 추정형 ===== */
+.hdr *{white-space:nowrap}
+.tag{position:absolute;left:calc(8px*var(--k,1));z-index:60;background:#0f172a;color:#fff;font-size:calc(11px*var(--k,1));line-height:1.3;padding:0 calc(5px*var(--k,1));border-radius:calc(3px*var(--k,1));pointer-events:none}
+.bar{position:absolute;left:0;right:0;top:0;height:calc(3px*var(--k,1));z-index:50;pointer-events:none}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#1e3a8a,#3b82f6);box-shadow:0 0 6px #93c5fd;border-radius:0 2px 2px 0}
+.bar.run i{animation:trk 3.2s cubic-bezier(.2,.6,.3,1) infinite}
+.bar.done i{width:100%;opacity:.75}
+.bar.rm i{width:60%;animation:none;box-shadow:none}
+@keyframes trk{0%{width:0}12%{width:30%}45%{width:68%}100%{width:90%}}
+@media (prefers-reduced-motion:reduce){.bar.run i{animation:none;width:60%;box-shadow:none}}
+.crop .lab{color:#93c5fd}
+.spec{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;color:#e2e8f0;font-size:12px}
+.spec div{background:#13224a;border-radius:8px;padding:10px 12px}.spec h3{font-size:12.5px;color:#fff;margin-bottom:4px}.spec li{margin:0 0 2px 14px}.spec code{color:#93c5fd}
+</style></head>
+<body><div id="root"></div>
+<script>
+const D=(c,s,...k)=>'<div'+(c?' class="'+c+'"':'')+(s?' style="'+s+'"':'')+'>'+k.flat(9).join('')+'</div>';
+const F=(W,H,s,html,lab)=>'<div><div class="lab">'+lab+'</div><div class="fr" style="width:'+W*s+'px;height:'+H*s+'px"><div class="sc" style="--k:'+(1/s)+';width:'+W+'px;height:'+H+'px;transform:scale('+s+')">'+html+'</div></div></div>';
+/* 축소 프레임에서는 --k(=1/축소비)로 바 두께를 보정해 화면상 약 3px로 보이게 한다(실제 명세 두께는 3px). tag=1이면 위치 주석 표시 */
+const bar=(st,tag)=>'<div class="bar '+st+'"><i></i></div>'+(tag?'<div class="tag" style="top:calc(6px*var(--k,1))">▲ 진행 바 (실제 3px)</div>':'');
+const hdr=(mob,w)=>D('hdr','height:'+(mob?48:52)+'px;'+(mob?'padding:0 14px':''),'<b class="lg">CashNest</b>',mob?'':D('pills','','<span>캘린더</span><span class="on">통계</span><span>설정</span>'),D('r','',mob?'':(w?'':'<span>admin@cashnest.local</span>'),'<span class="lo">로그아웃</span>'));
+const desk=st=>hdr(0)+D('','display:flex;gap:18px;padding:16px 24px',D('card','width:300px;flex:none','<b>2026년 12월</b>','<div class="ln" style="width:60%"></div><div class="ln"></div><div class="ln" style="width:80%"></div>'),D('card','flex:1;min-height:520px','<b>카테고리</b><div class="ln" style="width:70%"></div><div class="ln"></div><div class="ln" style="width:85%"></div><div class="ln" style="width:50%"></div>'))+bar(st,1);
+const mob=st=>hdr(1)+D('','padding:12px',D('card','','<b>2026년 12월</b><div class="ln" style="width:60%"></div><div class="ln"></div>'),D('card','margin-top:10px;min-height:300px','<div class="ln" style="width:70%"></div><div class="ln"></div><div class="ln" style="width:85%"></div>'))+'<div class="fab">+</div>'+D('tb','',D('on','','캘린더'),D('','','통계'),D('','','설정'))+bar(st,1);
+const login=(st,mobile)=>D('','display:flex;align-items:center;justify-content:center;height:100%',D('card','width:'+(mobile?320:380)+'px;padding:28px','<b style="color:var(--pri);font-size:22px">CashNest</b>','<div class="mu" style="margin:2px 0 16px">로그인</div>','<div class="inp">이메일</div><div class="inp">비밀번호</div><div class="btnp">로그인</div>'))+bar(st,1);
+const crop=(st,l)=>F(560,56,.65,hdr(0,1)+bar(st),l);
+document.getElementById('root').innerHTML='<h1>A. 화면 최상단 얇은 진행률 바<span>뷰포트 맨 위 3px 고정 / 진행률 추정형(0→90% 감속, 완료 시 100% 후 페이드) / 헤더·탭바·FAB는 그대로</span></h1>'+
+ D('rw','',F(1200,640,.48,desk('run'),'1 데스크톱 · 진행 중 (통계)'),F(360,640,.5,mob('run'),'2 모바일 · 진행 중 (캘린더, 탭바·FAB 그대로)'),F(360,640,.5,login('run',1),'3 (auth) 모바일'),F(1200,640,.34,login('run'),'4 (auth) 로그인 · 데스크톱'))+
+ D('rw crop','',crop('run','5 헤더 · 진행 중 (약 70%)'),crop('done','6 헤더 · 완료 직전 (100%)'),crop('rm','7 헤더 · reduced-motion (60% 정지)'),F(360,48,.65,hdr(1)+bar('run'),'8 모바일 헤더'))+
+ '<div class="spec">'+
+ D('','','<h3>위치·외형</h3><ul><li>fixed, <code>top:0; left:0; right:0</code>, 두께 3px, z-index 최상위, <code>pointer-events:none</code></li><li>헤더(52/48px) 맨 윗줄 위에 겹치지만 헤더 내용은 세로 가운데라 가려지지 않음. 레이아웃 밀림 없음</li><li>하단 탭바·FAB·바텀시트는 화면 아래라 겹치지 않음. 모바일 640px 미만도 동일 위치</li><li>(auth)도 같은 위치. 색: <code>#1e3a8a → #3b82f6</code> 그라데이션 + 끝에 <code>#93c5fd</code> 글로우(헤더 흰색·surf #f8fafc 위 대비 충분)</li></ul>')+
+ D('','','<h3>움직임·시간 제안</h3><ul><li>진행률 추정형: 시작 후 0→30%(약 0.4s)→68%→90%까지 감속하고 90%에서 대기</li><li>종료 시 width 100% 0.2s, 이어서 opacity 0 0.25s</li><li>표시 지연 150ms(이 안에 끝나면 안 보임) / 최소 표시 300ms / 동시 요청은 마지막 종료까지 유지</li><li>이동·요청 모두 같은 바. 요청 수가 0이 되면 완료 동작</li></ul>')+
+ D('','','<h3>접근성·구현 메모</h3><ul><li>reduced-motion: 애니메이션 없이 60% 정지 바 표시, 종료 시 즉시 제거</li><li>컨테이너 <code>role="progressbar"</code> + <code>aria-label="불러오는 중입니다."</code>, <code>aria-busy</code>. 시작 때만 한 번 안내(live region 반복 금지)</li><li>Tailwind·CSS만으로 구현. 라이브러리 기본 외형 전제 아님(nprogress류도 같은 모양이라 CTO 검토 시 참고)</li></ul>')+
+ '</div>';
+</script></body></html>
