@@ -11,7 +11,7 @@ export default async function MainLayout({ children }: { children: ReactNode }) 
   }
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col" data-app-shell="main">
       <MainHeaderView email={result.data.email} />
       <main className="flex-1 bg-muted/30 pb-[60px] sm:pb-0">{children}</main>
       <MainTabBarView />
