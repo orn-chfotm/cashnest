@@ -130,3 +130,48 @@
     @apply font-sans;
   }
 }
+
+/* ===== 스켈레톤 (dashboard-skeleton B안) ===== */
+/* 블록: 불투명도 1↔0.45, 1.8초 주기 pulse. reduced-motion은 0.75로 멈춘다. */
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* 래퍼: 0.15초 지연 뒤 0.15초 페이드인. 짧은 이동에서는 스켈레톤이 보이기 전에 끝난다. */
+@keyframes skeleton-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.skeleton-block {
+  background-color: #c6d4ea;
+  animation: skeleton-pulse 1.8s ease-in-out infinite;
+}
+
+.dark .skeleton-block {
+  background-color: oklch(0.371 0 0);
+}
+
+.skeleton-region {
+  animation: skeleton-fade-in 0.15s ease-out 0.15s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-block {
+    animation: none;
+    opacity: 0.75;
+  }
+  .skeleton-region {
+    animation: none;
+  }
+}

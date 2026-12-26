@@ -110,6 +110,35 @@ describe('CategoryPickerView list (P1, P2)', () => {
     expect(screen.queryByRole('button', { name: /수정|삭제/ })).toBeNull();
   });
 
+  it('shows the skeleton while the first response is pending, keeping the heading and register button', () => {
+    vi.mocked(listCategories).mockReturnValue(new Promise(() => {}));
+    setup();
+
+    expect(screen.getByRole('status').getAttribute('aria-busy')).toBe('true');
+    expect(screen.getAllByText('불러오는 중입니다.')).toHaveLength(1);
+    expect(screen.queryByText('불러오는 중…')).toBeNull();
+    expect(screen.queryByRole('radio')).toBeNull();
+    expect(screen.getByRole('heading', { name: '카테고리 선택' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '＋ 새 카테고리 등록' })).toBeTruthy();
+  });
+
+  it('replaces the skeleton with the rows once the response arrives', async () => {
+    setup();
+
+    await screen.findByRole('radio', { name: '식비' });
+
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('shows no skeleton for an empty list or a failed lookup', async () => {
+    vi.mocked(listCategories).mockResolvedValue([]);
+    setup({ selectedId: null });
+
+    await screen.findByText('이 유형의 카테고리가 없습니다. 아래에서 새로 등록해주세요.');
+
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
   it('guides to register one when the type has no category', async () => {
     vi.mocked(listCategories).mockResolvedValue([]);
     setup({ selectedId: null });
