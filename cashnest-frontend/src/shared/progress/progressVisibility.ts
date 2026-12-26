@@ -24,8 +24,18 @@ export interface ProgressVisibilityResult {
   waitMs: number | null;
 }
 
-/** 지금 표시해야 하는지와 다음 재판정까지 남은 시간을 계산한다. (골격: 구현 단계에서 채운다) */
+/** 지금 표시해야 하는지와 다음 재판정까지 남은 시간을 계산한다. */
 export function evaluateProgressVisibility(input: ProgressVisibilityInput): ProgressVisibilityResult {
-  void input;
-  return { visible: false, waitMs: null };
+  const { active, visible, activeSince, visibleSince, now } = input;
+
+  if (active) {
+    if (visible) return { visible: true, waitMs: null };
+    if (activeSince === null) return { visible: false, waitMs: null };
+    const remain = activeSince + PROGRESS_SHOW_DELAY_MS - now;
+    return remain <= 0 ? { visible: true, waitMs: null } : { visible: false, waitMs: remain };
+  }
+
+  if (!visible) return { visible: false, waitMs: null };
+  const remain = (visibleSince ?? now) + PROGRESS_MIN_VISIBLE_MS - now;
+  return remain <= 0 ? { visible: false, waitMs: null } : { visible: true, waitMs: remain };
 }

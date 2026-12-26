@@ -1,12 +1,12 @@
 'use client';
 
 import { isAxiosError } from 'axios';
-import { useRouter } from 'next/navigation';
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { messageOf } from '@/shared/api/errors';
 import { handleRequestError } from '@/shared/api/handleRequestError';
 import { HttpStatus } from '@/shared/api/httpStatus';
 import type { FailResponse } from '@/shared/api/types';
+import { useAppRouter } from '@/shared/hooks/useAppRouter';
 import { useRequest } from '@/shared/hooks/useRequest';
 import type { FormErrors } from '@/shared/lib/formErrors';
 import { notify } from '@/shared/lib/notify';
@@ -90,7 +90,7 @@ const isSame = (a: LedgerFormInput, b: LedgerFormInput) =>
 
 export function useLedgerForm(options: UseLedgerFormOptions) {
   const { categories, ledger, selectedDate, onSaved, onClose, onCategoryStale } = options;
-  const router = useRouter();
+  const router = useAppRouter();
   const [initial] = useState(() => initialValues(options)); // "변경됨"을 판단하는 기준 값
   const [values, setValues] = useState<LedgerFormInput>(initial);
   const [selectedCategory, setSelectedCategory] = useState(() => initialCategory(options)); // 표시용

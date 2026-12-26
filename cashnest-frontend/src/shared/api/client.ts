@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { decreaseRequest, increaseRequest } from '@/shared/progress/requestCount';
 import { HttpStatus } from './httpStatus';
 
 declare module 'axios' {
@@ -46,3 +47,19 @@ api.interceptors.response.use(undefined, async (error) => {
   }
   return Promise.reject(error);
 });
+
+// 진행 중인 요청 수 집계. 재발급 interceptor보다 뒤에 등록해야 401 재시도 중 0이 되지 않는다.
+api.interceptors.request.use((config) => {
+  increaseRequest();
+  return config;
+});
+api.interceptors.response.use(
+  (response) => {
+    decreaseRequest();
+    return response;
+  },
+  (error) => {
+    decreaseRequest();
+    return Promise.reject(error);
+  },
+);
