@@ -1,5 +1,6 @@
 package com.cashnest.statistics.repository;
 
+import com.cashnest.statistics.dto.CategoryExpenseRow;
 import java.time.LocalDate;
 import java.util.List;
 
