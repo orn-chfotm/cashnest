@@ -46,8 +46,10 @@ cashnest-frontend/src/
 ├─ shared/                           # 여러 도메인이 함께 쓰는 것
 │  ├─ api/                           # API 클라이언트, 응답 타입, HTTP 상태 상수, 오류 처리
 │  ├─ hooks/                         # useRequest 등 공통 훅
+│  ├─ progress/                      # 전역 진행 바 상태(요청 수, 이동 중, 표시 판정)
 │  ├─ lib/
 │  └─ ui/                            # shadcn/ui 컴포넌트
+├─ instrumentation-client.ts         # 이동 시작 감지(onRouterTransitionStart)
 └─ proxy.ts                          # 화면 요청 전처리 (app/과 같은 위치)
 ```
 

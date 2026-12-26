@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>dashboard-loading B - 헤더 하단선에 붙는 반복 바</title>
+<style>
+:root{--pri:#1e3a8a;--acc:#93c5fd;--surf:#f8fafc;--text:#0f172a;--muted:#475569;--bd:#8493a8;--line:#e2e8f0}
+*{box-sizing:border-box;margin:0}
+body{width:1440px;height:900px;overflow:hidden;background:#0b1530;font:14px/1.4 system-ui,"Malgun Gothic",sans-serif;color:var(--text);padding:8px 16px}
+h1{font-size:14px;color:#fff;margin-bottom:4px}h1 span{font-weight:400;font-size:11.5px;color:#c7d7f5;margin-left:8px}
+.rw{display:flex;gap:14px;align-items:flex-start;margin-bottom:6px}.lab{font-size:11px;color:#c7d7f5;margin-bottom:1px;white-space:nowrap;line-height:14px}
+.fr{position:relative;overflow:hidden;border-radius:6px;background:var(--surf)}.sc{position:absolute;left:0;top:0;transform-origin:0 0;background:var(--surf);overflow:hidden}
+.mu{color:var(--muted)}
+.hdr{position:relative;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px}
+.hdr b.lg{font-size:17px;color:var(--pri)}
+.pills{display:flex;background:#f1f5f9;border-radius:999px;padding:3px;gap:2px}.pills span{padding:6px 18px;border-radius:999px;font-size:13.5px;font-weight:600;color:var(--muted)}.pills .on{background:var(--pri);color:#fff}
+.hdr .r{display:flex;gap:12px;align-items:center;font-size:12.5px;color:var(--muted)}.hdr .lo{border:1px solid var(--bd);border-radius:6px;padding:2px 10px;color:var(--text)}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+.ln{height:10px;border-radius:5px;background:#e2e8f0;margin:10px 0}
+.tb{position:absolute;left:0;right:0;bottom:0;height:60px;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);box-shadow:0 -2px 8px #0f172a14}
+.tb div{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11.5px;color:var(--muted);border-top:3px solid transparent}.tb .on{color:var(--pri);font-weight:700;border-top-color:var(--pri)}
+.fab{position:absolute;right:14px;bottom:74px;width:52px;height:52px;border-radius:50%;background:var(--pri);color:#fff;font-size:26px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px #0f172a55}
+.inp{height:40px;border:1px solid var(--bd);border-radius:8px;background:#fff;margin:6px 0 12px;padding:10px 12px;color:#94a3b8;font-size:13px}
+.btnp{height:42px;border-radius:8px;background:var(--pri);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+/* ===== B안 진행 바: 헤더 하단선(헤더 안쪽 맨 아래 3px), 불확정 반복형 ===== */
+.hdr *{white-space:nowrap}
+.tag{position:absolute;left:calc(8px*var(--k,1));z-index:60;background:#0f172a;color:#fff;font-size:calc(11px*var(--k,1));line-height:1.3;padding:0 calc(5px*var(--k,1));border-radius:calc(3px*var(--k,1));pointer-events:none}
+.bar{position:absolute;left:0;right:0;height:calc(3px*var(--k,1));z-index:50;pointer-events:none;overflow:hidden;background:#dbeafe;transition:opacity .2s}
+.bar i{position:absolute;top:0;height:100%;width:35%;background:var(--pri);border-radius:2px}
+.bar.run i{animation:slide 1.4s cubic-bezier(.45,0,.55,1) infinite}
+.bar.done{opacity:.0}.bar.done{opacity:.55}.bar.done i{left:0;width:100%;animation:none}
+.bar.rm i{left:32.5%;animation:none}
+@keyframes slide{0%{left:-35%}100%{left:100%}}
+@media (prefers-reduced-motion:reduce){.bar.run i{animation:none;left:32.5%}}
+.crop .lab{color:#93c5fd}
+.spec{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;color:#e2e8f0;font-size:12px}
+.spec div{background:#13224a;border-radius:8px;padding:10px 12px}.spec h3{font-size:12.5px;color:#fff;margin-bottom:4px}.spec li{margin:0 0 2px 14px}.spec code{color:#93c5fd}
+</style></head>
+<body><div id="root"></div>
+<script>
+const D=(c,s,...k)=>'<div'+(c?' class="'+c+'"':'')+(s?' style="'+s+'"':'')+'>'+k.flat(9).join('')+'</div>';
+const F=(W,H,s,html,lab)=>'<div><div class="lab">'+lab+'</div><div class="fr" style="width:'+W*s+'px;height:'+H*s+'px"><div class="sc" style="--k:'+(1/s)+';width:'+W+'px;height:'+H+'px;transform:scale('+s+')">'+html+'</div></div></div>';
+/* 헤더 안쪽 맨 아래(헤더 높이-4px, 3px) / 헤더 없는 (auth)는 뷰포트 맨 위 */
+/* 축소 프레임에서는 --k(=1/축소비)로 바 두께를 보정해 화면상 약 3px로 보이게 한다(실제 명세 두께는 3px). tag=1이면 위치 주석 표시 */
+const bar=(st,h,tag)=>'<div class="bar '+st+'" style="top:'+(h?'calc('+(h-1)+'px - 3px*var(--k,1))':'0')+'"><i></i></div>'+(tag?'<div class="tag" style="top:'+(h?'calc('+h+'px + 4px*var(--k,1))':'calc(6px*var(--k,1))')+'">▲ 진행 바 (실제 3px)</div>':'');
+const hdr=(mob,w,st,tag)=>D('hdr','height:'+(mob?48:52)+'px;'+(mob?'padding:0 14px':''),'<b class="lg">CashNest</b>',mob?'':D('pills','','<span>캘린더</span><span class="on">통계</span><span>설정</span>'),D('r','',mob?'':(w?'':'<span>admin@cashnest.local</span>'),'<span class="lo">로그아웃</span>'),st?bar(st,mob?48:52,tag):'');
+const desk=st=>hdr(0,0,st,1)+D('','display:flex;gap:18px;padding:16px 24px',D('card','width:300px;flex:none','<b>2026년 12월</b>','<div class="ln" style="width:60%"></div><div class="ln"></div><div class="ln" style="width:80%"></div>'),D('card','flex:1;min-height:520px','<b>카테고리</b><div class="ln" style="width:70%"></div><div class="ln"></div><div class="ln" style="width:85%"></div><div class="ln" style="width:50%"></div>'));
+const mob=st=>hdr(1,0,st,1)+D('','padding:12px',D('card','','<b>2026년 12월</b><div class="ln" style="width:60%"></div><div class="ln"></div>'),D('card','margin-top:10px;min-height:300px','<div class="ln" style="width:70%"></div><div class="ln"></div><div class="ln" style="width:85%"></div>'))+'<div class="fab">+</div>'+D('tb','',D('on','','캘린더'),D('','','통계'),D('','','설정'));
+const login=(st,mobile)=>D('','display:flex;align-items:center;justify-content:center;height:100%',D('card','width:'+(mobile?320:380)+'px;padding:28px','<b style="color:var(--pri);font-size:22px">CashNest</b>','<div class="mu" style="margin:2px 0 16px">로그인</div>','<div class="inp">이메일</div><div class="inp">비밀번호</div><div class="btnp">로그인</div>'))+bar(st,0,1);
+const crop=(st,l)=>F(560,56,.65,hdr(0,1,st),l);
+document.getElementById('root').innerHTML='<h1>B. 헤더 하단선에 붙는 반복 바<span>헤더 아래쪽 3px 트랙 위를 막대가 좌→우로 반복 / 진행률을 모르는 불확정형 / (auth)처럼 헤더 없는 화면은 뷰포트 맨 위</span></h1>'+
+ D('rw','',F(1200,640,.48,desk('run'),'1 데스크톱 · 진행 중 (통계)'),F(360,640,.5,mob('run'),'2 모바일 · 진행 중 (캘린더, 탭바·FAB 그대로)'),F(360,640,.5,login('run',1),'3 (auth) 모바일 (헤더 없음 → 맨 위)'),F(1200,640,.34,login('run'),'4 (auth) 로그인 · 데스크톱'))+
+ D('rw crop','',crop('run','5 헤더 · 진행 중 (막대 이동)'),crop('done','6 헤더 · 종료 직전 (트랙 채움)'),crop('rm','7 헤더 · reduced-motion (고정 막대)'),F(360,48,.65,hdr(1,0,'run'),'8 모바일 헤더'))+
+ '<div class="spec">'+
+ D('','','<h3>위치·외형</h3><ul><li>헤더(데스크톱 52px, 모바일 48px) 안쪽 맨 아래 3px에 <code>absolute</code>. 헤더 높이는 그대로, 헤더 내용(세로 가운데)은 가리지 않음. 본문·탭바·FAB·바텀시트와 겹치지 않음</li><li>트랙 <code>#dbeafe</code> + 막대 <code>#1e3a8a</code> (폭 35%). 헤더 흰색 위에서 막대 대비 충분</li><li>헤더가 없는 (auth) 화면은 뷰포트 맨 위 3px로 같은 바를 둔다(헤더 있는 화면과 위치가 다르다는 단점)</li></ul>')+
+ D('','','<h3>움직임·시간 제안</h3><ul><li>불확정 반복형: 막대가 1.4초 주기로 좌→우 이동(ease-in-out), 요청이 끝날 때까지 반복</li><li>종료 시 트랙 전체가 남색 55%로 차올랐다가 0.2s 페이드아웃</li><li>표시 지연 200ms / 최소 표시 500ms(반복형은 한 주기 이상 보여야 어색하지 않음) / 동시 요청은 마지막 종료까지 유지</li><li>라우트 이동·API 요청 모두 같은 바(요청 수 > 0 이면 표시)</li></ul>')+
+ D('','','<h3>접근성·구현 메모</h3><ul><li>reduced-motion: 움직임 없이 트랙 가운데에 고정 막대 표시</li><li>헤더 내부 요소로 두거나 루트 레이아웃에서 헤더 높이 상수로 위치 계산이 필요(헤더 view와 결합도 있음, 모바일 48px/데스크톱 52px)</li><li><code>role="progressbar"</code>(값 없음) + <code>aria-label="불러오는 중입니다."</code>. 시작 때만 한 번 안내</li><li>CSS만으로 구현. 라이브러리 비의존</li></ul>')+
+ '</div>';
+</script></body></html>

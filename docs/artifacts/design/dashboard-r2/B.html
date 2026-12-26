@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>dashboard-r2 B - 떠 있는 알약 탭바, 세그먼트 탭</title>
+<style>
+:root{--pri:#1e3a8a;--acc:#93c5fd;--surf:#f8fafc;--text:#0f172a;--muted:#475569;--bd:#8493a8;--line:#e2e8f0;--err:#b91c1c;--inc:#15803d}
+*{box-sizing:border-box;margin:0}
+body{width:1440px;height:900px;overflow:hidden;background:#0b1530;font:15px/1.4 system-ui,"Malgun Gothic",sans-serif;color:var(--text);padding:8px 16px}
+h1{font-size:14px;color:#fff;margin-bottom:4px}h1 span{font-weight:400;font-size:11.5px;color:#c7d7f5;margin-left:8px}
+.rw{display:flex;gap:14px;align-items:flex-start;margin-bottom:6px}.lab{font-size:11px;color:#c7d7f5;margin-bottom:1px;white-space:nowrap;line-height:14px}
+.fr{position:relative;overflow:hidden;border-radius:6px;background:var(--surf)}.sc{position:absolute;left:0;top:0;transform-origin:0 0;background:var(--surf);overflow:hidden}
+.s{font-size:12.5px}.mu{color:var(--muted)}.e{color:var(--err)}.inc{color:var(--inc)}.up{color:#b91c1c}.dn{color:#1d4ed8}
+.btn{height:32px;border-radius:8px;background:#fff;color:var(--text);border:1px solid var(--bd);font-weight:600;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;white-space:nowrap}
+.ch{display:inline-flex;align-items:center;justify-content:center;flex:none}
+.card2{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
+.nw{background:#ede9fe;color:#5b21b6;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700}
+.hdr{height:52px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px}
+.pills{display:flex;background:#f1f5f9;border-radius:999px;padding:3px;gap:2px}.pills span{padding:6px 18px;border-radius:999px;font-size:13.5px;font-weight:600;color:var(--muted);display:flex;gap:6px;align-items:center}.pills .on{background:var(--pri);color:#fff}
+.hdr .r{display:flex;gap:12px;align-items:center;font-size:12.5px;color:var(--muted)}.hdr .lo{border:1px solid var(--bd);border-radius:6px;padding:2px 10px;color:var(--text)}
+.cgw{border:1px solid var(--line);border-right:0;border-bottom:0;border-radius:8px;overflow:hidden}.cg{display:grid;grid-template-columns:repeat(7,1fr)}
+.dw{text-align:center;font-size:12px;color:var(--muted);padding:4px 0;background:#f1f5f9;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cd{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:3px 6px;background:#fff;overflow:hidden;font-size:11.5px}.cd.c{text-align:center}
+.cd .n{font-size:12px;font-weight:600;display:inline-flex;width:22px;height:22px;align-items:center;justify-content:center;border-radius:50%}.cd .n.td{background:var(--pri);color:#fff}
+.dt{width:6px;height:6px;border-radius:50%;display:inline-block}
+/* 하단 탭바: 60px. 변형별 표현 */
+.tb{position:absolute;left:0;right:0;bottom:0;height:60px}
+.tb div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px}
+.tbA{background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);box-shadow:0 -2px 8px #0f172a14}
+.tbA div{color:var(--muted);border-top:3px solid transparent}.tbA .on{color:var(--pri);font-weight:700;border-top-color:var(--pri)}
+.tbB{background:var(--surf);padding:6px 12px}.tbB .in{display:grid;grid-template-columns:repeat(3,1fr);height:48px;background:#fff;border:1px solid var(--line);border-radius:999px;box-shadow:0 2px 10px #0f172a22;padding:4px;gap:4px}
+.tbB .in div{flex-direction:row;gap:6px;color:var(--muted);border-radius:999px;font-size:12.5px}.tbB .in .on{background:#dbeafe;color:var(--pri);font-weight:700}
+.tbC{background:linear-gradient(180deg,#1e40af,#0f1f4d);display:grid;grid-template-columns:repeat(3,1fr)}
+.tbC div{color:#c7d7f5;position:relative}.tbC .on{color:#fff;font-weight:700}.tbC .on:before{content:"";position:absolute;top:6px;width:36px;height:4px;border-radius:2px;background:var(--acc)}
+</style></head>
+<body>
+<div id="root"></div>
+<script>
+const V='B';
+const TXT={A:'하단 탭바: 흰 바 + 현재 탭 상단 3px 인디케이터 + 위/아래 아이콘·라벨. 모바일 통계 탭 전환: 밑줄 탭 3등분.',B:'하단 탭바: 바닥에서 띄운 흰 알약 + 현재 탭 연한 파랑 알약 채움(데스크톱 헤더 알약과 같은 언어). 모바일 통계 탭 전환: 세그먼트 컨트롤.',C:'하단 탭바: 남색 그라데이션 바(헤더 톤) + 현재 탭 흰색·상단 하늘색 바. 모바일 통계 탭 전환: 칩 3개 + 밀어서 전환 안내.'};
+const E=(t,c,s,...k)=>'<'+t+(c?' class="'+c+'"':'')+(s?' style="'+s+'"':'')+'>'+k.flat(9).join('')+'</'+t+'>';
+const D=(c,s,...k)=>E('div',c,s,...k);const S=(c,s,...k)=>E('span',c,s,...k);const B=(c,s,...k)=>E('b',c,s,...k);
+const IC={cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',chart:'<path d="M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',plus:'<path d="M12 5v14M5 12h14"/>',
+UTENSILS:'<path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 21V3c-2 1-3 4-3 7s1 4 3 4"/>',COFFEE:'<path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h2a2 2 0 0 1 0 4h-2M7 3v2M11 3v2"/>',BUS:'<rect x="4" y="4" width="16" height="13" rx="2"/><path d="M4 11h16M7 20v-3M17 20v-3"/>',HOUSE:'<path d="M3 11l9-8 9 8M5 10v11h14V10M10 21v-6h4v6"/>',SHOPPING_BASKET:'<path d="M3 10h18l-2 10H5zM8 10l3-6M16 10l-3-6"/>',HEART_PULSE:'<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11zM6 12h3l2-3 2 5 1-2h3"/>',CLAPPERBOARD:'<path d="M3 9h18v11H3zM3 9l2-5 4 1-2 4M10 5l4 1-2 4M15 6l4 1-2 3"/>',SHOPPING_BAG:'<path d="M5 8h14l1 13H4zM9 8V6a3 3 0 0 1 6 0v2"/>'};
+const ic=(n,s,sw)=>'<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(sw||2)+'" stroke-linecap="round" stroke-linejoin="round">'+IC[n]+'</svg>';
+const hx=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+const L=h=>{const[r,g,b]=hx(h).map(c=>{c/=255;return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4)});return .2126*r+.7152*g+.0722*b};
+const ink=h=>1.05/(L(h)+.05)>=3?'#fff':'#0f172a';
+const CT={'식비':['UTENSILS','#EA580C'],'카페·간식':['COFFEE','#EAB308'],'교통':['BUS','#3B82F6'],'주거·통신':['HOUSE','#14B8A6'],'생활용품':['SHOPPING_BASKET','#84CC16'],'의료·건강':['HEART_PULSE','#EF4444'],'문화·여가':['CLAPPERBOARD','#A855F7'],'쇼핑':['SHOPPING_BAG','#EC4899']};
+const chip=(n,sz)=>{const c=CT[n];return '<i class="ch" style="width:'+sz+'px;height:'+sz+'px;border-radius:50%;background:'+c[1]+';color:'+ink(c[1])+'">'+ic(c[0],Math.round(sz*.5))+'</i>'};
+const F=(W,H,s,html,lab)=>'<div><div class="lab">'+lab+'</div><div class="fr" style="width:'+W*s+'px;height:'+H*s+'px"><div class="sc" style="width:'+W+'px;height:'+H+'px;transform:scale('+s+')">'+html+'</div></div></div>';
+const n0=v=>v.toLocaleString('en-US');const won=v=>n0(v)+'원';const sg=v=>(v>0?'+':v<0?'-':'')+n0(Math.abs(v))+'원';
+const CE=[['식비',412300,32.1],['주거·통신',350000,27.2],['쇼핑',184000,14.3],['교통',126400,9.8],['카페·간식',98700,7.7],['문화·여가',72000,5.6],['생활용품',41100,3.2]];
+const CH=[['쇼핑',184000,62000,196.8],['문화·여가',72000,0,null],['식비',412300,354000,16.5],['의료·건강',0,47000,-100],['교통',126400,151400,-16.5],['카페·간식',98700,112000,-11.9],['주거·통신',350000,350000,0]];
+const TR=[[3200000,980000],[3200000,1120000],[3450000,1050000],[3200000,1210000],[3200000,990000],[3200000,1100000],[3200000,1180000],[3200000,1020000],[3200000,1340000],[3200000,1090000],[3200000,1010000],[3250000,1284500]];
+const trv=(n,m)=>{const d=TR.slice(-n).map(x=>x.slice());if(m=='empty')return d.map(()=>[0,0]);if(m=='neg')d[n-1]=[820000,1284500];return d};
+const sumv=m=>m=='empty'?[0,0,0]:m=='neg'?[820000,1284500,-464500]:[3250000,1284500,1965500];
+const donut=(sz,th,its,tot,mid)=>{const r=(sz-th)/2,C=2*Math.PI*r;let off=0;let a='<circle cx="'+sz/2+'" cy="'+sz/2+'" r="'+r+'" fill="none" stroke="#e2e8f0" stroke-width="'+th+'"/>';
+ its.forEach(x=>{const len=x[1]/tot*C;a+='<circle cx="'+sz/2+'" cy="'+sz/2+'" r="'+r+'" fill="none" stroke="'+CT[x[0]][1]+'" stroke-width="'+th+'" stroke-dasharray="'+(len-2)+' '+(C-len+2)+'" stroke-dashoffset="'+(-off)+'"/>';off+=len});
+ return D('','position:relative;flex:none;width:'+sz+'px;height:'+sz+'px','<svg width="'+sz+'" height="'+sz+'" role="img" aria-label="카테고리별 지출 비중" style="transform:rotate(-90deg)">'+a+'</svg>',D('','position:absolute;left:0;top:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center',mid))};
+const bars=(w,h,n,mode)=>{const d=trv(n,mode),pl=46,pb=22,pt=10,iw=w-pl-6,ih=h-pb-pt,gw=iw/n,bw=Math.min(n==6?36:22,gw*.3);const Y=v=>pt+ih-v/4000000*ih;
+ let s='<svg width="'+w+'" height="'+h+'" role="img" aria-label="월별 수입 지출 추이">';
+ [0,1,2,3,4].forEach(i=>{const y=Y(i*1000000);s+='<line x1="'+pl+'" x2="'+(w-6)+'" y1="'+y+'" y2="'+y+'" stroke="#e2e8f0"/><text x="'+(pl-6)+'" y="'+(y+3)+'" text-anchor="end" font-size="10" fill="#475569">'+(i?i*100+'만':'0')+'</text>'});
+ d.forEach((v,k)=>{const cx=pl+gw*k+gw/2,last=k==n-1;
+  if(last)s+='<rect x="'+(cx-gw/2+2)+'" y="'+pt+'" width="'+(gw-4)+'" height="'+ih+'" rx="4" fill="#dbeafe" opacity=".6"/>';
+  s+='<rect x="'+(cx-bw-1)+'" y="'+Y(v[0])+'" width="'+bw+'" height="'+(pt+ih-Y(v[0]))+'" rx="2" fill="#15803d"/><rect x="'+(cx+1)+'" y="'+Y(v[1])+'" width="'+bw+'" height="'+(pt+ih-Y(v[1]))+'" rx="2" fill="#b91c1c"/>';
+  s+='<text x="'+cx+'" y="'+(h-6)+'" text-anchor="middle" font-size="10.5" fill="'+(last?'#1e3a8a':'#475569')+'" font-weight="'+(last?700:400)+'">'+(12-(n-1)+k)+'월</text>'});
+ return s+'</svg>'};
+const seg2=n=>D('','display:inline-flex;border:1px solid var(--bd);border-radius:999px;overflow:hidden;background:#fff',['6개월','12개월'].map((t,i)=>S('','padding:3px 12px;font-size:12.5px;font-weight:600;'+((n==6)==(i==0)?'background:var(--pri);color:#fff':'color:var(--muted)'),t)));
+const emp=(i,t,s)=>D('','text-align:center;color:var(--muted);padding:26px 8px;flex:1','<span style="display:inline-flex;width:44px;height:44px;border-radius:50%;background:#f1f5f9;align-items:center;justify-content:center">'+ic(i,22)+'</span>',B('','display:block;color:var(--text);margin-top:6px',t),D('s','',s));
+const nav=mob=>D('','display:flex;align-items:center;gap:8px',S('btn','width:32px;padding:0','‹'),B('','font-size:'+(mob?17:21)+'px;margin:0 4px','2026년 12월'),S('btn','width:32px;padding:0','›'));
+const chgRow=(x,o)=>{const df=x[1]-x[2],cl=df>0?'up':df<0?'dn':'mu',ar=df>0?'▲':df<0?'▼':'–';
+ const rt=x[3]===null?S('nw','','신규'):S(cl,'font-weight:700;font-size:12.5px',(x[3]>0?'+':'')+x[3].toFixed(1)+'%');
+ const w=Math.abs(df)/122000*50,bar=o.bar?D('','position:relative;width:'+o.bw+'px;height:12px;flex:none',D('','position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:#94a3b8'),D('','position:absolute;top:2px;height:8px;border-radius:3px;background:'+(df>0?'#b91c1c':'#1d4ed8')+';left:'+(df>0?50:50-w)+'%;width:'+w+'%')):'';
+ return D('','display:flex;align-items:center;gap:10px;padding:'+(o.pad||6)+'px 0;border-bottom:1px solid var(--line)',chip(x[0],o.chip||28),D('','flex:1;min-width:0',B('','font-size:13.5px',x[0]),D('s mu','font-size:11.5px',won(x[1])+' · 전월 '+won(x[2]))),bar,D('','text-align:right;min-width:'+(o.rw||108)+'px',D(cl,'font-weight:700;font-size:13px',ar+' '+sg(df)),rt),S('mu','font-size:14px','›'))};
+const miniCal=h=>{const a=['일','월','화','수','목','금','토'].map(x=>D('dw','',x));for(let i=0;i<2;i++)a.push(D('cd','height:'+h+'px;background:#f8fafc',''));
+ for(let d=1;d<=31;d++){const dots=[3,5,7,8,9,10,11,12,14,15,16,17].indexOf(d)>=0;a.push(D('cd c','height:'+h+'px',S('n'+(d==9?' td':''),'',d),dots?D('','margin-top:2px;display:flex;gap:3px;justify-content:center',S('dt','background:var(--err)')):''))}
+ while(a.length%7)a.push(D('cd','height:'+h+'px;background:#f8fafc',''));return D('cgw','',D('cg','',a))};
+const lg=D('s mu','display:flex;gap:12px;justify-content:center;margin-top:2px',S('','',S('dt','background:var(--inc)'),' 수입'),S('','',S('dt','background:var(--err)'),' 지출'));
+/* 헤더: 데스크톱 알약 메뉴, 모바일은 로고+로그아웃만 */
+const hdr=mob=>D('hdr',mob?'padding:0 14px;height:48px':'',B('','font-size:17px;color:var(--pri)','CashNest'),mob?'':D('pills','',[['cal','캘린더'],['chart','통계'],['set','설정']].map((x,i)=>S(i==1?'on':'','',ic(x[0],16),x[1]))),D('r','',mob?'':S('','','admin@cashnest.local'),S('lo','','로그아웃')));
+const MENU=[['cal','캘린더'],['chart','통계'],['set','설정']];
+const tabbar=a=>{const it=(x,i)=>D(i==a?'on':'','',ic(x[0],V=='B'?20:22,i==a&&V=='C'?2.4:2),x[1]);
+ return V=='B'?D('tb tbB','',D('in','',MENU.map(it))):D('tb tb'+V,'',MENU.map(it))};
+const TABS=['카테고리','월별 추이','전월 대비'];
+const tabsB=(a,mob)=>{
+ if(mob&&V=='B')return D('','display:flex;background:#e2e8f0;border-radius:10px;padding:3px;margin-bottom:10px',TABS.map((t,i)=>D('','flex:1;text-align:center;padding:7px 0;border-radius:8px;font-weight:700;font-size:13px;'+(i==a?'background:#fff;color:var(--pri);box-shadow:0 1px 3px #0f172a33':'color:var(--muted)'),t)));
+ if(mob&&V=='C')return D('','display:flex;gap:6px;margin-bottom:10px;overflow:hidden',TABS.map((t,i)=>D('','flex:none;padding:7px 14px;border-radius:999px;font-weight:700;font-size:13px;'+(i==a?'background:var(--pri);color:#fff':'background:#fff;color:var(--muted);border:1px solid var(--bd)'),t)),S('mu s','align-self:center;margin-left:auto','‹ 밀어서 전환 ›'));
+ return D('','display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:'+(mob?10:14)+'px',TABS.map((t,i)=>D('','padding:'+(mob?'9px 0':'10px 18px')+';font-weight:700;font-size:'+(mob?13:14)+'px;'+(mob?'flex:1;text-align:center;':'')+'border-bottom:3px solid '+(i==a?'var(--pri)':'transparent')+';color:'+(i==a?'var(--pri)':'var(--muted)')+';margin-bottom:-1px',t)))};
+const pg=(mob,mode,n,tab)=>{const sm=sumv(mode),em=mode=='empty';
+ const col=(v,c)=>v==0?'mu':c;
+ const row=(t,v,c)=>D('','display:flex;justify-content:space-between;align-items:baseline;padding:'+(mob?'0':'10px 0')+';'+(mob?'':'border-top:1px solid var(--line)'),S('s mu','',t),B(c,'font-size:'+(mob?13:17)+'px',v));
+ const bal=D('','margin-top:'+(mob?0:14)+'px',D('s mu','','12월 잔액'),B(sm[2]<0?'e':col(sm[2],'inc'),'font-size:'+(mob?26:34)+'px;display:block;line-height:1.2',sg(sm[2])),sm[2]<0?D('s e','font-weight:600','지출이 수입보다 많습니다'):'');
+ const rI=row('수입',sm[0]?'+'+won(sm[0]):'0원',col(sm[0],'inc')),rE=row('지출',sm[1]?'-'+won(sm[1]):'0원',col(sm[1],'e'));
+ let body;
+ if(tab==0){const leg=em?emp('chart','이번 달 지출이 없습니다','거래를 등록하면 카테고리별 비중이 표시됩니다.'):D('','flex:1;width:100%',CE.map(x=>D('','padding:'+(mob?'6px':'5px')+' 0;border-bottom:1px solid var(--line)',D('','display:flex;align-items:center;gap:10px',chip(x[0],mob?26:30),B('','flex:1;font-size:13.5px',x[0]),S('mu','font-size:12.5px',x[2].toFixed(1)+'%'),S('','font-size:13px;width:'+(mob?84:92)+'px;text-align:right;font-weight:600',won(x[1])),S('mu','','›')),D('','height:4px;border-radius:2px;background:#e2e8f0;margin:4px 0 0 '+(mob?36:40)+'px',D('','height:4px;border-radius:2px;width:'+(x[2]*100/32.1)+'%;background:'+CT[x[0]][1])))));
+  body=D('','display:flex;gap:'+(mob?8:30)+'px;align-items:'+(mob?'stretch':'center')+';'+(mob?'flex-direction:column;align-items:center':''),donut(mob?170:250,mob?26:34,em?[]:CE,em?1:1284500,[D('s mu','','총 지출'),B('','font-size:'+(mob?15:20)+'px',em?'0원':won(1284500))]),leg)}
+ else if(tab==1)body=D('','display:flex;justify-content:space-between;align-items:center;margin-bottom:6px',D('s mu','','수입 · 지출 (기준 월 강조)'),D('','display:flex;gap:10px;align-items:center',S('s','color:var(--pri);font-weight:600;text-decoration:underline','표로 보기'),seg2(n)))+bars(mob?318:820,mob?250:380,n,mode)+lg;
+ else body=em?emp('chart','비교할 지출이 없습니다','이번 달·전월 모두 지출 거래가 없습니다.'):D('s mu','margin-bottom:2px','11월 → 12월 · |변화액| 큰 순')+CH.map(x=>chgRow(x,{bar:!mob,bw:150,pad:mob?6:9,chip:mob?26:30,rw:mob?92:120}));
+ if(mob)return hdr(1)+D('','padding:12px 12px 80px',D('','display:flex;justify-content:space-between;align-items:center',nav(1)),D('card2','margin-top:10px;padding:10px 14px',bal,D('','display:flex;justify-content:space-between;margin-top:6px',D('','',S('s mu','','수입 '),B(col(sm[0],'inc'),'font-size:13px',sm[0]?'+'+won(sm[0]):'0원')),D('','',S('s mu','','지출 '),B(col(sm[1],'e'),'font-size:13px',sm[1]?'-'+won(sm[1]):'0원')))),D('','margin-top:12px',tabsB(tab,1),D('card2','',body)))+tabbar(1);
+ return hdr(0)+D('','display:flex;gap:18px;padding:16px 24px',D('card2','width:300px;flex:none;align-self:flex-start',nav(0),D('','margin-top:14px',bal),D('','margin-top:12px',rI,rE),D('s mu','margin-top:12px;border-top:1px solid var(--line);padding-top:10px','월·기간 선택은 탭을 바꿔도 유지됩니다')),D('','flex:1;min-width:0',tabsB(tab,0),D('card2','padding:20px 24px;min-height:560px',body)))};
+/* 모바일 캘린더: 탭바 60px 위에서 패널 시작, FAB는 패널 위 */
+const PH=220;
+const calMob=()=>hdr(1)+D('','padding:10px 12px',nav(1),D('','margin:6px 0',S('s','','수입 '),B('inc','font-size:12px','+3,250,000원'),S('s','margin-left:10px','지출 '),B('e','font-size:12px','-1,284,500원')),miniCal(34),lg)+
+ D('','position:absolute;left:0;right:0;bottom:60px;height:'+PH+'px;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -4px 16px #0f172a33;padding:8px 14px',D('','width:40px;height:5px;border-radius:3px;background:#cbd5e1;margin:0 auto 8px'),D('','display:flex;justify-content:space-between;align-items:center',B('','font-size:15px','12월 9일 (수)'),S('btn','','＋ 거래 추가')),D('s mu','margin:2px 0 4px','지출 -6,250원'),[['교통','지하철','-1,450원'],['카페·간식','아메리카노','-4,800원']].map(x=>D('','display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)',chip(x[0],34),B('','flex:1',x[0],S('mu s','font-weight:400',' '+x[1])),B('e','',x[2]))))+
+ D('','position:absolute;right:14px;bottom:'+(60+PH+14)+'px;width:52px;height:52px;border-radius:50%;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px #0f172a55',ic('plus',24))+
+ D('','position:absolute;left:12px;bottom:'+(60+PH+16)+'px;background:#0f172acc;color:#fff;font-size:11px;border-radius:6px;padding:2px 8px','패널·FAB는 탭바(60px) 위에서 시작')+tabbar(0);
+const NAME={A:'A. 흰 바 + 상단 인디케이터 / 밑줄 탭',B:'B. 떠 있는 알약 탭바 / 세그먼트 탭',C:'C. 남색 탭바 / 칩 탭'};
+document.getElementById('root').innerHTML='<h1>'+NAME[V]+'<span>공통: 전체 구조는 dashboard B안(알약 헤더·좌측 고정 칼럼·탭 전환), 모바일 메뉴만 하단 탭바 60px. 이 안: '+TXT[V]+'</span></h1>'+
+ D('rw','',F(360,700,.6,pg(1,'n',6,0),'1 통계 · 모바일'),F(360,700,.6,calMob(),'2 모바일 캘린더 + 탭바 + FAB + 패널'),F(360,700,.6,pg(1,'empty',6,0),'3 빈 상태 · 모바일'),F(1200,700,.58,pg(0,'n',6,0),'4 통계 · 데스크톱 (카테고리 탭)'))+
+ D('rw','',F(1200,700,.38,pg(0,'neg',12,1),'5 월별 추이 · 12개월 · 잔액 음수'),F(1200,700,.38,pg(0,'n',6,2),'6 전월 대비 (신규·-100%)'),F(1200,700,.38,pg(0,'empty',6,0),'7 빈 상태 · 데스크톱'));
+</script></body></html>

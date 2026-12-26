@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>dashboard A - 카드 그리드 + 하단 탭</title>
+<style>
+:root{--pri:#1e3a8a;--pg1:#1e40af;--pg2:#0f1f4d;--acc:#93c5fd;--tint:#dbeafe;--surf:#f8fafc;--text:#0f172a;--muted:#475569;--bd:#8493a8;--line:#e2e8f0;--err:#b91c1c;--inc:#15803d}
+*{box-sizing:border-box;margin:0}
+body{width:1440px;height:900px;overflow:hidden;background:#0b1530;font:15px/1.4 system-ui,"Malgun Gothic",sans-serif;color:var(--text);padding:8px 16px}
+h1{font-size:14px;color:#fff;margin-bottom:4px}h1 span{font-weight:400;font-size:11.5px;color:#c7d7f5;margin-left:8px}
+.rw{display:flex;gap:14px;align-items:flex-start;margin-bottom:6px}.lab{font-size:11px;color:#c7d7f5;margin-bottom:1px;white-space:nowrap;line-height:14px}
+.fr{position:relative;overflow:hidden;border-radius:6px;background:var(--surf)}.sc{position:absolute;left:0;top:0;transform-origin:0 0;background:var(--surf);overflow:hidden}
+.s{font-size:12.5px}.mu{color:var(--muted)}.e{color:var(--err)}.inc{color:var(--inc)}.up{color:#b91c1c}.dn{color:#1d4ed8}
+.btn{height:32px;border-radius:8px;background:#fff;color:var(--text);border:1px solid var(--bd);font-weight:600;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;white-space:nowrap}
+.ch{display:inline-flex;align-items:center;justify-content:center;flex:none}
+.card2{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
+.nw{background:#ede9fe;color:#5b21b6;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700}
+.top{height:46px;background:linear-gradient(90deg,var(--pg1),var(--pg2));color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 24px;font-size:14px}
+.mn{display:flex;gap:26px;margin-left:40px;align-self:stretch}.mn span{display:flex;align-items:center;border-bottom:3px solid transparent;padding:0 2px}.mn .on{font-weight:700;border-bottom-color:var(--acc)}
+.top .r{display:flex;gap:14px;align-items:center;font-size:12.5px}.top .lo{border:1px solid #ffffff88;border-radius:6px;padding:2px 10px}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:60px;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);box-shadow:0 -2px 8px #0f172a14}
+.tabbar div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;color:var(--muted);border-top:3px solid transparent}.tabbar .on{color:var(--pri);font-weight:700;border-top-color:var(--pri)}
+.cgw{border:1px solid var(--line);border-right:0;border-bottom:0;border-radius:8px;overflow:hidden}.cg{display:grid;grid-template-columns:repeat(7,1fr)}
+.dw{text-align:center;font-size:12px;color:var(--muted);padding:4px 0;background:#f1f5f9;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cd{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:3px 6px;background:#fff;overflow:hidden;font-size:11.5px}.cd.c{text-align:center}
+.cd .n{font-size:12px;font-weight:600;display:inline-flex;width:22px;height:22px;align-items:center;justify-content:center;border-radius:50%}.cd .n.td{background:var(--pri);color:#fff}
+.dt{width:6px;height:6px;border-radius:50%;display:inline-block}
+</style></head>
+<body>
+<div id="root"></div>
+<script>
+const E=(t,c,s,...k)=>'<'+t+(c?' class="'+c+'"':'')+(s?' style="'+s+'"':'')+'>'+k.flat(9).join('')+'</'+t+'>';
+const D=(c,s,...k)=>E('div',c,s,...k);const S=(c,s,...k)=>E('span',c,s,...k);const B=(c,s,...k)=>E('b',c,s,...k);
+const IC={cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',chart:'<path d="M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',plus:'<path d="M12 5v14M5 12h14"/>',
+UTENSILS:'<path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 21V3c-2 1-3 4-3 7s1 4 3 4"/>',COFFEE:'<path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h2a2 2 0 0 1 0 4h-2M7 3v2M11 3v2"/>',BUS:'<rect x="4" y="4" width="16" height="13" rx="2"/><path d="M4 11h16M7 20v-3M17 20v-3"/>',HOUSE:'<path d="M3 11l9-8 9 8M5 10v11h14V10M10 21v-6h4v6"/>',SHOPPING_BASKET:'<path d="M3 10h18l-2 10H5zM8 10l3-6M16 10l-3-6"/>',HEART_PULSE:'<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11zM6 12h3l2-3 2 5 1-2h3"/>',CLAPPERBOARD:'<path d="M3 9h18v11H3zM3 9l2-5 4 1-2 4M10 5l4 1-2 4M15 6l4 1-2 3"/>',SHOPPING_BAG:'<path d="M5 8h14l1 13H4zM9 8V6a3 3 0 0 1 6 0v2"/>'};
+const ic=(n,s,sw)=>'<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(sw||2)+'" stroke-linecap="round" stroke-linejoin="round">'+IC[n]+'</svg>';
+const hx=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+const L=h=>{const[r,g,b]=hx(h).map(c=>{c/=255;return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4)});return .2126*r+.7152*g+.0722*b};
+const ink=h=>1.05/(L(h)+.05)>=3?'#fff':'#0f172a';
+const CT={'식비':['UTENSILS','#EA580C'],'카페·간식':['COFFEE','#EAB308'],'교통':['BUS','#3B82F6'],'주거·통신':['HOUSE','#14B8A6'],'생활용품':['SHOPPING_BASKET','#84CC16'],'의료·건강':['HEART_PULSE','#EF4444'],'문화·여가':['CLAPPERBOARD','#A855F7'],'쇼핑':['SHOPPING_BAG','#EC4899']};
+const chip=(n,sz)=>{const c=CT[n];return '<i class="ch" style="width:'+sz+'px;height:'+sz+'px;border-radius:50%;background:'+c[1]+';color:'+ink(c[1])+'">'+ic(c[0],Math.round(sz*.5))+'</i>'};
+const F=(W,H,s,html,lab)=>'<div><div class="lab">'+lab+'</div><div class="fr" style="width:'+W*s+'px;height:'+H*s+'px"><div class="sc" style="width:'+W+'px;height:'+H+'px;transform:scale('+s+')">'+html+'</div></div></div>';
+const n0=v=>v.toLocaleString('en-US');const won=v=>n0(v)+'원';const sg=v=>(v>0?'+':v<0?'-':'')+n0(Math.abs(v))+'원';
+const CE=[['식비',412300,32.1],['주거·통신',350000,27.2],['쇼핑',184000,14.3],['교통',126400,9.8],['카페·간식',98700,7.7],['문화·여가',72000,5.6],['생활용품',41100,3.2]];
+const CH=[['쇼핑',184000,62000,196.8],['문화·여가',72000,0,null],['식비',412300,354000,16.5],['의료·건강',0,47000,-100],['교통',126400,151400,-16.5],['카페·간식',98700,112000,-11.9],['주거·통신',350000,350000,0]];
+const TR=[[3200000,980000],[3200000,1120000],[3450000,1050000],[3200000,1210000],[3200000,990000],[3200000,1100000],[3200000,1180000],[3200000,1020000],[3200000,1340000],[3200000,1090000],[3200000,1010000],[3250000,1284500]];
+const trv=(n,m)=>{const d=TR.slice(-n).map(x=>x.slice());if(m=='empty')return d.map(()=>[0,0]);if(m=='neg')d[n-1]=[820000,1284500];return d};
+const sumv=m=>m=='empty'?[0,0,0]:m=='neg'?[820000,1284500,-464500]:[3250000,1284500,1965500];
+const donut=(sz,th,its,tot,mid)=>{const r=(sz-th)/2,C=2*Math.PI*r;let off=0;let a='<circle cx="'+sz/2+'" cy="'+sz/2+'" r="'+r+'" fill="none" stroke="#e2e8f0" stroke-width="'+th+'"/>';
+ its.forEach(x=>{const len=x[1]/tot*C;a+='<circle cx="'+sz/2+'" cy="'+sz/2+'" r="'+r+'" fill="none" stroke="'+CT[x[0]][1]+'" stroke-width="'+th+'" stroke-dasharray="'+(len-2)+' '+(C-len+2)+'" stroke-dashoffset="'+(-off)+'"/>';off+=len});
+ return D('','position:relative;flex:none;width:'+sz+'px;height:'+sz+'px','<svg width="'+sz+'" height="'+sz+'" role="img" aria-label="카테고리별 지출 비중" style="transform:rotate(-90deg)">'+a+'</svg>',D('','position:absolute;left:0;top:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center',mid))};
+const bars=(w,h,n,mode)=>{const d=trv(n,mode),pl=46,pb=22,pt=10,iw=w-pl-6,ih=h-pb-pt,gw=iw/n,bw=Math.min(22,gw*.3);const Y=v=>pt+ih-v/4000000*ih;
+ let s='<svg width="'+w+'" height="'+h+'" role="img" aria-label="월별 수입 지출 추이">';
+ [0,1,2,3,4].forEach(i=>{const y=Y(i*1000000);s+='<line x1="'+pl+'" x2="'+(w-6)+'" y1="'+y+'" y2="'+y+'" stroke="#e2e8f0"/><text x="'+(pl-6)+'" y="'+(y+3)+'" text-anchor="end" font-size="10" fill="#475569">'+(i?i*100+'만':'0')+'</text>'});
+ d.forEach((v,k)=>{const cx=pl+gw*k+gw/2,last=k==n-1;
+  if(last)s+='<rect x="'+(cx-gw/2+2)+'" y="'+pt+'" width="'+(gw-4)+'" height="'+ih+'" rx="4" fill="#dbeafe" opacity=".6"/>';
+  s+='<rect x="'+(cx-bw-1)+'" y="'+Y(v[0])+'" width="'+bw+'" height="'+(pt+ih-Y(v[0]))+'" rx="2" fill="#15803d"/><rect x="'+(cx+1)+'" y="'+Y(v[1])+'" width="'+bw+'" height="'+(pt+ih-Y(v[1]))+'" rx="2" fill="#b91c1c"/>';
+  s+='<text x="'+cx+'" y="'+(h-6)+'" text-anchor="middle" font-size="10.5" fill="'+(last?'#1e3a8a':'#475569')+'" font-weight="'+(last?700:400)+'">'+(12-(n-1)+k)+'월</text>'});
+ return s+'</svg>'};
+const seg2=n=>D('','display:inline-flex;border:1px solid var(--bd);border-radius:999px;overflow:hidden;background:#fff',['6개월','12개월'].map((t,i)=>S('','padding:3px 12px;font-size:12.5px;font-weight:600;'+((n==6)==(i==0)?'background:var(--pri);color:#fff':'color:var(--muted)'),t)));
+const emp=(i,t,s)=>D('','text-align:center;color:var(--muted);padding:18px 8px;flex:1','<span style="display:inline-flex;width:44px;height:44px;border-radius:50%;background:#f1f5f9;align-items:center;justify-content:center">'+ic(i,22)+'</span>',B('','display:block;color:var(--text);margin-top:6px',t),D('s','',s));
+const nav=mob=>D('','display:flex;align-items:center;gap:8px',S('btn','width:32px;padding:0','‹'),B('','font-size:'+(mob?17:21)+'px;margin:0 4px','2026년 12월'),S('btn','width:32px;padding:0','›'));
+const chgRow=(x,o)=>{const df=x[1]-x[2],cl=df>0?'up':df<0?'dn':'mu',ar=df>0?'▲':df<0?'▼':'–';
+ const rt=x[3]===null?S('nw','','신규'):S(cl,'font-weight:700;font-size:12.5px',(x[3]>0?'+':'')+x[3].toFixed(1)+'%');
+ const w=Math.abs(df)/122000*50,bar=o.bar?D('','position:relative;width:'+o.bw+'px;height:12px;flex:none',D('','position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:#94a3b8'),D('','position:absolute;top:2px;height:8px;border-radius:3px;background:'+(df>0?'#b91c1c':'#1d4ed8')+';left:'+(df>0?50:50-w)+'%;width:'+w+'%')):'';
+ return D('','display:flex;align-items:center;gap:10px;padding:'+(o.pad||6)+'px 0;border-bottom:1px solid var(--line)',chip(x[0],o.chip||28),D('','flex:1;min-width:0',B('','font-size:13.5px',x[0]),D('s mu','font-size:11.5px',won(x[1])+' · 전월 '+won(x[2]))),bar,D('','text-align:right;min-width:'+(o.rw||108)+'px',D(cl,'font-weight:700;font-size:13px',ar+' '+sg(df)),rt),S('mu','font-size:14px','›'))};
+const miniCal=h=>{const a=['일','월','화','수','목','금','토'].map(x=>D('dw','',x));for(let i=0;i<2;i++)a.push(D('cd','height:'+h+'px;background:#f8fafc',''));
+ for(let d=1;d<=31;d++){const dots=[3,5,7,8,9,10,11,12,14,15,16,17].indexOf(d)>=0;a.push(D('cd c','height:'+h+'px',S('n'+(d==9?' td':''),'',d),dots?D('','margin-top:2px;display:flex;gap:3px;justify-content:center',S('dt','background:var(--err)')):''))}
+ while(a.length%7)a.push(D('cd','height:'+h+'px;background:#f8fafc',''));return D('cgw','',D('cg','',a))};
+const lg=D('s mu','display:flex;gap:12px;justify-content:center;margin-top:2px',S('','',S('dt','background:var(--inc)'),' 수입'),S('','',S('dt','background:var(--err)'),' 지출'));
+/* ---- A ---- */
+const tabbar=a=>D('tabbar','',[['cal','캘린더'],['chart','통계'],['set','설정']].map((x,i)=>D(i==a?'on':'','',ic(x[0],22),x[1])));
+const topA=mob=>D('top',mob?'padding:0 14px':'',B('','font-size:16px','CashNest'),mob?'':D('mn','',['캘린더','통계','설정'].map((x,i)=>S(i==1?'on':'','',x))),D('r','',mob?'':S('','','admin@cashnest.local'),S('lo','',mob?'로그아웃':'로그아웃')));
+const pgA=(mob,mode,n)=>{const sm=sumv(mode),em=mode=='empty';
+ const col=(v,c)=>v==0?'mu':c;
+ const sb=(t,v,c)=>D('','border:1px solid var(--line);border-radius:10px;background:#fff;padding:'+(mob?'6px 8px':'6px 16px')+';'+(mob?'':'min-width:176px'),D('s mu','',t),B(c,'font-size:'+(mob?12.5:17)+'px;display:block',v));
+ const sums=[sb('수입',sm[0]?'+'+won(sm[0]):'0원',col(sm[0],'inc')),sb('지출',sm[1]?'-'+won(sm[1]):'0원',col(sm[1],'e')),sb('잔액',sg(sm[2]),sm[2]<0?'e':col(sm[2],'inc'))];
+ const card=(t,r,body,st)=>D('card2',st||'',D('','display:flex;justify-content:space-between;align-items:center;margin-bottom:8px',B('','font-size:15px',t),r||''),body);
+ const leg=em?emp('chart','이번 달 지출이 없습니다','거래를 등록하면 카테고리별 비중이 표시됩니다.'):D('','flex:1;width:100%',CE.map(x=>D('','display:flex;align-items:center;gap:8px;padding:'+(mob?'6px':'3px')+' 0;border-bottom:1px solid var(--line)',chip(x[0],mob?26:22),B('','flex:1;font-size:13px',x[0]),S('mu','font-size:12.5px;width:44px;text-align:right',x[2].toFixed(1)+'%'),S('','font-size:12.5px;width:84px;text-align:right',won(x[1])),S('mu','font-size:14px','›'))));
+ const dn=donut(mob?156:168,mob?24:26,em?[]:CE,em?1:1284500,[D('s mu','','총 지출'),B('','font-size:'+(mob?14:15)+'px',em?'0원':won(1284500))]);
+ const dCard=card('카테고리별 지출',S('s mu','','항목을 누르면 거래 검색'),D('','display:flex;gap:'+(mob?10:18)+'px;align-items:center;'+(mob?'flex-direction:column':''),dn,leg));
+ const tCard=card('월별 추이',D('','display:flex;gap:10px;align-items:center',S('s','color:var(--pri);font-weight:600;text-decoration:underline','표로 보기'),seg2(n)),bars(mob?310:520,mob?190:214,n,mode)+lg);
+ const cr=em?emp('chart','비교할 지출이 없습니다','이번 달·전월 모두 지출 거래가 없습니다.'):mob?CH.map(x=>chgRow(x,{rw:92,chip:26})):D('','display:grid;grid-template-columns:1fr 1fr;gap:0 28px',D('','',CH.slice(0,4).map(x=>chgRow(x,{}))),D('','',CH.slice(4).map(x=>chgRow(x,{}))));
+ const cCard=card('전월 대비 증감',S('s mu','','11월 → 12월'),cr);
+ if(mob)return topA(1)+D('','padding:12px 12px 80px',nav(1),D('','display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px',sums),dCard.replace('class="card2"','class="card2" style="margin-top:10px"'),tCard.replace('class="card2"','class="card2" style="margin-top:10px"'),cCard.replace('class="card2"','class="card2" style="margin-top:10px"'))+tabbar(1);
+ return topA(0)+D('','padding:14px 24px',D('','display:flex;justify-content:space-between;align-items:center;margin-bottom:12px',nav(0),D('','display:flex;gap:10px',sums)),D('','display:grid;grid-template-columns:1fr 1fr;gap:12px',dCard,tCard),cCard.replace('class="card2"','class="card2" style="margin-top:12px"'))};
+const calMobA=()=>topA(1)+D('','padding:10px 12px',nav(1),D('','margin:6px 0',S('s','','수입 '),B('inc','font-size:12px','+3,250,000원'),S('s','margin-left:10px','지출 '),B('e','font-size:12px','-1,284,500원')),miniCal(34),lg)+
+ D('','position:absolute;left:0;right:0;bottom:60px;height:230px;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -4px 16px #0f172a33;padding:8px 14px',D('','width:40px;height:5px;border-radius:3px;background:#cbd5e1;margin:0 auto 8px'),D('','display:flex;justify-content:space-between;align-items:center',B('','font-size:15px','12월 9일 (수)'),S('btn','','＋ 거래 추가')),D('s mu','margin:2px 0 4px','지출 -6,250원'),[['교통','지하철','-1,450원'],['카페·간식','아메리카노','-4,800원']].map(x=>D('','display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)',chip(x[0],34),B('','flex:1',x[0],S('mu s','font-weight:400',' '+x[1])),B('e','',x[2]))))+
+ D('','position:absolute;right:14px;bottom:'+(60+230+14)+'px;width:52px;height:52px;border-radius:50%;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px #0f172a55',ic('plus',24))+
+ D('','position:absolute;left:12px;bottom:292px;background:#0f172acc;color:#fff;font-size:11px;border-radius:6px;padding:2px 8px','패널·FAB는 탭바(60px) 위에서 시작')+tabbar(0);
+document.getElementById('root').innerHTML='<h1>A. 카드 그리드 + 하단 탭<span>데스크톱: 상단 헤더 텍스트 메뉴(현재 메뉴 밑줄), 월 이동·요약 3칸 아래 도넛|추이 2열 카드 + 전월 대비 전폭 카드(한 화면에 4영역). 모바일: 카드 세로 스택 + 하단 탭바 3개, 캘린더의 FAB·패널은 탭바 위에 올려 겹치지 않음</span></h1>'+
+ D('rw','',F(1200,700,.66,pgA(0,'n',6),'1 통계 · 데스크톱 (일반, 6개월)'),F(360,700,.66,pgA(1,'n',6),'2 통계 · 모바일'),F(360,700,.66,calMobA(),'3 모바일 캘린더 + 하단 탭 (FAB·패널 공존)'))+
+ D('rw','',F(1200,700,.42,pgA(0,'empty',6),'4 빈 상태 (거래 0건)'),F(360,700,.42,pgA(1,'empty',6),'5 모바일 빈 상태'),F(1200,700,.42,pgA(0,'neg',12),'6 잔액 음수 · 12개월'),F(360,700,.42,'<div style="margin-top:-700px">'+pgA(1,'n',6)+'</div>','7 모바일 스크롤 후 (신규·-100%)'));
+</script></body></html>

@@ -1,12 +1,12 @@
 'use client';
 
 import { isAxiosError } from 'axios';
-import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { messageOf } from '@/shared/api/errors';
 import { handleRequestError } from '@/shared/api/handleRequestError';
 import { HttpStatus } from '@/shared/api/httpStatus';
 import type { FailResponse } from '@/shared/api/types';
+import { useAppRouter } from '@/shared/hooks/useAppRouter';
 import { useRequest } from '@/shared/hooks/useRequest';
 import { deleteCategory, getLedgerCount } from '../api/category.api';
 import type { Category, CategoryDeleteOptions, LedgerAction } from '../types/category.types';
@@ -21,7 +21,7 @@ interface UseCategoryDeleteParams {
 }
 
 export function useCategoryDelete({ categoryId, candidates, onDone }: UseCategoryDeleteParams) {
-  const router = useRouter();
+  const router = useAppRouter();
   const [count, setCount] = useState<number>();
   const [tab, setTab] = useState<LedgerAction>('MOVE');
   const [pickedTargetId, setPickedTargetId] = useState<number>();

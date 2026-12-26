@@ -9,6 +9,7 @@ import { useCategoryPicker } from '../hooks/useCategoryPicker';
 import type { Category, CategoryType } from '../types/category.types';
 import { CategoryEditorView } from './CategoryEditor.view';
 import { CategoryIconView } from './CategoryIcon.view';
+import { CategoryPickerSkeletonView } from './CategoryPickerSkeleton.view';
 
 const TYPE_LABEL: Record<CategoryType, string> = { EXPENSE: '지출', INCOME: '수입' };
 
@@ -72,11 +73,7 @@ export function CategoryPickerView({ type, selectedId, onSelect, onClose }: Cate
         <span aria-hidden="true" />
       </div>
 
-      {categories === undefined && !failed && (
-        <p role="status" className="py-6 text-center text-sm text-muted-foreground">
-          불러오는 중…
-        </p>
-      )}
+      {categories === undefined && !failed && <CategoryPickerSkeletonView />}
       {failed && (
         <div className="py-4 text-center">
           <Button type="button" variant="outline" onClick={reload}>

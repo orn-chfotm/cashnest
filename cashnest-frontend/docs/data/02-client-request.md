@@ -22,7 +22,7 @@
 
 ## 규칙 1. Axios 인스턴스와 상대 경로
 
-같은 주소로 요청하므로 쿠키는 브라우저가 자동으로 보낸다. 토큰을 헤더에 직접 넣지 않는다. 재발급 인터셉터는 [쿠키 인증](../auth/01-cookie-auth.md)에 있다.
+같은 주소로 요청하므로 쿠키는 브라우저가 자동으로 보낸다. 토큰을 헤더에 직접 넣지 않는다. 재발급 인터셉터는 [쿠키 인증](../auth/01-cookie-auth.md)에 있다. `api` 요청은 [전역 진행 바](03-global-progress.md)에 자동으로 표시된다. 새 Axios 인스턴스를 만들지 않는다(재발급용 `refreshClient` 제외).
 
 ✅ 올바른 예
 ```ts
@@ -116,7 +116,7 @@ export function useRequest() {
 
 ```ts
 // 사용하는 훅
-const router = useRouter();
+const router = useAppRouter(); // refresh에 진행 바 표시: 03-global-progress.md
 const { run, isPending } = useRequest();
 
 const onDelete = () =>

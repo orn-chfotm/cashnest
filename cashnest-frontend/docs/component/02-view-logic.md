@@ -32,7 +32,7 @@
 'use client';
 
 export function useDeleteLedger(ledgerId: number) {
-  const router = useRouter();
+  const router = useAppRouter();
   const { run, isPending } = useRequest(); // data/02-client-request.md
 
   const onDelete = () => {
@@ -68,7 +68,7 @@ export function DeleteLedgerButtonView({ ledgerId }: { ledgerId: number }) {
 ```tsx
 // ❌ view에 API 호출과 처리 로직이 섞임
 export function DeleteLedgerButtonView({ ledgerId }: { ledgerId: number }) {
-  const router = useRouter();
+  const router = useAppRouter();
   const onClick = async () => {
     try {
       await axios.delete(`/api/ledgers/${ledgerId}`);

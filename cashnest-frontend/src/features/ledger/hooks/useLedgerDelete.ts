@@ -1,17 +1,17 @@
 'use client';
 
 import { isAxiosError } from 'axios';
-import { useRouter } from 'next/navigation';
 import { messageOf } from '@/shared/api/errors';
 import { handleRequestError } from '@/shared/api/handleRequestError';
 import { HttpStatus } from '@/shared/api/httpStatus';
 import type { FailResponse } from '@/shared/api/types';
+import { useAppRouter } from '@/shared/hooks/useAppRouter';
 import { useRequest } from '@/shared/hooks/useRequest';
 import { notify } from '@/shared/lib/notify';
 import { deleteLedger } from '../api/ledger.api';
 
 export function useLedgerDelete(ledgerId: number, onClose: () => void) {
-  const router = useRouter();
+  const router = useAppRouter();
   const { run, isPending } = useRequest();
 
   const onDelete = () =>

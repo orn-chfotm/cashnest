@@ -33,7 +33,7 @@ const firstOf = (categories: CategoryOption[], type: LedgerType) =>
   categories.find((category) => category.type === type) ?? null;
 
 export function useLedgerForm(categories: CategoryOption[]) {
-  const router = useRouter();
+  const router = useAppRouter();
   const initial = (): LedgerFormInput => ({
     categoryId: String(firstOf(categories, 'EXPENSE')?.id ?? ''),
     type: 'EXPENSE',

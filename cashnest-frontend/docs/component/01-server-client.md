@@ -133,6 +133,8 @@ const url = process.env.BE_INTERNAL_URL;
 
 데이터는 Server Component에서 조회하고, 차트 컴포넌트에 props로 넘긴다.
 
+서버 HTML에는 차트 SVG가 없고 크기 스타일을 가진 바깥 `div`만 나온다. SVG는 하이드레이션 뒤 브라우저에서 그린다(Recharts 3.11.3 확인). 그래서 차트 자리의 높이(또는 `aspect-ratio`)를 정해 둔다. 폭을 영역에 맞출 때는 차트의 `responsive` prop에 `style`로 폭·높이를 주거나, 높이를 정한 부모 안에 `ResponsiveContainer`를 둔다.
+
 ✅ 올바른 예
 ```tsx
 // features/statistics/components/CategoryChart.view.tsx
@@ -156,6 +158,20 @@ return <CategoryChartView items={result.data} />;
 export async function CategorySectionView() {
   return <PieChart>{/* ... */}</PieChart>;
 }
+```
+
+✅ 올바른 예
+```tsx
+// 폭은 영역에 맞추고 높이는 비율로 정한다
+<PieChart responsive style={{ width: '100%', maxWidth: 320, aspectRatio: 1 }}>{/* ... */}</PieChart>
+```
+
+❌ 금지 예
+```tsx
+// ❌ 높이가 없는 부모: 높이 0이라 차트가 그려지지 않고 경고도 없다
+<div>
+  <ResponsiveContainer width="100%" height="100%">{/* ... */}</ResponsiveContainer>
+</div>
 ```
 
 ## 규칙 6. 서버와 브라우저의 표시를 일치시킨다

@@ -1,0 +1,5 @@
+{
+  "status": "applied",
+  "at": "2026-12-26T10:01:22.219Z",
+  "report": "[\"aafcb4702d3254857\",\"dashboard\",[\"fe-global-progress-rules\",\"fe-loading-skeleton-rules\"],[\"cashnest-frontend/CLAUDE.md\",\"cashnest-frontend/docs/component/02-view-logic.md\",\"cashnest-frontend/docs/data/01-server-fetch.md\",\"cashnest-frontend/docs/data/02-client-request.md\",\"cashnest-frontend/docs/data/03-global-progress.md\",\"cashnest-frontend/docs/form/01-validation.md\",\"cashnest-frontend/docs/structure/01-directory.md\",\"cashnest-frontend/docs/test/01-unit-test.md\",\"docs/README.md\"]]"
+}
