@@ -12,7 +12,8 @@ interface CategoryIconProps {
 // 장식용이다. 옆에 카테고리 이름이 항상 보이므로 보조 기술에는 숨긴다.
 // 배경은 사용자가 고른 런타임 색이라 허용되는 유일한 인라인 style이다(UI 규칙 3의 예외).
 export function CategoryIconView({ color, icon, className }: CategoryIconProps) {
-  const Icon = CATEGORY_ICONS[icon];
+  // 알 수 없는 코드는 렌더 오류 대신 '기타'에 쓰는 ELLIPSIS로 대체한다. 원·색·크기는 그대로다.
+  const Icon = CATEGORY_ICONS[icon] ?? CATEGORY_ICONS.ELLIPSIS;
 
   return (
     <span
