@@ -137,6 +137,15 @@ describe('CategoryPickerView list (P1, P2)', () => {
     await screen.findByText('이 유형의 카테고리가 없습니다. 아래에서 새로 등록해주세요.');
 
     expect(screen.queryByRole('status')).toBeNull();
+    cleanup();
+
+    // 조회 실패 뒤 재시도 버튼이 나온 상태에서도 스켈레톤이 없어야 한다.
+    vi.mocked(listCategories).mockRejectedValueOnce(new Error('network'));
+    setup();
+
+    await screen.findByRole('button', { name: '다시 불러오기' });
+
+    expect(screen.queryByRole('status')).toBeNull();
   });
 
   it('guides to register one when the type has no category', async () => {
