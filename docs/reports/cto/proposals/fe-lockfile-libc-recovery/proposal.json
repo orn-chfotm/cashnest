@@ -1,0 +1,14 @@
+{
+  "type": "doc",
+  "title": "npm 10이 이미 지운 lock의 libc는 npm 11 install만으로 돌아오지 않는다는 사실과 복구 절차를 FE 스택 문서에 한 줄 더한다",
+  "reason": "dashboard-fix 2차 리뷰 권장 R1. 승인된 제안 fe-lockfile-npm-version(lock은 npm 11 이상으로 만든다)은 스택 문서 58행에 'npm -v가 10이면 npx -y npm@11 install처럼 npm 11로 실행한다'만 적었다. 이 문장은 libc가 빠지는 것을 '막는' 방법이다. 그런데 PL이 실제로 해 보니, npm 10이 이미 libc를 지운 lock에 npm 11로 `install --package-lock-only`를 실행해도 'up to date'로 끝나고 libc는 0곳 그대로였다. npm 11은 lock에 이미 있는 항목을 그대로 믿기 때문이다. PL은 libc가 있던 마지막 lock(3a83547 직전 커밋)을 git restore로 되살린 뒤 같은 명령을 실행해서야 libc 34곳을 복원했다. 문서만 보고 다음에 같은 일을 고치려 하면 아무것도 바뀌지 않아 막힌다. 그래서 '이미 지워진 경우의 복구 방법'을 한 줄 더한다.",
+  "evidence": "docs/reports/review/2026-12-26-dashboard-fix-2.md R1(위치 cashnest-frontend/docs/01-stack-and-structure.md:58). docs/reports/pl/2026-12-26-dashboard-fix-2.md 3절: 현재 lock에 npx npm@11.13.0 install --package-lock-only → 'up to date, audited 410 packages', diff 없음. git restore --source=3a83547^ 후 같은 명령 → libc 블록 102줄(34곳) 추가뿐, 버전·integrity·resolved 변경 없음. 커밋 04be009 본문에 같은 절차. 현재 58행 문장은 fe-lockfile-npm-version(approved, applied)으로 들어간 것이다.",
+  "change": "[문서: CTO가 적용] cashnest-frontend/docs/01-stack-and-structure.md\n58행 '- `package-lock.json`은 npm 11 이상으로 만든다. ... (Node 22.9 이상에서 동작).' 다음에 1줄을 넣는다.\n```\n- npm 10이 이미 `\"libc\"`를 지운 lock은 npm 11로 다시 install해도 채워지지 않는다(npm 11은 lock에 있는 항목을 그대로 믿는다). 복구는 libc가 있던 마지막 커밋의 lock을 `git restore --source=<커밋> -- package-lock.json`으로 되살린 뒤 `npx -y npm@11 install --package-lock-only`로 다시 계산한다. package.json은 바꾸지 않으며, 그 뒤 추가된 의존성은 이 install이 다시 넣는다. 결과 diff가 `\"libc\"` 줄 추가뿐인지 확인한다.\n```\n- 특정 커밋 번호(3a83547)는 문서에 넣지 않는다. 시점 기록이라 보고서(PL 보고, 04be009 본문)에 이미 있다.\n- 58행의 기존 문장은 바꾸지 않는다.",
+  "files": [
+    "cashnest-frontend/docs/01-stack-and-structure.md"
+  ],
+  "recommendation": "승인(A). 한 줄 추가로 끝나고, 이번에 실제로 확인한 절차라 근거가 분명하다. 다음에 같은 일이 생겨도 문서만 보고 복구할 수 있다.",
+  "alternatives": "A(추천) 위 한 줄(원인 + 일반화한 복구 절차 + 확인 기준)을 더한다: 장점: 막는 방법(58행)과 고치는 방법이 한곳에 있다. 커밋 번호가 없어 문서가 낡지 않는다. 단점: 스택 문서가 한 줄 길어진다.\nB 이번 사례를 그대로 적는다(예: '3a83547^의 lock을 복원했다'): 장점: 구체적이다. 단점: 특정 시점 기록이라 다음 사례에는 맞지 않고, 보고서와 내용이 겹친다.\nC lock을 지우고 npm 11로 새로 만드는 방법을 적는다(rm package-lock.json && npx -y npm@11 install): 장점: 복원할 커밋을 찾을 필요가 없다. 단점: 모든 의존성이 범위 안 최신으로 다시 풀려 버전·integrity 변경이 대량으로 섞인다. 'libc만 추가' 확인 기준을 지킬 수 없다.\nD 문서를 바꾸지 않는다: 장점: 작업 없음. 단점: 58행만 보고 npm 11 install을 실행하면 아무것도 안 바뀌어, 다음 복구 때 이번과 같은 조사를 다시 해야 한다.",
+  "ifRejected": "58행은 예방 방법만 남는다. 지금 lock은 04be009로 이미 복구돼 있어 당장 영향은 없다. 다만 다시 npm 10으로 lock이 바뀌면 복구 방법은 PL 보고서와 커밋 본문에서 찾아야 한다.",
+  "blocking": false
+}
