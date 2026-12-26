@@ -3,6 +3,10 @@ package com.cashnest.statistics.service;
 import com.cashnest.statistics.dto.DailySummaryQuery;
 import com.cashnest.statistics.dto.DailySummaryResponse;
 import com.cashnest.statistics.dto.DailySummaryResponse.DailyItem;
+import com.cashnest.statistics.dto.MonthlySummaryQuery;
+import com.cashnest.statistics.dto.MonthlySummaryResponse;
+import com.cashnest.statistics.dto.MonthlyTrendQuery;
+import com.cashnest.statistics.dto.MonthlyTrendResponse;
 import com.cashnest.statistics.repository.DailySummaryQueryRepository;
 import java.time.Clock;
 import java.time.YearMonth;
@@ -27,5 +31,16 @@ public class StatisticsService {
         long income = items.stream().mapToLong(DailyItem::income).sum();
         long expense = items.stream().mapToLong(DailyItem::expense).sum();
         return new DailySummaryResponse(month.toString(), income, expense, items);
+    }
+
+    /** 최소 골격: 구현 단계에서 실제 집계로 바꾼다. */
+    public MonthlySummaryResponse monthlySummary(Long userId, MonthlySummaryQuery query) {
+        YearMonth month = query.yearMonth() == null ? YearMonth.now(clock) : YearMonth.parse(query.yearMonth());
+        return new MonthlySummaryResponse(month.toString(), 0, 0, 0);
+    }
+
+    /** 최소 골격: 구현 단계에서 실제 집계로 바꾼다. */
+    public MonthlyTrendResponse monthlyTrend(Long userId, MonthlyTrendQuery query) {
+        return new MonthlyTrendResponse(List.of());
     }
 }
