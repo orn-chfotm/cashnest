@@ -1,9 +1,20 @@
 import type {
   CategoryExpenseItem,
+  ChangeBar,
   DonutSlice,
   MonthlyTrendItem,
   TrendBar,
 } from '../types/statistics.types';
+import { getChangeKind } from './statisticsFormat';
+
+/** 증감 금액들 -> 좌우 막대. 가장 큰 |diff|가 100%다(화면 표시용 비율). */
+export function toChangeBars(diffs: number[]): ChangeBar[] {
+  const max = Math.max(0, ...diffs.map((diff) => Math.abs(diff)));
+  return diffs.map((diff) => ({
+    width: max === 0 ? 0 : (Math.abs(diff) / max) * 100,
+    direction: getChangeKind(diff),
+  }));
+}
 
 /** 카테고리별 지출 -> 도넛 조각. BE 정렬·ratio를 그대로 유지한다. */
 export function toDonutSlices(items: CategoryExpenseItem[]): DonutSlice[] {
