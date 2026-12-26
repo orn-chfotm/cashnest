@@ -4,6 +4,73 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* ===== 전역 진행 바 (dashboard-loading B안) ===== */
+/* 기본(헤더 없는 (auth) 등): 뷰포트 맨 위 3px. 트랙 #dbeafe 위를 막대 #1e3a8a(폭 35%)가 1.4초 주기로 좌→우 반복한다. */
+.progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 40; /* 헤더 위, 대화상자(z-50) 아래 */
+  overflow: hidden;
+  pointer-events: none;
+  background-color: #dbeafe;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.progress-bar[data-visible="true"] {
+  opacity: 1;
+}
+
+/* (main) 화면: 헤더(모바일 48px, sm 이상 52px) 안쪽 맨 아래 3px. 헤더는 sticky가 아니므로 문서 기준 absolute로 헤더와 같이 스크롤된다. */
+body:has([data-app-shell="main"]) .progress-bar {
+  position: absolute;
+  top: 45px;
+}
+
+@media (min-width: 640px) {
+  body:has([data-app-shell="main"]) .progress-bar {
+    top: 49px;
+  }
+}
+
+.progress-bar-thumb {
+  position: absolute;
+  top: 0;
+  left: -35%;
+  width: 35%;
+  height: 100%;
+  border-radius: 2px;
+  background-color: #1e3a8a;
+}
+
+/* 보이는 동안에만 움직인다 */
+.progress-bar[data-visible="true"] .progress-bar-thumb {
+  animation: progress-bar-slide 1.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+@keyframes progress-bar-slide {
+  0% {
+    left: -35%;
+  }
+  100% {
+    left: 100%;
+  }
+}
+
+/* reduced-motion: 움직임 없이 트랙 가운데에 고정 막대 */
+@media (prefers-reduced-motion: reduce) {
+  .progress-bar {
+    transition: none;
+  }
+  .progress-bar[data-visible="true"] .progress-bar-thumb {
+    animation: none;
+    left: 32.5%;
+  }
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
