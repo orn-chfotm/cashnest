@@ -46,6 +46,8 @@ shadcn/ui 초기화(`shadcn init`, 스타일 `base-nova`)가 설치한 `@base-ui
 | tw-animate-css | 1.4.0 |
 | axios | 1.21.1 |
 | server-only | 0.0.1 |
+| recharts | 3.11.3 |
+| react-is | 19.3.1 |
 | vitest | 5.1.2 |
 | @vitejs/plugin-react | 6.3.0 |
 | jsdom | 31.0.1 |
@@ -54,6 +56,7 @@ shadcn/ui 초기화(`shadcn init`, 스타일 `base-nova`)가 설치한 `@base-ui
 
 - 확인 환경: Node 24.17.0, npm 11.13.0. jsdom 31은 Node `^22.22.2 || ^24.15.0 || >=26.0.0`이 필요하다.
 - TypeScript: 조사 당시 최신 7.x는 Next.js 16.4.6이 `experimental.useTypeScriptCli` 없이 지원하지 않아 6.0.3을 골랐다(7.x 빌드는 시험하지 않음). 올릴 때 Next.js 지원을 먼저 확인한다.
+- Recharts(dashboard, 2026-12-26 추가, 확인 환경 Node 22.24.0, npm 10.9.9): Recharts는 `react-is`를 peer dependency로 요구하며 설치된 `react`와 같은 버전이어야 한다. 지정하지 않으면 npm이 테스트 도구(`@testing-library/dom`)가 쓰는 `react-is` 17.0.2를 함께 써서 React 19의 Fragment를 인식하지 못한다(Fragment로 감싼 `Cell`의 색이 회색으로 나옴). 그래서 `react-is`를 `react`와 같은 버전으로 고정하고, `react`를 올릴 때 함께 올린다.
 
 ## 2. 디렉터리 구조
 

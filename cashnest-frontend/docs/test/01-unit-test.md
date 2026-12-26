@@ -10,6 +10,7 @@
   3. 로직이 있는 훅(`useRequest`, 폼 훅).
   4. 입력에 따라 표시가 바뀌는 Client Component.
 - 대상 아님: async Server Component, `proxy.ts`·rewrites·쿠키 흐름(실제 BE가 필요하다. [쿠키 인증의 확인 목록](../auth/01-cookie-auth.md)으로 확인), 스냅샷 테스트.
+- 차트(Recharts): jsdom은 크기를 재지 못해 `ResponsiveContainer`·`responsive` 차트를 그리지 않을 수 있다. 응답 → 차트 입력 변환과 표기는 순수 함수로 테스트한다. 차트 view를 렌더해 확인할 때는 고정 `width`·`height`로 그리거나, 차트와 같은 값을 보여 주는 목록·표 텍스트를 확인한다.
 - 실제 API를 호출하지 않는다. `vi.mock`으로 `features/*/api` 모듈을 대체하거나, 호출 함수를 인자로 받는 경우 테스트용 함수를 넘긴다.
 
 ✅ 예: 비밀번호 검증 함수의 경계값 테스트(11자 거부, 12자 허용, 16자 허용, 17자 거부, 숫자 없음 거부, 특수문자 없음 거부)
