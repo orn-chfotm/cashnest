@@ -1,0 +1,14 @@
+{
+  "type": "harness",
+  "title": "승인 제안을 applied로 보고하면 메인 세션이 대상 파일 변경과 제안 폴더를 같은 커밋으로 남긴다(커밋 전 브랜치 전환·되돌리기 금지)",
+  "reason": "2026-12-15에 승인된 하네스 제안 4건(step-log-replay-mark, step-report-handback-block-rule, step-retry-log-failsafe, step-retry-resume-wording)은 cto 단계 hook이 result.json에 applied를 기록했지만, 대상 파일 변경은 어떤 커밋에도 없고 제안 폴더도 커밋되지 않았다(untracked). 커밋 전에 작업 트리의 추적 파일 변경만 사라지고, 추적하지 않는 제안 폴더는 남아서 'applied인데 파일에는 없는' 상태가 11일 동안 드러나지 않았다. 다시 적용하려면 사용자 승인을 한 번 더 받아야 한다(별도 제안 step-feedback-lost-changes-reapply).\n04-cto-approval.md 6절은 'applied 보고에 적은 파일이 실제로 바뀌었는지는 확인하지 못한다'고 한계만 적고, 적용 뒤 누가 언제 커밋하는지는 정하지 않았다. 4절은 제안 폴더를 'git에 포함한다'고만 적었다.",
+  "evidence": "docs/reports/cto/proposals/<위 4건>/result.json(applied, 2026-12-14T22:57Z). git log --all -S REPLAY_MARK 결과 없음. 같은 시기 다른 하네스 제안은 3f5ccfa('CTO 제안 5건 적용 완료(applied 기록)...')처럼 적용과 기록이 한 커밋에 들어갔다. git status(2026-12-26): 위 4건 폴더와 commit-signature-guard-quoted-values(-r2) 폴더가 untracked. .claude/docs/ai-process/04-cto-approval.md 4절·6절, 02-workflow.md 32행('develop·main에는 직접 커밋하지 않는다').",
+  "change": ".claude/docs/ai-process/04-cto-approval.md 한 파일, 2절 29행('- 승인은 `applied`가 기록될 때까지 유효하다. ...') 바로 다음에 1개 항목을 넣는다.\n```\n- CTO가 `applied`로 보고하면 메인 세션은 대상 파일 변경과 그 제안 폴더(`proposal.json`·`decision.json`·`result.json`)를 같은 커밋으로 남긴다. 커밋 전에는 브랜치를 바꾸거나 작업 트리를 되돌리지 않는다. 다른 작업 브랜치가 체크아웃돼 있으면 그 브랜치에 섞지 말고 사용자에게 커밋할 브랜치를 묻는다. 커밋하지 못하면 `git status --porcelain` 결과를 사용자에게 보여준다.\n```\n문서 변경만이라 hook 사례 실행은 해당이 없다. 효과 확인: 다음 승인 제안 적용 뒤 그 커밋에 대상 파일과 제안 폴더 3개 파일이 함께 있는지 `git show --stat <커밋>`으로 본다.",
+  "files": [
+    ".claude/docs/ai-process/04-cto-approval.md"
+  ],
+  "recommendation": "승인(A). 절차 문장 하나로 이번 같은 유실을 막는다. hook 검사(C)는 근거가 이번 1건이라 먼저 절차로 두고, 다시 생기면 제안한다.",
+  "alternatives": "A(추천) 메인 세션이 적용 직후 대상 파일과 제안 폴더를 한 커밋에 남긴다는 절차를 넣는다: 장점: 적용과 기록이 함께 남아 어긋나지 않는다. 단점: 메인 세션 지침이라 잊으면 막지 못한다.\nB CTO가 applied 보고 전에 커밋까지 한다: 장점: 적용한 쪽이 바로 남긴다. 단점: CTO 역할은 커밋 권한·절차가 정해져 있지 않고, 커밋·병합은 사용자 확인 뒤 메인 세션이 하는 지금 흐름과 다르다.\nC cto 단계 hook이 applied를 기록할 때 files의 git diff(작업 트리 또는 HEAD 대비)가 비어 있으면 보완 요구: 장점: 자동으로 막는다. 단점: 이미 커밋된 변경을 기록만 하는 경우(03 절차상 허용)와 구별해야 해서 hook이 복잡해지고, 적용 뒤 커밋 전 유실은 여전히 못 막는다.",
+  "ifRejected": "적용한 변경이 커밋되기 전에 사라져도 result.json은 applied로 남고, 다음에 누군가 파일을 검색할 때까지 알 수 없다. 이번처럼 재승인이 다시 필요해진다.",
+  "blocking": false
+}

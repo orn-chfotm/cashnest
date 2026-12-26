@@ -9,6 +9,7 @@ const STATUS_LABEL = { success: "✅ 성공", failure: "❌ 실패", blocked: "�
 const UNKNOWN_LABEL = "❓ 판정 불가";
 const RETRY_LABEL = "⚠ 보완 요구";
 const HOOK_ERROR_LABEL = "❓ hook 오류";
+const REPLAY_MARK = " (재실행)";
 const RESULTS = ["pass", "fail", "na"];
 const TASK = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -158,7 +159,9 @@ function appendLog(ctx, step, body) {
 }
 
 function renderEntry(ctx, label, block, errors, sections) {
-  const out = [`## ${label} · {time} · \`${ctx.input.agent_id || "-"}\``];
+  // 호출자가 transcript로 hook을 다시 실행한 판정(03-step-feedback.md 2절)은 제목에 표시한다
+  const replay = ctx.input.replay === true ? REPLAY_MARK : "";
+  const out = [`## ${label}${replay} · {time} · \`${ctx.input.agent_id || "-"}\``];
   if (block) {
     out.push(`**작업:** ${block.task || "-"}`);
     out.push(`**요약:** ${block.summary || "-"}`, `**사유:** ${block.reason || "-"}`);
@@ -201,8 +204,13 @@ function handle(config, input) {
   }
 
   if (errors.length && !input.stop_hook_active) {
-    // SubagentHandback으로 끝난 실행은 보완 요구를 받아도 이어지지 않아 기록을 먼저 남긴다
-    appendLog(ctx, config.step, renderEntry(ctx, RETRY_LABEL, block, errors, []));
+    // SubagentHandback으로 끝난 실행은 보완 요구를 받아도 이어지지 않아 기록을 먼저 남긴다.
+    // 기록 쓰기가 실패해도 보완 요구는 반환한다
+    try {
+      appendLog(ctx, config.step, renderEntry(ctx, RETRY_LABEL, block, errors, []));
+    } catch (e) {
+      process.stderr.write(`[${config.step} step hook] ${RETRY_LABEL} 기록 실패: ${e.message}\n`);
+    }
     return {
       decision: "block",
       reason:

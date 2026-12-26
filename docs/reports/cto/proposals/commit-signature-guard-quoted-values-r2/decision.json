@@ -1,0 +1,4 @@
+{
+  "decision": "rejected",
+  "note": "r3로 대체 (2026-12-26). 6ce955f 이후 pa.md·pl.md 문장 변경과 공통 .claude 원칙 때문에 그대로 적용할 수 없어 commit-signature-guard-quoted-values-r3로 다시 작성했고, 사용자가 r3를 승인했다"
+}

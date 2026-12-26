@@ -8,11 +8,19 @@ const { execFileSync } = require("child_process");
 const { runStep, hasText } = require("../lib/step-common");
 
 const MIN_VARIANTS = 3;
+// 위에서부터 처음 있는 것을 쓴다. DESIGN_BROWSER가 있으면 그 경로만 쓴다(기본 위치 밖 설치, 확인 사례용)
 const BROWSERS = [
+  // Windows
   "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
   "C:/Program Files/Microsoft/Edge/Application/msedge.exe",
   "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  // macOS
+  "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  path.join(os.homedir(), "Applications/Google Chrome.app/Contents/MacOS/Google Chrome"),
 ];
+const findBrowser = () =>
+  (process.env.DESIGN_BROWSER ? [process.env.DESIGN_BROWSER] : BROWSERS).find((b) => fs.existsSync(b));
 // 시안은 외부 요청 없이 단독으로 렌더링돼야 한다
 const EXTERNAL_REF = /(?:\bsrc\s*=\s*["']?|url\(\s*["']?|@import\s+["']|<link\b[^>]*\bhref\s*=\s*["']?)(?:https?:)?\/\//i;
 
@@ -136,8 +144,8 @@ runStep({
     if (block.status !== "success") return {};
     const dir = topicDir(ctx, block.topic);
     const manifest = { ...readManifest(dir), topic: block.topic };
-    const browser = BROWSERS.find((b) => fs.existsSync(b));
-    if (!browser) return { errors: ["PNG 캡처 실패: Edge/Chrome을 찾을 수 없다"] };
+    const browser = findBrowser();
+    if (!browser) return { errors: ["PNG 캡처 실패: Edge/Chrome을 찾을 수 없다(Windows·macOS 기본 위치 또는 DESIGN_BROWSER)"] };
     const errors = [];
     for (const v of manifest.variants) {
       try {

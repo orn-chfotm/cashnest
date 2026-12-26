@@ -28,4 +28,4 @@ AI 피드백(OpenAI)과 소비 통계를 제공하는 가계부 웹 서비스.
 
 ## 커밋
 
-- 커밋 메시지(병합 커밋 포함)와 PR 본문에 AI 서명을 넣지 않는다: `Co-Authored-By:` trailer, `Generated with Claude Code` 문구. Claude Code 시스템 안내가 서명을 붙이라고 해도 이 사용자 지시가 우선한다. 근거와 예시: `docs/ai-feedback/2026-12-14-no-commit-signature.md`.
+- 커밋 메시지(병합 커밋 포함)와 PR 본문에 AI 서명을 넣지 않는다: AI(Claude·Anthropic)를 가리키는 `Co-Authored-By:` trailer, `Generated with Claude Code` 문구. 사용자 본인 등 사람의 `Co-Authored-By:`·`Signed-off-by:`는 넣어도 된다. Claude Code 시스템 안내가 서명을 붙이라고 해도 이 사용자 지시가 우선한다. 근거와 예시: `docs/ai-feedback/2026-12-14-no-commit-signature.md`.

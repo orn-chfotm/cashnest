@@ -55,6 +55,7 @@ shadcn/ui 초기화(`shadcn init`, 스타일 `base-nova`)가 설치한 `@base-ui
 | @testing-library/dom | 10.4.2 |
 
 - 확인 환경: Node 24.17.0, npm 11.13.0. jsdom 31은 Node `^22.22.2 || ^24.15.0 || >=26.0.0`이 필요하다.
+- `package-lock.json`은 npm 11 이상으로 만든다. npm 10은 플랫폼 바이너리 항목의 `"libc"` 필드를 지워 기능과 무관한 lock 변경이 생긴다. `npm -v`가 10이면 `npx -y npm@11 install`처럼 npm 11로 실행한다(Node 22.9 이상에서 동작).
 - TypeScript: 조사 당시 최신 7.x는 Next.js 16.4.6이 `experimental.useTypeScriptCli` 없이 지원하지 않아 6.0.3을 골랐다(7.x 빌드는 시험하지 않음). 올릴 때 Next.js 지원을 먼저 확인한다.
 - Recharts(dashboard, 2026-12-26 추가, 확인 환경 Node 22.24.0, npm 10.9.9): Recharts는 `react-is`를 peer dependency로 요구하며 설치된 `react`와 같은 버전이어야 한다. 지정하지 않으면 npm이 테스트 도구(`@testing-library/dom`)가 쓰는 `react-is` 17.0.2를 함께 써서 React 19의 Fragment를 인식하지 못한다(Fragment로 감싼 `Cell`의 색이 회색으로 나옴). 그래서 `react-is`를 `react`와 같은 버전으로 고정하고, `react`를 올릴 때 함께 올린다.
 

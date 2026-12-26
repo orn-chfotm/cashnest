@@ -1,0 +1,14 @@
+{
+  "type": "doc",
+  "title": "03-step-feedback.md 2절의 '한 번 보완을 요구하고, 다시 어긋나면 ❌ 또는 ❓'가 보완 요구로 이어진 실행에만 맞다는 점과, SendMessage로 재개한 보고는 다시 ⚠로 기록될 수 있다는 점을 적는다",
+  "reason": "하네스 적용분 리뷰(docs/reports/review/2026-12-14-harness-apply-5.md 4절 R5, 권장)의 지적이다. 03 48행은 '형식이 어긋나면 hook이 ⚠ 보완 요구를 기록하고 한 번 보완을 요구한다. 다시 보고해도 어긋나면 ❌ 또는 ❓로 기록한다'고 한다. ❌·❓는 보완 요구를 받고 같은 실행이 이어진 경우(text로 끝난 실행)에만 나온다. 지금 서브에이전트는 대부분 SubagentHandback으로 끝나고, 이 실행은 보완 요구를 받아도 이어지지 않는다(24행). 호출자가 SendMessage로 재개하면 새 실행으로 시작·판정되므로, 재개한 보고가 또 어긋나면 ❌·❓가 아니라 ⚠ 보완 요구가 다시 기록될 수 있다(코드 기준. 재개 입력의 stop_hook_active 값은 직접 확인하지 못했다).\n\n처리 방법(57행: 판정이 없으면 보고 복구, 복구 뒤에도 없으면 보류)은 이미 맞지만, 48행만 읽은 호출자는 재개 뒤 ❌를 기다리거나 두 번째 ⚠를 hook 이상으로 오해할 수 있다. 한 문장으로 정정한다.",
+  "evidence": "- 리뷰 근거: docs/reports/review/2026-12-14-harness-apply-5.md 4절 R5.\n- 실제 사례: docs/reports/steps/cto/2026-12-14.md 145행 '▶ 시작 · 23:06:37 · aa081ce6eb928bcd4', 147행 '⚠ 보완 요구 · 23:07:02', 152행 '▶ 시작 · 23:07:13'(SendMessage 재개), 154행 '✅ 성공 · 23:07:26'. transcript(subagents/agent-aa081ce6eb928bcd4.jsonl)에서 59행 hook_blocking_error와 67행 hook_success의 toolUseID가 다르다. 재개가 새 SubagentStart·SubagentStop을 일으킨 새 실행이라는 근거다.\n- 코드: .claude/hooks/lib/step-common.js 205행. stop_hook_active가 false인 판정은 오류가 있으면 항상 ⚠ 보완 요구를 기록한다. stop_hook_active는 Claude Code가 stop hook의 보완 요구로 실행을 이어갈 때 true로 보낸다. 재개 실행에서 이 값이 false인지는 입력 원문이 남지 않아 직접 확인하지 못했다. 재개 뒤 보고가 다시 어긋난 사례는 아직 없다. 그래서 change의 문장은 '기록될 수 있다'로 쓰고, 어느 경우든 57행의 처리로 이어지게 한다.\n- 이전 제안 확인: step-log-on-retry(approved·applied)가 48행을 지금 문장으로 바꿨다. 재개 시 판정을 다룬 제안과 반려 이력은 없다.",
+  "change": "docs/ai-process/03-step-feedback.md 한 파일, 2절 48행의 문장을 바꾼다. 문서 변경만이라 hook 사례 실행은 해당이 없다.\n\n바꾸기 전:\n```\n- 형식이 어긋나면 hook이 `⚠ 보완 요구`를 기록하고 한 번 보완을 요구한다. 다시 보고해도 어긋나면 ❌ 또는 ❓로 기록한다.\n```\n바꾼 뒤:\n```\n- 형식이 어긋나면 hook이 `⚠ 보완 요구`를 기록하고 한 번 보완을 요구한다. 보완 요구로 이어진 실행이 다시 어긋나면 ❌ 또는 ❓로 기록한다. SubagentHandback으로 끝난 실행은 이어지지 않으며, 호출자가 SendMessage로 재개한 실행은 새로 판정되므로 다시 어긋나면 `⚠ 보완 요구`가 다시 기록될 수 있다. 이때도 아래 보고 복구의 한도(원래 실패한 호출당 1회)를 따른다.\n```\n\n적용 뒤 확인: 03-step-feedback.md에서 'SendMessage로 재개한 실행은 새로 판정되므로'가 검색되는지 확인한다.",
+  "files": [
+    "docs/ai-process/03-step-feedback.md"
+  ],
+  "recommendation": "추천: A(change 그대로). 우선순위는 5건 중 가장 낮다. 다른 03 변경(step-report-handback-block-rule, step-log-replay-mark)과 함께 적용하면 편하다.",
+  "alternatives": "A(추천) 48행을 change처럼 정정한다: 장점: 실제로 나오는 기록(재개 뒤 ⚠)과 문서가 맞는다. 단점: 문장이 길어진다.\nB 재개 실행도 ❌·❓로 기록되게 hook을 바꾼다(예: 같은 agent id의 ⚠ 기록이 이미 있으면 stop_hook_active처럼 다룬다): 장점: 48행을 그대로 둘 수 있다. 단점: hook이 기록 파일을 읽어 판단해야 하고, 날짜가 바뀌거나 기록이 없으면 오판한다. 이득이 문구 정정보다 작다.\nC 그대로 둔다: 장점: 변경 없음. 단점: 48행과 실제 기록이 다른 상태가 남는다. 처리 방법은 57행이 이미 맞으므로 실제 피해는 작다.",
+  "ifRejected": "48행이 Handback으로 끝나는 대부분의 실행에 맞지 않는 상태로 남는다. 호출자는 57행을 기준으로 처리하면 된다.",
+  "blocking": false
+}
