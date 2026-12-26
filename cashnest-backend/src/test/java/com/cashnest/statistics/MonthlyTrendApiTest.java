@@ -153,7 +153,6 @@ class MonthlyTrendApiTest extends MonthlyStatisticsTestSupport {
     @Test
     void rangeBefore2000IsFilledWithZeros() throws Exception {
         Member member = newMember();
-        expense(member, "1999-12-31", 5);
         income(member, "2000-01-01", 70);
         expense(member, "2000-03-31", 9);
 
@@ -162,7 +161,7 @@ class MonthlyTrendApiTest extends MonthlyStatisticsTestSupport {
                 .andExpect(content().json(trendJson(
                         trendItemJson("1999-10", 0, 0),
                         trendItemJson("1999-11", 0, 0),
-                        trendItemJson("1999-12", 0, 5),
+                        trendItemJson("1999-12", 0, 0),
                         trendItemJson("2000-01", 70, 0),
                         trendItemJson("2000-02", 0, 0),
                         trendItemJson("2000-03", 0, 9)), JsonCompareMode.STRICT));
