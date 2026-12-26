@@ -88,7 +88,7 @@ describe('api request count', () => {
     apiAdapter.mockImplementation(
       (config) =>
         new Promise((_resolve, reject) => {
-          config.signal?.addEventListener('abort', () => reject(new CanceledError()));
+          config.signal?.addEventListener?.('abort', () => reject(new CanceledError()));
         }),
     );
     const controller = new AbortController();
