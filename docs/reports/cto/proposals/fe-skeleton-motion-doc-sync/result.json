@@ -1,0 +1,5 @@
+{
+  "status": "applied",
+  "at": "2026-12-26T13:19:41.702Z",
+  "report": "[\"ae3cc5938f1eb99c9\",\"dashboard-review-followup\",[\"commit-signature-guard-quoted-values-r3\",\"cto-applied-commit-together\",\"fe-lockfile-npm-version\",\"fe-progress-bar-naming\",\"fe-skeleton-motion-doc-sync\",\"fe-skeleton-region-doc\",\"pa-no-shell-file-edit\",\"step-feedback-lost-changes-reapply\"],[\".claude/agents/pa/pa.md\",\".claude/agents/pl/pl.md\",\".claude/docs/ai-process/03-step-feedback.md\",\".claude/docs/ai-process/04-cto-approval.md\",\".claude/docs/ai-process/README.md\",\".claude/hooks/guard-commit-signature.js\",\".claude/hooks/lib/step-common.js\",\".claude/hooks/steps/design.js\",\"CLAUDE.md\",\"cashnest-frontend/docs/01-stack-and-structure.md\",\"cashnest-frontend/docs/data/01-server-fetch.md\",\"cashnest-frontend/docs/data/03-global-progress.md\",\"docs/README.md\",\"docs/ai-feedback/2026-12-14-no-commit-signature.md\"]]"
+}
