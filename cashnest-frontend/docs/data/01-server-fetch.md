@@ -9,7 +9,7 @@
 2. 서버 요청은 `shared/api/server.ts` 한곳을 거친다. 도구는 `fetch`다.
 3. 사용자 데이터는 캐시하지 않는다(`no-store`).
 4. 필터·페이지는 URL에 담는다.
-5. 변경 후에는 `router.refresh()`로 서버에서 다시 그린다.
+5. 변경 후에는 `router.refresh()`로 서버에서 다시 그린다. `router`는 `useAppRouter()`로 얻는다([전역 진행 바](03-global-progress.md)).
 
 ```
 브라우저 → /ledgers?type=EXPENSE (쿠키 포함)
@@ -171,11 +171,48 @@ export function LedgerFilterView({ condition }: { condition: LedgerSearch }) {
 
 조회 중 화면은 `loading.tsx`에 둔다.
 
+조회 중 화면은 스켈레톤으로 만든다. 기준:
+- 배치: 스켈레톤 마크업은 `features/<domain>/components/<화면>Skeleton.view.tsx`에 두고, `loading.tsx`는 그 view만 렌더한다. 블록 하나는 `shared/ui/skeleton.tsx`(shadcn/ui skeleton)를 쓴다. 헤더·탭바는 `(main)/layout.tsx`가 그리므로 스켈레톤에 넣지 않는다.
+- 모양: 실제 화면의 주요 영역(요약 카드, 탭, 목록 행 등)과 같은 위치·크기로 만들어 데이터가 들어올 때 레이아웃이 크게 움직이지 않게 한다. 실제 텍스트·숫자·가짜 데이터는 넣지 않는다. 외형은 채택한 시안을 따른다.
+- 접근성: 바깥 요소에 `role="status"`와 `aria-busy="true"`를 두고 `<span className="sr-only">불러오는 중입니다.</span>`를 한 번만 넣는다. 블록은 `aria-hidden`으로 숨겨 보조기기가 하나씩 읽지 않게 한다.
+- 움직임: 블록의 반복 애니메이션은 `motion-reduce:animate-none`으로 `prefers-reduced-motion: reduce`에서 멈춘다(색 블록만 남는다). `shared/ui/skeleton.tsx`에 넣어 모든 화면에 같이 적용한다.
+- 역할 분담: 스켈레톤은 본문 조회만 맡는다. 이동·요청 진행 표시는 [전역 진행 바](03-global-progress.md)가 맡으므로 스켈레톤에 스피너·진행 바를 넣지 않는다. 이미 그려진 화면의 `router.refresh()`에서는 스켈레톤이 다시 나오지 않는다(진행 바만 보인다).
+- error.tsx와 관계: loading.tsx는 같은 폴더의 error.tsx를 감싸지 않는다. 조회 실패 시 표시는 [서버 오류 화면](../error/01-handling.md)을 따른다.
+
+✅ 올바른 예
 ```tsx
 // app/(main)/ledgers/loading.tsx
+import { LedgerSearchSkeletonView } from '@/features/ledger/components/LedgerSearchSkeleton.view';
+
 export default function Loading() {
-  return <p>불러오는 중입니다.</p>;
+  return <LedgerSearchSkeletonView />;
 }
+```
+
+```tsx
+// features/ledger/components/LedgerSearchSkeleton.view.tsx
+export function LedgerSearchSkeletonView() {
+  return (
+    <div role="status" aria-busy="true" className="p-4">
+      <span className="sr-only">불러오는 중입니다.</span>
+      <div aria-hidden className="space-y-2">
+        <Skeleton className="h-10 w-full" />
+        <Skeleton className="h-14 w-full" />
+      </div>
+    </div>
+  );
+}
+```
+
+❌ 금지 예
+```tsx
+// ❌ 블록마다 문구: 보조기기가 같은 문구를 여러 번 읽는다
+<Skeleton role="status" aria-label="불러오는 중" />
+<Skeleton role="status" aria-label="불러오는 중" />
+```
+
+```tsx
+// ❌ loading.tsx에 마크업을 직접 쓰거나 스켈레톤 안에 스피너를 넣음: 다른 화면에서 재사용할 수 없고 진행 바와 이중 표시
 ```
 
 ❌ 금지 예

@@ -46,6 +46,7 @@
   - [component/03-ui.md](../cashnest-frontend/docs/component/03-ui.md) — shadcn/ui, Tailwind CSS, 디자인 반영
   - [data/01-server-fetch.md](../cashnest-frontend/docs/data/01-server-fetch.md) — 첫 화면 서버 조회, URL 필터, 갱신
   - [data/02-client-request.md](../cashnest-frontend/docs/data/02-client-request.md) — Axios, useRequest, 브라우저 조회
+  - [data/03-global-progress.md](../cashnest-frontend/docs/data/03-global-progress.md) — 전역 진행 바, 이동 감지, 요청 수
   - [form/01-validation.md](../cashnest-frontend/docs/form/01-validation.md) — useState 폼, 검증 함수, BE 검증 오류 표시
   - [error/01-handling.md](../cashnest-frontend/docs/error/01-handling.md) — 공통 alert, 서버 오류 화면
   - [auth/01-cookie-auth.md](../cashnest-frontend/docs/auth/01-cookie-auth.md) — 쿠키 인증, rewrites, proxy.ts, CSRF
