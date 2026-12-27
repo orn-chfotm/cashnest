@@ -44,7 +44,7 @@ shadcn/ui 초기화(`shadcn init`, 스타일 `base-nova`)가 설치한 `@base-ui
 | cn | 0.5.2 |
 | lucide-react | 1.84.0 |
 | tw-animate-css | 1.4.0 |
-| axios | 1.21.1 |
+| axios | 1.23.0 |
 | server-only | 0.0.1 |
 | recharts | 3.11.3 |
 | react-is | 19.3.1 |
@@ -59,6 +59,7 @@ shadcn/ui 초기화(`shadcn init`, 스타일 `base-nova`)가 설치한 `@base-ui
 - npm 10이 이미 `"libc"`를 지운 lock은 npm 11로 다시 install해도 채워지지 않는다(npm 11은 lock에 있는 항목을 그대로 믿는다). 복구는 libc가 있던 마지막 커밋의 lock을 `git restore --source=<커밋> -- package-lock.json`으로 되살린 뒤 `npx -y npm@11 install --package-lock-only`로 다시 계산한다. package.json은 바꾸지 않으며, 그 뒤 추가된 의존성은 이 install이 다시 넣는다. 결과 diff가 `"libc"` 줄 추가뿐인지 확인한다.
 - TypeScript: 조사 당시 최신 7.x는 Next.js 16.4.6이 `experimental.useTypeScriptCli` 없이 지원하지 않아 6.0.3을 골랐다(7.x 빌드는 시험하지 않음). 올릴 때 Next.js 지원을 먼저 확인한다.
 - Recharts(dashboard, 2026-12-26 추가, 확인 환경 Node 22.24.0, npm 10.9.9): Recharts는 `react-is`를 peer dependency로 요구하며 설치된 `react`와 같은 버전이어야 한다. 지정하지 않으면 npm이 테스트 도구(`@testing-library/dom`)가 쓰는 `react-is` 17.0.2를 함께 써서 React 19의 Fragment를 인식하지 못한다(Fragment로 감싼 `Cell`의 색이 회색으로 나옴). 그래서 `react-is`를 `react`와 같은 버전으로 고정하고, `react`를 올릴 때 함께 올린다.
+- axios(2026-12-26, 1.21.1 → 1.23.0): 보안 권고 GHSA-26pv-57r2-4g6r(1.22.0 미만, slash-only `baseURL`에서 `allowAbsoluteUrls`를 우회해 다른 호스트로 요청이 나감) 대응. `client.ts`는 `baseURL`을 쓰지 않아 실제 영향은 없었다. `baseURL`을 추가할 때는 `/`처럼 슬래시만 있는 값 대신 `/api` 같은 경로를 쓴다.
 
 ## 2. 디렉터리 구조
 
