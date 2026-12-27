@@ -1,7 +1,7 @@
 # 2차 구현 로드맵 (P0 나머지 + 영수증 인식 포함 업로드·AI·소셜 로그인)
 
 - task: `phase2-roadmap` / 브랜치: `develop-phase2-roadmap`(커밋은 메인 세션). 로드맵 수준의 기획이며 코드 구현은 없다. 각 topic의 상세 기획(수용 기준, PA 분리안, 디자인 요청 범위)은 topic마다 따로 쓴다(`docs/reports/pm/YYYY-MM-DD-<topic>.md`).
-- 상태: **확정판(2026-12-27)**. 초안 질문 Q-R1~Q-R4·Q-U1~Q-U7과 개정 질문 N1~N6을 사용자가 모두 결정했다(7.1·7.2절, N1~N6은 "모두 승인" = 권장안 (A)). 요구사항 문서 반영(5절 '지금' 항목)은 CTO가 진행 중이다. 첫 topic `ai-base`의 상세 기획은 `docs/reports/pm/2026-12-27-ai-base.md`다.
+- 상태: **확정판(2026-12-27)**. 초안 질문 Q-R1~Q-R4·Q-U1~Q-U7과 개정 질문 N1~N6을 사용자가 모두 결정했다(7.1·7.2절, N1~N6은 "모두 승인" = 권장안 (A)). 요구사항 문서 반영(5절 '지금' 항목과 §8 #5·#10)은 완료됐다(`4af8ecc`, 제안 `phase2-scope-upload-reqs`·`ai-call-limit-policy`). 리뷰 결과는 필수 0건·권장 3건이다(`docs/reports/review/2026-12-27-phase2-roadmap.md`). 첫 topic `ai-base`의 상세 기획은 확정됐다(`docs/reports/pm/2026-12-27-ai-base.md`, `e247b75`).
 - 기준: 브랜치 `develop-axios-upgrade`(`93f1344`)의 작업 트리에서 확인했다. 1차 topic(project-setup → auth → category → ledger → dashboard)은 `develop`에 병합됐다. 마이그레이션은 V1~V4까지 있고 다음 번호는 V5다.
 - 기준 문서: `docs/project/01-requirements.md`(§3.1 AUTH-03·04, §3.3 UPL, §3.6 AI, §4 비기능, §5 시나리오 1~4, §6 화면, §7·§7.1, §8 #1·#2·#5·#6·#7·#10·#11·#12), `02-architecture.md`(서두 5행, §4.2, §5, §5.4, §6, §8 환경변수, §9 #2·#3·#4), `03-api-contract.md`(1차 범위만 있음), `04-data-model.md`(§2 users 22행, §6 마이그레이션), BE `01-stack-and-structure.md`(17~19행, 36·47행 Spring AI 2.1.0, 72·75행 `upload/`·`ai/` 패키지).
 
@@ -122,17 +122,17 @@
 | 아키텍처 §9 #3 | OpenAI 모델 선택(텍스트·비전) | ai-base | ai-base CTO 단계. 설정값 자리만 두고 기본값은 CTO가 제안 |
 | 아키텍처 §9 #4 | 영수증 이미지 저장 위치(로컬 볼륨) | upload | upload 착수 전(U-a). 저장하지 않으면 해당 없음 |
 
-- 요구사항 §8의 #2·#7 결정 반영은 CTO가 진행 중인 요구사항 반영에 들어간다. #5·#10은 ai-base CTO 단계에서 반영한다(같은 제안에 이미 넣었으면 중복 반영하지 않는다).
+- 요구사항 §8의 #2·#7은 `phase2-scope-upload-reqs`로, #5·#10은 `ai-call-limit-policy`로 반영됐다(`4af8ecc`).
 
 ## 5. 보호 문서 반영 (CTO 제안 대상, PM은 직접 수정하지 않는다)
 
 | 문서 | 반영할 내용 | 시점 |
 |---|---|---|
-| `docs/project/01-requirements.md` §7.2(새 절) | 2차 구현 범위(2026-12-27 결정): 포함 ID(P0 나머지 + 앞당긴 P1 UPL-05~07 + 새 UPL-09~11), topic 순서, AI·소셜 로그인의 모의 검증 원칙, §5 시나리오 1~4의 2차 확인 방식, §6 화면 중 2차 대상, 로컬 전용 | **지금(CTO 진행 중)** |
-| 같은 문서 §3.3 | 새 행 UPL-09(템플릿이 아닌 엑셀/CSV를 AI가 열 의미를 파악해 읽음), UPL-10(구매 목록 같은 텍스트 파일에서 AI가 거래 후보를 만듦), UPL-11(AI 중복 의심과 이유 표시, 제외는 사용자). UPL-08은 UPL-09가 대신한다고 표시. UPL-05~07 우선순위 표기는 P1 유지(2차 포함은 §7.2에) | 지금(CTO 진행 중) |
-| 같은 문서 §7 MVP 범위 | 'MVP 이후(P1)'의 '영수증 AI 인식'이 2차에 들어갔음을 표시 | 지금(CTO 진행 중) |
-| 같은 문서 §5 시나리오 3 | '중복 제외'를 'AI 중복 의심 표시를 보고 사용자가 제외'로 | 지금(CTO 진행 중) |
-| 같은 문서 §8 | #2·#7 결정(지금). #5·#10 결정(ai-base). #11은 ai-chat, #6은 social-auth 때 | 표의 시점 |
+| `docs/project/01-requirements.md` §7.2(새 절) | 2차 구현 범위(2026-12-27 결정): 포함 ID(P0 나머지 + 앞당긴 P1 UPL-05~07 + 새 UPL-09~11), topic 순서, AI·소셜 로그인의 모의 검증 원칙, §5 시나리오 1~4의 2차 확인 방식, §6 화면 중 2차 대상, 로컬 전용 | **완료(`4af8ecc`)** |
+| 같은 문서 §3.3 | 새 행 UPL-09(템플릿이 아닌 엑셀/CSV를 AI가 열 의미를 파악해 읽음), UPL-10(구매 목록 같은 텍스트 파일에서 AI가 거래 후보를 만듦), UPL-11(AI 중복 의심과 이유 표시, 제외는 사용자). UPL-08은 UPL-09가 대신한다고 표시. UPL-05~07 우선순위 표기는 P1 유지(2차 포함은 §7.2에) | 완료(`4af8ecc`) |
+| 같은 문서 §7 MVP 범위 | 'MVP 이후(P1)'의 '영수증 AI 인식'이 2차에 들어갔음을 표시 | 완료(`4af8ecc`) |
+| 같은 문서 §5 시나리오 3 | '중복 제외'를 'AI 중복 의심 표시를 보고 사용자가 제외'로 | 완료(`4af8ecc`) |
+| 같은 문서 §8 | #2·#7(`phase2-scope-upload-reqs`)과 #5·#10(`ai-call-limit-policy`)은 반영 완료(`4af8ecc`). #11은 ai-chat, #6은 social-auth 때 | 표의 시점 |
 | 같은 문서 §4 | 텍스트 파일 크기 제한(U-d 결정 뒤) | upload 착수 때 |
 | `docs/project/02-architecture.md` | 서두 5행을 2차 기준으로, §5.1 모의 구현 전환과 호출 집계 단위·차감 기준, §5.4 영수증 흐름(저장 여부, HEIC), §6 업로드 흐름(입력 3종, 템플릿/AI 경로, AI 중복 의심), §8 환경변수, §9 #2·#3 | ai-base·upload CTO 단계 |
 | `docs/project/03-api-contract.md` | AI 공통(429·AI 실패 코드, 사용량 조회, 안내 문구)(ai-base), 스캔·bulk(upload), 리포트·챗봇, OAuth 경로. 제목 '(1차)' 정리 | 각 topic CTO 단계 |
@@ -174,7 +174,7 @@
 
 | # | 질문 | 결정 | 반영 |
 |---|---|---|---|
-| N1 | 요구사항에 업로드 범위를 넣는 방식 | (A) §3.3에 UPL-09(템플릿이 아닌 엑셀/CSV의 AI 읽기)·UPL-10(텍스트 파일)·UPL-11(AI 중복 의심) 추가. UPL-08은 UPL-09가 대신한다고 표시. UPL-05~07은 P1 표기 유지, 2차 포함은 §7.2에 | 5절(CTO 진행 중), 2·3.2절 |
+| N1 | 요구사항에 업로드 범위를 넣는 방식 | (A) §3.3에 UPL-09(템플릿이 아닌 엑셀/CSV의 AI 읽기)·UPL-10(텍스트 파일)·UPL-11(AI 중복 의심) 추가. UPL-08은 UPL-09가 대신한다고 표시. UPL-05~07은 P1 표기 유지, 2차 포함은 §7.2에 | 5절(반영 완료 `4af8ecc`), 2·3.2절 |
 | N2 | upload topic 규모 | (A) 한 topic. PL이 PA를 '템플릿 규칙 경로 + bulk', 'AI 경로', '중복 의심', 'FE'로 나누고 PL 1차·2차로 통합 | 2절, 3.2절 |
 | N3 | ai-base에 FE를 넣을지 | (A) BE만. 안내 문구 FE view와 429 안내는 upload에서 Design 외형과 함께 만든다. 문구 문자열은 ai-base가 계약에 정한다 | 3.1절, 6절(ai-base Design 스킵) |
 | N4 | 모의 구현 방식 | (A) 테스트는 테스트마다 정한 응답(정상, 형식 오류, 시간 초과, 빈 결과)을 넣는 대역. 로컬 모의 구현은 기능별 고정 예시 응답이며 입력을 분석하지 않는다. 사용자 검수 때 모의 결과가 입력과 무관함을 안내한다 | 3.1절, 11절 R2 |
@@ -230,9 +230,9 @@ social-auth (착수 전)
 | 스텝 | 실행 | 사유 |
 |---|---|---|
 | Design | 스킵 | 로드맵 기획이라 화면 변경이 없다. 화면은 각 topic에서 Design을 실행한다 |
-| CTO | **실행(진행 중)** | 요구사항 §7.2 추가, §3.3 새 행과 UPL-05~07 범위 이동, §7·§5 시나리오 3 문구, §8 #2·#7 결정 반영은 보호 경로 `docs/project/` 수정이라 CTO 제안과 사용자 승인이 필요하다 |
+| CTO | **실행(완료, `4af8ecc`)** | 요구사항 §7.2 추가, §3.3 새 행과 UPL-05~07 범위 이동, §7·§5 시나리오 3 문구, §8 #2·#7 결정 반영은 보호 경로 `docs/project/` 수정이라 CTO 제안과 사용자 승인이 필요하다 |
 | PL | 스킵 | 코드 구현이 없다. 문서 반영은 CTO 제안 승인으로 한다 |
-| Reviewer | **실행** | 항상 실행한다. 이 로드맵 보고와 CTO가 반영한 보호 문서 커밋(`develop-phase2-roadmap`)을 `develop` 병합 전에 리뷰한다 |
+| Reviewer | **실행(완료, 필수 0·권장 3)** | 항상 실행한다. 이 로드맵 보고와 CTO가 반영한 보호 문서 커밋(`develop-phase2-roadmap`)을 `develop` 병합 전에 리뷰한다 |
 
 ## 9. 태스크 목록
 
@@ -240,9 +240,9 @@ social-auth (착수 전)
 |---|---|---|---|
 | T0 | 사용자: 초안 질문(Q-R1~Q-R4, Q-U1~Q-U7) | - | **완료**(2026-12-27) |
 | T0b | 사용자: 개정 질문 N1~N6 | T0 | **완료**(2026-12-27, 전부 (A)) |
-| T1 | CTO: 요구사항 반영 제안(§7.2, §3.3, §7, §5 시나리오 3, §8 #2·#7) → 사용자 승인 → 반영 → Reviewer → 사용자가 `develop` 병합(`develop-phase2-roadmap`) | T0b | 진행 중(CTO) |
-| T2 | 보안 권고 작업(`develop-axios-upgrade`)을 `develop`에 병합(이 로드맵 밖) | - | 진행 중(메인 세션) |
-| T3 | PM: ai-base 상세 기획 | T0b | **초안 작성**(`2026-12-27-ai-base.md`, 착수 질문 A1~A5 대기) |
+| T1 | CTO: 요구사항 반영 제안(§7.2, §3.3, §7, §5 시나리오 3, §8 #2·#7) → 사용자 승인 → 반영 → Reviewer → 사용자가 `develop` 병합(`develop-phase2-roadmap`) | T0b | **반영 완료**(`4af8ecc`, `phase2-scope-upload-reqs`·`ai-call-limit-policy`, §8 #5·#10 포함). 리뷰 완료(필수 0·권장 3). `develop` 병합은 사용자 몫 |
+| T2 | 보안 권고 작업(`develop-axios-upgrade`)을 `develop`에 병합(이 로드맵 밖) | - | **완료**(`84edf06`) |
+| T3 | PM: ai-base 상세 기획 | T0b | **완료**(`2026-12-27-ai-base.md` 확정판, `e247b75`, A1~A5 전부 (A)) |
 | T4 | ai-base 구현(CTO·PL·Reviewer, Design 스킵) → 사용자 검수·병합 | T1, T2, T3 | 대기 |
 | T5 | PM: upload 상세 기획(U-a~U-i) → 구현(Design·CTO·PL·Reviewer) → 병합 | T4 | 대기 |
 | T6 | PM: ai-report 기획(R-a~R-e) → 구현 → 병합 | T4(순서상 T5 뒤) | 대기 |
@@ -276,7 +276,7 @@ social-auth (착수 전)
 
 | 항목 | 내용 |
 |---|---|
-| 식별 | task `phase2-roadmap`, 역할 PM, 단계 로드맵 기획(초안 → 개정 → 확정, 같은 실행 안에서 메인 세션 지시로 갱신), 브랜치 `develop-phase2-roadmap` |
-| 시간 | 2026-12-27 시작·종료 시각 미측정(Asia/Seoul). 구간: 기획 → 사용자 대기(초안 질문) → 개정 → 사용자 대기(N1~N6) → 확정 |
-| 대기 | 사용자 결정은 모두 해소됐다. 남은 대기는 CTO의 요구사항 반영 제안 승인(T1)과 보안 권고 병합(T2)이다 |
-| 검증 | 문서·코드 확인(`develop-axios-upgrade` `93f1344` 작업 트리: 마이그레이션 V1~V4, `upload`·`ai`·OAuth 코드 없음, `build.gradle.kts`에 `spring-ai-openai`만 있음). 빌드·테스트 실행 없음 |
+| 식별 | task `phase2-roadmap`, 역할 PM, 단계 로드맵 기획(초안 → 개정 → 확정 → 리뷰 권장 2 상태 갱신, 같은 실행 안에서 메인 세션 지시로 갱신), 브랜치 `develop-phase2-roadmap` |
+| 시간 | 2026-12-27 시작·종료 시각 미측정(Asia/Seoul). 구간: 기획 → 사용자 대기(초안 질문) → 개정 → 사용자 대기(N1~N6) → 확정 → 리뷰 후속 상태 갱신 |
+| 대기 | 사용자 결정은 모두 해소됐다. 요구사항 반영(`4af8ecc`)과 보안 권고 병합(`84edf06`)은 끝났다. 남은 것은 사용자의 `develop-phase2-roadmap` → `develop` 병합이다. 리뷰 권장 1·3은 ai-base CTO 단계에서 처리한다(ai-base 기획 3절) |
+| 검증 | 문서·코드 확인(`develop-axios-upgrade` `93f1344` 작업 트리: 마이그레이션 V1~V4, `upload`·`ai`·OAuth 코드 없음, `build.gradle.kts`에 `spring-ai-openai`만 있음). 상태 갱신의 근거는 리뷰 보고 `docs/reports/review/2026-12-27-phase2-roadmap.md`와 메인 세션이 전달한 커밋(`4af8ecc`, `e247b75`, `84edf06`)이다. 빌드·테스트 실행 없음 |
