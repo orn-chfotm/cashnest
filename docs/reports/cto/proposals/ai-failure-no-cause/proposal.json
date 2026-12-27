@@ -1,0 +1,14 @@
+{
+  "type": "doc",
+  "title": "AI 호출 실패 예외에는 원래 예외를 cause로 붙이지 않는다(예외 구조 규칙 3의 예외)",
+  "reason": "기획 K8은 프롬프트·응답 원문·이미지·키를 로그에 남기지 않도록 했다. 그런데 예외 구조 규칙 3은 '원인 예외가 있으면 cause로 넘긴다'이고, 예외 처리 규칙 3은 5xx를 stack trace 포함 ERROR로 남긴다. AI 실패의 원래 예외 메시지에는 응답 원문 일부가 들어갈 수 있다. 예를 들어 구조화 변환 실패(Jackson 오류)는 읽지 못한 JSON 조각을 메시지에 담고, 제공자 오류 예외는 OpenAI 오류 본문을 담는다. 규칙 3대로 cause를 붙이면 핸들러의 ERROR 로그로 원문이 나가 K8과 충돌한다. 두 규칙 중 무엇을 따를지 정해야 한다.",
+  "evidence": "cashnest-backend/docs/exception/01-hierarchy.md 핵심 규칙 3과 '규칙 3. 원인 예외는 cause로 넘긴다'(❌ 예: 원인을 버리면 로그에서 실패 이유를 찾을 수 없다). cashnest-backend/docs/exception/03-handling.md 핵심 규칙 3과 규칙 3 예시(`log.error(\"code={}\", code, e)` — stack trace와 cause 체인이 함께 남는다). docs/reports/pm/2026-12-27-ai-base.md K8, 2절 공통 조건(프롬프트·응답 원문·키를 로그에 남기지 않음). BeanOutputConverter.convert는 Jackson 3 JsonMapper로 응답 텍스트를 읽는다(javap 확인). Jackson 파싱 예외 메시지에 원문 조각이 포함되는 것과 OpenAI SDK 오류 예외에 응답 본문이 담기는 것은 CTO 지식 기준이며 이 저장소에서 실행 확인은 하지 않았다. 이전 제안과 겹침: 예외 구조 규칙을 바꾼 제안(be-error-package-split)은 패키지 위치만 다뤘다.",
+  "change": "[cashnest-backend/docs/exception/01-hierarchy.md]\n1) 핵심 규칙 3을 다음으로 바꾼다:\n3. 원인 예외가 있으면 cause로 넘긴다. 예외: AI 호출 실패는 cause를 넘기지 않는다(아래 규칙 3).\n2) '## 규칙 3. 원인 예외는 cause로 넘긴다'의 ❌ 금지 예 코드 블록 다음에 다음 내용을 추가한다:\n\n예외: AI 호출 실패(503 `AI_UNAVAILABLE`)는 원래 예외를 cause로 넘기지 않는다. 원래 예외의 메시지에 응답 원문이나 프롬프트 일부가 들어갈 수 있고, 핸들러가 5xx를 stack trace와 함께 남기기 때문이다. 실패 이유는 AI 실행기가 기능·실패 종류(`TIMEOUT`, `PROVIDER_ERROR`, `INVALID_FORMAT`, `EMPTY`)·걸린 시간으로 한 줄 남긴다(원문 없음).\n\n✅ 올바른 예\n```java\n} catch (AiCallException e) {\n    log.info(\"ai call feature={} result={} elapsedMs={}\", feature, e.kind(), elapsedMs);\n    throw new ApplicationException(AiExceptionCode.AI_UNAVAILABLE);\n}\n```\n\n❌ 금지 예\n```java\n// ❌ 원래 예외를 cause로 넘김: 핸들러의 ERROR 로그에 응답 원문이 섞일 수 있다\n} catch (AiCallException e) {\n    throw new ApplicationException(AiExceptionCode.AI_UNAVAILABLE, e);\n}\n```",
+  "files": [
+    "cashnest-backend/docs/exception/01-hierarchy.md"
+  ],
+  "recommendation": "승인. 응답 원문이 로그에 남지 않는 것(K8, 개인정보·비용 데이터)이 stack trace의 원인 추적보다 중요하다. 실패 종류는 실행기의 한 줄 로그로 충분히 구별되고, 핸들러는 기존대로 ERROR를 남긴다.",
+  "alternatives": "(1) 원문을 지운 대체 예외를 cause로 넘김: 구성 `new ApplicationException(AI_UNAVAILABLE, new AiFailure(kind))`처럼 메시지 없는 예외를 만든다. 장점: 예외 구조 규칙 3의 형태(cause 있음)를 지키고 stack trace에 실패 종류가 보인다. 단점: 원래 예외의 stack trace는 어차피 잃고, 대체 예외 클래스가 하나 더 필요해 BE 구조 §2(도메인에 예외 클래스를 두지 않음)의 예외가 늘어난다.\n(2) 규칙 3 그대로 cause를 넘기고 로그 마스킹으로 처리: 장점: 원인 추적이 가장 쉽다. 단점: 예외 메시지에 무엇이 들어갈지 라이브러리마다 달라 마스킹을 보장할 수 없다. K8과 충돌한다.\n(3) 503만 핸들러에서 stack trace 없이 남김: 장점: cause를 유지한다. 단점: 핸들러(global)가 AI 오류를 특별 취급하게 되고, 메시지만 찍어도 원래 예외의 메시지가 cause 체인에 남는다.",
+  "ifRejected": "AI 실패에도 cause를 넘기게 되어 응답 원문이 ERROR 로그에 남을 수 있다. K8을 지키려면 대안 (1) 또는 (3)으로 r2를 올린다. ai-call-rules-doc의 예시는 cause를 넘기는 형태로 바꿔야 한다.",
+  "blocking": true
+}
