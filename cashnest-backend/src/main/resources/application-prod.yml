@@ -5,6 +5,11 @@ spring:
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
 
+# 운영에서는 실제 OpenAI를 쓴다. OPENAI_API_KEY가 없으면 기동하지 않는다
+cashnest:
+  ai:
+    provider: openai
+
 # 운영에서는 API 목록을 노출하지 않는다
 springdoc:
   api-docs:

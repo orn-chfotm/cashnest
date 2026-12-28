@@ -2,7 +2,9 @@ package com.cashnest.ai;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.cashnest.ai.client.AiRequest;
 import java.io.IOException;
+import java.lang.reflect.RecordComponent;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -29,6 +31,13 @@ class AiStructureTest {
             assertThat(Files.readString(file)).as(file.toString()).doesNotContain(
                     "com.cashnest.ledger", "com.cashnest.category", "com.cashnest.statistics", "com.cashnest.user");
         }
+    }
+
+    /** 규칙 2: AI에 넘기는 입력에는 회원 식별 정보를 넣을 자리가 없다. */
+    @Test
+    void aiRequestHasNoUserIdentifyingComponent() {
+        assertThat(AiRequest.class.getRecordComponents()).extracting(RecordComponent::getName)
+                .containsExactly("feature", "systemPrompt", "userText", "images", "resultType");
     }
 
     @Test

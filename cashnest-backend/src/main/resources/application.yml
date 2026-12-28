@@ -14,6 +14,14 @@ cashnest:
   jwt:
     secret: ${JWT_SECRET}
   ai:
+    provider: mock # mock | openai. 운영(application-prod.yml)은 openai
+    openai:
+      api-key: ${OPENAI_API_KEY:} # 비어 있어도 mock은 기동한다. openai면 기동에 실패한다
+      base-url: https://api.openai.com/v1
+      text-model: gpt-4o-mini
+      vision-model: gpt-4o-mini
+      temperature: 0.2
+      timeout: 30s
     limits: # 기능별 기간 한도. 기능을 더하면 한 줄 추가한다
       upload-scan: 20
       report: 5
