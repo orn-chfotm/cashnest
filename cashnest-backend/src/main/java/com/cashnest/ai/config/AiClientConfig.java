@@ -4,6 +4,8 @@ import com.cashnest.ai.client.AiClient;
 import com.cashnest.ai.client.MockAiClient;
 import com.cashnest.ai.client.MockAiExample;
 import com.cashnest.ai.client.OpenAiClient;
+import org.springframework.ai.openai.OpenAiChatModel;
+import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -23,7 +25,32 @@ public class AiClientConfig {
 
     @Bean
     @ConditionalOnProperty(name = "cashnest.ai.provider", havingValue = "openai")
-    public AiClient openAiClient() {
-        return new OpenAiClient();
+    public OpenAiChatModel openAiChatModel(AiProperties properties) {
+        AiProperties.OpenAi openAi = properties.openai();
+        // 라이브러리는 빈 키를 인증 없는 호출로 받아들여 기동하므로 여기서 거부한다
+        if (openAi.apiKey() == null || openAi.apiKey().isBlank()) {
+            throw new IllegalStateException(
+                    "cashnest.ai.openai.api-key 값이 필요합니다. 환경 변수 OPENAI_API_KEY를 설정하세요.");
+        }
+        return OpenAiChatModel.builder().options(options(openAi)).build();
+    }
+
+    @Bean
+    @ConditionalOnProperty(name = "cashnest.ai.provider", havingValue = "openai")
+    public AiClient openAiClient(OpenAiChatModel chatModel, AiProperties properties) {
+        AiProperties.OpenAi openAi = properties.openai();
+        return new OpenAiClient(chatModel, options(openAi), openAi.textModel(), openAi.visionModel());
+    }
+
+    // apiKey와 baseUrl을 비워 두면 SDK가 환경 변수를 직접 읽으므로 항상 설정값을 넣는다
+    private static OpenAiChatOptions options(AiProperties.OpenAi openAi) {
+        return OpenAiChatOptions.builder()
+                .baseUrl(openAi.baseUrl())
+                .apiKey(openAi.apiKey())
+                .model(openAi.textModel())
+                .temperature(openAi.temperature())
+                .timeout(openAi.timeout())
+                .maxRetries(0)
+                .build();
     }
 }

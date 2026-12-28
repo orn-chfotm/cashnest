@@ -13,6 +13,13 @@ public class MockAiClient implements AiClient {
 
     @Override
     public <T> T call(AiRequest<T> request) {
-        return null; // 골격: 구현 전
+        // 한 기능이 결과 타입이 다른 호출을 여러 번 할 수 있어 타입까지 맞는 예시를 고른다
+        return examples.stream()
+                .filter(example -> example.feature() == request.feature())
+                .map(MockAiExample::result)
+                .filter(request.resultType()::isInstance)
+                .map(request.resultType()::cast)
+                .findFirst()
+                .orElseThrow(() -> new AiCallException(AiFailureType.EMPTY));
     }
 }
