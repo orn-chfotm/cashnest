@@ -1,4 +1,4 @@
-# 데이터 모델 (1차)
+# 데이터 모델
 
 ## 1. 공통 규칙
 - 스키마는 Flyway가 관리한다. 모든 프로파일에서 `spring.jpa.hibernate.ddl-auto: validate`. 적용된 마이그레이션 파일은 고치지 않고 새 버전을 추가한다. 예외는 §4의 V3 색상 HEX 시드 1건뿐이다(2026-12-16 사용자 결정, 병합 전 브랜치 한정). 이후에는 병합 전이라도 적용된 파일을 고치지 않는다.
@@ -171,5 +171,39 @@ ledger_tags: 거래와 태그의 연결
 | V2__create_refresh_tokens.sql | auth |
 | V3__create_categories.sql (default_categories, categories, 기존 회원 복사) | category |
 | V4__create_ledgers.sql (ledgers, tags, ledger_tags) | ledger |
+| V5__create_ai_usages.sql (ai_usages) | ai-base |
 
 - 위 번호는 topic별로 고정한다. 그 밖의 마이그레이션이 필요하면 PL이 V5부터 순서대로 배정한다. Flyway 기본 설정은 이미 적용된 버전보다 낮은 번호를 나중에 추가하면 기동 검증에서 실패하므로, 번호는 적용 순서대로 매기고 비워 두지 않는다.
+
+## 7. ai_usages (ai 패키지)
+회원·기능·기간별 AI 사용량(요구사항 AI-08, §8 #5·#10). 한도 값은 저장하지 않고 설정값(`cashnest.ai.limits.*`)을 쓴다.
+
+| 컬럼 | 타입 | 제약 |
+|---|---|---|
+| id | BIGINT identity | PK |
+| user_id | BIGINT | NOT NULL, `fk_ai_usages_user` → users(id) |
+| feature | VARCHAR(20) | NOT NULL, `ck_ai_usages_feature` CHECK (feature IN ('UPLOAD_SCAN','REPORT','CHAT')) |
+| period_start | DATE | NOT NULL. 그 기간의 첫날(Asia/Seoul). 일 단위 기능은 그날, 월 단위 기능은 그달 1일 |
+| used_count | INT | NOT NULL, `ck_ai_usages_used_count` CHECK (used_count >= 0) |
+| created_at, updated_at | TIMESTAMPTZ | NOT NULL |
+
+- 유일 `uk_ai_usages_user_id_feature_period_start` UNIQUE (user_id, feature, period_start): 차감·취소·조회가 이 세 값으로 한 행을 찾는다. 별도 인덱스는 두지 않는다.
+- 기간: 기능의 기간 단위(일·월)는 앱 enum이 정한다(UPLOAD_SCAN 일, REPORT 월, CHAT 일). period_start는 BE `Clock`(Asia/Seoul)의 오늘 또는 이번 달 1일이다. 새 기간에는 새 행이 생기므로 0시에 값을 지우는 작업이 없다.
+- 지난 기간의 행은 지우지 않는다(사용 이력 조회·정리 기능은 범위 밖). 쌓이는 양은 회원당 하루 최대 2행, 월 1행이다.
+- 한도를 설정에서 낮추면 used_count가 한도보다 클 수 있다. 차감은 거절되고 조회 API의 remaining은 0이다(API 계약의 AI 공통 절).
+- 기능 추가: enum 값, 설정 한 줄, CHECK를 바꾸는 새 마이그레이션을 함께 한다(§4 아이콘 목록 변경과 같은 방식).
+- Entity는 `Long userId` 필드를 둔다(§1). 다른 회원의 사용량은 읽거나 바꾸지 않는다. 모든 조회·갱신 조건에 user_id를 넣는다.
+
+### 차감·취소·동시성
+- 차감은 실행기가 AI를 부르기 전에 별도 트랜잭션(`REQUIRES_NEW`)으로 확정한다. 순서:
+  1. 조건부 증가(QueryDSL UPDATE): `used_count = used_count + 1`, `updated_at = 현재 시각`, 조건 `user_id`·`feature`·`period_start`가 같고 `used_count < 한도`. 영향 행이 1이면 차감 성공이다.
+  2. 영향 행이 0이면 그 행이 있는지 조회한다. 있으면 한도에 닿은 것이므로 AI를 부르지 않고 429 `AI_USAGE_LIMIT_EXCEEDED`로 응답한다.
+  3. 행이 없으면 `used_count = 1`인 행을 별도 트랜잭션에서 저장하고 바로 flush한다. 성공하면 차감 성공이다.
+  4. 3에서 `uk_ai_usages_user_id_feature_period_start` 위반이 나면 다른 요청이 먼저 행을 만든 것이다. 1을 한 번 더 하고, 그래도 0이면 429다. 이 위반은 API 계약 §1의 409로 바꾸지 않는다.
+  - 한도가 0이면 행을 만들지 않고 429다.
+  - PostgreSQL은 실패한 문 뒤의 트랜잭션을 쓸 수 없으므로 1·3·4는 서로 다른 트랜잭션이다. 같은 클래스 안의 메서드 호출은 Spring 프록시를 거치지 않아 트랜잭션이 나뉘지 않으므로, 각 단계를 다른 Bean의 public 메서드로 둔다.
+- 취소(AI 호출 실패 때)도 별도 트랜잭션으로 조건부 감소한다: `used_count = used_count - 1`, `updated_at = 현재 시각`, 조건은 차감한 행의 `user_id`·`feature`·`period_start`와 `used_count > 0`. 차감 때의 period_start를 그대로 쓰므로 자정·월말을 넘겨 실패해도 차감한 기간의 행에서 뺀다. 취소가 실패하거나 서버가 중간에 멈추면 1회가 남는다(감수, 요구사항 §8 #10).
+- 동시성: READ COMMITTED에서 UPDATE가 행 잠금을 잡고 커밋된 최신 값으로 조건을 다시 확인하므로, 남은 횟수보다 많은 동시 요청은 남은 횟수만 성공한다. `@Lock`·`SELECT ... FOR UPDATE`·native query를 쓰지 않는다.
+- 조건부 증가·감소는 벌크 UPDATE다. Repository 규칙 8(전후 flush/clear, updated_at을 SET에 직접 넣음)을 따른다.
+- 추가 필수 테스트: (5) 남은 횟수 1에서 동시 요청 10개 → 1개만 성공, 9개 429, 최종 used_count = 한도. (6) 행이 없는 상태에서 동시 첫 요청 N개(N > 한도) → 한도만큼 성공, 행 1개. (7) 실패 뒤 취소하면 used_count가 1 줄고 0 밑으로 내려가지 않는다. (8) 23:59:59에 차감하고 00:00:00 뒤 취소해도 전날 행에서 뺀다(Clock 고정). (9) 실행기가 트랜잭션 안에서 불리면 차감이 바깥 트랜잭션과 따로 커밋된다(REQUIRES_NEW 확인).
+- 필수 테스트: (1) V5 적용 후 테이블·컬럼·제약 이름이 이 표와 같다. (2) 같은 (user_id, feature, period_start)로 두 번 넣으면 `uk_ai_usages_user_id_feature_period_start` 위반이다. (3) 목록에 없는 feature나 음수 used_count는 CHECK 위반이다. (4) 한 회원의 차감·취소가 다른 회원의 행을 바꾸지 않는다.

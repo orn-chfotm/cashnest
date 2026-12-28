@@ -37,7 +37,8 @@
   - [comment/01-javadoc.md](../cashnest-backend/docs/comment/01-javadoc.md) — Javadoc 대상·내용, swagger 설명과 나누기
   - [injection/01-constructor.md](../cashnest-backend/docs/injection/01-constructor.md) — 생성자 주입, Lombok @RequiredArgsConstructor·@NoArgsConstructor 사용 범위
   - [security/01-cookie-auth.md](../cashnest-backend/docs/security/01-cookie-auth.md) — 인증 쿠키 발급, JWT 필터, CSRF
-  - [test/01-test.md](../cashnest-backend/docs/test/01-test.md) — BE 테스트 실행, 실제 DB, 필수 대상, 보안 필터 적용
+  - [ai/01-ai-call.md](../cashnest-backend/docs/ai/01-ai-call.md) — AI 클라이언트·실행기, 차감·취소 순서, 실패 503, 모의 구현, 로그 금지 항목
+  - [test/01-test.md](../cashnest-backend/docs/test/01-test.md) — BE 테스트 실행, 실제 DB, 필수 대상, 보안 필터 적용, 외부 HTTP 가짜 서버
 - [cashnest-frontend/docs/01-stack-and-structure.md](../cashnest-frontend/docs/01-stack-and-structure.md) — FE 스택, 디렉터리 구조, 구현 규약
   - [structure/01-directory.md](../cashnest-frontend/docs/structure/01-directory.md) — app·features·shared 구조, route group
   - [structure/02-naming.md](../cashnest-frontend/docs/structure/02-naming.md) — 파일·폴더·코드 이름 규칙
@@ -112,7 +113,7 @@ Reviewer가 변경 범위에 맞는 것을 골라 본다.
 ### project/
 - [01-requirements.md](project/01-requirements.md) — 요구사항 정의서 (기능/비기능, MVP 범위)
 - [02-architecture.md](project/02-architecture.md) — 아키텍처, 기술 스택, 인증·AI 연동 설계
-- [03-api-contract.md](project/03-api-contract.md) — 1차 API 계약 (인증·카테고리·거래·통계의 요청·응답·오류·권한·계산식)
+- [03-api-contract.md](project/03-api-contract.md) — API 계약 (인증·카테고리·거래·통계·AI 공통의 요청·응답·오류·권한·계산식)
 - [04-data-model.md](project/04-data-model.md) — 테이블·제약·인덱스·소유권·마이그레이션 순서
 
 ### ai-feedback/

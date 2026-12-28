@@ -1,0 +1,83 @@
+# AI 호출 (ai 패키지)
+
+> ⚠ 검증 전: ai-base에서 모의 구현과 로컬 가짜 HTTP 서버로만 확인한다. 실제 OpenAI 호출은 키가 생긴 뒤 확인하고 표기를 지운다.
+> `import`와 규칙에 무관한 코드는 생략했다(`// ...`). 클래스·메서드 이름은 예시이며 PL이 정한다.
+
+관련 문서: [API 계약의 AI 공통 절](../../../docs/project/03-api-contract.md) · [아키텍처 §5](../../../docs/project/02-architecture.md) · [데이터 모델 ai_usages](../../../docs/project/04-data-model.md) · [예외 처리](../exception/03-handling.md)
+
+## 핵심 규칙
+1. 외부 AI 호출은 `ai` 패키지의 AI 클라이언트 interface로만 한다. `ai`는 다른 도메인(`ledger`, `category`, `statistics`, `user`)을 import하지 않고, 다른 도메인이 `ai`의 실행기를 가져다 쓴다. `global`도 `ai`를 import하지 않는다.
+2. AI 클라이언트의 입력은 기능, 시스템 지시문, 사용자 텍스트, 이미지(바이트 + MIME 형식, 0개 이상), 결과 타입(record)이다. 회원 id·이메일·이름을 넣는 자리를 두지 않는다.
+3. 기능 서비스는 실행기만 부른다. 실행기는 '차감 → AI 호출(1번 이상) → 실패 시 취소' 순서를 한 곳에서 처리한다. 입력 검증(파일 형식·크기 등)은 실행기를 부르기 전에 끝낸다. 검증 실패는 차감하지 않는다.
+4. 실행기는 트랜잭션 밖에서 부른다. 차감과 취소는 다른 Bean의 메서드에서 각각 별도 트랜잭션(`REQUIRES_NEW`)으로 확정한다. AI 호출 동안 DB 트랜잭션·잠금을 잡지 않는다.
+5. AI 실패(시간 초과, 제공자 오류, 응답 형식 오류, 빈 결과)는 차감을 취소하고 503 `AI_UNAVAILABLE`로 바꾼다. 자동 재시도는 하지 않는다. OpenAI가 429를 돌려줘도 503이다(429 `AI_USAGE_LIMIT_EXCEEDED`는 우리 한도에만 쓴다).
+6. 빈 결과는 '응답 본문이 없거나 공백' 또는 '구조화 타입으로 바꾼 결과가 null'만 뜻한다. 결과 안의 목록이 0건인 경우는 빈 결과가 아니며 정상·실패 판단은 기능 topic이 한다.
+7. 로그는 실행기가 호출마다 한 줄(INFO)로 기능, 결과(`SUCCESS`, `LIMIT_EXCEEDED`, `TIMEOUT`, `PROVIDER_ERROR`, `INVALID_FORMAT`, `EMPTY`), 걸린 시간(ms)만 남긴다. 프롬프트, 응답 원문, 이미지, 키, 회원 id는 남기지 않는다. `OPENAI_LOG` 환경변수를 쓰지 않고 `com.openai`·`org.springframework.ai` 로그 수준을 DEBUG 이하로 내리지 않는다.
+8. 모의 구현은 기능별 고정 예시를 돌려주고 입력을 분석하지 않는다. 예시는 기능 topic이 파일 하나(Bean 하나)로 등록한다. 등록되지 않은 기능은 빈 결과와 같이 503이다.
+9. 테스트는 AI 클라이언트 테스트 대역으로 응답(정상, 형식 오류, 시간 초과, 빈 결과)을 테스트마다 정한다. OpenAI 구현은 로컬 가짜 HTTP 서버로 확인한다([BE 테스트](../test/01-test.md)).
+10. AI 클라이언트 구현은 실패를 `ai` 패키지 내부 예외 `AiCallException`(실패 종류 enum만 가짐, 원래 예외의 메시지를 담지 않음)으로 실행기에 알린다. 이 예외는 실행기가 잡아 503으로 바꾸므로 응답·핸들러로 나가지 않는다. 도메인에 예외 클래스를 두지 않는 BE 구조 §2의 예외다.
+
+## 규칙 1~2. interface와 입력
+
+✅ 올바른 예
+```java
+// ai/client/AiClient.java
+public interface AiClient {
+
+    <T> T call(AiRequest<T> request);
+}
+
+// ai/client/AiRequest.java: 회원 식별 정보 필드가 없다
+public record AiRequest<T>(AiFeature feature, String systemPrompt, String userText,
+                           List<AiImage> images, Class<T> resultType) {
+}
+
+public record AiImage(byte[] bytes, String mimeType) {
+}
+```
+
+❌ 금지 예
+```java
+// ❌ 회원 정보를 넘길 자리가 있다: 프롬프트에 식별 정보가 들어갈 수 있다
+public record AiRequest<T>(Long userId, String email, String userText, Class<T> resultType) {
+}
+```
+
+## 규칙 3~5. 실행기
+
+✅ 올바른 예
+```java
+// ai/service/AiExecutor.java (트랜잭션 없음)
+public <T> T execute(Long userId, AiFeature feature, Function<AiClient, T> work) {
+    AiUsageTicket ticket = aiUsageService.consume(userId, feature); // REQUIRES_NEW, 한도 도달이면 429
+    try {
+        return work.apply(aiClient);                                // 업로드 1회 안의 여러 호출도 1회 차감
+    } catch (AiCallException e) {
+        aiUsageService.cancel(ticket);                              // REQUIRES_NEW, 차감한 기간의 행에서 1 뺌
+        throw new ApplicationException(AiExceptionCode.AI_UNAVAILABLE);
+    }
+}
+```
+
+❌ 금지 예
+```java
+// ❌ 트랜잭션 안에서 AI 호출: 응답을 기다리는 동안 사용량 행 잠금과 DB 연결을 잡는다
+@Transactional
+public ScanResult scan(Long userId, MultipartFile file) {
+    aiUsageRepository.increment(userId, AiFeature.UPLOAD_SCAN);
+    return aiClient.call(request);
+}
+```
+
+## 규칙 7. 로그
+
+✅ 올바른 예
+```java
+log.info("ai call feature={} result={} elapsedMs={}", feature, result, elapsedMs);
+```
+
+❌ 금지 예
+```java
+// ❌ 프롬프트와 응답 원문을 남김
+log.info("prompt={} response={}", request.userText(), responseText);
+```

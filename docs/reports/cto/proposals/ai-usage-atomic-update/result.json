@@ -1,0 +1,5 @@
+{
+  "status": "applied",
+  "at": "2026-12-28T00:42:57.412Z",
+  "report": "[\"a4cb135c339d4f4f0\",\"ai-base\",[\"ai-call-rules-doc\",\"ai-default-model\",\"ai-failure-no-cause\",\"ai-fake-http-server\",\"ai-provider-switch\",\"ai-spring-ai-composition\",\"ai-usage-atomic-update\",\"contract-ai-common\",\"data-model-ai-usages\",\"exception-status-503\",\"requirements-7-2-limit-wording\"],[\"cashnest-backend/CLAUDE.md\",\"cashnest-backend/docs/01-stack-and-structure.md\",\"cashnest-backend/docs/ai/01-ai-call.md\",\"cashnest-backend/docs/exception/01-hierarchy.md\",\"cashnest-backend/docs/exception/02-exception-code.md\",\"cashnest-backend/docs/test/01-test.md\",\"docs/README.md\",\"docs/project/01-requirements.md\",\"docs/project/02-architecture.md\",\"docs/project/03-api-contract.md\",\"docs/project/04-data-model.md\"]]"
+}

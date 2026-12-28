@@ -123,10 +123,13 @@ cashnest/
 ## 5. AI 연동 설계
 
 ### 5.1 공통 원칙
-- OpenAI 호출은 `ai` 패키지의 서비스 계층에 한정. 모델명·온도 등은 `application.yml` 설정값으로 관리
+- OpenAI 호출은 `ai` 패키지의 서비스 계층에 한정한다. 모델명·온도·타임아웃은 `application.yml`의 `cashnest.ai.openai.*` 설정값으로 관리한다.
+- 구현 전환: AI 클라이언트 interface 아래 모의 구현(`mock`)과 OpenAI 구현(`openai`)을 두고 `cashnest.ai.provider`로 하나만 Bean으로 만든다. 공통 `application.yml`은 `mock`(local·테스트), `application-prod.yml`은 `openai`다. 모의 구현은 입력과 관계없는 기능별 고정 예시를 돌려준다.
+- `openai`인데 키(`cashnest.ai.openai.api-key` ← `OPENAI_API_KEY`)가 비어 있으면 기동을 멈춘다. 오류 메시지에 키 값을 넣지 않는다. 모르는 사이에 모의 결과를 내거나 인증 없이 호출하는 일을 막는다.
+- 로컬에서 실제 호출을 확인할 때는 저장소의 설정 파일을 바꾸지 않고 실행 인자(`--cashnest.ai.provider=openai`)나 환경변수(`CASHNEST_AI_PROVIDER=openai`)로 바꾸고, 키는 환경변수나 `cashnest-backend/.env`(커밋 금지)로 준다.
 - 프롬프트에 **식별 정보(이메일·이름) 제외**, 금액·카테고리·날짜 등 필요한 데이터만 전달
-- 사용자별 호출 횟수를 DB에 기록하고 한도 초과 시 `429` 응답
-- 타임아웃·재시도 설정, 실패 시 사용자에게 재시도 안내
+- 사용자·기능별 호출 횟수를 DB에 기록하고 한도 초과 시 `429`로 응답한다(한도 수치는 요구사항 §8 #5, 응답은 API 계약의 AI 공통 절).
+- 타임아웃은 설정값이다. 자동 재시도는 하지 않는다(한도 차감·중복 호출 방지). 실패하면 `503`으로 응답해 사용자에게 다시 시도하도록 안내한다.
 
 ### 5.2 월간 리포트
 ```
@@ -182,6 +185,7 @@ npm run dev                                                  # cashnest-frontend
 - 환경변수 위치: compose와 BE는 `cashnest-backend/.env`를 함께 읽는다. 둘 다 `cashnest-backend` 폴더에서 실행한다(IDE 실행 구성도 작업 폴더를 `cashnest-backend`로 둔다). BE는 `application-local.yml`의 `spring.config.import: optional:file:.env[.properties]`로 읽으며, 이 경로는 실행 폴더 기준이다. be-db-config에서 `cashnest-backend` 폴더의 local bootRun이 이 파일로 DB에 연결되는 것을 확인했다. FE는 `cashnest-frontend/.env.local`을 읽는다. 모두 커밋하지 않고 예시는 각 폴더의 `.env.example`(`cashnest-backend/.env.example`, `cashnest-frontend/.env.example`)에 둔다.
 - 프로파일: `local`(로컬 개발)과 `prod`(배포용) 두 개이며 dev는 두지 않는다. 실행할 때 반드시 지정한다. 지정하지 않으면 DB 설정이 없어 기동하지 않는다. `prod`는 설정 파일만 있으며 배포(서버, 스크립트, 접속 제한)는 1차 범위 밖이다. 파일별 역할은 [BE 스택 §3](../../cashnest-backend/docs/01-stack-and-structure.md)을 따른다.
 - 1차에 필요한 환경변수: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`(BE), `BE_INTERNAL_URL`(FE). `OPENAI_API_KEY`, `KAKAO_CLIENT_ID`, `KAKAO_CLIENT_SECRET`, `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET`은 해당 기능 착수 때 추가한다. 1차 BE는 이 값 없이 기동해야 한다.
+- 2차(ai-base)부터 `OPENAI_API_KEY`는 `cashnest.ai.provider=openai`일 때만 필요하다. local·테스트는 `mock`이라 이 값 없이 기동한다. `KAKAO_*`·`NAVER_*`는 social-auth 착수 때 추가한다.
 
 ### 테스트 계정 (local 전용)
 - 계정: `admin@cashnest.local` / `admin`. 이후 작업의 실행 확인은 이 계정으로 한다.
@@ -196,8 +200,8 @@ npm run dev                                                  # cashnest-frontend
 | # | 내용 | 상태 |
 |---|---|---|
 | 1 | FE는 Next.js(App Router) + TypeScript를 사용 — FE 문서 참고 | 결정 |
-| 2 | OpenAI 연동에 Spring AI 사용 — 직접 HTTP 호출(RestClient) 대비 Tool calling·스트리밍 지원이 장점, 대신 의존성 추가 | 가정 |
-| 3 | 사용할 OpenAI 모델(텍스트/비전)은 비용·품질 비교 후 결정, 설정값으로 교체 가능 | 미정 |
+| 2 | OpenAI 연동에 Spring AI 2.1.0을 쓴다. starter 없이 `OpenAiChatModel`을 직접 구성한다(BE 스택 문서). 실제 OpenAI 호출은 키가 없어 확인하지 않았다(⚠ 검증 전). Tool calling은 ai-chat topic에서 같은 ChatModel로 확인한다(2026-12-27, ai-base) | 결정 |
+| 3 | OpenAI 모델은 텍스트(`cashnest.ai.openai.text-model`)와 비전(`cashnest.ai.openai.vision-model`) 설정값으로 바꿀 수 있다. 기본값은 둘 다 `gpt-4o-mini`다(이미지 입력과 JSON schema 구조화 출력 지원 기준. 2026-12-27 제공 여부 미확인). 키가 생기면 비용·품질을 비교해 정한다 | 가정 |
 | 4 | 영수증 이미지 저장은 로컬 볼륨, 클라우드 배포 시 오브젝트 스토리지(S3 등) 전환 | 가정 |
 | 5 | 모노레포(`cashnest-backend/`, `cashnest-frontend/`) 구성 | 가정 |
 | 6 | 클라우드 배포 구성은 범위 외 (추후 별도 문서) | 범위 외 |
