@@ -52,6 +52,8 @@ public class OpenAiCompatibleClient implements AiClient {
                 .apiKey(settings.apiKey())
                 .model(settings.textModel())
                 .temperature(settings.temperature())
+                // null이면 요청에 필드가 실리지 않는다
+                .reasoningEffort(settings.reasoningEffort())
                 .timeout(settings.timeout())
                 .maxRetries(0)
                 .build();
