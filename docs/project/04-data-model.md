@@ -173,7 +173,7 @@ ledger_tags: 거래와 태그의 연결
 | V4__create_ledgers.sql (ledgers, tags, ledger_tags) | ledger |
 | V5__create_ai_usages.sql (ai_usages) | ai-base |
 
-- 위 번호는 topic별로 고정한다. 그 밖의 마이그레이션이 필요하면 PL이 V5부터 순서대로 배정한다. Flyway 기본 설정은 이미 적용된 버전보다 낮은 번호를 나중에 추가하면 기동 검증에서 실패하므로, 번호는 적용 순서대로 매기고 비워 두지 않는다.
+- 위 번호는 topic별로 고정한다. 그 밖의 마이그레이션이 필요하면 PL이 V6부터 순서대로 배정한다. Flyway 기본 설정은 이미 적용된 버전보다 낮은 번호를 나중에 추가하면 기동 검증에서 실패하므로, 번호는 적용 순서대로 매기고 비워 두지 않는다.
 
 ## 7. ai_usages (ai 패키지)
 회원·기능·기간별 AI 사용량(요구사항 AI-08, §8 #5·#10). 한도 값은 저장하지 않고 설정값(`cashnest.ai.limits.*`)을 쓴다.
