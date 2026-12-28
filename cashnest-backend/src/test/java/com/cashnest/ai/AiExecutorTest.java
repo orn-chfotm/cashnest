@@ -34,6 +34,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.context.ApplicationContext;
+import org.springframework.stereotype.Controller;
 import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -378,7 +379,8 @@ class AiExecutorTest extends AiTestSupport {
                 .build();
     }
 
-    /** component scan에 걸리지 않도록 {@code @Controller}를 붙이지 않은 시험용 controller. */
+    /** MockMvc가 handler로 인식하도록 {@code @Controller}를 붙인 시험용 controller. 테스트 클래스의 중첩 클래스라 component scan에서 제외된다. */
+    @Controller
     @ResponseBody
     static class ProbeController {
 
