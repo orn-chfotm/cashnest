@@ -2,9 +2,13 @@ package com.cashnest.ai.client;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowable;
+import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import com.cashnest.ai.config.AiClientConfig;
 import com.cashnest.ai.domain.AiFeature;
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpHandler;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -12,6 +16,7 @@ import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
@@ -19,6 +24,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
+import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Named;
@@ -65,7 +71,10 @@ class OpenAiClientTest {
     private record RecordedRequest(String method, String path, String authorization, String body) {
     }
 
+    private static final String REDIRECT_PATH = "/v1/redirected";
+
     private final List<RecordedRequest> requests = new CopyOnWriteArrayList<>();
+    private final List<Integer> clientPorts = new CopyOnWriteArrayList<>();
     private final CountDownLatch release = new CountDownLatch(1);
 
     private volatile Reply reply = ok(completion("stop", "{\"title\":\"t\",\"items\":[]}"));
@@ -82,9 +91,7 @@ class OpenAiClientTest {
         serverThreads = Executors.newCachedThreadPool();
         server.setExecutor(serverThreads);
         server.createContext("/", exchange -> {
-            requests.add(new RecordedRequest(exchange.getRequestMethod(), exchange.getRequestURI().getPath(),
-                    exchange.getRequestHeaders().getFirst("Authorization"),
-                    new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8)));
+            record(exchange);
             Reply current = reply;
             byte[] body = current.body().getBytes(StandardCharsets.UTF_8);
             if (current.delay() == Delay.BEFORE_HEADERS) {
@@ -112,6 +119,38 @@ class OpenAiClientTest {
         release.countDown();
         server.stop(0);
         serverThreads.shutdownNow();
+    }
+
+    /** 요청 본문을 끝까지 읽어 요청과 연결의 원격 포트를 남긴다. */
+    private void record(HttpExchange exchange) throws IOException {
+        clientPorts.add(exchange.getRemoteAddress().getPort());
+        requests.add(new RecordedRequest(exchange.getRequestMethod(), exchange.getRequestURI().getPath(),
+                exchange.getRequestHeaders().getFirst("Authorization"),
+                new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8)));
+    }
+
+    /** {@code order}번째(1부터) 요청만 {@code special}로 처리하고 나머지에는 정상 200을 돌려준다. */
+    private void handleNthRequest(int order, HttpHandler special) {
+        String normal = completion("stop", "{\"title\":\"" + RESPONSE_SECRET + "\",\"items\":[]}");
+        server.removeContext("/");
+        server.createContext("/", exchange -> {
+            record(exchange);
+            if (requests.size() == order) {
+                special.handle(exchange);
+            } else {
+                send(exchange, 200, normal, Map.of());
+            }
+        });
+    }
+
+    private static void send(HttpExchange exchange, int status, String body, Map<String, String> headers)
+            throws IOException {
+        byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
+        exchange.getResponseHeaders().add("Content-Type", "application/json");
+        headers.forEach(exchange.getResponseHeaders()::add);
+        exchange.sendResponseHeaders(status, bytes.length);
+        exchange.getResponseBody().write(bytes);
+        exchange.close();
     }
 
     private void awaitRelease() {
@@ -329,5 +368,60 @@ class OpenAiClientTest {
         withClient(baseUrl, "5s", client -> assertCallFails(client, AiFailureType.PROVIDER_ERROR));
 
         assertNoSecrets(output);
+    }
+
+    static Stream<Arguments> resendInvitingResponses() {
+        return Stream.of(
+                Arguments.of(Named.of("408", 408), Map.of()),
+                Arguments.of(Named.of("503 Retry-After 0", 503), Map.of("Retry-After", "0")),
+                Arguments.of(Named.of("307", 307), Map.of("Location", REDIRECT_PATH)),
+                Arguments.of(Named.of("308", 308), Map.of("Location", REDIRECT_PATH)));
+    }
+
+    @ParameterizedTest
+    @MethodSource("resendInvitingResponses")
+    void requestIsNotResentByTheHttpLayer(int status, Map<String, String> headers, CapturedOutput output) {
+        handleNthRequest(1, exchange -> send(exchange, status, error(status, null).body(), headers));
+
+        withClient(baseUrl, "5s", client -> {
+            Throwable thrown = catchThrowable(() -> client.call(request()));
+
+            assertSoftly(softly -> {
+                // 다른 경로로 프롬프트가 다시 가지 않았는지도 함께 확인한다
+                softly.assertThat(requests).extracting(RecordedRequest::path)
+                        .containsExactly("/v1/chat/completions");
+                assertProviderError(softly, thrown);
+            });
+        });
+
+        assertNoSecrets(output);
+    }
+
+    @Test
+    void requestOnReusedConnectionThatDropsIsNotResent(CapturedOutput output) {
+        // 두 번째 요청은 본문을 다 읽은 뒤 응답 없이 연결을 닫는다
+        handleNthRequest(2, HttpExchange::close);
+
+        withClient(baseUrl, "5s", client -> {
+            client.call(request());
+            Throwable thrown = catchThrowable(() -> client.call(request()));
+
+            // 연결이 재사용되지 않으면 이 테스트는 의미가 없다
+            assertThat(clientPorts).hasSizeGreaterThanOrEqualTo(2);
+            assertThat(clientPorts.get(1)).isEqualTo(clientPorts.get(0));
+            assertSoftly(softly -> {
+                softly.assertThat(requests).hasSize(2);
+                assertProviderError(softly, thrown);
+            });
+        });
+
+        assertNoSecrets(output);
+    }
+
+    private static void assertProviderError(SoftAssertions softly, Throwable thrown) {
+        softly.assertThat(thrown).isInstanceOfSatisfying(AiCallException.class, e -> {
+            assertThat(e.failureType()).isEqualTo(AiFailureType.PROVIDER_ERROR);
+            assertThat(e.getCause()).isNull();
+        });
     }
 }
