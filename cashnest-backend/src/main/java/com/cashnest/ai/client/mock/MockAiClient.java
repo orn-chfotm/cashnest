@@ -1,5 +1,9 @@
-package com.cashnest.ai.client;
+package com.cashnest.ai.client.mock;
 
+import com.cashnest.ai.client.AiCallException;
+import com.cashnest.ai.client.AiClient;
+import com.cashnest.ai.client.AiFailureType;
+import com.cashnest.ai.client.AiRequest;
 import java.util.List;
 
 /** 입력을 분석하지 않고 등록된 예시를 돌려주는 모의 구현. */

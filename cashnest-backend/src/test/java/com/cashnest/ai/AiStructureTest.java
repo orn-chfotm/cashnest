@@ -22,6 +22,68 @@ class AiStructureTest {
         }
     }
 
+    private static final String CLIENT = "com.cashnest.ai.client.";
+
+    /** 폴더 바로 아래 파일만. 폴더가 없으면 예외, 비었으면 실패한다. */
+    private static List<Path> directJavaFilesIn(String packagePath) throws IOException {
+        try (Stream<Path> files = Files.list(MAIN.resolve(packagePath))) {
+            List<Path> found = files.filter(path -> path.toString().endsWith(".java")).toList();
+            assertThat(found).as(packagePath).isNotEmpty();
+            return found;
+        }
+    }
+
+    private static List<String> importsOf(Path file) throws IOException {
+        return Files.readAllLines(file).stream()
+                .filter(line -> line.startsWith("import "))
+                .map(line -> line.substring("import ".length()).replaceFirst("^static ", ""))
+                .toList();
+    }
+
+    private static void assertNoImport(List<Path> files, String... prefixes) throws IOException {
+        assertThat(files).isNotEmpty();
+        for (Path file : files) {
+            assertThat(importsOf(file)).as(file.toString())
+                    .noneMatch(name -> Stream.of(prefixes).anyMatch(name::startsWith));
+        }
+    }
+
+    /** AI 호출 규칙 12: 제공자 SDK와 HTTP client는 openaicompat에서만 쓴다. */
+    @Test
+    void providerLibrariesAreImportedOnlyByOpenAiCompat() throws IOException {
+        Path compat = MAIN.resolve("ai/client/openaicompat");
+        List<Path> others = javaFilesIn("").stream().filter(path -> !path.startsWith(compat)).toList();
+
+        assertThat(javaFilesIn("ai/client/openaicompat")).isNotEmpty();
+        assertNoImport(others, "com.openai.", "okhttp3.", "org.springframework.ai.");
+    }
+
+    @Test
+    void openAiCompatDoesNotDependOnProvidersOrUpperLayers() throws IOException {
+        assertNoImport(javaFilesIn("ai/client/openaicompat"), CLIENT + "api.", CLIENT + "local.", CLIENT + "mock.",
+                "com.cashnest.ai.config.", "com.cashnest.ai.service.");
+    }
+
+    @Test
+    void providersDoNotDependOnEachOther() throws IOException {
+        assertNoImport(javaFilesIn("ai/client/api"), CLIENT + "local.", CLIENT + "mock.");
+        assertNoImport(javaFilesIn("ai/client/local"), CLIENT + "api.", CLIENT + "mock.");
+        assertNoImport(javaFilesIn("ai/client/mock"), CLIENT + "api.", CLIENT + "local.", CLIENT + "openaicompat.");
+    }
+
+    @Test
+    void commonClientTypesDoNotDependOnSubpackages() throws IOException {
+        assertNoImport(directJavaFilesIn("ai/client"), CLIENT + "openaicompat.", CLIENT + "api.", CLIENT + "local.",
+                CLIENT + "mock.");
+    }
+
+    @Test
+    void serviceAndConfigDoNotDependOnClientImplementations() throws IOException {
+        assertNoImport(javaFilesIn("ai/service"), CLIENT + "openaicompat.", CLIENT + "api.", CLIENT + "local.",
+                CLIENT + "mock.");
+        assertNoImport(javaFilesIn("ai/config"), CLIENT);
+    }
+
     @Test
     void aiDoesNotDependOnOtherDomains() throws IOException {
         List<Path> files = javaFilesIn("ai");

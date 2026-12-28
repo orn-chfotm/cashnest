@@ -14,7 +14,7 @@ cashnest:
   jwt:
     secret: ${JWT_SECRET}
   ai:
-    provider: mock # mock | openai. 운영(application-prod.yml)은 openai
+    provider: mock            # mock | openai | ollama. prod는 application-prod.yml에서 openai
     openai:
       api-key: ${OPENAI_API_KEY:} # 비어 있어도 mock은 기동한다. openai면 기동에 실패한다
       base-url: https://api.openai.com/v1
@@ -22,6 +22,12 @@ cashnest:
       vision-model: gpt-4o-mini
       temperature: 0.2
       timeout: 30s
+    ollama:                   # 로컬 LLM. 키 없음, 이 컴퓨터의 주소만 허용
+      base-url: http://127.0.0.1:11434/v1
+      text-model: qwen3.5:4b
+      vision-model: qwen3.5:4b
+      temperature: 0.2
+      timeout: 5m
     limits: # 기능별 기간 한도. 기능을 더하면 한 줄 추가한다
       upload-scan: 20
       report: 5

@@ -1,4 +1,4 @@
-package com.cashnest.ai.client;
+package com.cashnest.ai.client.mock;
 
 import com.cashnest.ai.domain.AiFeature;
 

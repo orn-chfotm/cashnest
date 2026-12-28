@@ -1,11 +1,17 @@
-package com.cashnest.ai.client;
+package com.cashnest.ai.client.openaicompat;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
-import com.cashnest.ai.config.AiClientConfig;
+import com.cashnest.ai.client.AiCallException;
+import com.cashnest.ai.client.AiClient;
+import com.cashnest.ai.client.AiFailureType;
+import com.cashnest.ai.client.AiImage;
+import com.cashnest.ai.client.AiRequest;
+import com.cashnest.ai.client.api.OpenAiClientConfig;
+import com.cashnest.ai.client.local.OllamaClientConfig;
 import com.cashnest.ai.domain.AiFeature;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
@@ -15,6 +21,7 @@ import java.io.OutputStream;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -23,6 +30,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.AfterEach;
@@ -32,6 +40,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.boot.logging.LogLevel;
 import org.springframework.boot.logging.LoggingSystem;
@@ -41,9 +50,9 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-/** OpenAI 구현을 로컬 가짜 HTTP 서버로 확인한다. Bean은 AiClientConfig로 만든다. */
+/** OpenAI 형식 호출 코드를 OpenAI·Ollama 설정으로 로컬 가짜 HTTP 서버에 확인한다. Bean은 방식별 Config로 만든다. */
 @ExtendWith(OutputCaptureExtension.class)
-class OpenAiClientTest {
+class OpenAiCompatibleClientTest {
 
     private static final String KEY = "sk-test-FAKE-KEY-9d1c";
     private static final String SYSTEM_PROMPT = "SYSTEM-PROMPT-SECRET-2b7e";
@@ -52,10 +61,30 @@ class OpenAiClientTest {
     private static final String PROVIDER_SECRET = "PROVIDER-SECRET-e3f0";
     private static final byte[] IMAGE_BYTES = {1, 2, 3, 4};
     private static final String IMAGE_BASE64 = "AQIDBA==";
+    /** 선택하지 않은 방식의 주소. 요청이 잘못 가도 밖으로 나가지 않는다. */
+    private static final String UNUSED_URL = "http://127.0.0.1:1/v1";
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
     record ScanResult(String title, List<String> items) {
+    }
+
+    /** 확인할 방식과 그 방식에서 기대하는 값. */
+    private enum Setting {
+        OPENAI("openai", "Bearer " + KEY, "test-text-model", "test-vision-model"),
+        OLLAMA("ollama", "Bearer ollama", "test-ollama-text-model", "test-ollama-vision-model");
+
+        private final String provider;
+        private final String authorization;
+        private final String textModel;
+        private final String visionModel;
+
+        Setting(String provider, String authorization, String textModel, String visionModel) {
+            this.provider = provider;
+            this.authorization = authorization;
+            this.textModel = textModel;
+            this.visionModel = visionModel;
+        }
     }
 
     /** 가짜 서버의 응답 방식. */
@@ -68,7 +97,8 @@ class OpenAiClientTest {
     private record Reply(int status, String body, Delay delay) {
     }
 
-    private record RecordedRequest(String method, String path, String authorization, String body) {
+    private record RecordedRequest(String method, String path, String authorization, String body,
+                                   List<String> authorizations, String headers) {
     }
 
     private static final String REDIRECT_PATH = "/v1/redirected";
@@ -126,7 +156,9 @@ class OpenAiClientTest {
         clientPorts.add(exchange.getRemoteAddress().getPort());
         requests.add(new RecordedRequest(exchange.getRequestMethod(), exchange.getRequestURI().getPath(),
                 exchange.getRequestHeaders().getFirst("Authorization"),
-                new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8)));
+                new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8),
+                List.copyOf(exchange.getRequestHeaders().getOrDefault("Authorization", List.of())),
+                exchange.getRequestHeaders().entrySet().toString()));
     }
 
     /** {@code order}번째(1부터) 요청만 {@code special}로 처리하고 나머지에는 정상 200을 돌려준다. */
@@ -161,17 +193,24 @@ class OpenAiClientTest {
         }
     }
 
-    private void withClient(String url, String timeout, Consumer<AiClient> test) {
+    /** 두 방식의 설정을 모두 넣고 {@code setting}의 주소와 제한 시간만 {@code url}, {@code timeout}으로 둔다. */
+    private void withClient(Setting setting, String url, String timeout, Consumer<AiClient> test) {
+        boolean openAi = setting == Setting.OPENAI;
         new ApplicationContextRunner()
-                .withUserConfiguration(AiClientConfig.class)
+                .withUserConfiguration(OpenAiClientConfig.class, OllamaClientConfig.class)
                 .withPropertyValues(
-                        "cashnest.ai.provider=openai",
+                        "cashnest.ai.provider=" + setting.provider,
                         "cashnest.ai.openai.api-key=" + KEY,
-                        "cashnest.ai.openai.base-url=" + url,
-                        "cashnest.ai.openai.text-model=test-text-model",
-                        "cashnest.ai.openai.vision-model=test-vision-model",
+                        "cashnest.ai.openai.base-url=" + (openAi ? url : UNUSED_URL),
+                        "cashnest.ai.openai.text-model=" + Setting.OPENAI.textModel,
+                        "cashnest.ai.openai.vision-model=" + Setting.OPENAI.visionModel,
                         "cashnest.ai.openai.temperature=0.2",
-                        "cashnest.ai.openai.timeout=" + timeout)
+                        "cashnest.ai.openai.timeout=" + (openAi ? timeout : "5s"),
+                        "cashnest.ai.ollama.base-url=" + (openAi ? UNUSED_URL : url),
+                        "cashnest.ai.ollama.text-model=" + Setting.OLLAMA.textModel,
+                        "cashnest.ai.ollama.vision-model=" + Setting.OLLAMA.visionModel,
+                        "cashnest.ai.ollama.temperature=0.2",
+                        "cashnest.ai.ollama.timeout=" + (openAi ? "5s" : timeout))
                 .run(context -> {
                     assertThat(context).hasNotFailed();
                     test.accept(context.getBean(AiClient.class));
@@ -187,8 +226,12 @@ class OpenAiClientTest {
     }
 
     private static Reply error(int status, String code) {
+        return error(status, code, PROVIDER_SECRET);
+    }
+
+    private static Reply error(int status, String code, String message) {
         String codeJson = code == null ? "null" : "\"" + code + "\"";
-        return new Reply(status, "{\"error\":{\"message\":\"" + PROVIDER_SECRET
+        return new Reply(status, "{\"error\":{\"message\":\"" + message
                 + "\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":" + codeJson + "}}", Delay.NONE);
     }
 
@@ -219,7 +262,7 @@ class OpenAiClientTest {
         return Arguments.of(Named.of(name, reply), expected);
     }
 
-    static Stream<Arguments> failures() {
+    private static Stream<Arguments> failureCases() {
         String valid = "{\"title\":\"" + RESPONSE_SECRET + "\",\"items\":[]}";
         return Stream.of(
                 failure("400", error(400, "invalid_value"), AiFailureType.PROVIDER_ERROR),
@@ -247,6 +290,16 @@ class OpenAiClientTest {
                         AiFailureType.INVALID_FORMAT));
     }
 
+    /** 방식마다 {@code cases}를 되풀이하고 방식을 첫 인자로 붙인다. */
+    private static Stream<Arguments> forEachSetting(Supplier<Stream<Arguments>> cases) {
+        return Arrays.stream(Setting.values()).flatMap(setting -> cases.get().map(arguments ->
+                Arguments.of(Stream.concat(Stream.of(setting), Arrays.stream(arguments.get())).toArray())));
+    }
+
+    static Stream<Arguments> failures() {
+        return forEachSetting(OpenAiCompatibleClientTest::failureCases);
+    }
+
     private static void assertCallFails(AiClient client, AiFailureType expected) {
         assertThatThrownBy(() -> client.call(request()))
                 .isInstanceOfSatisfying(AiCallException.class, e -> {
@@ -263,17 +316,18 @@ class OpenAiClientTest {
                 IMAGE_BASE64);
     }
 
-    @Test
-    void sendsTheExpectedTextRequest() {
-        withClient(baseUrl, "5s", client -> client.call(request()));
+    @ParameterizedTest
+    @EnumSource(Setting.class)
+    void sendsTheExpectedTextRequest(Setting setting) {
+        withClient(setting, baseUrl, "5s", client -> client.call(request()));
 
         assertThat(requests).hasSize(1);
         RecordedRequest sent = requests.get(0);
         assertThat(sent.method()).isEqualTo("POST");
         assertThat(sent.path()).isEqualTo("/v1/chat/completions");
-        assertThat(sent.authorization()).isEqualTo("Bearer " + KEY);
+        assertThat(sent.authorization()).isEqualTo(setting.authorization);
         JsonNode body = JSON.readTree(sent.body());
-        assertThat(body.path("model").asString()).isEqualTo("test-text-model");
+        assertThat(body.path("model").asString()).isEqualTo(setting.textModel);
         assertThat(body.path("temperature").asDouble()).isEqualTo(0.2);
         assertThat(body.path("messages").size()).isEqualTo(2);
         assertThat(body.path("messages").path(0).path("role").asString()).isEqualTo("system");
@@ -286,13 +340,15 @@ class OpenAiClientTest {
                 .containsExactlyInAnyOrder("title", "items");
     }
 
-    @Test
-    void sendsImagesWithMimeTypeAndBase64ToTheVisionModel() {
-        withClient(baseUrl, "5s", client -> client.call(request(new AiImage(IMAGE_BYTES, "image/png"))));
+    @ParameterizedTest
+    @EnumSource(Setting.class)
+    void sendsImagesWithMimeTypeAndBase64ToTheVisionModel(Setting setting) {
+        withClient(setting, baseUrl, "5s",
+                client -> client.call(request(new AiImage(IMAGE_BYTES, "image/png"))));
 
         assertThat(requests).hasSize(1);
         JsonNode body = JSON.readTree(requests.get(0).body());
-        assertThat(body.path("model").asString()).isEqualTo("test-vision-model");
+        assertThat(body.path("model").asString()).isEqualTo(setting.visionModel);
         JsonNode parts = body.path("messages").path(1).path("content");
         assertThat(parts.size()).isEqualTo(2);
         assertThat(parts.path(0).path("type").asString()).isEqualTo("text");
@@ -302,75 +358,83 @@ class OpenAiClientTest {
                 .isEqualTo("data:image/png;base64," + IMAGE_BASE64);
     }
 
-    @Test
-    void convertsTheResponseToTheResultRecordWithoutLogging(CapturedOutput output) {
+    @ParameterizedTest
+    @EnumSource(Setting.class)
+    void convertsTheResponseToTheResultRecordWithoutLogging(Setting setting, CapturedOutput output) {
         reply = ok(completion("stop",
                 "{\"title\":\"" + RESPONSE_SECRET + "\",\"items\":[\"a\",\"b\"]}"));
 
-        withClient(baseUrl, "5s", client -> assertThat(client.call(request(new AiImage(IMAGE_BYTES, "image/png"))))
-                .isEqualTo(new ScanResult(RESPONSE_SECRET, List.of("a", "b"))));
+        withClient(setting, baseUrl, "5s",
+                client -> assertThat(client.call(request(new AiImage(IMAGE_BYTES, "image/png"))))
+                        .isEqualTo(new ScanResult(RESPONSE_SECRET, List.of("a", "b"))));
 
         assertNoSecrets(output);
     }
 
-    @Test
-    void emptyListInTheResultIsNotAFailure() {
+    @ParameterizedTest
+    @EnumSource(Setting.class)
+    void emptyListInTheResultIsNotAFailure(Setting setting) {
         reply = ok(completion("stop", "{\"title\":\"t\",\"items\":[]}"));
 
-        withClient(baseUrl, "5s", client -> assertThat(client.call(request()))
+        withClient(setting, baseUrl, "5s", client -> assertThat(client.call(request()))
                 .isEqualTo(new ScanResult("t", List.of())));
     }
 
     @ParameterizedTest
     @MethodSource("failures")
-    void failureIsReportedByTypeWithoutRetryOrLeak(Reply failing, AiFailureType expected, CapturedOutput output) {
+    void failureIsReportedByTypeWithoutRetryOrLeak(Setting setting, Reply failing, AiFailureType expected,
+                                                   CapturedOutput output) {
         reply = failing;
 
-        withClient(baseUrl, "5s", client -> assertCallFails(client, expected));
+        withClient(setting, baseUrl, "5s", client -> assertCallFails(client, expected));
 
         assertThat(requests).hasSize(1);
         assertNoSecrets(output);
     }
 
-    @Test
-    void conversionFailureDoesNotLogTheResponseText(CapturedOutput output) {
+    @ParameterizedTest
+    @EnumSource(Setting.class)
+    void conversionFailureDoesNotLogTheResponseText(Setting setting, CapturedOutput output) {
         reply = ok(completion("stop", "{\"title\": " + RESPONSE_SECRET));
 
-        withClient(baseUrl, "5s", client -> assertCallFails(client, AiFailureType.INVALID_FORMAT));
+        withClient(setting, baseUrl, "5s", client -> assertCallFails(client, AiFailureType.INVALID_FORMAT));
 
         assertNoSecrets(output);
     }
 
-    @Test
-    void delayedResponseIsTimeout(CapturedOutput output) {
+    @ParameterizedTest
+    @EnumSource(Setting.class)
+    void delayedResponseIsTimeout(Setting setting, CapturedOutput output) {
         reply = new Reply(200, completion("stop", "{\"title\":\"t\",\"items\":[]}"), Delay.BEFORE_HEADERS);
 
-        withClient(baseUrl, "1s", client -> assertCallFails(client, AiFailureType.TIMEOUT));
+        withClient(setting, baseUrl, "1s", client -> assertCallFails(client, AiFailureType.TIMEOUT));
 
         assertThat(requests).hasSize(1);
         assertNoSecrets(output);
     }
 
-    @Test
-    void delayedBodyAfterHeadersIsTimeout(CapturedOutput output) {
+    @ParameterizedTest
+    @EnumSource(Setting.class)
+    void delayedBodyAfterHeadersIsTimeout(Setting setting, CapturedOutput output) {
         reply = new Reply(200, completion("stop", "{\"title\":\"t\",\"items\":[]}"), Delay.AFTER_HEADERS);
 
-        withClient(baseUrl, "1s", client -> assertCallFails(client, AiFailureType.TIMEOUT));
+        withClient(setting, baseUrl, "1s", client -> assertCallFails(client, AiFailureType.TIMEOUT));
 
         assertThat(requests).hasSize(1);
         assertNoSecrets(output);
     }
 
-    @Test
-    void refusedConnectionIsProviderError(CapturedOutput output) {
+    @ParameterizedTest
+    @EnumSource(Setting.class)
+    void refusedConnectionIsProviderError(Setting setting, CapturedOutput output) {
         server.stop(0);
 
-        withClient(baseUrl, "5s", client -> assertCallFails(client, AiFailureType.PROVIDER_ERROR));
+        withClient(setting, baseUrl, "5s", client -> assertCallFails(client, AiFailureType.PROVIDER_ERROR));
 
         assertNoSecrets(output);
     }
 
-    static Stream<Arguments> resendInvitingResponses() {
+    private static Stream<Arguments> resendInvitingCases() {
         return Stream.of(
                 Arguments.of(Named.of("408", 408), Map.of()),
                 Arguments.of(Named.of("503 Retry-After 0", 503), Map.of("Retry-After", "0")),
@@ -378,12 +442,17 @@ class OpenAiClientTest {
                 Arguments.of(Named.of("308", 308), Map.of("Location", REDIRECT_PATH)));
     }
 
+    static Stream<Arguments> resendInvitingResponses() {
+        return forEachSetting(OpenAiCompatibleClientTest::resendInvitingCases);
+    }
+
     @ParameterizedTest
     @MethodSource("resendInvitingResponses")
-    void requestIsNotResentByTheHttpLayer(int status, Map<String, String> headers, CapturedOutput output) {
+    void requestIsNotResentByTheHttpLayer(Setting setting, int status, Map<String, String> headers,
+                                          CapturedOutput output) {
         handleNthRequest(1, exchange -> send(exchange, status, error(status, null).body(), headers));
 
-        withClient(baseUrl, "5s", client -> {
+        withClient(setting, baseUrl, "5s", client -> {
             Throwable thrown = catchThrowable(() -> client.call(request()));
 
             assertSoftly(softly -> {
@@ -397,12 +466,48 @@ class OpenAiClientTest {
         assertNoSecrets(output);
     }
 
-    @Test
-    void requestOnReusedConnectionThatDropsIsNotResent(CapturedOutput output) {
+    static Stream<Arguments> redirectsToAnotherHost() {
+        return forEachSetting(() -> Stream.of(Arguments.of(307), Arguments.of(308)));
+    }
+
+    @ParameterizedTest
+    @MethodSource("redirectsToAnotherHost")
+    void redirectToAnotherHostIsNotFollowed(Setting setting, int status, CapturedOutput output) throws IOException {
+        List<String> otherHostRequests = new CopyOnWriteArrayList<>();
+        HttpServer other = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+        other.createContext("/", exchange -> {
+            otherHostRequests.add(exchange.getRequestURI().getPath());
+            send(exchange, 200, completion("stop", "{\"title\":\"t\",\"items\":[]}"), Map.of());
+        });
+        other.start();
+        try {
+            String location = "http://localhost:" + other.getAddress().getPort() + REDIRECT_PATH;
+            handleNthRequest(1, exchange -> send(exchange, status, error(status, null).body(),
+                    Map.of("Location", location)));
+
+            withClient(setting, baseUrl, "5s", client -> {
+                Throwable thrown = catchThrowable(() -> client.call(request()));
+
+                assertSoftly(softly -> {
+                    softly.assertThat(otherHostRequests).isEmpty();
+                    softly.assertThat(requests).hasSize(1);
+                    assertProviderError(softly, thrown);
+                });
+            });
+        } finally {
+            other.stop(0);
+        }
+
+        assertNoSecrets(output);
+    }
+
+    @ParameterizedTest
+    @EnumSource(Setting.class)
+    void requestOnReusedConnectionThatDropsIsNotResent(Setting setting, CapturedOutput output) {
         // 두 번째 요청은 본문을 다 읽은 뒤 응답 없이 연결을 닫는다
         handleNthRequest(2, HttpExchange::close);
 
-        withClient(baseUrl, "5s", client -> {
+        withClient(setting, baseUrl, "5s", client -> {
             client.call(request());
             Throwable thrown = catchThrowable(() -> client.call(request()));
 
@@ -415,6 +520,63 @@ class OpenAiClientTest {
             });
         });
 
+        assertNoSecrets(output);
+    }
+
+    @Test
+    void ollamaTurnsReasoningOffForTextAndImageRequests() {
+        withClient(Setting.OLLAMA, baseUrl, "5s", client -> {
+            client.call(request());
+            client.call(request(new AiImage(IMAGE_BYTES, "image/png")));
+        });
+
+        assertThat(requests).hasSize(2).allSatisfy(sent ->
+                assertThat(JSON.readTree(sent.body()).path("reasoning_effort").asString("")).isEqualTo("none"));
+    }
+
+    @Test
+    void openAiRequestHasNoReasoningEffortField() {
+        withClient(Setting.OPENAI, baseUrl, "5s", client -> {
+            client.call(request());
+            client.call(request(new AiImage(IMAGE_BYTES, "image/png")));
+        });
+
+        assertThat(requests).hasSize(2).allSatisfy(sent ->
+                assertThat(JSON.readTree(sent.body()).has("reasoning_effort")).isFalse());
+    }
+
+    @Test
+    void ollamaRequestNeverCarriesTheOpenAiKey() {
+        withClient(Setting.OLLAMA, baseUrl, "5s", client -> {
+            client.call(request());
+            client.call(request(new AiImage(IMAGE_BYTES, "image/png")));
+        });
+
+        assertThat(requests).hasSize(2).allSatisfy(sent -> {
+            assertThat(sent.authorizations()).containsExactly("Bearer ollama");
+            assertThat(sent.headers()).doesNotContain(KEY);
+            assertThat(sent.body()).doesNotContain(KEY);
+        });
+    }
+
+    static Stream<Arguments> ollamaErrors() {
+        return Stream.of(
+                Arguments.of(Named.of("404 model not found",
+                        error(404, null, "model 'test-ollama-text-model' not found"))),
+                // 메시지의 문구로 실패 종류를 추측하지 않는다
+                Arguments.of(Named.of("400 context exceeded message",
+                        error(400, null, "the input length exceeds the context length"))));
+    }
+
+    @ParameterizedTest
+    @MethodSource("ollamaErrors")
+    void ollamaErrorWithoutCodeIsProviderError(Reply failing, CapturedOutput output) {
+        reply = failing;
+
+        withClient(Setting.OLLAMA, baseUrl, "5s",
+                client -> assertCallFails(client, AiFailureType.PROVIDER_ERROR));
+
+        assertThat(requests).hasSize(1);
         assertNoSecrets(output);
     }
 

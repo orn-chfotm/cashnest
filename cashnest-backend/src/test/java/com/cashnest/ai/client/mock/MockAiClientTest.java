@@ -1,8 +1,11 @@
-package com.cashnest.ai.client;
+package com.cashnest.ai.client.mock;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.cashnest.ai.client.AiCallException;
+import com.cashnest.ai.client.AiFailureType;
+import com.cashnest.ai.client.AiRequest;
 import com.cashnest.ai.domain.AiFeature;
 import java.util.List;
 import org.junit.jupiter.api.Test;
