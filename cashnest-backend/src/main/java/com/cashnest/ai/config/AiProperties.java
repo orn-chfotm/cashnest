@@ -3,9 +3,9 @@ package com.cashnest.ai.config;
 import java.time.Duration;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-/** AI 구현 선택과 OpenAI 접속 설정({@code cashnest.ai.*}). 값이 없거나 형식이 틀리면 기동에 실패한다. */
+/** AI 구현 선택과 방식별 접속 설정({@code cashnest.ai.*}). 값이 없거나 형식이 틀리면 기동에 실패한다. */
 @ConfigurationProperties("cashnest.ai")
-public record AiProperties(Provider provider, OpenAi openai) {
+public record AiProperties(Provider provider, OpenAi openai, Ollama ollama) {
 
     public AiProperties {
         if (provider == null) {
@@ -19,7 +19,12 @@ public record AiProperties(Provider provider, OpenAi openai) {
     /** AI 구현의 종류. */
     public enum Provider {
         MOCK,
-        OPENAI
+        OPENAI,
+        OLLAMA
+    }
+
+    /** 로컬 LLM(Ollama) 접속 설정. 주소 검사는 provider가 {@code ollama}일 때만 하므로 여기서 하지 않는다. */
+    public record Ollama(String baseUrl, String textModel, String visionModel, Double temperature, Duration timeout) {
     }
 
     /** OpenAI 접속 설정. 모의 구현은 키 없이 기동해야 하므로 {@code apiKey}는 여기서 검사하지 않는다. */

@@ -12,7 +12,7 @@ import com.cashnest.ai.client.AiCallException;
 import com.cashnest.ai.client.AiClient;
 import com.cashnest.ai.client.AiFailureType;
 import com.cashnest.ai.client.AiRequest;
-import com.cashnest.ai.client.MockAiClient;
+import com.cashnest.ai.client.mock.MockAiClient;
 import com.cashnest.ai.code.AiExceptionCode;
 import com.cashnest.ai.domain.AiFeature;
 import com.cashnest.ai.service.AiExecutor;

@@ -4,13 +4,21 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.cashnest.ai.client.AiClient;
 import com.cashnest.ai.client.AiRequest;
-import com.cashnest.ai.client.MockAiClient;
-import com.cashnest.ai.client.MockAiExample;
-import com.cashnest.ai.client.OpenAiClient;
+import com.cashnest.ai.client.api.OpenAiClientConfig;
+import com.cashnest.ai.client.local.OllamaClientConfig;
+import com.cashnest.ai.client.mock.MockAiClient;
+import com.cashnest.ai.client.mock.MockAiClientConfig;
+import com.cashnest.ai.client.mock.MockAiExample;
+import com.cashnest.ai.client.openaicompat.OpenAiCompatibleClient;
+import com.cashnest.ai.client.openaicompat.OpenAiCompatibleSettings;
 import com.cashnest.ai.domain.AiFeature;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.io.UncheckedIOException;
+import java.net.InetAddress;
+import java.net.ServerSocket;
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -30,10 +38,23 @@ class AiClientConfigTest {
 
     private final ApplicationContextRunner runner = new ApplicationContextRunner()
             .withInitializer(new ConfigDataApplicationContextInitializer())
-            .withUserConfiguration(AiClientConfig.class);
+            .withUserConfiguration(OpenAiClientConfig.class, OllamaClientConfig.class, MockAiClientConfig.class);
 
     private ApplicationContextRunner openAi() {
         return runner.withPropertyValues("cashnest.ai.provider=openai", "cashnest.ai.openai.api-key=" + KEY);
+    }
+
+    private ApplicationContextRunner ollama() {
+        return runner.withPropertyValues("cashnest.ai.provider=ollama");
+    }
+
+    /** 아무것도 열려 있지 않은 임시 포트의 주소. */
+    private static String unusedLocalUrl() {
+        try (ServerSocket socket = new ServerSocket(0, 0, InetAddress.getLoopbackAddress())) {
+            return "http://127.0.0.1:" + socket.getLocalPort() + "/v1";
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     /** 앞뒤 공백까지 그대로 넣어야 하는 값을 가장 높은 우선순위로 둔다. */
@@ -96,7 +117,79 @@ class AiClientConfigTest {
 
     @Test
     void openAiProviderUsesTheOpenAiClient() {
-        assertSingleClient(openAi(), OpenAiClient.class);
+        assertSingleClient(openAi(), OpenAiCompatibleClient.class);
+    }
+
+    @Test
+    void ollamaProviderUsesTheOpenAiCompatibleClient() {
+        assertSingleClient(ollama(), OpenAiCompatibleClient.class);
+    }
+
+    @Test
+    void ollamaStartsWithoutKeyOrServer() {
+        assertSingleClient(withRawProperty(
+                ollama().withPropertyValues("cashnest.ai.ollama.base-url=" + unusedLocalUrl()),
+                "cashnest.ai.openai.api-key", ""), OpenAiCompatibleClient.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"http://192.168.0.10:11434/v1", "https://api.openai.com/v1"})
+    void ollamaAddressIsNotCheckedForOtherProviders(String url) {
+        String property = "cashnest.ai.ollama.base-url=" + url;
+
+        assertSingleClient(runner.withPropertyValues("cashnest.ai.provider=mock", property), MockAiClient.class);
+        assertSingleClient(openAi().withPropertyValues(property), OpenAiCompatibleClient.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "http://127.0.0.1:11434/v1",
+        "http://localhost:11434/v1",
+        "http://LOCALHOST:11434/v1",
+        "http://[::1]:11434/v1"
+    })
+    void ollamaAllowsTheLocalAddress(String url) {
+        assertSingleClient(ollama().withPropertyValues("cashnest.ai.ollama.base-url=" + url),
+                OpenAiCompatibleClient.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "http://127.0.0.1.evil.com/v1",
+        "http://127.0.0.1@evil.com/v1",
+        "http://localhost.evil.com/v1",
+        "http://evil.com/127.0.0.1",
+        "http://evil.com/?h=localhost",
+        "http://192.168.0.10:11434/v1",
+        "http://0.0.0.0:11434/v1",
+        "https://api.openai.com/v1",
+        "127.0.0.1:11434/v1",
+        "file://localhost/v1"
+    })
+    void ollamaRejectsANonLocalAddress(String url) {
+        assertStartupFails(ollama().withPropertyValues("cashnest.ai.ollama.base-url=" + url),
+                "cashnest.ai.ollama.base-url");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "cashnest.ai.ollama.base-url=",
+        "cashnest.ai.ollama.text-model=",
+        "cashnest.ai.ollama.vision-model=",
+        "cashnest.ai.ollama.timeout=0s",
+        "cashnest.ai.ollama.timeout=-1s",
+        "cashnest.ai.ollama.timeout=abc"
+    })
+    void invalidOllamaSettingFailsStartup(String property) {
+        assertStartupFails(ollama().withPropertyValues(property), "cashnest.ai.ollama");
+    }
+
+    @Test
+    void compatibleSettingsToStringDoesNotExposeTheKey() {
+        OpenAiCompatibleSettings settings = new OpenAiCompatibleSettings("http://127.0.0.1:1/v1", KEY, "text",
+                "vision", 0.2, Duration.ofSeconds(1), null);
+
+        assertThat(settings.toString()).doesNotContain(KEY);
     }
 
     @Test
@@ -151,6 +244,17 @@ class AiClientConfigTest {
         assertThat(yamlValue(file, "cashnest.ai.openai.vision-model")).isEqualTo("gpt-4o-mini");
         assertThat(yamlValue(file, "cashnest.ai.openai.temperature")).isEqualTo(0.2);
         assertThat(yamlValue(file, "cashnest.ai.openai.timeout")).isEqualTo("30s");
+    }
+
+    @Test
+    void applicationYmlHasTheDocumentedOllamaDefaults() throws IOException {
+        String file = "application.yml";
+
+        assertThat(yamlValue(file, "cashnest.ai.ollama.base-url")).isEqualTo("http://127.0.0.1:11434/v1");
+        assertThat(yamlValue(file, "cashnest.ai.ollama.text-model")).isEqualTo("qwen3.5:4b");
+        assertThat(yamlValue(file, "cashnest.ai.ollama.vision-model")).isEqualTo("qwen3.5:4b");
+        assertThat(yamlValue(file, "cashnest.ai.ollama.temperature")).isEqualTo(0.2);
+        assertThat(yamlValue(file, "cashnest.ai.ollama.timeout")).isEqualTo("5m");
     }
 
     @Test
