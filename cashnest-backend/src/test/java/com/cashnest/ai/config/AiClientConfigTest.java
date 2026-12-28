@@ -1,0 +1,165 @@
+package com.cashnest.ai.config;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.cashnest.ai.client.AiClient;
+import com.cashnest.ai.client.AiRequest;
+import com.cashnest.ai.client.MockAiClient;
+import com.cashnest.ai.client.MockAiExample;
+import com.cashnest.ai.client.OpenAiClient;
+import com.cashnest.ai.domain.AiFeature;
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.io.StringWriter;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.boot.env.YamlPropertySourceLoader;
+import org.springframework.boot.test.context.ConfigDataApplicationContextInitializer;
+import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+import org.springframework.core.env.MapPropertySource;
+import org.springframework.core.env.PropertySource;
+import org.springframework.core.io.ClassPathResource;
+
+/** cashnest.ai.provider에 따른 구현 전환과 설정 검증. DB 없이 설정 Bean만 띄운다. */
+class AiClientConfigTest {
+
+    private static final String KEY = "sk-test-FAKE-KEY-9d1c";
+
+    private final ApplicationContextRunner runner = new ApplicationContextRunner()
+            .withInitializer(new ConfigDataApplicationContextInitializer())
+            .withUserConfiguration(AiClientConfig.class);
+
+    private ApplicationContextRunner openAi() {
+        return runner.withPropertyValues("cashnest.ai.provider=openai", "cashnest.ai.openai.api-key=" + KEY);
+    }
+
+    /** 앞뒤 공백까지 그대로 넣어야 하는 값을 가장 높은 우선순위로 둔다. */
+    private static ApplicationContextRunner withRawProperty(ApplicationContextRunner target, String name,
+                                                            String value) {
+        return target.withInitializer(context -> context.getEnvironment().getPropertySources()
+                .addFirst(new MapPropertySource("raw " + name, Map.of(name, value))));
+    }
+
+    private static String stackTraceOf(Throwable error) {
+        StringWriter writer = new StringWriter();
+        error.printStackTrace(new PrintWriter(writer));
+        return writer.toString();
+    }
+
+    private static void assertStartupFails(ApplicationContextRunner target, String expectedText) {
+        target.run(context -> {
+            assertThat(context).hasFailed();
+            assertThat(stackTraceOf(context.getStartupFailure())).contains(expectedText).doesNotContain(KEY);
+        });
+    }
+
+    private static void assertSingleClient(ApplicationContextRunner target, Class<? extends AiClient> type) {
+        target.run(context -> {
+            assertThat(context).hasNotFailed();
+            assertThat(context.getBeansOfType(AiClient.class).values()).singleElement().isExactlyInstanceOf(type);
+        });
+    }
+
+    private static Object yamlValue(String file, String name) throws IOException {
+        List<PropertySource<?>> sources = new YamlPropertySourceLoader().load(file, new ClassPathResource(file));
+        return sources.stream()
+                .map(source -> source.getProperty(name))
+                .filter(java.util.Objects::nonNull)
+                .findFirst()
+                .orElse(null);
+    }
+
+    @Test
+    void defaultConfigurationUsesTheMockClient() {
+        assertSingleClient(runner, MockAiClient.class);
+    }
+
+    @Test
+    void registeredExampleBeanReachesTheMockClient() {
+        runner.withBean(MockAiExample.class, () -> new MockAiExample() {
+            @Override
+            public AiFeature feature() {
+                return AiFeature.CHAT;
+            }
+
+            @Override
+            public Object result() {
+                return "example";
+            }
+        }).run(context -> assertThat(context.getBean(AiClient.class)
+                .call(new AiRequest<>(AiFeature.CHAT, "s", "u", List.of(), String.class)))
+                .isEqualTo("example"));
+    }
+
+    @Test
+    void openAiProviderUsesTheOpenAiClient() {
+        assertSingleClient(openAi(), OpenAiClient.class);
+    }
+
+    @Test
+    void unknownProviderFailsStartup() {
+        assertStartupFails(runner.withPropertyValues("cashnest.ai.provider=other"), "cashnest.ai");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "   "})
+    void openAiWithoutKeyFailsStartup(String key) {
+        assertStartupFails(withRawProperty(runner.withPropertyValues("cashnest.ai.provider=openai"),
+                "cashnest.ai.openai.api-key", key), "cashnest.ai.openai.api-key");
+    }
+
+    @Test
+    void mockStartsWithoutKey() {
+        assertSingleClient(withRawProperty(runner.withPropertyValues("cashnest.ai.provider=mock"),
+                "cashnest.ai.openai.api-key", ""), MockAiClient.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "cashnest.ai.openai.base-url=",
+        "cashnest.ai.openai.text-model=",
+        "cashnest.ai.openai.vision-model=",
+        "cashnest.ai.openai.timeout=0s",
+        "cashnest.ai.openai.timeout=-1s",
+        "cashnest.ai.openai.timeout=abc"
+    })
+    void invalidOpenAiSettingFailsStartupWithoutExposingTheKey(String property) {
+        assertStartupFails(openAi().withPropertyValues(property), "cashnest.ai");
+    }
+
+    @Test
+    void propertiesToStringDoesNotExposeTheKey() {
+        openAi().run(context -> {
+            AiProperties properties = context.getBean(AiProperties.class);
+            assertThat(properties.openai().apiKey()).isEqualTo(KEY);
+            assertThat(properties.toString()).doesNotContain(KEY);
+            assertThat(properties.openai().toString()).doesNotContain(KEY);
+        });
+    }
+
+    @Test
+    void applicationYmlHasTheDocumentedDefaults() throws IOException {
+        String file = "application.yml";
+
+        assertThat(yamlValue(file, "cashnest.ai.provider")).isEqualTo("mock");
+        assertThat(yamlValue(file, "cashnest.ai.openai.api-key")).isEqualTo("${OPENAI_API_KEY:}");
+        assertThat(yamlValue(file, "cashnest.ai.openai.base-url")).isEqualTo("https://api.openai.com/v1");
+        assertThat(yamlValue(file, "cashnest.ai.openai.text-model")).isEqualTo("gpt-4o-mini");
+        assertThat(yamlValue(file, "cashnest.ai.openai.vision-model")).isEqualTo("gpt-4o-mini");
+        assertThat(yamlValue(file, "cashnest.ai.openai.temperature")).isEqualTo(0.2);
+        assertThat(yamlValue(file, "cashnest.ai.openai.timeout")).isEqualTo("30s");
+    }
+
+    @Test
+    void prodProfileUsesOpenAi() throws IOException {
+        assertThat(yamlValue("application-prod.yml", "cashnest.ai.provider")).isEqualTo("openai");
+    }
+
+    @Test
+    void localProfileDoesNotSetTheProvider() throws IOException {
+        assertThat(yamlValue("application-local.yml", "cashnest.ai.provider")).isNull();
+    }
+}

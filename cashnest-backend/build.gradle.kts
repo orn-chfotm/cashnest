@@ -42,7 +42,7 @@ dependencies {
     runtimeOnly("io.jsonwebtoken:jjwt-jackson:$jjwtVersion")
     implementation("io.github.openfeign.querydsl:querydsl-jpa:$querydslVersion")
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:$springdocVersion")
-    // dependency only (no starter): no AI beans or settings until the AI feature
+    // starter 없이 모듈만 쓴다. AI Bean은 ai 패키지의 설정 클래스가 직접 만든다
     implementation("org.springframework.ai:spring-ai-openai")
     runtimeOnly("org.postgresql:postgresql")
 
@@ -66,4 +66,6 @@ tasks.withType<Test> {
     useJUnitPlatform()
     // fake key for tests only; system properties win over the .env import, so a real key is never used in tests
     systemProperty("JWT_SECRET", "test-only-jwt-secret-0123456789-abcdefghij")
+    // 개발자 셸의 환경 변수가 테스트의 AI 구현을 바꾸지 않게 모의 구현으로 고정한다
+    systemProperty("cashnest.ai.provider", "mock")
 }
