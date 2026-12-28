@@ -13,6 +13,11 @@ spring:
 cashnest:
   jwt:
     secret: ${JWT_SECRET}
+  ai:
+    limits: # 기능별 기간 한도. 기능을 더하면 한 줄 추가한다
+      upload-scan: 20
+      report: 5
+      chat: 30
 
 logging:
   level:

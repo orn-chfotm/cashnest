@@ -5,5 +5,10 @@ CREATE TABLE ai_usages (
     period_start DATE         NOT NULL,
     used_count   INT          NOT NULL,
     created_at   TIMESTAMPTZ  NOT NULL,
-    updated_at   TIMESTAMPTZ  NOT NULL
+    updated_at   TIMESTAMPTZ  NOT NULL,
+    CONSTRAINT fk_ai_usages_user FOREIGN KEY (user_id) REFERENCES users (id),
+    CONSTRAINT ck_ai_usages_feature CHECK (feature IN ('UPLOAD_SCAN', 'REPORT', 'CHAT')),
+    CONSTRAINT ck_ai_usages_used_count CHECK (used_count >= 0),
+    CONSTRAINT uk_ai_usages_user_id_feature_period_start UNIQUE (user_id, feature, period_start)
 );
+
