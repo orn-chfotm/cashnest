@@ -4,6 +4,13 @@ import com.cashnest.ai.client.AiClient;
 import com.cashnest.ai.client.MockAiClient;
 import com.cashnest.ai.client.MockAiExample;
 import com.cashnest.ai.client.OpenAiClient;
+import java.io.IOException;
+import okhttp3.Interceptor;
+import okhttp3.MediaType;
+import okhttp3.Request;
+import okhttp3.RequestBody;
+import okhttp3.Response;
+import okio.BufferedSink;
 import org.springframework.ai.openai.OpenAiChatModel;
 import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.beans.factory.ObjectProvider;
@@ -32,7 +39,10 @@ public class AiClientConfig {
             throw new IllegalStateException(
                     "cashnest.ai.openai.api-key 값이 필요합니다. 환경 변수 OPENAI_API_KEY를 설정하세요.");
         }
-        return OpenAiChatModel.builder().options(options(openAi)).build();
+        return OpenAiChatModel.builder()
+                .options(options(openAi))
+                .httpClientBuilderCustomizer(builder -> builder.interceptor(AiClientConfig::sendOnce))
+                .build();
     }
 
     @Bean
@@ -52,5 +62,40 @@ public class AiClientConfig {
                 .timeout(openAi.timeout())
                 .maxRetries(0)
                 .build();
+    }
+
+    // maxRetries(0)은 SDK의 재시도만 끈다. OkHttp는 408·503·307·308 응답과 연결 오류에서 요청을 다시 보내므로
+    // 본문을 한 번만 보낼 수 있다고 표시해 막는다
+    private static Response sendOnce(Interceptor.Chain chain) throws IOException {
+        Request request = chain.request();
+        RequestBody body = request.body();
+        if (body == null) {
+            return chain.proceed(request);
+        }
+        return chain.proceed(request.newBuilder().method(request.method(), oneShot(body)).build());
+    }
+
+    private static RequestBody oneShot(RequestBody body) {
+        return new RequestBody() {
+            @Override
+            public MediaType contentType() {
+                return body.contentType();
+            }
+
+            @Override
+            public long contentLength() throws IOException {
+                return body.contentLength();
+            }
+
+            @Override
+            public boolean isOneShot() {
+                return true;
+            }
+
+            @Override
+            public void writeTo(BufferedSink sink) throws IOException {
+                body.writeTo(sink);
+            }
+        };
     }
 }
