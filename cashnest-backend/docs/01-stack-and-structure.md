@@ -51,6 +51,7 @@
   - `apiKey`와 `baseUrl`은 항상 설정값으로 넣는다. null이면 SDK가 환경변수 `OPENAI_API_KEY`·`OPENAI_BASE_URL`을 직접 읽고, 빈 문자열이면 인증 없는 클라이언트를 만들어 기동이 실패하지 않는다. 그래서 키 검사는 우리 설정 클래스가 Bean을 만들기 전에 한다.
   - 구조화 결과: `BeanOutputConverter(결과 record 클래스)`의 JSON schema를 `ResponseFormat`(`JSON_SCHEMA`)으로 보내고, 응답 텍스트를 같은 converter로 바꾼다.
   - 이미지: `UserMessage`에 `Media`(MIME 형식 + 바이트)로 넣는다.
+  - 종료 사유: 잘린 응답, 내용 필터, refusal에 라이브러리는 예외를 던지지 않는다. `ChatGenerationMetadata.getFinishReasonCategory()`를 우리가 검사한다([AI 호출](ai/01-ai-call.md) 규칙 11).
   - 2.1.1이 Maven Central에 나와 있으나 올리지 않았다. 올릴 때는 이 항목을 다시 확인한다.
 - springdoc 3.2.1: 컨트롤러가 없는 상태에서 `/v3/api-docs`, `/swagger-ui/index.html`이 200이다. swagger-core가 요구하는 Jackson 3.2.3을 Boot BOM이 3.1.8로 맞춘다. 컨트롤러가 있는 상태(18개 API)에서 /v3/api-docs 200은 SecurityPathTest가 확인한다. 응답 코드·오류 스키마 등 생성 내용은 [Swagger 문서화](api/02-swagger.md) 규칙 8 확인 결과에 있다.
 - QueryDSL: `querydsl-apt`에는 7.8.x 패치가 없어 7.8을 쓴다(런타임 7.8.2와 다르다). `QBaseTimeEntity` 생성과 `JPAQueryFactory` Bean 로딩만 확인했다. 첫 엔티티(auth)에서 Q클래스 생성과 쿼리 실행을 테스트로 확인하고, apt 패치가 나오면 버전을 맞춘다.
@@ -118,7 +119,7 @@ cashnest:
       report: 5
       chat: 30
 ```
-- `timeout`은 AI 호출 1회 기준이다. 한 요청에서 여러 번 부르는 기능(upload의 추출 + 중복 의심)은 FE 요청 경로(Next.js rewrites)의 시간 제한과 함께 그 topic에서 확인한다.
+- `timeout`은 AI 호출 1회 기준이다. 한 요청에서 여러 번 부르는 기능(upload의 추출 + 중복 의심)은 FE 요청 경로(Next.js rewrites)의 시간 제한과 함께 그 topic에서 확인한다. FE 요청 경로의 시간 제한은 BE가 그 요청에 쓸 수 있는 최대 시간보다 길어야 한다. 짧으면 화면에는 실패로 보이는데 BE는 결과를 완성해 1회로 센다. AI를 쓰는 각 기능 topic의 필수 확인 항목이다.
 
 API 형식(경로, 응답, 페이징, 금액, 날짜)은 루트 아키텍처의 공통 규약을 따른다.
 주제별 상세 규칙: [Repository](persistence/01-repository.md) · [Entity](persistence/02-entity.md) · [DTO record](dto/01-record.md) · [객체 변환](dto/02-conversion.md) · [입력 검증](dto/03-validation.md) · [응답 형식](api/01-response.md) · [쿠키 인증](security/01-cookie-auth.md) · [Swagger 문서화](api/02-swagger.md) · [Javadoc](comment/01-javadoc.md) · [생성자 주입](injection/01-constructor.md) · [AI 호출](ai/01-ai-call.md)

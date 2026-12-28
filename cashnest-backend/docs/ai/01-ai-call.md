@@ -8,14 +8,15 @@
 ## 핵심 규칙
 1. 외부 AI 호출은 `ai` 패키지의 AI 클라이언트 interface로만 한다. `ai`는 다른 도메인(`ledger`, `category`, `statistics`, `user`)을 import하지 않고, 다른 도메인이 `ai`의 실행기를 가져다 쓴다. `global`도 `ai`를 import하지 않는다.
 2. AI 클라이언트의 입력은 기능, 시스템 지시문, 사용자 텍스트, 이미지(바이트 + MIME 형식, 0개 이상), 결과 타입(record)이다. 회원 id·이메일·이름을 넣는 자리를 두지 않는다.
-3. 기능 서비스는 실행기만 부른다. 실행기는 '차감 → AI 호출(1번 이상) → 실패 시 취소' 순서를 한 곳에서 처리한다. 입력 검증(파일 형식·크기 등)은 실행기를 부르기 전에 끝낸다. 검증 실패는 차감하지 않는다.
+3. 기능 서비스는 실행기만 부른다. 실행기는 '차감 → 작업(AI 호출 1번 이상 + 결과 만들기) → 완성하지 못하면 취소' 순서를 한 곳에서 처리한다. 입력 검증(파일 형식·크기 등)은 실행기를 부르기 전에 끝낸다. 검증 실패는 차감하지 않는다. 결과 변환과 저장은 실행기에 넘기는 작업 안에 둔다. 저장은 AI 호출이 모두 끝난 뒤 작업의 마지막에 다른 Bean의 짧은 트랜잭션으로 한다. 실행기가 값을 돌려준 뒤에는 기능 서비스가 실패할 수 있는 일을 하지 않는다(그 뒤의 오류는 취소되지 않는다).
 4. 실행기는 트랜잭션 밖에서 부른다. 차감과 취소는 다른 Bean의 메서드에서 각각 별도 트랜잭션(`REQUIRES_NEW`)으로 확정한다. AI 호출 동안 DB 트랜잭션·잠금을 잡지 않는다.
-5. AI 실패(시간 초과, 제공자 오류, 응답 형식 오류, 빈 결과)는 차감을 취소하고 503 `AI_UNAVAILABLE`로 바꾼다. 자동 재시도는 하지 않는다. OpenAI가 429를 돌려줘도 503이다(429 `AI_USAGE_LIMIT_EXCEEDED`는 우리 한도에만 쓴다).
+5. 작업이 정상으로 끝나지 않으면 예외 종류와 관계없이 차감을 취소한다. AI 실패(시간 초과, 제공자 오류, 컨텍스트 초과, 잘린 응답, 거부, 응답 형식 오류, 빈 결과)는 503 `AI_UNAVAILABLE`로 바꾸고, 그 밖의 예외는 바꾸지 않고 그대로 던진다. 취소가 실패해도 원래 오류로 응답하고, 취소 실패는 기능과 예외 클래스 이름만 ERROR 한 줄로 남긴다. 작업이 던지는 예외 메시지에 AI 응답 원문을 넣지 않는다. 자동 재시도는 하지 않는다. OpenAI가 429를 돌려줘도 503이다(429 `AI_USAGE_LIMIT_EXCEEDED`는 우리 한도에만 쓴다). 여러 번 부르는 작업에서 일부 호출이 실패해도 기능이 나머지로 정상 결과(200)를 만들기로 정했으면 완성한 것으로 보고 센다. 그렇게 할지는 기능 topic이 정한다.
 6. 빈 결과는 '응답 본문이 없거나 공백' 또는 '구조화 타입으로 바꾼 결과가 null'만 뜻한다. 결과 안의 목록이 0건인 경우는 빈 결과가 아니며 정상·실패 판단은 기능 topic이 한다.
-7. 로그는 실행기가 호출마다 한 줄(INFO)로 기능, 결과(`SUCCESS`, `LIMIT_EXCEEDED`, `TIMEOUT`, `PROVIDER_ERROR`, `INVALID_FORMAT`, `EMPTY`), 걸린 시간(ms)만 남긴다. 프롬프트, 응답 원문, 이미지, 키, 회원 id는 남기지 않는다. `OPENAI_LOG` 환경변수를 쓰지 않고 `com.openai`·`org.springframework.ai` 로그 수준을 DEBUG 이하로 내리지 않는다.
+7. 로그는 실행기가 호출마다 한 줄(INFO)로 기능, 결과(`SUCCESS`, `LIMIT_EXCEEDED`, `TIMEOUT`, `PROVIDER_ERROR`, `CONTEXT_EXCEEDED`, `TRUNCATED`, `FILTERED`, `INVALID_FORMAT`, `EMPTY`, `WORK_FAILED`(AI 실패가 아닌 작업 안의 오류)), 걸린 시간(ms)만 남긴다. 프롬프트, 응답 원문, 이미지, 키, 회원 id는 남기지 않는다. `OPENAI_LOG` 환경변수를 쓰지 않고 `com.openai`·`org.springframework.ai` 로그 수준을 DEBUG 이하로 내리지 않는다.
 8. 모의 구현은 기능별 고정 예시를 돌려주고 입력을 분석하지 않는다. 예시는 기능 topic이 파일 하나(Bean 하나)로 등록한다. 등록되지 않은 기능은 빈 결과와 같이 503이다.
-9. 테스트는 AI 클라이언트 테스트 대역으로 응답(정상, 형식 오류, 시간 초과, 빈 결과)을 테스트마다 정한다. OpenAI 구현은 로컬 가짜 HTTP 서버로 확인한다([BE 테스트](../test/01-test.md)).
+9. 테스트는 AI 클라이언트 테스트 대역으로 응답(정상, 형식 오류, 시간 초과, 빈 결과, 잘린 응답, 거부)을 테스트마다 정한다. OpenAI 구현은 로컬 가짜 HTTP 서버로 확인한다([BE 테스트](../test/01-test.md)).
 10. AI 클라이언트 구현은 실패를 `ai` 패키지 내부 예외 `AiCallException`(실패 종류 enum만 가짐, 원래 예외의 메시지를 담지 않음)으로 실행기에 알린다. 이 예외는 실행기가 잡아 503으로 바꾸므로 응답·핸들러로 나가지 않는다. 도메인에 예외 클래스를 두지 않는 BE 구조 §2의 예외다.
+11. OpenAI 구현은 본문을 쓰기 전에 종료 사유를 검사한다. HTTP 200이어도 `ChatGenerationMetadata.getFinishReasonCategory()`가 `COMPLETED`일 때만 본문을 쓴다. 검사 순서: 결과 없음 → `EMPTY`, `TRUNCATED` → `TRUNCATED`, `FILTERED`(내용 필터, 모델의 refusal) → `FILTERED`, 그 밖(`TOOL_CALL`, `OTHER`, `UNSPECIFIED`) → `INVALID_FORMAT`, 본문이 공백 → `EMPTY`, 구조화 변환 실패 → `INVALID_FORMAT`. 거부는 본문이 비어 있으므로 종료 사유를 본문보다 먼저 본다. 제공자 오류의 `code()`가 `context_length_exceeded`면 `CONTEXT_EXCEEDED`, 아니면 `PROVIDER_ERROR`다(이 값은 ⚠ 검증 전. 값이 달라도 취소와 503은 같고 로그 종류만 달라진다). `TOOL_CALL`의 처리는 ai-chat topic이 정한다.
 
 ## 규칙 1~2. interface와 입력
 
@@ -47,14 +48,20 @@ public record AiRequest<T>(Long userId, String email, String userText, Class<T> 
 
 ✅ 올바른 예
 ```java
-// ai/service/AiExecutor.java (트랜잭션 없음)
+// ai/service/AiExecutor.java (트랜잭션 없음. 로그는 생략)
 public <T> T execute(Long userId, AiFeature feature, Function<AiClient, T> work) {
     AiUsageTicket ticket = aiUsageService.consume(userId, feature); // REQUIRES_NEW, 한도 도달이면 429
+    boolean completed = false;
     try {
-        return work.apply(aiClient);                                // 업로드 1회 안의 여러 호출도 1회 차감
+        T result = work.apply(aiClient);                            // AI 호출 1번 이상 + 변환 + 마지막에 저장
+        completed = true;
+        return result;
     } catch (AiCallException e) {
-        aiUsageService.cancel(ticket);                              // REQUIRES_NEW, 차감한 기간의 행에서 1 뺌
         throw new ApplicationException(AiExceptionCode.AI_UNAVAILABLE);
+    } finally {
+        if (!completed) {
+            cancelQuietly(ticket);                                  // 모든 실패에서 취소. 취소 실패가 원래 오류를 덮지 않는다
+        }
     }
 }
 ```
@@ -67,6 +74,11 @@ public ScanResult scan(Long userId, MultipartFile file) {
     aiUsageRepository.increment(userId, AiFeature.UPLOAD_SCAN);
     return aiClient.call(request);
 }
+```
+```java
+// ❌ 실행기 밖에서 저장: 저장에 실패하면 사용자는 결과를 못 받았는데 사용량 1회가 남는다
+ReportResult result = aiExecutor.execute(userId, AiFeature.REPORT, client -> client.call(request));
+reportWriter.save(userId, result);
 ```
 
 ## 규칙 7. 로그

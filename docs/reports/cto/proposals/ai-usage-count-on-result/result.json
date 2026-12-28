@@ -1,0 +1,5 @@
+{
+  "status": "applied",
+  "at": "2026-12-28T01:32:07.814Z",
+  "report": "[\"a4cb135c339d4f4f0\",\"ai-base\",[\"ai-usage-count-on-result\"],[\"cashnest-backend/docs/01-stack-and-structure.md\",\"cashnest-backend/docs/ai/01-ai-call.md\",\"cashnest-backend/docs/exception/01-hierarchy.md\",\"cashnest-backend/docs/exception/02-exception-code.md\",\"cashnest-backend/docs/test/01-test.md\",\"docs/project/01-requirements.md\",\"docs/project/03-api-contract.md\",\"docs/project/04-data-model.md\"]]"
+}
