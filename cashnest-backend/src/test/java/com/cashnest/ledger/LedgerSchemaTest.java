@@ -63,7 +63,7 @@ class LedgerSchemaTest extends LedgerApiTestSupport {
                 String.class);
 
         assertThat(history).containsExactly("1 create users true", "2 create refresh tokens true",
-                "3 create categories true", "4 create ledgers true");
+                "3 create categories true", "4 create ledgers true", "5 create ai usages true");
     }
 
     /** M2 */
