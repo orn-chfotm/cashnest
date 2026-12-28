@@ -138,11 +138,13 @@ FE는 2xx만 성공으로 처리한다([응답 형식](../api/01-response.md)). 
 | 단건 결과 없음 (다른 사용자의 리소스 포함) | 404 |
 | 중복 등 현재 상태와 충돌 | 409 |
 | 호출 한도 초과 (AI) | 429 |
+| 외부 AI 응답 실패 (시간 초과, 제공자 오류, 컨텍스트 초과, 잘린 응답, 거부, 응답 형식 오류, 빈 결과) | 503 |
 | 서버 오류 | 500 |
 
 ✅ 올바른 예
 ```java
 LEDGER_NOT_FOUND(HttpStatus.NOT_FOUND, "LEDGER_NOT_FOUND", "거래를 찾을 수 없습니다.")
+AI_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "AI_UNAVAILABLE", "AI 응답을 받지 못했습니다. 잠시 후 다시 시도해주세요.")
 ```
 
 ❌ 금지 예

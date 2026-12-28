@@ -15,7 +15,7 @@
 | DB 마이그레이션 | Flyway | `spring-boot-starter-flyway` + `flyway-database-postgresql` | 1차 |
 | 인증 | Spring Security, JWT (jjwt) | | 1차 |
 | 소셜 로그인 | Spring Security OAuth2 Client | | 후순위 (AUTH-03·04 착수 때) |
-| AI 연동 | Spring AI (OpenAI) | 1차는 의존성만: `spring-ai-bom` + `org.springframework.ai:spring-ai-openai`(starter 아님). 설정·Bean·AI 코드를 만들지 않고 `OPENAI_API_KEY` 없이 기동한다 | 1차(의존성만) |
+| AI 연동 | Spring AI (OpenAI, Ollama) | starter 없이 `spring-ai-bom` + `org.springframework.ai:spring-ai-openai`만 쓴다(새 의존성 없음). `ai` 패키지가 `OpenAiChatModel`(Chat Completions API)을 직접 만들고, 로컬 LLM(Ollama)도 같은 클래스로 Ollama의 `/v1`을 부른다. 구조화 결과는 `BeanOutputConverter`(spring-ai-model, Jackson 3)로 바꾼다. `ChatClient`(spring-ai-client-chat)는 쓰지 않는다 | 1차(의존성), ai-base(구성) |
 | 엑셀/CSV 파싱 | Apache POI, Commons CSV | | 후순위 (UPL 착수 때) |
 | API 문서 | springdoc-openapi (Swagger UI) | | 1차 |
 | 코드 생성 | Lombok | `@RequiredArgsConstructor`(Spring Bean 생성자 주입), `@NoArgsConstructor`(Entity의 `protected` 기본 생성자)만 쓴다([생성자 주입](injection/01-constructor.md)) | 1차 |
@@ -23,7 +23,7 @@
 
 - Lombok은 `@RequiredArgsConstructor`(Spring Bean의 생성자 주입)와 `@NoArgsConstructor`(Entity의 기본 생성자, `access = AccessLevel.PROTECTED`)만 쓴다. `@Getter`·`@Setter`·`@Data`·`@Builder`·`@AllArgsConstructor`·`@EqualsAndHashCode`·`@ToString`·`@Slf4j` 등 다른 어노테이션은 쓰지 않는다. DTO record·예외·테스트 코드에는 Lombok을 쓰지 않는다([생성자 주입](injection/01-constructor.md)).
 - 버전은 project-setup(2026-12-01)에서 골랐다. 정확한 버전과 확인 결과는 아래 "고른 버전"에 있다. 버전을 올릴 때는 같은 항목을 다시 확인하고 이 절을 갱신하는 제안을 올린다.
-- Spring AI 기동 확인: `OPENAI_API_KEY` 없이 `@SpringBootTest` 컨텍스트 로딩 테스트가 통과해야 한다.
+- Spring AI 기동 확인: 모의 구현을 쓰는 설정(로컬·테스트)에서는 `OPENAI_API_KEY` 없이 `@SpringBootTest` 컨텍스트 로딩 테스트가 통과해야 한다.
 - 후순위 의존성은 해당 기능 착수 때 넣는다. 미리 넣지 않는다.
 
 ### 고른 버전 (project-setup, 2026-12-01)
@@ -45,6 +45,15 @@
 
 확인 결과:
 - Spring AI 2.1.0: v2.1.0 `pom.xml`의 `spring-boot.version`이 4.2.0이다. `OPENAI_API_KEY` 없이 `@SpringBootTest` 컨텍스트 로딩이 통과했다.
+- Spring AI 2.1.0 OpenAI 구성(ai-base, 2026-12-27, ⚠ 검증 전: jar를 javap로 확인한 클래스·메서드만, 실행 확인 없음): `spring-ai-openai`는 OpenAI 공식 Java SDK(`com.openai:openai-java-core` 4.101.0)와 okhttp 4.12.0을 쓴다. `OpenAiChatOptions` 빌더로 baseUrl·apiKey·model·temperature·timeout·maxRetries·responseFormat을 지정한다. 라이브러리 기본 동작이 이 프로젝트 규칙과 다르므로 아래를 지킨다.
+  - `maxRetries(0)`: 기본값은 재시도 3회다. 자동 재시도를 하지 않는다(API 계약의 AI 공통 절).
+  - `timeout`: 기본값 60초 대신 설정값을 넣는다.
+  - `apiKey`와 `baseUrl`은 항상 설정값으로 넣는다. null이면 SDK가 환경변수 `OPENAI_API_KEY`·`OPENAI_BASE_URL`을 직접 읽고, 빈 문자열이면 인증 없는 클라이언트를 만들어 기동이 실패하지 않는다. 그래서 키 검사는 우리 설정 클래스가 Bean을 만들기 전에 한다.
+  - 구조화 결과: `BeanOutputConverter(결과 record 클래스)`의 JSON schema를 `ResponseFormat`(`JSON_SCHEMA`)으로 보내고, 응답 텍스트를 같은 converter로 바꾼다.
+  - 이미지: `UserMessage`에 `Media`(MIME 형식 + 바이트)로 넣는다.
+  - 종료 사유: 잘린 응답, 내용 필터, refusal에 라이브러리는 예외를 던지지 않는다. `ChatGenerationMetadata.getFinishReasonCategory()`를 우리가 검사한다([AI 호출](ai/01-ai-call.md) 규칙 11).
+  - Ollama(⚠ 검증 전: Spring AI를 거친 호출은 확인하지 않음): `baseUrl`은 `http://127.0.0.1:11434/v1`, `apiKey`는 자리표시 문자열 `ollama`, `reasoningEffort`는 `none`이다. 생각하기를 끄지 않으면 CPU에서 4분 안에 끝나지 않았다. `apiKey`와 `baseUrl`을 비우면 SDK가 환경변수의 실제 OpenAI 키와 주소를 읽으므로 항상 직접 넣는다. 응답의 오류 `code`는 null이다(Ollama 0.40.26, 없는 모델 404와 컨텍스트 초과 400에서 확인).
+  - 2.1.1이 Maven Central에 나와 있으나 올리지 않았다. 올릴 때는 이 항목을 다시 확인한다.
 - springdoc 3.2.1: 컨트롤러가 없는 상태에서 `/v3/api-docs`, `/swagger-ui/index.html`이 200이다. swagger-core가 요구하는 Jackson 3.2.3을 Boot BOM이 3.1.8로 맞춘다. 컨트롤러가 있는 상태(18개 API)에서 /v3/api-docs 200은 SecurityPathTest가 확인한다. 응답 코드·오류 스키마 등 생성 내용은 [Swagger 문서화](api/02-swagger.md) 규칙 8 확인 결과에 있다.
 - QueryDSL: `querydsl-apt`에는 7.8.x 패치가 없어 7.8을 쓴다(런타임 7.8.2와 다르다). `QBaseTimeEntity` 생성과 `JPAQueryFactory` Bean 로딩만 확인했다. 첫 엔티티(auth)에서 Q클래스 생성과 쿼리 실행을 테스트로 확인하고, apt 패치가 나오면 버전을 맞춘다.
 - Flyway: 위 두 모듈 구성에서 자동 설정이 동작한다. 마이그레이션이 0개면 WARN `No migrations found` 후 정상 기동한다. 둘 중 하나를 뺀 구성은 시험하지 않았다.
@@ -72,12 +81,17 @@ cashnest-backend/
    ├─ upload/            # 엑셀/CSV, 영수증
    ├─ budget/            # 예산, 저축 목표
    ├─ statistics/        # 통계 집계 (조회 전용)
-   └─ ai/                # 리포트, 챗봇, OpenAI 연동
+   └─ ai/                # 리포트, 챗봇, AI 연동
+      └─ client/         # 공통 interface(AiClient, AiRequest 등)
+         ├─ openaicompat/  # OpenAI 형식 공통 호출 코드(api, local이 함께 씀)
+         ├─ api/           # API 키 방식: OpenAI 설정, 키 검사
+         ├─ local/         # 로컬 LLM 방식: Ollama 설정, 주소 검사, 생각하기 끄기
+         └─ mock/          # 모의 구현
       (각 도메인: controller / service / repository / domain / dto / code)
 ```
 
 - **도메인별 패키지** 구조. 레이어는 `controller → service → repository` 단방향 의존
-- 도메인의 `code/`에는 예외 코드 enum(`LedgerExceptionCode` 등)만 둔다. 예외 클래스는 `global/error/exception/`의 것을 쓰고 도메인에 만들지 않는다([예외 구조](exception/01-hierarchy.md)).
+- 도메인의 `code/`에는 예외 코드 enum(`LedgerExceptionCode` 등)만 둔다. 예외 클래스는 `global/error/exception/`의 것을 쓰고 도메인에 만들지 않는다([예외 구조](exception/01-hierarchy.md)). 예외: `ai` 패키지는 AI 클라이언트의 실패 종류를 실행기에 전하는 내부 예외 `AiCallException`을 둔다. 응답으로 나가지 않고 실행기가 `ApplicationException`(503)으로 바꾼다([AI 호출](ai/01-ai-call.md) 규칙 10).
 - 도메인 사이 의존은 한 방향이다. `ledger`는 `category`를 참조한다(거래의 카테고리 FK·연관관계, 카테고리 조회). `category`는 `ledger`의 클래스(Entity, Repository, Service, enum)를 import하지 않는다. 두 도메인이 함께 쓰는 유형 enum은 `category` 쪽에 둔다. `category`가 거래를 다뤄야 하면 `category`가 interface를 선언하고 `ledger`가 구현한다. 예: 카테고리 삭제의 거래 처리는 `category/service/CategoryUsageHandler`(`long countLedgers(Long userId, Long categoryId)`, `long moveLedgers(Long userId, Long fromCategoryId, Category toCategory)`, `long deleteLedgers(Long userId, Long categoryId)`)를 `ledger/service/LedgerCategoryUsageHandler`가 `LedgerRepository`·`LedgerQueryRepository`로 구현한다([데이터 모델 §4 삭제](../../docs/project/04-data-model.md)). 구현체가 없으면 Bean 주입이 실패하므로 interface는 구현과 같은 topic에서 만든다.
 - `global`은 도메인 패키지를 import하지 않는다. DB 제약 위반을 도메인 오류 코드로 바꾸는 일(예: 카테고리 삭제의 `fk_ledgers_category` 위반 → 409 `CATEGORY_IN_USE`)은 그 요청을 처리하는 도메인 서비스가 한다. 서비스는 변경을 flush해 위반을 그 자리에서 받고, 제약 이름과 단계로 구별해 `ApplicationException`으로 바꾼다.
 
@@ -89,13 +103,38 @@ cashnest-backend/
 | 엔티티 | 생성/수정 시각 공통 상속(`global/domain/BaseTimeEntity`), 연관관계 기본 `LAZY` |
 | 의존성 주입 | 생성자 주입. 의존 필드는 `private final` + 클래스에 `@RequiredArgsConstructor`. 필드 주입(`@Autowired`) 금지 ([생성자 주입](injection/01-constructor.md)) |
 | JSON | Jackson 3. `ObjectMapper` 등은 `tools.jackson.*`를 import한다. 어노테이션(`@JsonFormat` 등)은 `com.fasterxml.jackson.annotation` 그대로다. `com.fasterxml.jackson.databind`·`com.fasterxml.jackson.core`는 import하지 않는다(Jackson 2가 classpath에 함께 있어 자동 import가 잘못 고를 수 있다) |
-| 설정 분리 | `application.yml`(모든 프로파일 공통), `application-local.yml`(로컬 개발: `127.0.0.1` 바인딩, `.env` import), `application-prod.yml`(배포용: DB 접속 정보는 실행 환경의 환경변수로만 받고 기본값·`.env` import 없음, springdoc API 문서·Swagger UI 끔). dev 프로파일은 두지 않는다. 프로파일은 yml에 고정하지 않고 실행할 때 지정한다(`--spring.profiles.active=local` 등). 비밀값은 커밋하지 않는다 |
-| AI 호출 | `ai` 패키지 서비스 계층에 한정, 모델명·온도는 `application.yml` 설정값 |
+| 설정 분리 | `application.yml`(모든 프로파일 공통), `application-local.yml`(로컬 개발: `127.0.0.1` 바인딩, `.env` import), `application-prod.yml`(배포용: DB 접속 정보는 실행 환경의 환경변수로만 받고 기본값·`.env` import 없음, springdoc API 문서·Swagger UI 끔). dev 프로파일은 두지 않는다. 프로파일은 yml에 고정하지 않고 실행할 때 지정한다(`--spring.profiles.active=local` 등). 비밀값은 커밋하지 않는다. AI 설정은 `cashnest.ai.*`다. `cashnest.ai.provider`는 `application.yml`에 `mock`, `application-prod.yml`에 `openai`로 두고 `application-local.yml`에는 넣지 않는다. 테스트 작업(`build.gradle.kts`의 `tasks.withType<Test>`)은 `systemProperty("cashnest.ai.provider", "mock")`으로 고정해 개발자 셸의 환경변수가 테스트를 바꾸지 않게 한다. OpenAI·Ollama 구현 테스트는 `@SpringBootTest(properties = ...)` 등 테스트 설정으로만 `openai`나 `ollama`를 준다. |
+| AI 호출 | `ai` 패키지 서비스 계층에 한정. 설정은 아래 키를 `@ConfigurationProperties`(record)로 받는다. 값이 비었거나 형식이 틀리면 기동이 실패한다(`provider`는 enum `mock`·`openai`·`ollama` 외 값 거부, `ollama`를 고르면 `ollama.base-url`이 이 컴퓨터의 주소가 아닐 때 거부, 한도는 기능마다 0 이상 필수) |
 | API 문서·주석 | controller에 `@Tag`·`@Operation`·`@ApiResponses`, 공통 오류(401·403·500)는 `global/config/OpenApiConfig`, 실패 스키마는 `FailResponse` ([Swagger 문서화](api/02-swagger.md)). Javadoc은 service public 메서드 필수, controller에는 쓰지 않음 ([Javadoc](comment/01-javadoc.md)) |
 | 주석·문서화 문자열 | 한글. Javadoc과 Swagger 어노테이션 설명(summary·description 등) 포함. 영어는 식별자·기술 용어에만 ([기준](../../.claude/docs/ai-process/05-code-language.md)) |
 
+```yaml
+# application.yml (공통)
+cashnest:
+  ai:
+    provider: mock            # mock | openai | ollama. prod는 application-prod.yml에서 openai
+    openai:
+      api-key: ${OPENAI_API_KEY:}   # 비어 있어도 mock은 기동. openai면 기동 실패
+      base-url: https://api.openai.com/v1
+      text-model: gpt-4o-mini
+      vision-model: gpt-4o-mini
+      temperature: 0.2
+      timeout: 30s
+    ollama:                   # 로컬 LLM. 키 없음, 이 컴퓨터의 주소만 허용
+      base-url: http://127.0.0.1:11434/v1
+      text-model: qwen3.5:4b
+      vision-model: qwen3.5:4b
+      temperature: 0.2
+      timeout: 5m
+    limits:                   # 기능별 기간 한도(요구사항 §8 #5). 기능을 더하면 한 줄 추가
+      upload-scan: 20
+      report: 5
+      chat: 30
+```
+- `timeout`은 AI 호출 1회 기준이다. 한 요청에서 여러 번 부르는 기능(upload의 추출 + 중복 의심)은 FE 요청 경로(Next.js rewrites)의 시간 제한과 함께 그 topic에서 확인한다. FE 요청 경로의 시간 제한은 BE가 그 요청에 쓸 수 있는 최대 시간보다 길어야 한다. 짧으면 화면에는 실패로 보이는데 BE는 결과를 완성해 1회로 센다. AI를 쓰는 각 기능 topic의 필수 확인 항목이다. 로컬 LLM은 한 번에 최대 5분이라 특히 확인이 필요하다. Ollama는 요청을 하나씩 처리하므로(실측 환경) 동시에 보낸 요청은 기다리는 시간도 시간 제한에 들어간다.
+
 API 형식(경로, 응답, 페이징, 금액, 날짜)은 루트 아키텍처의 공통 규약을 따른다.
-주제별 상세 규칙: [Repository](persistence/01-repository.md) · [Entity](persistence/02-entity.md) · [DTO record](dto/01-record.md) · [객체 변환](dto/02-conversion.md) · [입력 검증](dto/03-validation.md) · [응답 형식](api/01-response.md) · [쿠키 인증](security/01-cookie-auth.md) · [Swagger 문서화](api/02-swagger.md) · [Javadoc](comment/01-javadoc.md) · [생성자 주입](injection/01-constructor.md)
+주제별 상세 규칙: [Repository](persistence/01-repository.md) · [Entity](persistence/02-entity.md) · [DTO record](dto/01-record.md) · [객체 변환](dto/02-conversion.md) · [입력 검증](dto/03-validation.md) · [응답 형식](api/01-response.md) · [쿠키 인증](security/01-cookie-auth.md) · [Swagger 문서화](api/02-swagger.md) · [Javadoc](comment/01-javadoc.md) · [생성자 주입](injection/01-constructor.md) · [AI 호출](ai/01-ai-call.md)
 
 ## 4. 로컬 실행
 

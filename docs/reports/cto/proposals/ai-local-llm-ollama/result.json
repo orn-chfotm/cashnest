@@ -1,0 +1,5 @@
+{
+  "status": "applied",
+  "at": "2026-12-28T05:53:01.636Z",
+  "report": "[\"a4cb135c339d4f4f0\",\"ai-base\",[\"ai-local-llm-ollama\"],[\"cashnest-backend/docs/01-stack-and-structure.md\",\"cashnest-backend/docs/ai/01-ai-call.md\",\"cashnest-backend/docs/test/01-test.md\",\"docs/project/01-requirements.md\",\"docs/project/02-architecture.md\",\"docs/project/03-api-contract.md\"]]"
+}

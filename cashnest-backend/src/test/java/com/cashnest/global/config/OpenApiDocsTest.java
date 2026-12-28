@@ -114,6 +114,16 @@ class OpenApiDocsTest extends ApiTestSupport {
         assertThat(tagNames).contains("사용자").doesNotContain("회원");
     }
 
+    @Test
+    void aiUsageApiFollowsTheSameRules() {
+        Map<String, Object> data = resolve(property(resolve(contentSchema("/api/ai/usages", "get", "200")), "data"));
+        assertThat(ref(itemsOf(property(data, "items")))).isEqualTo(SCHEMA_PREFIX + "AiUsageResponse");
+        assertThat(responseCodes("/api/ai/usages", "get")).contains("200", "401", "500").doesNotContain("403");
+        assertThat(operation("/api/ai/usages", "get", "parameters")).isNull();
+        List<Map<String, Object>> security = docs.read("$.paths['/api/ai/usages'].get.security[*]");
+        assertThat(security).anyMatch(requirement -> requirement.containsKey("cookieAuth"));
+    }
+
     private Object operation(String path, String method, String... keys) {
         StringBuilder jsonPath = new StringBuilder("$.paths['" + path + "']." + method);
         for (String key : keys) {

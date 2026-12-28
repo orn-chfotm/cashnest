@@ -1,4 +1,4 @@
-# API 계약 (1차)
+# API 계약
 
 ## 1. 공통
 - 경로 `/api/**`, JSON(UTF-8). 성공 2xx + `{ data }`(본문 없으면 204), 실패 `{ code, message, details }`([BE 응답 형식](../../cashnest-backend/docs/api/01-response.md)). 페이지 `data`는 `{ items, page, size, totalElements, totalPages }`.
@@ -14,7 +14,7 @@
 - 오류 형식: 제약 위반은 400 `INVALID_INPUT` + details. 쿼리 파라미터 형식 오류(숫자·날짜·enum 값 오류. 예: `GET /api/categories?type=SAVING`)는 400 `INVALID_INPUT` + details(field는 파라미터 이름, reason "형식이 올바르지 않습니다."). JSON 본문을 읽을 수 없거나 본문의 enum 값이 틀리면(예: `POST /api/categories`의 `"type": "SAVING"`) 400 `BAD_REQUEST`(details 없음).
 - 페이징: `page`(0부터, 기본 0), `size`(기본 20, 최대 100. 100보다 크면 100으로 처리: `spring.data.web.pageable.max-page-size: 100`).
 - 정렬: `sort=<필드>,<asc|desc>`(여러 개 가능). 허용 필드는 API별로 정한다. 허용 밖이면 400 `INVALID_INPUT`. 항상 마지막에 `id desc`를 붙여 순서를 고정한다.
-- 동시 요청으로 DB 유일 제약을 위반하면 해당 도메인의 409 코드로 응답한다.
+- 동시 요청으로 DB 유일 제약을 위반하면 해당 도메인의 409 코드로 응답한다. AI 사용량 행의 동시 생성은 예외다(§7, 오류로 응답하지 않는다).
 
 ## 2. 인증 (user 패키지)
 | API | 인증 | 성공 |
@@ -113,3 +113,37 @@
 | CATEGORY_MOVE_TARGET_INVALID | 400 | 거래는 같은 유형의 다른 카테고리로만 옮길 수 있습니다. |
 | LEDGER_NOT_FOUND | 404 | 거래를 찾을 수 없습니다. |
 | LEDGER_CATEGORY_TYPE_MISMATCH | 400 | 거래 유형과 카테고리 유형이 다릅니다. |
+| AI_USAGE_LIMIT_EXCEEDED | 429 | AI 사용 한도를 초과했습니다. |
+| AI_UNAVAILABLE | 503 | AI 응답을 받지 못했습니다. 잠시 후 다시 시도해주세요. |
+
+## 7. AI 공통 (ai 패키지, 인증 필요)
+AI를 쓰는 모든 API(upload의 스캔, ai-report의 리포트 생성, ai-chat의 질문)에 적용한다. 기능 API는 각 topic이 이 절을 따라 추가한다.
+
+- 기능 구분 `feature`(enum, 이 순서):
+
+| feature | 기간 `period` | 기본 한도 | 세는 단위 |
+|---|---|---|---|
+| `UPLOAD_SCAN` | `DAY` | 20 | 업로드 요청 1회(파일 1개). 안에서 AI를 여러 번 불러도 1회. 제공 템플릿 엑셀/CSV는 중복 의심에 AI를 부를 때만 센다 |
+| `REPORT` | `MONTH` | 5 | 리포트 생성 요청 1회 |
+| `CHAT` | `DAY` | 30 | 챗봇 질문 1회 |
+
+  - 한도는 설정값이다(위는 기본값, 요구사항 §8 #5). 기간은 BE `Clock`(Asia/Seoul) 기준으로 `DAY`는 그날 00:00, `MONTH`는 그달 1일 00:00에 새로 센다.
+- 처리 순서(요구사항 §8 #10):
+  1. 입력 검증(파일 형식·크기, 요청 본문 등). 실패하면 그 오류(400 등)로 응답하고 차감하지 않는다.
+  2. 한도 확인과 1회 차감. 이번 기간 사용량이 한도에 닿았으면 AI를 부르지 않고 429 `AI_USAGE_LIMIT_EXCEEDED`.
+  3. AI 호출과 결과 만들기(응답 변환, 필요한 저장까지). 결과를 완성하지 못하면 이유와 관계없이 차감을 취소한다. AI 쪽 실패는 503 `AI_UNAVAILABLE`, 그 밖의 오류는 그 오류의 원래 상태와 코드(예: 저장 실패 500 `INTERNAL_ERROR`)로 응답한다.
+  4. 결과를 완성한 뒤에는 취소하지 않는다. 응답을 보내는 중에 사용자의 연결이 끊겨도 1회로 센다(서버는 사용자가 받았는지 확실히 알 수 없다).
+  - 동시 요청: 남은 횟수보다 많은 요청이 동시에 오면 남은 횟수만 진행하고 나머지는 429다. 사용량 행을 동시에 처음 만드는 경우는 BE가 내부에서 처리하며 409로 응답하지 않는다.
+- 503 `AI_UNAVAILABLE`: AI 응답 시간 초과, 제공자 오류(OpenAI의 4xx·5xx. OpenAI의 429와 입력이 너무 긴 컨텍스트 초과 포함), 출력 token 한도로 잘린 응답, 내용 필터·모델의 거부, 응답 형식 오류(정한 구조화 타입으로 바꿀 수 없음), 빈 결과. 잘린 응답은 일부 내용이 있어도 사용자에게 보내지 않는다. 모두 차감을 취소한다. 로컬 LLM을 쓸 때도 같으며, 로컬 LLM에 연결할 수 없거나 모델이 없는 경우도 제공자 오류다. details는 빈 배열이고 message에 제공자 이름·상태 코드·원문 등 내부 정보를 넣지 않는다. BE는 자동으로 다시 시도하지 않는다. 사용자가 다시 요청하면 새 요청으로 1회 차감한다.
+- 빈 결과의 범위: '응답 본문이 없거나 공백인 경우'와 '구조화 타입으로 바꾼 결과가 비어 있는(null) 경우'만 빈 결과다. 이 경우는 503이며 차감을 취소한다. 구조화 결과 안의 목록이 0건인 경우(예: 거래가 없는 영수증 사진, 거래가 없는 텍스트 파일)는 빈 결과가 아니며, 정상(200과 빈 목록)으로 볼지 실패로 볼지는 그 기능 topic(upload)이 정해 이 계약에 적는다.
+- 429 `AI_USAGE_LIMIT_EXCEEDED`: details는 빈 배열이다. 남은 횟수와 초기화 시각은 `GET /api/ai/usages`로 확인한다.
+- 안내 문구(AI-09): "AI가 만든 참고 정보이며 재무 자문이 아닙니다." BE 응답에는 문구 필드를 넣지 않는다. FE는 공통 상수 하나를 두고 모든 AI 결과 화면에 같은 문구를 보인다(상수와 표시는 upload topic이 만든다).
+- 로컬·테스트의 AI 응답(기본 설정 `mock`): 모의 구현이 입력과 관계없는 기능별 고정 예시를 돌려준다(요구사항 §7.2). 한도·차감·오류 응답은 실제 구현과 같다.
+
+`GET /api/ai/usages` (AI-08): 내 기능별 이번 기간 사용량. 조회 전용이라 CSRF 대상이 아니다.
+`{ "data": { "items": [{ "feature": "UPLOAD_SCAN", "period": "DAY", "limit": 20, "used": 3, "remaining": 17, "resetAt": "2026-12-27T15:00:00Z" }, { "feature": "REPORT", "period": "MONTH", "limit": 5, "used": 0, "remaining": 5, "resetAt": "2026-12-31T15:00:00Z" }, { "feature": "CHAT", "period": "DAY", "limit": 30, "used": 0, "remaining": 30, "resetAt": "2026-12-27T15:00:00Z" }] } }`(2026-12-27 Asia/Seoul 기준 예)
+  - items는 모든 feature를 위 표의 순서로 보낸다. 이번 기간 기록이 없는 기능은 used 0이다.
+  - limit = 현재 설정 한도, used = 이번 기간 사용량, remaining = max(limit − used, 0)(한도를 낮춰 used가 더 클 수 있다).
+  - used에는 처리 중인 요청도 들어간다. 그 요청이 실패하면 다시 줄어든다. FE는 AI 요청이 끝난 뒤(성공·실패 모두) 이 API를 다시 불러 남은 횟수를 갱신한다. 남은 횟수가 처리 중인 요청으로 다 찼으면 새 요청은 429이며, 앞 요청이 실패한 뒤에는 다시 보낼 수 있다.
+  - resetAt = 다음 기간이 시작하는 시각(Asia/Seoul 00:00)을 ISO-8601 UTC로 보낸 값(§1). FE가 Asia/Seoul로 바꿔 표시한다.
+  - 내 사용량만 보낸다. 오류: 401.

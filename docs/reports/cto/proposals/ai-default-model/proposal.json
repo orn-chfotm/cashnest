@@ -1,0 +1,15 @@
+{
+  "type": "doc",
+  "title": "OpenAI 기본 모델명 자리 정하기(아키텍처 §9 #3): 기본값 gpt-4o-mini를 '가정'으로 둔다",
+  "reason": "기획 3절은 아키텍처 §9 #3에 '기본 모델명 자리'를 제안하라고 했다. §9 #3은 '비용·품질 비교 후 결정, 설정값으로 교체 가능 | 미정'이다. OpenAI 구현은 모델명 설정이 있어야 요청을 만들 수 있고, 가짜 HTTP 서버 테스트(K5)도 요청의 model 값을 확인한다. 키가 없어 비용·품질 비교와 실제 모델 제공 여부를 확인할 수 없으므로 최종 결정은 미루고 기본값만 정한다.",
+  "evidence": "docs/project/02-architecture.md 200행(§9 #3 미정), docs/project/01-requirements.md §8 #1(영수증은 OpenAI 비전 지원 모델로 이미지→구조화 JSON, 가정), docs/reports/pm/2026-12-27-ai-base.md K5(모델명 텍스트·비전 설정값), 2.5(실제 호출은 키가 생기면 사용자 검수). 모델명 근거: CTO 지식 기준(2026년 중반까지) gpt-4o-mini는 이미지 입력과 JSON schema 구조화 출력(response_format json_schema)을 지원하는 저비용 모델이다. 2026-12-27 현재 OpenAI가 이 모델을 계속 제공하는지는 키와 인터넷 확인 없이 확인하지 못했다. 이전 제안과 겹침: 모델명을 다룬 제안은 없다. 같은 BE 스택 문서의 설정 예는 ai-provider-switch 제안이 추가하는 부분이다.",
+  "change": "[docs/project/02-architecture.md]\n1) §9 표 #3(200행)을 다음으로 바꾼다:\n| 3 | OpenAI 모델은 텍스트(`cashnest.ai.openai.text-model`)와 비전(`cashnest.ai.openai.vision-model`) 설정값으로 바꿀 수 있다. 기본값은 둘 다 `gpt-4o-mini`다(이미지 입력과 JSON schema 구조화 출력 지원 기준. 2026-12-27 제공 여부 미확인). 키가 생기면 비용·품질을 비교해 정한다 | 가정 |\n\n[cashnest-backend/docs/01-stack-and-structure.md]\n2) ai-provider-switch 제안이 추가한 설정 예에서 `text-model: <ai-default-model 제안에서 정함>`과 `vision-model: <ai-default-model 제안에서 정함>`을 각각 `text-model: gpt-4o-mini`, `vision-model: gpt-4o-mini`로 바꾸고, 그 아래 'ai-default-model 제안이 반려되면…' 문장을 지운다. ai-provider-switch가 반려되면 이 2)는 적용하지 않는다.",
+  "files": [
+    "docs/project/02-architecture.md",
+    "cashnest-backend/docs/01-stack-and-structure.md"
+  ],
+  "recommendation": "승인. 모델명을 정하지 않으면 키를 받은 날 설정을 하나 더 찾아 넣어야 한다. 기본값은 '가정'으로 두고 키가 생긴 뒤 사용자 검수에서 바꾼다. 모델이 없으면 OpenAI가 오류를 돌려주고 503으로 나오므로 원인을 바로 알 수 있다.",
+  "alternatives": "(1) 기본값 없음, openai일 때 필수: 구성 `text-model`·`vision-model`을 비워 두고 openai로 기동할 때 키와 함께 비어 있으면 기동 실패. 실행 예 `--cashnest.ai.openai.text-model=<모델명>`. 장점: 확인하지 못한 모델명을 문서에 넣지 않는다. 단점: 키를 받은 뒤 확인할 때 인자가 셋으로 늘고, 사용자가 모델명을 직접 골라야 한다.\n(2) 텍스트·비전 설정을 하나로 합침(`model`): 장점: 설정이 하나 준다. 단점: 리포트(텍스트)와 영수증(비전)의 비용을 따로 조정할 수 없어 기획 K5(텍스트·비전 설정)와 어긋난다.\n(3) 더 상위 모델을 기본값으로(품질 우선): 장점: 추출 품질이 높을 수 있다. 단점: 호출당 비용이 커지고 역시 제공 여부를 확인하지 못했다.",
+  "ifRejected": "§9 #3은 '미정'으로 남고 대안 (1)처럼 모델명을 필수 설정으로 둔다(ai-provider-switch의 반려 시 문장대로). 가짜 HTTP 서버 테스트는 테스트 설정의 임의 모델명으로 확인한다.",
+  "blocking": false
+}

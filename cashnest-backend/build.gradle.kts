@@ -20,7 +20,7 @@ repositories {
 val springAiVersion = "2.1.0"
 val springdocVersion = "3.2.1"
 val querydslVersion = "7.8.2"
-// querydsl-apt has no 7.8.x patch release; 7.8.1 and 7.8.2 only republished runtime modules
+// querydsl-apt는 7.8.x 패치 릴리스가 없다. 7.8.1과 7.8.2는 런타임 모듈만 다시 배포했다
 val querydslAptVersion = "7.8"
 val jjwtVersion = "0.13.0"
 
@@ -42,7 +42,7 @@ dependencies {
     runtimeOnly("io.jsonwebtoken:jjwt-jackson:$jjwtVersion")
     implementation("io.github.openfeign.querydsl:querydsl-jpa:$querydslVersion")
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:$springdocVersion")
-    // dependency only (no starter): no AI beans or settings until the AI feature
+    // starter 없이 모듈만 쓴다. AI Bean은 ai 패키지의 설정 클래스가 직접 만든다
     implementation("org.springframework.ai:spring-ai-openai")
     runtimeOnly("org.postgresql:postgresql")
 
@@ -64,6 +64,8 @@ tasks.withType<JavaCompile> {
 
 tasks.withType<Test> {
     useJUnitPlatform()
-    // fake key for tests only; system properties win over the .env import, so a real key is never used in tests
+    // 테스트 전용 가짜 키. 시스템 속성이 .env import보다 우선하므로 테스트에서 실제 키를 쓰지 않는다
     systemProperty("JWT_SECRET", "test-only-jwt-secret-0123456789-abcdefghij")
+    // 개발자 셸의 환경 변수가 테스트의 AI 구현을 바꾸지 않게 모의 구현으로 고정한다
+    systemProperty("cashnest.ai.provider", "mock")
 }

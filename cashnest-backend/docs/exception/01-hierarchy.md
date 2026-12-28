@@ -14,7 +14,7 @@ RuntimeException
 ## 핵심 규칙
 1. 커스텀 예외는 모두 `RuntimeException`을 상속한 `BaseException`의 하위 클래스다.
 2. 예외 정보의 차이는 클래스가 아니라 **전달하는 enum**으로 표현한다.
-3. 원인 예외가 있으면 cause로 넘긴다.
+3. 원인 예외가 있으면 cause로 넘긴다. 예외: AI 호출 실패는 cause를 넘기지 않는다(아래 규칙 3).
 4. `SecurityException`이라는 이름은 쓰지 않는다.
 
 | 위치 | 내용 |
@@ -139,6 +139,24 @@ try {
 // ❌ 원인을 버림: 로그에서 실패 이유를 찾을 수 없다
 } catch (IOException e) {
     throw new ApplicationException(UploadExceptionCode.UPLOAD_FILE_UNREADABLE);
+}
+```
+
+예외: AI 호출 실패(503 `AI_UNAVAILABLE`)는 원래 예외를 cause로 넘기지 않는다. 원래 예외의 메시지에 응답 원문이나 프롬프트 일부가 들어갈 수 있고, 핸들러가 5xx를 stack trace와 함께 남기기 때문이다. 실패 이유는 AI 실행기가 기능·실패 종류(`TIMEOUT`, `PROVIDER_ERROR`, `CONTEXT_EXCEEDED`, `TRUNCATED`, `FILTERED`, `INVALID_FORMAT`, `EMPTY`)·걸린 시간으로 한 줄 남긴다(원문 없음).
+
+✅ 올바른 예
+```java
+} catch (AiCallException e) {
+    log.info("ai call feature={} result={} elapsedMs={}", feature, e.kind(), elapsedMs);
+    throw new ApplicationException(AiExceptionCode.AI_UNAVAILABLE);
+}
+```
+
+❌ 금지 예
+```java
+// ❌ 원래 예외를 cause로 넘김: 핸들러의 ERROR 로그에 응답 원문이 섞일 수 있다
+} catch (AiCallException e) {
+    throw new ApplicationException(AiExceptionCode.AI_UNAVAILABLE, e);
 }
 ```
 

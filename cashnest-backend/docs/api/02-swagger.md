@@ -203,6 +203,7 @@ public class OpenApiConfig {
 | `LedgerController` | 거래 | `cookieAuth` |
 | `TagController` | 태그 | `cookieAuth` |
 | `StatisticsController` | 통계 | `cookieAuth` |
+| `AiUsageController` | AI | `cookieAuth` |
 
 - 새 controller는 이 표에 행을 더하는 제안과 함께 만든다. 도메인 이름은 [요구사항 용어](../../../docs/project/01-requirements.md)를 따른다.
 - `cookieAuth`는 `access_token` 쿠키 인증을 문서에 표시하기 위한 것이다. Swagger UI의 Authorize로는 쿠키를 넣을 수 없다(브라우저 제한). 같은 주소에서 로그인 API를 실행하면 브라우저가 쿠키를 저장해 이후 요청에 보낸다.

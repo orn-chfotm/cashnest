@@ -55,15 +55,15 @@ class LedgerSchemaTest extends LedgerApiTestSupport {
         return codes;
     }
 
-    /** M1: V4가 유일한 새 파일이다(V1~V3은 설명을 유지하고 V5는 없다). */
+    /** M1: 적용 이력은 V1~V5이고 설명이 바뀌지 않는다(V4가 ledger, V5가 ai 사용량 마이그레이션이다). */
     @Test
-    void migrationHistoryEndsWithV4() {
+    void migrationHistoryIsV1ToV5() {
         List<String> history = jdbc.queryForList(
                 "SELECT version || ' ' || description || ' ' || success FROM flyway_schema_history ORDER BY installed_rank",
                 String.class);
 
         assertThat(history).containsExactly("1 create users true", "2 create refresh tokens true",
-                "3 create categories true", "4 create ledgers true");
+                "3 create categories true", "4 create ledgers true", "5 create ai usages true");
     }
 
     /** M2 */

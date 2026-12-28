@@ -1,0 +1,14 @@
+{
+  "type": "doc",
+  "title": "예외 코드 규칙 3의 상태 표에 503(외부 AI 응답 실패) 행 추가",
+  "reason": "사용자가 A2로 AI 호출 실패를 503 AI_UNAVAILABLE로 정했고, 기획 K6은 예외 코드 규칙 3의 상태 표에 503 행을 더하는 CTO 제안을 요구했다. 현재 표에는 400·401·403·404·409·429·500만 있어 503 코드를 만들면 규칙 3과 맞는지 Reviewer가 판단할 근거가 없다.",
+  "evidence": "cashnest-backend/docs/exception/02-exception-code.md 규칙 3 표(상황/상태: 400, 401, 403, 404, 409, 429 '호출 한도 초과 (AI)', 500). docs/reports/pm/2026-12-27-ai-base.md K6, 7절 A2. cashnest-backend/docs/exception/03-handling.md 핵심 규칙 3(5xx는 ERROR, stack trace 포함)은 503에도 그대로 적용된다. 이전 제안과 겹침: 상태 표를 바꾼 제안은 없다.",
+  "change": "[cashnest-backend/docs/exception/02-exception-code.md]\n규칙 3의 표에서 '| 서버 오류 | 500 |' 행 바로 앞에 다음 행을 추가한다:\n| 외부 AI 응답 실패 (시간 초과, 제공자 오류, 응답 형식 오류, 빈 결과) | 503 |\n그리고 표 아래 ✅ 올바른 예 코드 블록 안에 다음 줄을 추가한다:\nAI_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, \"AI_UNAVAILABLE\", \"AI 응답을 받지 못했습니다. 잠시 후 다시 시도해주세요.\")",
+  "files": [
+    "cashnest-backend/docs/exception/02-exception-code.md"
+  ],
+  "recommendation": "승인. 503은 '우리 서버는 정상이지만 의존하는 외부 서비스가 응답하지 못함'을 뜻해 500(서버 오류)과 구별되고, FE가 '잠시 후 다시 시도'를 안내하기에 맞다. 로그 수준은 기존 규칙(5xx는 ERROR)을 그대로 따른다.",
+  "alternatives": "(1) 502 Bad Gateway: 장점: '상위 서버의 잘못된 응답'에 정확하다. 단점: 시간 초과(보통 504)와 형식 오류를 한 코드로 묶기 어렵고 사용자 결정 A2(503)와 다르다.\n(2) 500 INTERNAL_ERROR로 처리: 장점: 코드가 늘지 않는다. 단점: AI 실패와 서버 버그를 FE·로그에서 구별할 수 없고, 차감 취소 대상인지도 드러나지 않는다.",
+  "ifRejected": "AI_UNAVAILABLE의 503이 규칙 3 표에 없어 Reviewer가 상태 코드 규칙 위반으로 볼 수 있다. 계약 AI 공통 절(contract-ai-common)의 503과 BE 규칙이 어긋난다.",
+  "blocking": true
+}
