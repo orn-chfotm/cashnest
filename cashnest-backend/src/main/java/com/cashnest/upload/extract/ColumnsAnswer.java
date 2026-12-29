@@ -1,5 +1,7 @@
 package com.cashnest.upload.extract;
 
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 
 /**
@@ -12,8 +14,18 @@ import java.util.List;
  * @param expenseValues {@code TYPE_COLUMN}에서 지출을 뜻하는 값
  * @param negativeType {@code SIGN}에서 음수가 뜻하는 유형({@code INCOME} 또는 {@code EXPENSE}). 양수는 반대다
  */
-public record ColumnsAnswer(Integer headerRow, String dateColumn, String amountColumn, String typeColumn,
-                            String memoColumn, String paymentMethodColumn, String typeRule, List<String> incomeValues,
-                            List<String> expenseValues, String withdrawalColumn, String depositColumn,
-                            String negativeType) {
+@JsonPropertyOrder({"headerRow", "dateColumn", "amountColumn", "typeColumn", "memoColumn", "paymentMethodColumn",
+        "typeRule", "incomeValues", "expenseValues", "withdrawalColumn", "depositColumn", "negativeType"})
+public record ColumnsAnswer(Integer headerRow,
+                            @Schema(nullable = true) String dateColumn,
+                            @Schema(nullable = true) String amountColumn,
+                            @Schema(nullable = true) String typeColumn,
+                            @Schema(nullable = true) String memoColumn,
+                            @Schema(nullable = true) String paymentMethodColumn,
+                            String typeRule,
+                            @Schema(nullable = true) List<String> incomeValues,
+                            @Schema(nullable = true) List<String> expenseValues,
+                            @Schema(nullable = true) String withdrawalColumn,
+                            @Schema(nullable = true) String depositColumn,
+                            @Schema(nullable = true) String negativeType) {
 }
