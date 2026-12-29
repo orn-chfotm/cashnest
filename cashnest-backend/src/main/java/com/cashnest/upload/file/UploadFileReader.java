@@ -16,6 +16,7 @@ import java.util.Locale;
 import java.util.concurrent.Callable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 /** 파일의 형식·크기·내용을 확인하고 읽는다. 원본 바이트는 돌려주는 값에 남기지 않는다. */
@@ -37,6 +38,18 @@ public class UploadFileReader {
 
     private static final Charset CP949 = Charset.forName("x-windows-949");
 
+    private final XlsxReadGate xlsxReadGate;
+
+    @Autowired
+    public UploadFileReader(XlsxReadGate xlsxReadGate) {
+        this.xlsxReadGate = xlsxReadGate;
+    }
+
+    /** 다른 읽기와 자리를 나누지 않는 읽기. */
+    public UploadFileReader() {
+        this(new XlsxReadGate());
+    }
+
     /**
      * 파일 이름의 확장자로 종류를 고르고, 크기와 내용을 확인해 읽는다.
      *
@@ -47,7 +60,8 @@ public class UploadFileReader {
      *         {@code UPLOAD_IMAGE_RESOLUTION_EXCEEDED}: 사진이 1억 화소를 넘을 때,
      *         {@code UPLOAD_ROW_LIMIT_EXCEEDED}: 머리글을 뺀 행이 1,000을 넘을 때,
      *         {@code UPLOAD_TEXT_LIMIT_EXCEEDED}: 텍스트가 40줄이나 4,000자를 넘을 때,
-     *         {@code UPLOAD_NO_ROWS}: 읽을 내용이 없을 때
+     *         {@code UPLOAD_NO_ROWS}: 읽을 내용이 없을 때,
+     *         {@code UPLOAD_QUEUE_FULL}: 엑셀을 읽을 차례가 10초 안에 오지 않을 때
      */
     public UploadContent read(String fileName, byte[] content) {
         if (fileName == null || fileName.lastIndexOf('.') < 0) {
@@ -79,7 +93,8 @@ public class UploadFileReader {
             throw unsupported();
         }
         // 템플릿인지는 머리글을 읽어야 알 수 있어 로그에는 SPREADSHEET로 적는다
-        return toSheetContent(parse(UploadSourceType.SPREADSHEET, () -> XlsxRowReader.read(content)));
+        return toSheetContent(parse(UploadSourceType.SPREADSHEET,
+                () -> xlsxReadGate.run(() -> XlsxRowReader.read(content))));
     }
 
     private UploadContent readCsv(byte[] content) {
