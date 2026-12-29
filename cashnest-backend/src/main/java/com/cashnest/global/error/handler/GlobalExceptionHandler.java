@@ -29,7 +29,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     public ResponseEntity<FailResponse> handleBase(BaseException e) {
         ExceptionCode code = e.getExceptionCode();
         writeLog(code.getHttpStatus(), code.getCode(), e);
-        return ResponseEntity.status(code.getHttpStatus()).body(FailResponse.of(code));
+        return ResponseEntity.status(code.getHttpStatus()).body(FailResponse.of(code, e.getDetails()));
     }
 
     // Security handler가 401·403을 정하도록 다시 던진다. 이것이 없으면 아래의 catch-all이 500으로 응답한다.
@@ -79,6 +79,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return switch (status.value()) {
             case 404 -> SystemExceptionCode.NOT_FOUND;
             case 405 -> SystemExceptionCode.METHOD_NOT_ALLOWED;
+            case 413 -> SystemExceptionCode.FILE_TOO_LARGE;
             default -> SystemExceptionCode.BAD_REQUEST;
         };
     }
