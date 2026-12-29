@@ -3,7 +3,9 @@ package com.cashnest.ledger.service;
 import com.cashnest.category.code.CategoryExceptionCode;
 import com.cashnest.category.domain.Category;
 import com.cashnest.category.repository.CategoryRepository;
+import com.cashnest.global.error.code.ExceptionCode;
 import com.cashnest.global.error.exception.ApplicationException;
+import com.cashnest.global.response.FailResponse;
 import com.cashnest.global.response.PageResponse;
 import com.cashnest.ledger.code.LedgerExceptionCode;
 import com.cashnest.ledger.domain.Ledger;
@@ -16,6 +18,12 @@ import com.cashnest.ledger.repository.LedgerRepository;
 import com.cashnest.ledger.repository.TagRepository;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -50,6 +58,31 @@ public class LedgerService {
         flushLedgers(() -> ledgerRepository.saveAndFlush(ledger));
         ledger.replaceTags(resolveTags(userId, request.tags()));
         return LedgerResponse.from(ledger);
+    }
+
+    /**
+     * 여러 거래를 한 번에 등록하고 등록한 수를 돌려준다. 태그는 다루지 않는다. 하나라도 저장할 수 없으면 아무것도 저장하지
+     * 않는다. 카테고리 오류의 details는 잘못된 행을 모두 {@code items[<위치>].categoryId}로 가리킨다.
+     *
+     * @param requests 값 검증을 마친 요청
+     * @throws ApplicationException {@code CATEGORY_NOT_FOUND}: 카테고리가 없거나 다른 사용자의 카테고리일 때(처리 중 삭제는
+     *         details가 비어 있다), {@code LEDGER_CATEGORY_TYPE_MISMATCH}: 거래 유형과 카테고리 유형이 다를 때
+     */
+    @Transactional
+    public int createAll(Long userId, List<LedgerRequest> requests) {
+        // 행마다 조회하지 않도록 요청의 카테고리를 한 번에 읽는다
+        Set<Long> categoryIds = requests.stream().map(LedgerRequest::categoryId).collect(Collectors.toSet());
+        Map<Long, Category> categories = categoryRepository.findAllByIdInAndUserId(categoryIds, userId).stream()
+                .collect(Collectors.toMap(Category::getId, Function.identity()));
+        rejectRows(requests, request -> !categories.containsKey(request.categoryId()),
+                CategoryExceptionCode.CATEGORY_NOT_FOUND);
+        rejectRows(requests, request -> categories.get(request.categoryId()).getType() != request.type(),
+                LedgerExceptionCode.LEDGER_CATEGORY_TYPE_MISMATCH);
+        List<Ledger> ledgers = requests.stream()
+                .map(request -> request.toEntity(userId, categories.get(request.categoryId())))
+                .toList();
+        flushLedgers(() -> ledgerRepository.saveAllAndFlush(ledgers));
+        return ledgers.size();
     }
 
     /**
@@ -107,6 +140,16 @@ public class LedgerService {
             throw new ApplicationException(LedgerExceptionCode.LEDGER_CATEGORY_TYPE_MISMATCH);
         }
         return category;
+    }
+
+    private void rejectRows(List<LedgerRequest> requests, Predicate<LedgerRequest> invalid, ExceptionCode code) {
+        List<FailResponse.Detail> details = IntStream.range(0, requests.size())
+                .filter(index -> invalid.test(requests.get(index)))
+                .mapToObj(index -> new FailResponse.Detail("items[" + index + "].categoryId", code.getMessage()))
+                .toList();
+        if (!details.isEmpty()) {
+            throw new ApplicationException(code, details);
+        }
     }
 
     // 카테고리를 찾은 뒤 삭제됐을 수 있으며, 이는 외래 키만 알아챈다.

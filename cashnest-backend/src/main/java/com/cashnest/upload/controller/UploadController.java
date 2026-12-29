@@ -16,6 +16,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -97,7 +98,7 @@ public class UploadController {
     @ResponseStatus(HttpStatus.CREATED)
     public SuccessResponse<UploadSaveResponse> save(
             @AuthenticationPrincipal Long userId, @Parameter(description = "업로드 id") @PathVariable Long id,
-            @RequestBody UploadSaveRequest request) {
+            @Valid @RequestBody UploadSaveRequest request) {
         return SuccessResponse.of(uploadSaveService.save(userId, id, request));
     }
 
