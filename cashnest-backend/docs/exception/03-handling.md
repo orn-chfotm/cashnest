@@ -236,6 +236,8 @@ throw new ApplicationException(LedgerExceptionCode.LEDGER_NOT_FOUND);
 
 예외: AI 실행기는 호출마다 기능·결과·걸린 시간을 INFO 한 줄로 남긴다([AI 호출](../ai/01-ai-call.md) 규칙 7). AI 실패 예외에는 cause가 없어([예외 구조](01-hierarchy.md) 규칙 3) 핸들러의 ERROR 로그만으로는 실패 종류를 알 수 없기 때문이다.
 
+예외: 업로드 파일을 읽지 못했을 때는 던지기 전에 파일 종류와 예외 클래스 이름을 WARN 한 줄로 남긴다. cause를 넘기지 않아([예외 구조](01-hierarchy.md) 규칙 3) 핸들러의 로그에는 `UPLOAD_FILE_UNREADABLE`만 나오기 때문이다.
+
 ## 규칙 4. 단건 없음은 404, 목록 0건은 200
 
 다른 사용자의 리소스도 같은 404로 응답한다. 403으로 응답하면 리소스가 존재한다는 사실이 드러난다.

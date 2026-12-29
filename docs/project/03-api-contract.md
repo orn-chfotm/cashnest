@@ -254,7 +254,7 @@ xlsx 파일을 감싸지 않고 `Content-Disposition: attachment`로 보낸다. 
 - categoryId는 조회할 때 내 카테고리에 있고 유형이 같은지 다시 확인한다. 그 사이 삭제됐으면 null, categoryRecommended는 false다. categoryRecommended는 AI가 고른 값이면 true다.
 - duplicate: 표시할 것이 없으면 null이다.
   - status `SUSPECTED`: AI가 중복으로 의심한다. reason은 AI가 적은 이유다. `UNCHECKED`: 비슷한 거래가 있지만 확인하지 못했다. reason은 null이다.
-  - 두 상태 모두 matches에 비슷한 거래를 넣는다. `SUSPECTED`는 의심한 상대, `UNCHECKED`는 확인하지 못한 상대다. 날짜가 가까운 순으로 최대 3건이고, 날짜 차이가 같으면 내 거래가 먼저다. 전체 수는 matchCount다. FE는 첫 항목을 나란히 보이고 나머지는 '외 n건'으로 알린다. reason은 첫 항목에 대한 이유다.
+  - 두 상태 모두 matches에 비슷한 거래를 넣는다. `SUSPECTED`는 의심한 상대, `UNCHECKED`는 확인하지 못한 상대다. 날짜가 가까운 순으로 최대 3건이고, 날짜 차이가 같으면 내 거래가 먼저다. 전체 수는 matchCount다. FE는 받은 항목(최대 3건)을 모두 나란히 보이고, matchCount가 받은 수보다 크면 나머지를 '외 n건'으로 알린다. reason은 첫 항목에 대한 이유다.
   - source `LEDGER`는 내 기존 거래(rowNumber null), `FILE`은 같은 파일의 앞선 행(rowNumber 있음)이다. 같은 파일의 두 행이 비슷하면 뒤에 나온 행에만 표시한다. 둘 다 표시하면 사용자가 두 행을 모두 뺄 수 있다.
   - memo와 categoryName은 null일 수 있다. 처리한 시점의 값이며 그 뒤 거래를 고치거나 지워도 바뀌지 않는다.
   - 비교 대상은 유형과 금액이 같고 날짜 차이가 1일 이하인 쌍이다. 날짜·유형·금액 중 하나라도 없는 후보는 비교하지 않는다.
@@ -270,7 +270,7 @@ xlsx 파일을 감싸지 않고 `Content-Disposition: attachment`로 보낸다. 
 ### 저장 `POST /api/uploads/{id}/ledgers`
 요청 `{ "items": [{ "type": "EXPENSE", "categoryId": 1, "amount": 12000, "ledgerDate": "2026-12-01", "memo": "점심", "paymentMethod": "카드" }] }`. 응답 201 `{ "data": { "savedCount": 40 } }`.
 - items: `@NotEmpty(message = "등록할 거래가 없습니다.")`, `@Size(max = 1000, message = "한 번에 {max}건까지 등록할 수 있습니다.")`. 각 항목의 필드와 검증은 거래 생성(§4)과 같고 `tags`는 없다.
-- 저장할 수 있는 행: 유형, 거래일, 금액, 카테고리가 모두 있고 §4 검증을 통과하는 행이다. FE는 사용자가 뺀 행과 저장할 수 없는 행을 보내지 않는다. 카테고리가 비어 있는 행은 errors가 없어도 저장할 수 없으므로 저장할 건수에서 빼고 빠지는 건수에 넣는다. 그런 행을 보내면 400이고 한 건도 저장되지 않는다.
+- 저장할 수 있는 행: 유형, 거래일, 금액, 카테고리가 모두 있고 §4 검증을 통과하는 행이다. FE는 사용자가 뺀 행과 저장할 수 없는 행을 보내지 않는다. 유형이나 카테고리가 비어 있는 행은 errors가 없어도 저장할 수 없으므로 저장할 건수에서 빼고 빠지는 건수에 넣는다. 그런 행을 보내면 400이고 한 건도 저장되지 않는다.
 - BE는 저장한 후보와 items가 같은지 비교하지 않는다(사용자가 고친 값이다).
 - 거래 저장과 업로드 삭제는 함께 성공하거나 함께 실패한다. 두 탭에서 동시에 저장하거나 다시 보내면 한 번만 저장되고 나머지는 404 `UPLOAD_NOT_FOUND`다.
 - 실패하면 거래는 한 건도 생기지 않고 업로드는 그대로 남는다. 잘못된 행은 details의 field로 가리킨다. 번호는 보낸 items에서의 위치(0부터)이고 rowNumber가 아니다. FE는 보낼 때의 순서를 기억해 화면의 행으로 바꾼다.

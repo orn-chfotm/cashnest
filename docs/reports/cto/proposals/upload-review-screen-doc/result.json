@@ -1,0 +1,5 @@
+{
+  "status": "applied",
+  "at": "2026-12-29T06:09:58.212Z",
+  "report": "[\"aab6fba459a2c4bac\",\"upload-doc-followup-apply\",[\"upload-exception-cause-doc\",\"upload-review-screen-doc\"],[\"cashnest-backend/docs/exception/01-hierarchy.md\",\"cashnest-backend/docs/exception/03-handling.md\",\"cashnest-frontend/docs/data/04-file-upload.md\",\"docs/project/03-api-contract.md\"]]"
+}

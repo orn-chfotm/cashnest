@@ -14,7 +14,7 @@ RuntimeException
 ## 핵심 규칙
 1. 커스텀 예외는 모두 `RuntimeException`을 상속한 `BaseException`의 하위 클래스다.
 2. 예외 정보의 차이는 클래스가 아니라 **전달하는 enum**으로 표현한다.
-3. 원인 예외가 있으면 cause로 넘긴다. 예외: AI 호출 실패는 cause를 넘기지 않는다(아래 규칙 3).
+3. 원인 예외가 있으면 cause로 넘긴다. 예외: AI 호출 실패와 업로드 파일 읽기 실패는 cause를 넘기지 않는다(아래 규칙 3).
 4. `SecurityException`이라는 이름은 쓰지 않는다.
 
 | 위치 | 내용 |
@@ -128,17 +128,17 @@ return null;
 ✅ 올바른 예
 ```java
 try {
-    return parser.parse(file);
-} catch (IOException e) {
-    throw new ApplicationException(UploadExceptionCode.UPLOAD_FILE_UNREADABLE, e);
+    saved = userRepository.saveAndFlush(user);
+} catch (DataIntegrityViolationException e) {
+    throw new ApplicationException(UserExceptionCode.EMAIL_DUPLICATED, e);
 }
 ```
 
 ❌ 금지 예
 ```java
-// ❌ 원인을 버림: 로그에서 실패 이유를 찾을 수 없다
-} catch (IOException e) {
-    throw new ApplicationException(UploadExceptionCode.UPLOAD_FILE_UNREADABLE);
+// ❌ 원인을 버림: 어떤 예외에서 바뀐 것인지 알 수 없다
+} catch (DataIntegrityViolationException e) {
+    throw new ApplicationException(UserExceptionCode.EMAIL_DUPLICATED);
 }
 ```
 
@@ -157,6 +157,25 @@ try {
 // ❌ 원래 예외를 cause로 넘김: 핸들러의 ERROR 로그에 응답 원문이 섞일 수 있다
 } catch (AiCallException e) {
     throw new ApplicationException(AiExceptionCode.AI_UNAVAILABLE, e);
+}
+```
+
+예외: 업로드한 파일을 읽다 난 예외(400 `UPLOAD_FILE_UNREADABLE`)도 cause로 넘기지 않는다. 예외 메시지에 파일의 내용(거래 내역, 가게 이름)이 들어갈 수 있기 때문이다. 대신 파일 종류와 예외의 클래스 이름만 WARN 한 줄로 남긴다([업로드 처리](../upload/01-upload-processing.md) 규칙 9).
+
+✅ 올바른 예
+```java
+} catch (IOException | RuntimeException e) {
+    log.warn("upload file unreadable sourceType={} exception={}", sourceType, e.getClass().getSimpleName());
+    throw new ApplicationException(UploadExceptionCode.UPLOAD_FILE_UNREADABLE);
+}
+```
+
+❌ 금지 예
+```java
+// ❌ 메시지를 남기거나 cause로 넘김: 파일 내용이 로그에 섞일 수 있다
+} catch (IOException | RuntimeException e) {
+    log.warn("upload file unreadable: {}", e.getMessage());
+    throw new ApplicationException(UploadExceptionCode.UPLOAD_FILE_UNREADABLE, e);
 }
 ```
 
