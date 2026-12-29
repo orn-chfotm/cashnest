@@ -13,6 +13,7 @@ import com.cashnest.upload.domain.DuplicateCheck;
 import com.cashnest.upload.domain.DuplicateSource;
 import com.cashnest.upload.domain.DuplicateStatus;
 import com.cashnest.upload.domain.UploadCandidate;
+import com.cashnest.upload.repository.DuplicateLedgerQueryRepository;
 import com.cashnest.upload.service.UploadResult;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -234,7 +235,7 @@ public class DuplicateChecker {
                 candidate.errors(), duplicate);
     }
 
-    /** 200자로 자른다. 두 {@code char}로 된 글자는 반으로 나누지 않는다(짝 없는 값은 jsonb에 저장할 수 없다). */
+    /** 200자로 자른다. 두 {@code char}로 된 글자는 반으로 나누지 않는다(글자가 깨지지 않게 한다). */
     private static String cut(String text) {
         if (text == null || text.length() <= MAX_TEXT_LENGTH) {
             return text;

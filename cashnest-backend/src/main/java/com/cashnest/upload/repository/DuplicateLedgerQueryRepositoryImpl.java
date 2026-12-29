@@ -1,4 +1,4 @@
-package com.cashnest.upload.duplicate;
+package com.cashnest.upload.repository;
 
 import static com.cashnest.category.domain.QCategory.category;
 import static com.cashnest.ledger.domain.QLedger.ledger;

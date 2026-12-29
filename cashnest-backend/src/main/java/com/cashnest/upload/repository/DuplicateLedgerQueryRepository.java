@@ -1,4 +1,4 @@
-package com.cashnest.upload.duplicate;
+package com.cashnest.upload.repository;
 
 import com.cashnest.category.domain.CategoryType;
 import java.time.LocalDate;
