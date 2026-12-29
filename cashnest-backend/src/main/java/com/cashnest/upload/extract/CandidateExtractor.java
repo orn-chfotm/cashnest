@@ -219,7 +219,7 @@ public class CandidateExtractor {
                                               String category, String memo, String paymentMethod,
                                               CategoryNames categories) {
         List<RowError> errors = new ArrayList<>();
-        LocalDate ledgerDate =LedgerValueReader.date(strip(date), errors);
+        LocalDate ledgerDate = LedgerValueReader.date(strip(date), errors);
         Long parsedAmount = LedgerValueReader.amount(strip(amount), errors);
         CategoryType parsedType = "INCOME".equals(type) ? CategoryType.INCOME
                 : "EXPENSE".equals(type) ? CategoryType.EXPENSE : null;

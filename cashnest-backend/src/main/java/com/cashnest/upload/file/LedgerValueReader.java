@@ -60,9 +60,18 @@ public final class LedgerValueReader {
         return text(value, "paymentMethod", MAX_PAYMENT_METHOD, "결제수단은 30자 이하로 입력해주세요.", errors);
     }
 
+    /** 템플릿의 카테고리 이름이 내 카테고리에 없을 때의 오류 문구. {@code name}은 비어 있지 않아야 한다. */
+    public static String unknownCategory(String name) {
+        return quotedTopic(name) + " 내 카테고리에 없습니다.";
+    }
+
     static String unreadable(String value, String target) {
+        return quotedTopic(value) + " " + target + " 읽을 수 없습니다.";
+    }
+
+    private static String quotedTopic(String value) {
         String shown = cut(value);
-        return "'" + shown + "'" + topicParticle(shown) + " " + target + " 읽을 수 없습니다.";
+        return "'" + shown + "'" + topicParticle(shown);
     }
 
     private static Long amount(String value, LongUnaryOperator sign, List<RowError> errors) {
