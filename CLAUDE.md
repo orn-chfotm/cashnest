@@ -1,6 +1,6 @@
 # CashNest
 
-AI 피드백(OpenAI)과 소비 통계를 제공하는 가계부 웹 서비스.
+AI 피드백(OpenAI 또는 로컬 LLM)과 소비 통계를 제공하는 가계부 웹 서비스.
 - BE: Java, Spring Boot, JPA, PostgreSQL
 - FE: Next.js (React, TypeScript), Node
 

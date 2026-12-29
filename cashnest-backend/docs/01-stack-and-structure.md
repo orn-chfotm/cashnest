@@ -45,14 +45,14 @@
 
 확인 결과:
 - Spring AI 2.1.0: v2.1.0 `pom.xml`의 `spring-boot.version`이 4.2.0이다. `OPENAI_API_KEY` 없이 `@SpringBootTest` 컨텍스트 로딩이 통과했다.
-- Spring AI 2.1.0 OpenAI 구성(ai-base, 2026-12-27, ⚠ 검증 전: jar를 javap로 확인한 클래스·메서드만, 실행 확인 없음): `spring-ai-openai`는 OpenAI 공식 Java SDK(`com.openai:openai-java-core` 4.101.0)와 okhttp 4.12.0을 쓴다. `OpenAiChatOptions` 빌더로 baseUrl·apiKey·model·temperature·timeout·maxRetries·responseFormat을 지정한다. 라이브러리 기본 동작이 이 프로젝트 규칙과 다르므로 아래를 지킨다.
+- Spring AI 2.1.0 OpenAI 구성(ai-base, 2026-12-28, ⚠ 검증 전: 실제 OpenAI 호출): 로컬 가짜 HTTP 서버 테스트(`OpenAiCompatibleClientTest`)로 요청 형식(모델, 이미지, JSON schema), 구조화 변환, 시간 제한, 재전송 없음, 종료 사유 처리를 확인했다. 아래에 적은 라이브러리 기본 동작(재시도 3회, 60초, 환경변수 읽기, 빈 키로 기동)은 jar로 확인한 내용이며 따로 실행해 보지 않았다. `spring-ai-openai`는 OpenAI 공식 Java SDK(`com.openai:openai-java-core` 4.101.0)와 okhttp 4.12.0을 쓴다. `OpenAiChatOptions` 빌더로 baseUrl·apiKey·model·temperature·timeout·maxRetries·responseFormat을 지정한다. 라이브러리 기본 동작이 이 프로젝트 규칙과 다르므로 아래를 지킨다.
   - `maxRetries(0)`: 기본값은 재시도 3회다. 자동 재시도를 하지 않는다(API 계약의 AI 공통 절).
   - `timeout`: 기본값 60초 대신 설정값을 넣는다.
   - `apiKey`와 `baseUrl`은 항상 설정값으로 넣는다. null이면 SDK가 환경변수 `OPENAI_API_KEY`·`OPENAI_BASE_URL`을 직접 읽고, 빈 문자열이면 인증 없는 클라이언트를 만들어 기동이 실패하지 않는다. 그래서 키 검사는 우리 설정 클래스가 Bean을 만들기 전에 한다.
   - 구조화 결과: `BeanOutputConverter(결과 record 클래스)`의 JSON schema를 `ResponseFormat`(`JSON_SCHEMA`)으로 보내고, 응답 텍스트를 같은 converter로 바꾼다.
   - 이미지: `UserMessage`에 `Media`(MIME 형식 + 바이트)로 넣는다.
   - 종료 사유: 잘린 응답, 내용 필터, refusal에 라이브러리는 예외를 던지지 않는다. `ChatGenerationMetadata.getFinishReasonCategory()`를 우리가 검사한다([AI 호출](ai/01-ai-call.md) 규칙 11).
-  - Ollama(⚠ 검증 전: Spring AI를 거친 호출은 확인하지 않음): `baseUrl`은 `http://127.0.0.1:11434/v1`, `apiKey`는 자리표시 문자열 `ollama`, `reasoningEffort`는 `none`이다. 생각하기를 끄지 않으면 CPU에서 4분 안에 끝나지 않았다. `apiKey`와 `baseUrl`을 비우면 SDK가 환경변수의 실제 OpenAI 키와 주소를 읽으므로 항상 직접 넣는다. 응답의 오류 `code`는 null이다(Ollama 0.40.26, 없는 모델 404와 컨텍스트 초과 400에서 확인).
+  - Ollama(2026-12-28 확인: Ollama 0.40.26, `qwen3.5:4b`, CPU): `baseUrl`은 `http://127.0.0.1:11434/v1`, `apiKey`는 자리표시 문자열 `ollama`, `reasoningEffort`는 `none`이다. 생각하기를 끄지 않으면 CPU에서 4분 안에 끝나지 않았다. `apiKey`와 `baseUrl`을 비우면 SDK가 환경변수의 실제 OpenAI 키와 주소를 읽으므로 항상 직접 넣는다. 응답의 오류 `code`는 null이다(Ollama 0.40.26, 없는 모델 404와 컨텍스트 초과 400에서 확인). `ollama` 설정의 `AiClient`를 수동으로 불러, 텍스트와 이미지는 결과 record로 바뀌고 컨텍스트 초과와 연결할 수 없는 주소는 `PROVIDER_ERROR`가 되며 사용량이 되돌아가는 것을 확인했다([PL 보고](../../docs/reports/pl/2026-12-28-ai-base.md) 9.1).
   - 2.1.1이 Maven Central에 나와 있으나 올리지 않았다. 올릴 때는 이 항목을 다시 확인한다.
 - springdoc 3.2.1: 컨트롤러가 없는 상태에서 `/v3/api-docs`, `/swagger-ui/index.html`이 200이다. swagger-core가 요구하는 Jackson 3.2.3을 Boot BOM이 3.1.8로 맞춘다. 컨트롤러가 있는 상태(18개 API)에서 /v3/api-docs 200은 SecurityPathTest가 확인한다. 응답 코드·오류 스키마 등 생성 내용은 [Swagger 문서화](api/02-swagger.md) 규칙 8 확인 결과에 있다.
 - QueryDSL: `querydsl-apt`에는 7.8.x 패치가 없어 7.8을 쓴다(런타임 7.8.2와 다르다). `QBaseTimeEntity` 생성과 `JPAQueryFactory` Bean 로딩만 확인했다. 첫 엔티티(auth)에서 Q클래스 생성과 쿼리 실행을 테스트로 확인하고, apt 패치가 나오면 버전을 맞춘다.

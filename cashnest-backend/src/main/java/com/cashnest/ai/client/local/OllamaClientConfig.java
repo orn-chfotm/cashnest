@@ -4,6 +4,7 @@ import com.cashnest.ai.client.AiClient;
 import com.cashnest.ai.client.openaicompat.OpenAiCompatibleClient;
 import com.cashnest.ai.client.openaicompat.OpenAiCompatibleSettings;
 import com.cashnest.ai.config.AiProperties;
+import java.net.Proxy;
 import java.net.URI;
 import java.net.URISyntaxException;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -32,8 +33,10 @@ public class OllamaClientConfig {
             throw new IllegalStateException("cashnest.ai.ollama.base-url 값은 이 컴퓨터의 http·https 주소"
                     + "(127.0.0.1, localhost, [::1])여야 합니다.");
         }
+        // JVM 프록시 설정이 있어도 요청이 이 컴퓨터 밖으로 나가지 않게 프록시를 쓰지 않는다
         return new OpenAiCompatibleClient(new OpenAiCompatibleSettings(ollama.baseUrl(), PLACEHOLDER_API_KEY,
-                ollama.textModel(), ollama.visionModel(), ollama.temperature(), ollama.timeout(), REASONING_EFFORT));
+                ollama.textModel(), ollama.visionModel(), ollama.temperature(), ollama.timeout(), REASONING_EFFORT,
+                Proxy.NO_PROXY));
     }
 
     private static boolean isLocalAddress(String baseUrl) {

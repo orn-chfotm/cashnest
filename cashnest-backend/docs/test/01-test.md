@@ -53,7 +53,7 @@ mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
 
 ## 규칙 2. AI HTTP(OpenAI, Ollama) 호출은 JDK 내장 가짜 서버로 확인한다
 
-> ⚠ 검증 전: ai-base에서 OpenAI 구현 테스트로 확인한 뒤 표기를 지운다. 응답 예시는 OpenAI 공식 문서를 보고 만든 것이라 실제 API와 다를 수 있다.
+> 확인함(ai-base, 2026-12-28, JDK 21, Spring AI 2.1.0): 이 방법으로 만든 `OpenAiCompatibleClientTest`가 OpenAI와 Ollama 설정 양쪽에서 통과했다. 503 변환은 `AiExecutorTest`, 설정은 `AiClientConfigTest`, 구조는 `AiStructureTest`가 확인한다. 응답 예시는 OpenAI 공식 문서를 보고 만든 것이라 실제 API와 다를 수 있다.
 
 - 도구는 JDK의 `com.sun.net.httpserver.HttpServer`다. 테스트용 의존성을 더하지 않는다.
 - `127.0.0.1`의 0번 포트(빈 포트 자동 선택)에 연다. 고정 포트를 쓰지 않는다(로컬 실행 중인 BE·FE 포트와 겹치지 않게).
@@ -61,7 +61,7 @@ mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
 - 핸들러는 `POST /v1/chat/completions`의 요청 본문과 헤더를 저장해 두고, 테스트가 정한 상태 코드와 본문을 돌려준다.
 - 확인할 것: 요청의 model·지시문·이미지 포함(테스트에서 저장한 본문 검사), 정상 응답의 구조화 변환, 4xx·5xx(429 포함) → 503 `AI_UNAVAILABLE`, 시간 초과(설정 타임아웃을 짧게 두고 핸들러가 그보다 오래 대기) → 503, 형식이 맞지 않는 본문 → 503, HTTP 200이지만 finish_reason이 length(본문이 정상 JSON이어도)·content_filter이거나 refusal이 있는 응답 → 503, choices가 빈 응답 → 503, 400과 code context_length_exceeded → 503이고 실패 종류 `CONTEXT_EXCEEDED`, 재시도 없음(요청이 1번만 들어왔는지).
 - 공통 호출 코드(`openaicompat`)의 위 항목은 OpenAI와 Ollama 설정 양쪽으로 실행한다(파라미터 테스트). 방식마다 따로 확인할 것:
-  - Ollama: 요청 본문에 `reasoning_effort` `none`이 있다. 이미지가 없으면 텍스트 모델, 있으면 비전 모델이다(기본값이 같으므로 테스트 설정에서는 두 이름을 다르게 준다). `OPENAI_API_KEY` 설정값이 있어도 `Authorization` 헤더에 그 값이 없다. 404(모델 없음)와 연결 거부 → `PROVIDER_ERROR`. 재전송 없음.
+  - Ollama: 요청 본문에 `reasoning_effort` `none`이 있다. 이미지가 없으면 텍스트 모델, 있으면 비전 모델이다(기본값이 같으므로 테스트 설정에서는 두 이름을 다르게 준다). `OPENAI_API_KEY` 설정값이 있어도 `Authorization` 헤더에 그 값이 없다. 404(모델 없음)와 연결 거부 → `PROVIDER_ERROR`. 재전송 없음. JVM 프록시 설정이 있어도 요청이 프록시로 가지 않는다.
   - OpenAI: 요청 본문에 `reasoning_effort`가 없다(기존 요청 형식 유지).
   - 설정: `ollama`는 키와 Ollama 서버 없이 기동한다. `ollama.base-url`이 이 컴퓨터의 주소가 아니면 기동이 실패한다. `provider`마다 `AiClient` Bean이 하나다.
   - 구조: `ai/client` 폴더 사이의 import 방향(AI 호출 규칙 12).
@@ -70,7 +70,7 @@ mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
 
 ✅ 올바른 예
 ```java
-// ai/client/OpenAiClientTest.java
+// ai/client/openaicompat/OpenAiCompatibleClientTest.java
 private HttpServer server;
 private final List<String> requestBodies = new CopyOnWriteArrayList<>();
 

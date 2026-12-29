@@ -22,6 +22,7 @@ import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -578,6 +579,68 @@ class OpenAiCompatibleClientTest {
 
         assertThat(requests).hasSize(1);
         assertNoSecrets(output);
+    }
+
+    @Test
+    void ollamaRequestIgnoresTheJvmProxy() throws IOException {
+        List<String> proxied = callWithJvmProxy(Setting.OLLAMA);
+
+        assertThat(proxied).as("가짜 프록시가 받은 요청").isEmpty();
+        assertThat(requests).hasSize(1);
+    }
+
+    // 기존 동작 유지. 위 테스트의 프록시 환경이 실제로 만들어진다는 대조군이기도 하다
+    @Test
+    void openAiRequestFollowsTheJvmProxy() throws IOException {
+        List<String> proxied = callWithJvmProxy(Setting.OPENAI);
+
+        assertThat(proxied).as("가짜 프록시가 받은 요청").containsExactly(baseUrl + "/chat/completions");
+        assertThat(requests).isEmpty();
+    }
+
+    /**
+     * JVM 프록시 설정이 가짜 프록시를 가리키는 동안 클라이언트를 만들어 한 번 호출하고, 가짜 프록시가 받은 요청의
+     * URI를 돌려준다. 가짜 프록시는 요청을 넘기지 않고 가짜 서버와 같은 정상 응답을 직접 돌려준다.
+     */
+    private List<String> callWithJvmProxy(Setting setting) throws IOException {
+        List<String> proxied = new CopyOnWriteArrayList<>();
+        HttpServer proxy = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+        proxy.createContext("/", exchange -> {
+            proxied.add(exchange.getRequestURI().toString());
+            exchange.getRequestBody().readAllBytes();
+            send(exchange, 200, reply.body(), Map.of());
+        });
+        proxy.start();
+        try {
+            // 빈 nonProxyHosts는 127.0.0.1도 프록시로 보내게 한다
+            Map<String, String> properties = Map.of(
+                    "http.proxyHost", "127.0.0.1",
+                    "http.proxyPort", String.valueOf(proxy.getAddress().getPort()),
+                    "http.nonProxyHosts", "");
+            withSystemProperties(properties, () -> withClient(setting, baseUrl, "5s",
+                    client -> assertThat(client.call(request())).isEqualTo(new ScanResult("t", List.of()))));
+        } finally {
+            proxy.stop(0);
+        }
+        return proxied;
+    }
+
+    /** {@code action}을 실행하는 동안만 시스템 프로퍼티를 바꾸고, 실패해도 원래 상태로 되돌린다. */
+    private static void withSystemProperties(Map<String, String> properties, Runnable action) {
+        Map<String, String> previous = new HashMap<>();
+        properties.keySet().forEach(name -> previous.put(name, System.getProperty(name)));
+        try {
+            properties.forEach(System::setProperty);
+            action.run();
+        } finally {
+            previous.forEach((name, value) -> {
+                if (value == null) {
+                    System.clearProperty(name);
+                } else {
+                    System.setProperty(name, value);
+                }
+            });
+        }
     }
 
     private static void assertProviderError(SoftAssertions softly, Throwable thrown) {

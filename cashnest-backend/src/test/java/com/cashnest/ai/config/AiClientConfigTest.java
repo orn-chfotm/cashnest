@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.env.YamlPropertySourceLoader;
 import org.springframework.boot.test.context.ConfigDataApplicationContextInitializer;
@@ -184,10 +185,50 @@ class AiClientConfigTest {
         assertStartupFails(ollama().withPropertyValues(property), "cashnest.ai.ollama");
     }
 
+    /** 설정 누락을 만들 때 쓰는 정상 값 전체. {@code application.yml}의 기본값이 채워지지 않게 직접 준다. */
+    private static final List<String> REQUIRED_SETTINGS = List.of(
+            "cashnest.ai.provider=mock",
+            "cashnest.ai.openai.base-url=http://127.0.0.1:1/v1",
+            "cashnest.ai.openai.text-model=text",
+            "cashnest.ai.openai.vision-model=vision",
+            "cashnest.ai.openai.temperature=0.2",
+            "cashnest.ai.openai.timeout=1s",
+            "cashnest.ai.ollama.base-url=http://127.0.0.1:1/v1",
+            "cashnest.ai.ollama.text-model=text",
+            "cashnest.ai.ollama.vision-model=vision",
+            "cashnest.ai.ollama.temperature=0.2",
+            "cashnest.ai.ollama.timeout=1s");
+
+    /** {@code application.yml}을 읽지 않고, 이름이 {@code omitted}로 시작하는 값만 뺀 설정. */
+    private static ApplicationContextRunner withoutYaml(String omitted) {
+        return new ApplicationContextRunner()
+                .withUserConfiguration(OpenAiClientConfig.class, OllamaClientConfig.class, MockAiClientConfig.class)
+                .withPropertyValues(REQUIRED_SETTINGS.stream()
+                        .filter(property -> !property.startsWith(omitted))
+                        .toArray(String[]::new));
+    }
+
+    // 아래 누락 테스트가 빠진 값 때문에만 실패한다는 대조군
+    @Test
+    void startsWithOnlyTheRequiredSettings() {
+        assertSingleClient(withoutYaml("nothing-is-omitted"), MockAiClient.class);
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "cashnest.ai.openai., cashnest.ai.openai 설정이 필요합니다.",
+        "cashnest.ai.ollama., cashnest.ai.ollama 설정이 필요합니다.",
+        "cashnest.ai.openai.temperature, cashnest.ai.openai.temperature 값이 필요합니다.",
+        "cashnest.ai.ollama.temperature, cashnest.ai.ollama.temperature 값이 필요합니다."
+    })
+    void missingSettingFailsStartup(String omitted, String expectedText) {
+        assertStartupFails(withoutYaml(omitted), expectedText);
+    }
+
     @Test
     void compatibleSettingsToStringDoesNotExposeTheKey() {
         OpenAiCompatibleSettings settings = new OpenAiCompatibleSettings("http://127.0.0.1:1/v1", KEY, "text",
-                "vision", 0.2, Duration.ofSeconds(1), null);
+                "vision", 0.2, Duration.ofSeconds(1), null, null);
 
         assertThat(settings.toString()).doesNotContain(KEY);
     }

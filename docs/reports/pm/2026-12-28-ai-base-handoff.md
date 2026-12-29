@@ -29,6 +29,10 @@
 
 ### 3.1 upload 시작 전 (먼저 할 일)
 
+> **2026-12-29 갱신: 아래 1~4는 `develop-ai-followup`에서 끝났고 리뷰를 통과했다**([PL 보고](../pl/2026-12-29-ai-followup.md), [리뷰](../review/2026-12-29-ai-followup.md)). `develop` 병합 여부는 git으로 확인한다. 다음은 upload 기획이다.
+>
+> 남은 권장 1건(리뷰 R1): 프록시 차단은 HTTP 프록시에만 확실하다. JVM 옵션 `socksProxyHost`를 주고 `socksNonProxyHosts`를 빈 값으로 두면 Ollama 요청도 SOCKS 프록시로 갈 수 있다(소스로 확인, 실행 재현 없음). AI 호출 문서 규칙 12와 `OllamaClientConfig` 주석을 'HTTP 프록시'로 좁힌다. 문서는 CTO 제안과 사용자 승인이 필요하므로 upload의 제안과 함께 처리한다.
+
 | # | 작업 | 담당 | 내용 |
 |---|---|---|---|
 | 1 | Ollama 요청의 프록시 차단 | PL → PA | 리뷰 r3 P1. 특수한 JVM 프록시 옵션에서 로컬 요청이 프록시로 나갈 수 있다(기본 설정에서는 나가지 않음). 로컬 방식에만 `Proxy.NO_PROXY`를 주고, 프록시 옵션을 켠 테스트를 먼저 쓴다 |

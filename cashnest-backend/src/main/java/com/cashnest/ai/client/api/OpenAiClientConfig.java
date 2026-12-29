@@ -24,6 +24,6 @@ public class OpenAiClientConfig {
                     "cashnest.ai.openai.api-key 값이 필요합니다. 환경 변수 OPENAI_API_KEY를 설정하세요.");
         }
         return new OpenAiCompatibleClient(new OpenAiCompatibleSettings(openAi.baseUrl(), openAi.apiKey(),
-                openAi.textModel(), openAi.visionModel(), openAi.temperature(), openAi.timeout(), null));
+                openAi.textModel(), openAi.visionModel(), openAi.temperature(), openAi.timeout(), null, null));
     }
 }
