@@ -24,11 +24,12 @@ class TextExtractionTest extends ExtractorTestSupport {
     // ---- 보내는 것 ----
 
     @ParameterizedTest
-    @CsvSource({"1, 1, 1", "20, 1, 20", "21, 2, 1", "40, 2, 20"})
-    void sendsTwentyLinesPerCall(int lineCount, int calls, int lastCallSize) {
+    @CsvSource({"1, 1, 1", "10, 1, 10", "11, 2, 1", "20, 2, 10", "21, 3, 1", "40, 4, 10"})
+    void sendsTenLinesPerCall(int lineCount, int calls, int lastCallSize) {
         candidates(textLines(lineCount));
 
         assertThat(ai.requests).hasSize(calls);
+        assertThat(ai.requests).allSatisfy(request -> assertThat(sentNumbers(request)).hasSizeLessThanOrEqualTo(10));
         assertThat(sentNumbers(ai.requests.get(calls - 1))).hasSize(lastCallSize);
         assertThat(ai.requests.stream().flatMap(request -> sentNumbers(request).stream()).toList())
                 .isEqualTo(IntStream.rangeClosed(1, lineCount).boxed().toList());
@@ -69,6 +70,23 @@ class TextExtractionTest extends ExtractorTestSupport {
     // ---- 받는 것 ----
 
     @Test
+    void attachesAnswersOfEveryCallToTheOriginalLineNumbers() {
+        // 빈 줄이 빠져 번호가 2, 4, 6 ... 으로 건너뛰는 21줄
+        TextContent content = new TextContent(IntStream.rangeClosed(1, 21)
+                .mapToObj(i -> new TextLine(i * 2, "가상 구매 " + i)).toList());
+        ai.text(answerEach(number -> transaction(number, "2026-12-01", "1000", "답 " + number)));
+
+        List<UploadCandidate> result = candidates(content);
+
+        assertThat(ai.requests).hasSize(3);
+        List<Integer> numbers = IntStream.rangeClosed(1, 21).map(i -> i * 2).boxed().toList();
+        assertThat(ai.requests.stream().flatMap(request -> sentNumbers(request).stream()).toList())
+                .isEqualTo(numbers);
+        assertThat(result).extracting(UploadCandidate::rowNumber).containsExactlyElementsOf(numbers);
+        assertThat(result).allSatisfy(c -> assertThat(c.memo()).isEqualTo("답 " + c.rowNumber()));
+    }
+
+    @Test
     void makesCandidatesFromTransactionLinesOnlyInLineOrder() {
         long food = addCategory(userId, EXPENSE, "장보기", 500);
         long bonus = addCategory(userId, INCOME, "용돈표식", 500);
@@ -93,7 +111,7 @@ class TextExtractionTest extends ExtractorTestSupport {
 
         List<UploadCandidate> result = candidates(textLines(21));
 
-        assertThat(ai.requests).hasSize(2);
+        assertThat(ai.requests).hasSize(3);
         assertThat(result).isEmpty();
     }
 
@@ -145,16 +163,16 @@ class TextExtractionTest extends ExtractorTestSupport {
         ai.text(request -> {
             List<TextAnswer.Line> lines = new ArrayList<>(sentNumbers(request).stream()
                     .map(number -> transaction(number, "2026-12-01", "1000", "제때")).toList());
-            if (sentNumbers(request).contains(21)) {
+            if (sentNumbers(request).contains(11)) {
                 lines.add(transaction(1, "2026-12-01", "9000", "늦은 답"));
                 lines.add(notTransaction(2));
             }
             return new TextAnswer(lines);
         });
 
-        List<UploadCandidate> result = candidates(textLines(21));
+        List<UploadCandidate> result = candidates(textLines(11));
 
-        assertThat(result).hasSize(21).allMatch(c -> c.memo().equals("제때") && c.errors().isEmpty());
+        assertThat(result).hasSize(11).allMatch(c -> c.memo().equals("제때") && c.errors().isEmpty());
     }
 
     @Test

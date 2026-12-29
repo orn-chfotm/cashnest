@@ -189,6 +189,23 @@ class CategoryRecommendationTest extends ExtractorTestSupport {
     }
 
     @Test
+    void tellsToAnswerWithAListedNameAndDropsATypeCode() {
+        ai.columns(typeColumns());
+        ai.category(request -> choose(request, 0, "EXPENSE"));
+
+        List<UploadCandidate> result = candidates(merchants(line("지출", "가")));
+
+        assertThat(ai.requests.get(1).systemPrompt()).contains("""
+                merchants의 가게마다 어울리는 카테고리를 골라 choices에 number와 category로 답한다.
+                category는 EXPENSE나 INCOME이 아니라 categories의 그 type 목록 안에 있는 이름(예: 식비)을 그대로 쓴다.
+                """);
+        assertThat(result).singleElement().satisfies(c -> {
+            assertThat(c.categoryId()).isNull();
+            assertThat(c.categoryRecommended()).isFalse();
+        });
+    }
+
+    @Test
     void nullChoiceListMeansNoRecommendation() {
         ai.columns(typeColumns());
         ai.category(request -> new CategoryAnswer(null));
