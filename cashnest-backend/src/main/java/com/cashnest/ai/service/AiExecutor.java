@@ -52,6 +52,27 @@ public class AiExecutor {
         }
     }
 
+    /**
+     * 이미 예약한 작업의 AI 호출. 차감도 취소도 하지 않고 AI 실패 변환과 로그만 {@link #execute}와 같게 한다. upload만 쓴다.
+     *
+     * @throws ApplicationException AI 호출 실패면 {@code AI_UNAVAILABLE}
+     */
+    public <T> T executeReserved(AiFeature feature, Function<AiClient, T> work) {
+        long startedAt = System.nanoTime();
+        String outcome = "WORK_FAILED";
+        try {
+            T result = work.apply(aiClient);
+            outcome = "SUCCESS";
+            return result;
+        } catch (AiCallException e) {
+            outcome = e.failureType().name();
+            // 원래 예외에는 응답 원문이 섞일 수 있어 cause로 넘기지 않는다
+            throw new ApplicationException(AiExceptionCode.AI_UNAVAILABLE);
+        } finally {
+            logCall(feature, outcome, startedAt);
+        }
+    }
+
     private AiUsageTicket consume(Long userId, AiFeature feature, long startedAt) {
         try {
             return aiUsageService.consume(userId, feature);
