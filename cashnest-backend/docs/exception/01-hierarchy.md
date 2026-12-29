@@ -28,7 +28,7 @@ RuntimeException
 
 ## 규칙 1. BaseException을 상속한다
 
-`BaseException`이 `ExceptionCode`를 보관하므로 [핸들러](03-handling.md)가 한 곳에서 처리한다.
+`BaseException`이 `ExceptionCode`를 보관하므로 [핸들러](03-handling.md)가 한 곳에서 처리한다. 여러 행을 한 번에 다루는 요청에서 어느 행이 잘못됐는지 알려야 하면 `ApplicationException(ExceptionCode, List<FailResponse.Detail>)`로 details를 함께 넘긴다. 넘기지 않으면 빈 목록이다. details에도 내부 정보를 넣지 않는다.
 
 ✅ 올바른 예
 ```java

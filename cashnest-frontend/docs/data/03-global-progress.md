@@ -9,7 +9,7 @@
 2. 진행 바는 '이동 중이거나 `api` 요청이 1개 이상'일 때 켜진다.
 3. 이동 감지는 `src/instrumentation-client.ts`의 `onRouterTransitionStart`와 `useOptimistic`으로 한다. 대상: Link, `router.push`·`replace`, 브라우저 뒤로·앞으로, `router.refresh()`(아래 4).
 4. `router.refresh()`는 `useRouter()`가 아니라 `shared/hooks`의 `useAppRouter()`로 부른다(refresh만 진행 표시 transition으로 감싸고 push·replace·back은 그대로 넘긴다).
-5. 요청 수는 `shared/api/client.ts`의 `api` interceptor가 센다. 늘리는 interceptor는 request에, 줄이는 interceptor는 response의 성공·실패 모두에 등록하며, 줄이는 interceptor는 401 재발급 interceptor 뒤에 등록한다. 새 Axios 인스턴스를 만들지 않는다(재발급용 `refreshClient` 제외).
+5. 요청 수는 `shared/api/client.ts`의 `api` interceptor가 센다. 늘리는 interceptor는 request에, 줄이는 interceptor는 response의 성공·실패 모두에 등록하며, 줄이는 interceptor는 401 재발급 interceptor 뒤에 등록한다. 새 Axios 인스턴스를 만들지 않는다(재발급용 `refreshClient` 제외). 사용자가 시작하지 않은 주기적 조회는 요청 설정에 `_background: true`를 주고, 늘리는 interceptor와 줄이는 interceptor가 모두 건너뛴다([파일 업로드와 상태 조회](04-file-upload.md) 규칙 4). 사용자가 누른 요청에는 쓰지 않는다.
 6. 표시 지연 200ms, 최소 표시 500ms(채택 시안 dashboard-loading B안). 켜짐·꺼짐 판정은 순수 함수(또는 작은 store)로 두고 Vitest로 검증한다.
 
 ---
@@ -65,7 +65,7 @@ api.interceptors.response.use(
 
 ## 테스트
 
-- 필수 대상: 켜짐·꺼짐 판정(지연 안에 끝나면 표시 안 함, 최소 표시 시간, 꺼지는 중 다시 켜짐), 요청 수(동시 요청, 성공·실패·취소, 401 재발급 성공·실패 재시도 중 0이 되지 않음, 재발급 대상 아닌 `/api/auth/` 401), `useAppRouter`의 refresh가 `startNavigation`을 거치는지.
+- 필수 대상: 켜짐·꺼짐 판정(지연 안에 끝나면 표시 안 함, 최소 표시 시간, 꺼지는 중 다시 켜짐), 요청 수(동시 요청, 성공·실패·취소, 401 재발급 성공·실패 재시도 중 0이 되지 않음, 재발급 대상 아닌 `/api/auth/` 401), `useAppRouter`의 refresh가 `startNavigation`을 거치는지, `_background` 요청은 성공·실패·재시도 모두 요청 수를 바꾸지 않음.
 - 기존 `client.test.ts`는 바꾸지 않는다.
 - 이동 감지(instrumentation·`useOptimistic`)는 jsdom으로 확인할 수 없으므로 브라우저 확인 목록으로 확인한다: 네트워크 속도 제한 Slow 4G에서 메뉴 이동, 같은 메뉴 다시 클릭, 연속 클릭, 뒤로·앞으로, 캘린더 월 이동, 저장 뒤 refresh, 통계 `error.tsx` 표시, 로그인 뒤 `/calendar` 이동.
 

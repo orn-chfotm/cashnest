@@ -7,6 +7,7 @@
   2. API 요청: 성공 응답, 잘못된 요청의 400, 인증이 필요한 API의 401, CSRF 헤더 없는 POST·PUT·DELETE의 403, 다른 사용자 리소스의 404([API 계약 §1](../../../docs/project/03-api-contract.md))
   3. 직접 작성한 쿼리와 projection의 실행 결과: [DTO record 규칙 3](../dto/01-record.md)
   4. `docs/project/`의 '필수 테스트' 항목(마이그레이션, 테스트 계정 등): 해당 topic에서 만든다
+  5. 업로드: [데이터 모델 §8](../../../docs/project/04-data-model.md)의 필수 테스트와 아래 규칙 3
 
 ## 규칙 1. 인증·CSRF를 거치는 요청 테스트는 보안 필터를 적용한다
 
@@ -61,7 +62,7 @@ mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
 - 핸들러는 `POST /v1/chat/completions`의 요청 본문과 헤더를 저장해 두고, 테스트가 정한 상태 코드와 본문을 돌려준다.
 - 확인할 것: 요청의 model·지시문·이미지 포함(테스트에서 저장한 본문 검사), 정상 응답의 구조화 변환, 4xx·5xx(429 포함) → 503 `AI_UNAVAILABLE`, 시간 초과(설정 타임아웃을 짧게 두고 핸들러가 그보다 오래 대기) → 503, 형식이 맞지 않는 본문 → 503, HTTP 200이지만 finish_reason이 length(본문이 정상 JSON이어도)·content_filter이거나 refusal이 있는 응답 → 503, choices가 빈 응답 → 503, 400과 code context_length_exceeded → 503이고 실패 종류 `CONTEXT_EXCEEDED`, 재시도 없음(요청이 1번만 들어왔는지).
 - 공통 호출 코드(`openaicompat`)의 위 항목은 OpenAI와 Ollama 설정 양쪽으로 실행한다(파라미터 테스트). 방식마다 따로 확인할 것:
-  - Ollama: 요청 본문에 `reasoning_effort` `none`이 있다. 이미지가 없으면 텍스트 모델, 있으면 비전 모델이다(기본값이 같으므로 테스트 설정에서는 두 이름을 다르게 준다). `OPENAI_API_KEY` 설정값이 있어도 `Authorization` 헤더에 그 값이 없다. 404(모델 없음)와 연결 거부 → `PROVIDER_ERROR`. 재전송 없음. JVM 프록시 설정이 있어도 요청이 프록시로 가지 않는다.
+  - Ollama: 요청 본문에 `reasoning_effort` `none`이 있다. 이미지가 없으면 텍스트 모델, 있으면 비전 모델이다(기본값이 같으므로 테스트 설정에서는 두 이름을 다르게 준다). `OPENAI_API_KEY` 설정값이 있어도 `Authorization` 헤더에 그 값이 없다. 404(모델 없음)와 연결 거부 → `PROVIDER_ERROR`. 재전송 없음. JVM HTTP 프록시 설정이 있어도 요청이 그 프록시로 가지 않는다.
   - OpenAI: 요청 본문에 `reasoning_effort`가 없다(기존 요청 형식 유지).
   - 설정: `ollama`는 키와 Ollama 서버 없이 기동한다. `ollama.base-url`이 이 컴퓨터의 주소가 아니면 기동이 실패한다. `provider`마다 `AiClient` Bean이 하나다.
   - 구조: `ai/client` 폴더 사이의 import 방향(AI 호출 규칙 12).
@@ -100,3 +101,22 @@ void stopServer() {
 // ❌ 실제 주소와 환경변수의 키: 테스트가 과금되고 키가 없으면 실패한다
 OpenAiChatOptions.builder().baseUrl("https://api.openai.com/v1").apiKey(System.getenv("OPENAI_API_KEY"));
 ```
+
+## 규칙 3. 업로드의 뒤 처리는 멈출 수 있는 AI 대역으로 확인한다
+- `AiClient` 대역이 신호를 받을 때까지 기다리게 해 순서 대기와 처리 중을 만든다. `Thread.sleep`으로 시간을 맞추지 않는다. 상태는 정한 시간 안에서 되풀이해 확인한다. 대역의 대기는 테스트가 끝날 때 반드시 푼다.
+- 테스트 트랜잭션(`@Transactional`)을 쓰지 않는다. 작업 스레드가 커밋되지 않은 행을 볼 수 없다. 만든 데이터는 테스트가 지운다.
+- 확인할 것:
+  1. 접수가 AI를 기다리지 않고 응답한다. 앞 작업이 처리 중이면 다음 접수는 `QUEUED`이고, 끝나면 접수한 순서대로 `PROCESSING`이 된다.
+  2. 순서 대기 중 취소: AI 호출이 없고, 사용량이 돌아오고, 가득 찼던 자리에 다른 회원이 바로 접수된다.
+  3. 처리 중 취소: AI가 뒤늦게 답해도 업로드가 다시 생기지 않는다. 새 파일은 `QUEUED`로 접수되고 앞 호출이 끝난 뒤 시작한다.
+  4. 자리가 차면 503 `UPLOAD_QUEUE_FULL`이고 행과 사용량이 남지 않는다. 비교할 쌍이 있는 템플릿은 `READY`, `duplicateCheck` `FAILED`, 0회다.
+  5. 재시작 정리를 직접 불러 진행 중인 행이 `FAILED`(`SERVER_STOPPED`)가 되고 1회만 돌아오는지 확인한다. 두 번 불러도 같다.
+  6. API 계약 §8 사용량 표의 줄마다 1건.
+  7. 접수 거절의 코드와 순서. 정확히 10MB인 사진과 5MB인 엑셀은 접수되고, 그보다 크면 413 `FILE_TOO_LARGE`다. multipart 크기 검사는 실제 포트를 연 서버(`webEnvironment = RANDOM_PORT`)로 확인한다. MockMvc는 이 검사를 거치지 않는다.
+  8. 파일: 1,000행과 1,001행, UTF-8·BOM·CP949, 수식, 압축 폭탄, 외부 참조, 확장자만 바꾼 파일, 암호가 걸린 엑셀, 회전값이 있는 사진, 위치 정보 제거, 화소 수 초과. 접수 뒤 임시 폴더에 파일이 생기지 않는다.
+  9. AI에 보낸 요청(대역이 저장한 것)에 숫자가 9로만 있고 이메일, 회원 id, 카테고리 id가 없다.
+  10. AI가 목록에 없는 카테고리, 범위를 벗어난 날짜·금액, 보내지 않은 줄 번호를 줘도 걸러진다.
+  11. 저장: 1건, 1,000건, 0건, 1,001건. 1,000건에서 카테고리 조회가 행마다 나가지 않는다. 실패하면 거래 0건이고 업로드가 남으며 details가 잘못된 행을 모두 가리킨다.
+  12. 로그에 파일 이름, 파일 내용, AI 응답이 없다.
+- 구조 테스트: `ai`가 import하지 않는 도메인에 `upload`를 더한다. `global`·`ledger`·`category`는 `upload`를 import하지 않는다. `upload`는 `ai.client`의 `openaicompat`·`api`·`local`을 import하지 않는다. `executeReserved`와 `cancelInCurrentTransaction`은 `ai`와 `upload` 밖에서 쓰지 않는다. `org.apache.poi`·`org.apache.commons.csv`는 `upload`에서만 import한다.
+- 실제 Ollama 확인은 수동으로 하고 PL 보고에 남긴다. 가짜 데이터만 쓴다: 20줄 텍스트, 중복 20쌍, 앞쪽 15행(숫자 가림, 열 문자), 110만 화소 사진의 시간과 결과.

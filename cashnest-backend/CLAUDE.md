@@ -23,4 +23,5 @@ Java 21, Spring Boot, JPA, PostgreSQL. 프로젝트 전체 규칙은 루트 `CLA
 - [injection/01-constructor.md](docs/injection/01-constructor.md) — 생성자 주입, Lombok @RequiredArgsConstructor·@NoArgsConstructor 사용 범위
 - [security/01-cookie-auth.md](docs/security/01-cookie-auth.md) — 인증 쿠키 발급, JWT 필터, CSRF
 - [ai/01-ai-call.md](docs/ai/01-ai-call.md) — AI 클라이언트·실행기, 차감·취소 순서, 실패 503, 모의 구현, 로그 금지 항목
-- [test/01-test.md](docs/test/01-test.md) — 테스트 실행, 실제 DB, 필수 대상, 보안 필터 적용, 외부 HTTP 가짜 서버
+- [upload/01-upload-processing.md](docs/upload/01-upload-processing.md) — 업로드 상태 변경, 실행기와 대기 자리, 취소, 재시작 정리, 파일 읽기, AI 입출력 검사
+- [test/01-test.md](docs/test/01-test.md) — 테스트 실행, 실제 DB, 필수 대상, 보안 필터 적용, 외부 HTTP 가짜 서버, 업로드의 뒤 처리

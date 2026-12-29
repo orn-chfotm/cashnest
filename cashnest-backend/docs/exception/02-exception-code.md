@@ -53,6 +53,7 @@ public enum SystemExceptionCode implements ExceptionCode {
     FORBIDDEN(HttpStatus.FORBIDDEN, "FORBIDDEN", "접근 권한이 없습니다."),
     NOT_FOUND(HttpStatus.NOT_FOUND, "NOT_FOUND", "요청한 경로를 찾을 수 없습니다."),
     METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "METHOD_NOT_ALLOWED", "지원하지 않는 요청 방식입니다."),
+    FILE_TOO_LARGE(HttpStatus.CONTENT_TOO_LARGE, "FILE_TOO_LARGE", "파일이 너무 큽니다. 사진은 10MB, 엑셀·CSV는 5MB까지 올릴 수 있습니다."),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", "일시적인 오류가 발생했습니다. 잠시 후 다시 시도해주세요.");
 
     private final HttpStatus httpStatus;
@@ -113,7 +114,7 @@ CATEGORY_NOT_FOUND(HttpStatus.NOT_FOUND, "CATEGORY_NOT_FOUND", "카테고리를 
 INVALID_CREDENTIALS(HttpStatus.UNAUTHORIZED, "AUTH_INVALID_CREDENTIALS", "이메일 또는 비밀번호가 올바르지 않습니다.")
 
 // upload/code/UploadExceptionCode.java
-UPLOAD_FILE_UNREADABLE(HttpStatus.BAD_REQUEST, "UPLOAD_FILE_UNREADABLE", "파일을 읽을 수 없습니다.")
+UPLOAD_FILE_UNREADABLE(HttpStatus.BAD_REQUEST, "UPLOAD_FILE_UNREADABLE", "파일을 읽을 수 없습니다. 파일이 깨졌거나 암호가 걸려 있지 않은지 확인해주세요.")
 ```
 
 ❌ 금지 예
@@ -137,8 +138,10 @@ FE는 2xx만 성공으로 처리한다([응답 형식](../api/01-response.md)). 
 | 권한 없음 | 403 |
 | 단건 결과 없음 (다른 사용자의 리소스 포함) | 404 |
 | 중복 등 현재 상태와 충돌 | 409 |
+| 파일 크기 초과 | 413 |
 | 호출 한도 초과 (AI) | 429 |
 | 외부 AI 응답 실패 (시간 초과, 제공자 오류, 컨텍스트 초과, 잘린 응답, 거부, 응답 형식 오류, 빈 결과) | 503 |
+| 서버의 처리 대기 자리가 없음 (업로드) | 503 |
 | 서버 오류 | 500 |
 
 ✅ 올바른 예
@@ -184,7 +187,7 @@ SQL, 클래스명, 스택 정보, 이메일·이름 같은 식별 정보를 넣�
 
 ✅ 올바른 예
 ```java
-UPLOAD_FILE_UNREADABLE(HttpStatus.BAD_REQUEST, "UPLOAD_FILE_UNREADABLE", "파일을 읽을 수 없습니다.")
+UPLOAD_FILE_UNREADABLE(HttpStatus.BAD_REQUEST, "UPLOAD_FILE_UNREADABLE", "파일을 읽을 수 없습니다. 파일이 깨졌거나 암호가 걸려 있지 않은지 확인해주세요.")
 ```
 
 ❌ 금지 예

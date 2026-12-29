@@ -12,9 +12,10 @@
 
 | 예외 | 상태 | 본문 |
 |---|---|---|
-| `BaseException` 하위 | enum의 상태 | enum의 code, message |
+| `BaseException` 하위 | enum의 상태 | enum의 code, message, 예외가 가진 details(없으면 빈 배열) |
 | 요청 본문 검증 실패, 쿼리 파라미터 record(`@ModelAttribute`)의 검증 실패·형식 오류 | 400 | `INVALID_INPUT` + 필드별 `details`(형식 오류의 reason은 "형식이 올바르지 않습니다.") |
 | Spring MVC 표준 예외(읽을 수 없는 JSON, 본문의 enum 값 오류, `@RequestParam` 타입 변환 실패 포함) | 원래 상태 유지 | `SystemExceptionCode`(400이면 `BAD_REQUEST`, details 없음) |
+| multipart 크기 초과(`MaxUploadSizeExceededException`) | 413 | `FILE_TOO_LARGE` |
 | `AccessDeniedException`, `AuthenticationException` | 403 / 401 | Security 처리기로 넘김 |
 | 그 밖의 `Exception` | 500 | `INTERNAL_ERROR` (고정 message) |
 
@@ -34,7 +35,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     public ResponseEntity<FailResponse> handleBase(BaseException e) {
         ExceptionCode code = e.getExceptionCode();
         writeLog(code.getHttpStatus(), code.getCode(), e);
-        return ResponseEntity.status(code.getHttpStatus()).body(FailResponse.of(code));
+        return ResponseEntity.status(code.getHttpStatus()).body(FailResponse.of(code, e.getDetails()));
     }
 
     // 메서드 보안 예외는 다시 던져 Security 처리기(규칙 2)가 401과 403을 구분하게 한다.
@@ -85,6 +86,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return switch (status.value()) {
             case 404 -> SystemExceptionCode.NOT_FOUND;
             case 405 -> SystemExceptionCode.METHOD_NOT_ALLOWED;
+            case 413 -> SystemExceptionCode.FILE_TOO_LARGE;
             default -> SystemExceptionCode.BAD_REQUEST;
         };
     }

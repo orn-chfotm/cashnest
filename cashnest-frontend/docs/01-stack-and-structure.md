@@ -91,6 +91,7 @@ cashnest-frontend/
 - [component/03-ui.md](component/03-ui.md) — shadcn/ui, Tailwind CSS, 디자인 반영
 - [data/01-server-fetch.md](data/01-server-fetch.md) — 첫 화면 서버 조회, URL 필터, 갱신
 - [data/02-client-request.md](data/02-client-request.md) — Axios, useRequest, 브라우저 조회
+- [data/04-file-upload.md](data/04-file-upload.md) — 파일 전송과 크기 설정, 상태 주기적 조회, 업로드 오류 안내, 후보 저장
 - [form/01-validation.md](form/01-validation.md) — useState 폼, 검증 함수, BE 검증 오류 표시
 - [error/01-handling.md](error/01-handling.md) — 공통 alert, 서버 오류 화면
 - [auth/01-cookie-auth.md](auth/01-cookie-auth.md) — 쿠키 인증, rewrites, proxy.ts, CSRF

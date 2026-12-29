@@ -1,0 +1,5 @@
+{
+  "status": "applied",
+  "at": "2026-12-29T05:51:49.151Z",
+  "report": "[\"aab6fba459a2c4bac\",\"upload-doc-apply\",[\"upload-api-contract\",\"upload-be-rules\",\"upload-data-model\",\"upload-fe-rules\",\"upload-requirements-architecture\"],[\"cashnest-backend/CLAUDE.md\",\"cashnest-backend/docs/01-stack-and-structure.md\",\"cashnest-backend/docs/ai/01-ai-call.md\",\"cashnest-backend/docs/exception/01-hierarchy.md\",\"cashnest-backend/docs/exception/02-exception-code.md\",\"cashnest-backend/docs/exception/03-handling.md\",\"cashnest-backend/docs/test/01-test.md\",\"cashnest-backend/docs/upload/01-upload-processing.md\",\"cashnest-frontend/CLAUDE.md\",\"cashnest-frontend/docs/01-stack-and-structure.md\",\"cashnest-frontend/docs/auth/01-cookie-auth.md\",\"cashnest-frontend/docs/data/02-client-request.md\",\"cashnest-frontend/docs/data/03-global-progress.md\",\"cashnest-frontend/docs/data/04-file-upload.md\",\"cashnest-frontend/docs/error/01-handling.md\",\"docs/README.md\",\"docs/project/01-requirements.md\",\"docs/project/02-architecture.md\",\"docs/project/03-api-contract.md\",\"docs/project/04-data-model.md\"]]"
+}

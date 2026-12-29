@@ -19,6 +19,8 @@
 | 서버 조회 404 (상세 화면) | `notFound()` → `not-found.tsx` |
 | 서버 조회 그 밖의 4xx | `message`를 화면에 렌더링 |
 | 서버 조회 5xx, 예상 못 한 오류 | `error.tsx` |
+| 파일 접수 실패 | 파일 선택 자리에 `message` ([파일 업로드와 상태 조회](../data/04-file-upload.md)) |
+| 주기적 조회 실패 | 알리지 않고 다음 차례에 다시. 401만 공통 처리 |
 
 ---
 
@@ -39,8 +41,10 @@ export const HttpStatus = {
   NOT_FOUND: 404,
   METHOD_NOT_ALLOWED: 405,
   CONFLICT: 409,
+  PAYLOAD_TOO_LARGE: 413,
   TOO_MANY_REQUESTS: 429,
   INTERNAL_SERVER_ERROR: 500,
+  SERVICE_UNAVAILABLE: 503,
 } as const;
 ```
 

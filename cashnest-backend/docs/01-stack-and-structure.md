@@ -16,7 +16,7 @@
 | 인증 | Spring Security, JWT (jjwt) | | 1차 |
 | 소셜 로그인 | Spring Security OAuth2 Client | | 후순위 (AUTH-03·04 착수 때) |
 | AI 연동 | Spring AI (OpenAI, Ollama) | starter 없이 `spring-ai-bom` + `org.springframework.ai:spring-ai-openai`만 쓴다(새 의존성 없음). `ai` 패키지가 `OpenAiChatModel`(Chat Completions API)을 직접 만들고, 로컬 LLM(Ollama)도 같은 클래스로 Ollama의 `/v1`을 부른다. 구조화 결과는 `BeanOutputConverter`(spring-ai-model, Jackson 3)로 바꾼다. `ChatClient`(spring-ai-client-chat)는 쓰지 않는다 | 1차(의존성), ai-base(구성) |
-| 엑셀/CSV 파싱 | Apache POI, Commons CSV | | 후순위 (UPL 착수 때) |
+| 엑셀/CSV 파싱 | Apache POI(`poi-ooxml`), Commons CSV | 스트리밍 읽기만 쓰고 `upload`에서만 import한다([업로드 처리](upload/01-upload-processing.md)) | 2차(upload) |
 | API 문서 | springdoc-openapi (Swagger UI) | | 1차 |
 | 코드 생성 | Lombok | `@RequiredArgsConstructor`(Spring Bean 생성자 주입), `@NoArgsConstructor`(Entity의 `protected` 기본 생성자)만 쓴다([생성자 주입](injection/01-constructor.md)) | 1차 |
 | 테스트 | JUnit 5, Mockito, AssertJ(spring-boot-starter-test), spring-security-test, Testcontainers(PostgreSQL) | | 1차 |
@@ -38,6 +38,8 @@
 | QueryDSL `querydsl-jpa` | 7.8.2 | `querydslVersion` |
 | QueryDSL `querydsl-apt` | 7.8 | `querydslAptVersion` |
 | Java toolchain | 21 | `java.toolchain` |
+| Apache POI `org.apache.poi:poi-ooxml` | 6.0.1 | `poiVersion` |
+| Apache Commons CSV `org.apache.commons:commons-csv` | 1.14.1 | `commonsCsvVersion` |
 
 - Boot 4.2.0 BOM이 관리하는 버전(직접 지정하지 않음): Spring Framework 7.1.0, Hibernate 7.4.15.Final, Flyway 12.11.0, PostgreSQL JDBC 42.7.14, Testcontainers 2.0.5, Jackson 3.1.8, Lombok 1.18.48.
 - Web 스타터는 Boot 4의 이름 `spring-boot-starter-webmvc`를 쓴다.
@@ -59,6 +61,7 @@
 - Flyway: 위 두 모듈 구성에서 자동 설정이 동작한다. 마이그레이션이 0개면 WARN `No migrations found` 후 정상 기동한다. 둘 중 하나를 뺀 구성은 시험하지 않았다.
 - Testcontainers: `testcontainers-postgresql` + `postgres:16-alpine`로 동작한다.
 - Lombok 1.18.48: `compileOnly`와 `annotationProcessor`로 넣고, `annotationProcessor`는 querydsl-apt보다 앞에 둔다. be-lombok(커밋 1750e07, develop-ledger 병합 8299d2c)에서 Java 21 toolchain으로 `./gradlew compileJava compileTestJava --rerun-tasks` 종료 0(Q 클래스 8개 생성), `./gradlew build --rerun-tasks` 종료 0(446 tests, 실패 0·오류 0·스킵 0)을 확인했다. javap로 Entity에 `protected` 기본 생성자가 생기고 Bean 생성자 파라미터 순서가 직접 쓴 생성자와 같음을 확인했다. 확인하지 않은 것: `annotationProcessor` 순서를 바꾼 구성, 로컬 서버 실행(생성자 주입은 Spring context를 띄우는 통합 테스트로 확인).
+- Apache POI 6.0.1, Commons CSV 1.14.1(2026-12-29, 사용자 승인. 앱 밖의 시험 코드로 확인): Java 21에서 1,000행 읽기, 5만 행의 1,001번째에서 중단(0.7초), 압축 폭탄과 외부 참조 거절, 수식의 저장된 값 읽기, CSV의 UTF-8(BOM)·CP949를 확인했다. OSV에 등록된 취약점은 두 버전 모두 없었다(전이 의존성은 버전별로 조회하지 않음). POI 6.0.1은 고를 때 나온 지 16일 된 버전이다. 문제가 있으면 5.5.1로 바꿀지 사용자에게 묻는다. 근거: [기술 확인](../../docs/reports/cto/2026-12-29-upload-tech-check.md) 5절.
 
 ## 2. 디렉터리 구조
 
@@ -92,7 +95,7 @@ cashnest-backend/
 
 - **도메인별 패키지** 구조. 레이어는 `controller → service → repository` 단방향 의존
 - 도메인의 `code/`에는 예외 코드 enum(`LedgerExceptionCode` 등)만 둔다. 예외 클래스는 `global/error/exception/`의 것을 쓰고 도메인에 만들지 않는다([예외 구조](exception/01-hierarchy.md)). 예외: `ai` 패키지는 AI 클라이언트의 실패 종류를 실행기에 전하는 내부 예외 `AiCallException`을 둔다. 응답으로 나가지 않고 실행기가 `ApplicationException`(503)으로 바꾼다([AI 호출](ai/01-ai-call.md) 규칙 10).
-- 도메인 사이 의존은 한 방향이다. `ledger`는 `category`를 참조한다(거래의 카테고리 FK·연관관계, 카테고리 조회). `category`는 `ledger`의 클래스(Entity, Repository, Service, enum)를 import하지 않는다. 두 도메인이 함께 쓰는 유형 enum은 `category` 쪽에 둔다. `category`가 거래를 다뤄야 하면 `category`가 interface를 선언하고 `ledger`가 구현한다. 예: 카테고리 삭제의 거래 처리는 `category/service/CategoryUsageHandler`(`long countLedgers(Long userId, Long categoryId)`, `long moveLedgers(Long userId, Long fromCategoryId, Category toCategory)`, `long deleteLedgers(Long userId, Long categoryId)`)를 `ledger/service/LedgerCategoryUsageHandler`가 `LedgerRepository`·`LedgerQueryRepository`로 구현한다([데이터 모델 §4 삭제](../../docs/project/04-data-model.md)). 구현체가 없으면 Bean 주입이 실패하므로 interface는 구현과 같은 topic에서 만든다.
+- 도메인 사이 의존은 한 방향이다. `ledger`는 `category`를 참조한다(거래의 카테고리 FK·연관관계, 카테고리 조회). `category`는 `ledger`의 클래스(Entity, Repository, Service, enum)를 import하지 않는다. 두 도메인이 함께 쓰는 유형 enum은 `category` 쪽에 둔다. `category`가 거래를 다뤄야 하면 `category`가 interface를 선언하고 `ledger`가 구현한다. 예: 카테고리 삭제의 거래 처리는 `category/service/CategoryUsageHandler`(`long countLedgers(Long userId, Long categoryId)`, `long moveLedgers(Long userId, Long fromCategoryId, Category toCategory)`, `long deleteLedgers(Long userId, Long categoryId)`)를 `ledger/service/LedgerCategoryUsageHandler`가 `LedgerRepository`·`LedgerQueryRepository`로 구현한다([데이터 모델 §4 삭제](../../docs/project/04-data-model.md)). 구현체가 없으면 Bean 주입이 실패하므로 interface는 구현과 같은 topic에서 만든다. `upload`는 `ai`·`ledger`·`category`를 참조하고, 이 셋은 `upload`를 import하지 않는다. `upload`가 `ai`에서 쓰는 것은 실행기와 사용량 서비스, 공통 호출 타입(`ai.client`의 interface와 record), 모의 예시 interface, 기능 enum, 예외 코드뿐이다.
 - `global`은 도메인 패키지를 import하지 않는다. DB 제약 위반을 도메인 오류 코드로 바꾸는 일(예: 카테고리 삭제의 `fk_ledgers_category` 위반 → 409 `CATEGORY_IN_USE`)은 그 요청을 처리하는 도메인 서비스가 한다. 서비스는 변경을 flush해 위반을 그 자리에서 받고, 제약 이름과 단계로 구별해 `ApplicationException`으로 바꾼다.
 
 ## 3. BE 구현 규약
@@ -110,7 +113,16 @@ cashnest-backend/
 
 ```yaml
 # application.yml (공통)
+spring:
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
+      file-size-threshold: 12MB   # 요청 최대 크기와 같게: 임시 파일을 만들지 않는다
 cashnest:
+  upload:
+    concurrency: 1                # 동시에 처리할 업로드 수
+    queue-capacity: 10            # 순서를 기다릴 수 있는 업로드 수
   ai:
     provider: mock            # mock | openai | ollama. prod는 application-prod.yml에서 openai
     openai:
@@ -131,10 +143,10 @@ cashnest:
       report: 5
       chat: 30
 ```
-- `timeout`은 AI 호출 1회 기준이다. 한 요청에서 여러 번 부르는 기능(upload의 추출 + 중복 의심)은 FE 요청 경로(Next.js rewrites)의 시간 제한과 함께 그 topic에서 확인한다. FE 요청 경로의 시간 제한은 BE가 그 요청에 쓸 수 있는 최대 시간보다 길어야 한다. 짧으면 화면에는 실패로 보이는데 BE는 결과를 완성해 1회로 센다. AI를 쓰는 각 기능 topic의 필수 확인 항목이다. 로컬 LLM은 한 번에 최대 5분이라 특히 확인이 필요하다. Ollama는 요청을 하나씩 처리하므로(실측 환경) 동시에 보낸 요청은 기다리는 시간도 시간 제한에 들어간다.
+- `timeout`은 AI 호출 1회 기준이다. 한 요청에서 여러 번 부르는 기능(upload의 추출 + 중복 의심)은 FE 요청 경로(Next.js rewrites)의 시간 제한과 함께 그 topic에서 확인한다. FE 요청 경로의 시간 제한은 BE가 그 요청에 쓸 수 있는 최대 시간보다 길어야 한다. 짧으면 화면에는 실패로 보이는데 BE는 결과를 완성해 1회로 센다. AI를 쓰는 각 기능 topic의 필수 확인 항목이다. 로컬 LLM은 한 번에 최대 5분이라 특히 확인이 필요하다. Ollama는 요청을 하나씩 처리하므로(실측 환경) 동시에 보낸 요청은 기다리는 시간도 시간 제한에 들어간다. 업로드는 접수만 하고 뒤에서 처리하므로 FE 요청 경로의 시간 제한과 관계없다. 접수 요청 안의 파일 읽기와 사진 줄이기, 1,000건 저장만 30초 안에 끝나면 된다.
 
 API 형식(경로, 응답, 페이징, 금액, 날짜)은 루트 아키텍처의 공통 규약을 따른다.
-주제별 상세 규칙: [Repository](persistence/01-repository.md) · [Entity](persistence/02-entity.md) · [DTO record](dto/01-record.md) · [객체 변환](dto/02-conversion.md) · [입력 검증](dto/03-validation.md) · [응답 형식](api/01-response.md) · [쿠키 인증](security/01-cookie-auth.md) · [Swagger 문서화](api/02-swagger.md) · [Javadoc](comment/01-javadoc.md) · [생성자 주입](injection/01-constructor.md) · [AI 호출](ai/01-ai-call.md)
+주제별 상세 규칙: [Repository](persistence/01-repository.md) · [Entity](persistence/02-entity.md) · [DTO record](dto/01-record.md) · [객체 변환](dto/02-conversion.md) · [입력 검증](dto/03-validation.md) · [응답 형식](api/01-response.md) · [쿠키 인증](security/01-cookie-auth.md) · [Swagger 문서화](api/02-swagger.md) · [Javadoc](comment/01-javadoc.md) · [생성자 주입](injection/01-constructor.md) · [AI 호출](ai/01-ai-call.md) · [업로드 처리](upload/01-upload-processing.md)
 
 ## 4. 로컬 실행
 

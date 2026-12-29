@@ -172,8 +172,9 @@ ledger_tags: 거래와 태그의 연결
 | V3__create_categories.sql (default_categories, categories, 기존 회원 복사) | category |
 | V4__create_ledgers.sql (ledgers, tags, ledger_tags) | ledger |
 | V5__create_ai_usages.sql (ai_usages) | ai-base |
+| V6__create_uploads.sql (uploads) | upload |
 
-- 위 번호는 topic별로 고정한다. 그 밖의 마이그레이션이 필요하면 PL이 V6부터 순서대로 배정한다. Flyway 기본 설정은 이미 적용된 버전보다 낮은 번호를 나중에 추가하면 기동 검증에서 실패하므로, 번호는 적용 순서대로 매기고 비워 두지 않는다.
+- 위 번호는 topic별로 고정한다. 그 밖의 마이그레이션이 필요하면 PL이 V7부터 순서대로 배정한다. Flyway 기본 설정은 이미 적용된 버전보다 낮은 번호를 나중에 추가하면 기동 검증에서 실패하므로, 번호는 적용 순서대로 매기고 비워 두지 않는다.
 
 ## 7. ai_usages (ai 패키지)
 회원·기능·기간별 AI 사용량(요구사항 AI-08, §8 #5·#10). 한도 값은 저장하지 않고 설정값(`cashnest.ai.limits.*`)을 쓴다.
@@ -202,8 +203,73 @@ ledger_tags: 거래와 태그의 연결
   4. 3에서 `uk_ai_usages_user_id_feature_period_start` 위반이 나면 다른 요청이 먼저 행을 만든 것이다. 1을 한 번 더 하고, 그래도 0이면 429다. 이 위반은 API 계약 §1의 409로 바꾸지 않는다.
   - 한도가 0이면 행을 만들지 않고 429다.
   - PostgreSQL은 실패한 문 뒤의 트랜잭션을 쓸 수 없으므로 1·3·4는 서로 다른 트랜잭션이다. 같은 클래스 안의 메서드 호출은 Spring 프록시를 거치지 않아 트랜잭션이 나뉘지 않으므로, 각 단계를 다른 Bean의 public 메서드로 둔다.
-- 취소(결과를 완성하지 못한 모든 경우. API 계약 §7 처리 순서 3)도 별도 트랜잭션으로 조건부 감소한다: `used_count = used_count - 1`, `updated_at = 현재 시각`, 조건은 차감한 행의 `user_id`·`feature`·`period_start`와 `used_count > 0`. 차감 때의 period_start를 그대로 쓰므로 자정·월말을 넘겨 실패해도 차감한 기간의 행에서 뺀다. 취소가 실패하거나 서버가 중간에 멈추면 1회가 남는다(감수, 요구사항 §8 #10). 다음 기간에는 새 행으로 세므로 이어지지 않는다. 예약 상태를 따로 저장하거나 정리 작업을 두지 않는다.
+- 취소(결과를 완성하지 못한 모든 경우. API 계약 §7 처리 순서 3)도 별도 트랜잭션으로 조건부 감소한다: `used_count = used_count - 1`, `updated_at = 현재 시각`, 조건은 차감한 행의 `user_id`·`feature`·`period_start`와 `used_count > 0`. 차감 때의 period_start를 그대로 쓰므로 자정·월말을 넘겨 실패해도 차감한 기간의 행에서 뺀다. 취소가 실패하거나 서버가 중간에 멈추면 1회가 남는다(감수, 요구사항 §8 #10). 다음 기간에는 새 행으로 세므로 이어지지 않는다. ai_usages에는 예약 상태를 따로 저장하지 않는다. 요청 안에서 끝나는 기능(REPORT, CHAT)은 정리 작업도 두지 않는다. 업로드는 요청이 끝난 뒤 처리하므로 예외다. 예약한 날짜를 uploads 행에 두고, 그 행의 상태 변경과 취소를 한 트랜잭션으로 묶어 서버가 중단돼도 정확히 1회 돌려준다(§8). 이때의 감소 조건은 위와 같고 별도 트랜잭션(REQUIRES_NEW)이 아니라 바깥 트랜잭션에 참여한다.
 - 동시성: READ COMMITTED에서 UPDATE가 행 잠금을 잡고 커밋된 최신 값으로 조건을 다시 확인하므로, 남은 횟수보다 많은 동시 요청은 남은 횟수만 성공한다. `@Lock`·`SELECT ... FOR UPDATE`·native query를 쓰지 않는다.
 - 조건부 증가·감소는 벌크 UPDATE다. Repository 규칙 8(전후 flush/clear, updated_at을 SET에 직접 넣음)을 따른다.
 - 추가 필수 테스트: (5) 남은 횟수 1에서 동시 요청 10개 → 1개만 성공, 9개 429, 최종 used_count = 한도. (6) 행이 없는 상태에서 동시 첫 요청 N개(N > 한도) → 한도만큼 성공, 행 1개. (7) 실패 뒤 취소하면 used_count가 1 줄고 0 밑으로 내려가지 않는다. (8) 23:59:59에 차감하고 00:00:00 뒤 취소해도 전날 행에서 뺀다(Clock 고정). (9) 실행기가 트랜잭션 안에서 불리면 차감이 바깥 트랜잭션과 따로 커밋된다(REQUIRES_NEW 확인). (10) 1단계가 0을 돌려준 뒤 2단계 조회 전에 다른 요청이 행을 만든 경우(used_count 1, 한도 2 이상) 429가 아니라 차감에 성공하고 used_count가 2가 된다. (11) 실행기에 넘긴 작업이 AI 실패가 아닌 예외(예: 저장 실패)를 던져도 used_count가 원래 값으로 돌아오고, 원래 예외가 그대로 나간다. (12) 취소가 실패해도 응답은 원래 오류다. (13) 남은 횟수 1에서 실패한 요청 뒤에 다시 보내면 성공한다.
 - 필수 테스트: (1) V5 적용 후 테이블·컬럼·제약 이름이 이 표와 같다. (2) 같은 (user_id, feature, period_start)로 두 번 넣으면 `uk_ai_usages_user_id_feature_period_start` 위반이다. (3) 목록에 없는 feature나 음수 used_count는 CHECK 위반이다. (4) 한 회원의 차감·취소가 다른 회원의 행을 바꾸지 않는다.
+
+## 8. uploads (upload 패키지)
+접수한 파일 1개의 상태와 등록 후보. 저장·취소·버리기·만료 때 행을 지우며 이력을 남기지 않는다. 원본 파일, 줄인 사진, AI에 보낸 내용, AI 응답 원문은 저장하지 않는다.
+
+| 컬럼 | 타입 | 제약 |
+|---|---|---|
+| id | BIGINT identity | PK |
+| user_id | BIGINT | NOT NULL, `fk_uploads_user` → users(id) |
+| status | VARCHAR(20) | NOT NULL, `ck_uploads_status` CHECK (status IN ('QUEUED','PROCESSING','READY','FAILED')) |
+| source_type | VARCHAR(20) | NOT NULL, `ck_uploads_source_type` CHECK (source_type IN ('TEMPLATE','SPREADSHEET','RECEIPT','TEXT')) |
+| file_name | VARCHAR(255) | NOT NULL. 경로와 제어 문자를 뺀 이름. 길면 앞 255자 |
+| failure_code | VARCHAR(30) | NULL, `ck_uploads_failure_code` CHECK (failure_code IN ('AI_UNAVAILABLE','COLUMNS_NOT_RECOGNIZED','SERVER_STOPPED','PROCESSING_ERROR')) |
+| duplicate_check | VARCHAR(20) | NULL, `ck_uploads_duplicate_check` CHECK (duplicate_check IN ('NOT_NEEDED','DONE','FAILED')) |
+| result | TEXT | NULL. 후보 목록 JSON(API 계약 §8의 Candidate 배열). 최대 1,000건 |
+| candidate_count, error_count, duplicate_count | INT | NULL. 목록에서 result를 읽지 않기 위한 값 |
+| usage_period_start | DATE | NULL. 돌려줄 수 있는 예약 1회의 기간 시작일(ai_usages.period_start와 같은 값) |
+| finished_at | TIMESTAMPTZ | NULL. READY나 FAILED가 된 시각 |
+| expires_at | TIMESTAMPTZ | NULL. finished_at + 7일 |
+| created_at, updated_at | TIMESTAMPTZ | NOT NULL |
+
+- `ck_uploads_state` CHECK: 상태와 값의 짝을 DB가 지킨다. enum CHECK는 NULL을 통과시킨다.
+
+| status | result·건수 3개·duplicate_check | failure_code | finished_at·expires_at | usage_period_start |
+|---|---|---|---|---|
+| QUEUED, PROCESSING | NULL | NULL | NULL | 예약이 있으면 값 |
+| READY | NOT NULL | NULL | NOT NULL | NULL |
+| FAILED | NULL | NOT NULL | NOT NULL | NULL |
+
+- 회원당 진행 중 1건: 부분 유일 인덱스 `uk_uploads_user_id_active` UNIQUE (user_id) WHERE status IN ('QUEUED','PROCESSING'). 순서 대기와 처리 중을 한 인덱스가 함께 덮으므로 QUEUED에서 PROCESSING으로 바뀌어도 자리는 하나다. JPA로는 표현하지 못하므로 마이그레이션에만 둔다. 위반은 upload 서비스가 409 `UPLOAD_IN_PROGRESS`로 바꾼다.
+- 인덱스 `idx_uploads_user_id (user_id)`: 목록 조회. 만료 삭제용 인덱스는 두지 않는다(행이 적다).
+- 후보를 행으로 나누지 않는다. 통째로 읽고 쓰기만 하며, 고친 내용은 서버에 저장하지 않는다. 카테고리 id는 JSON 안에 있어 FK가 없다. 그래서 후보 때문에 카테고리 삭제가 막히지 않고, 조회할 때 다시 확인한다.
+- 목록과 상태 조회는 result를 뺀 컬럼만 읽는다(QueryDSL projection).
+- 보관 기간이 지난 행(`expires_at <= 지금`)은 삭제 작업이 돌기 전이라도 모든 조회·저장·버리기와 10건 계산에서 없는 것으로 본다.
+
+### 상태 변경과 사용량
+- 진행 중(QUEUED, PROCESSING)에서 벗어나는 일은 한 번만 일어난다. 아래 변경은 모두 조건부 UPDATE나 DELETE이며, 바뀐 행이 1개일 때만 다음 일을 한다. 0개면 다른 쪽이 먼저 기록한 것이므로 아무것도 하지 않는다.
+
+| 일 | 조건 | 결과 | 예약 1회 |
+|---|---|---|---|
+| 처리 시작 | id, QUEUED | PROCESSING | 그대로 |
+| 완성 | id, PROCESSING | READY + 후보 | 확정(돌려주지 않음) |
+| 템플릿의 중복 확인 실패 | id, QUEUED 또는 PROCESSING | READY + 후보, duplicate_check FAILED | 돌려줌 |
+| 처리 실패 | id, QUEUED 또는 PROCESSING | FAILED | 돌려줌 |
+| 사용자 취소 | id, user_id, QUEUED 또는 PROCESSING | 행 삭제 | 돌려줌 |
+| 대기 자리가 차서 접수 되돌리기 | id, QUEUED | 행 삭제 | 돌려줌 |
+| 재시작 정리 | id, QUEUED 또는 PROCESSING | FAILED(SERVER_STOPPED) | 돌려줌 |
+
+- 돌려주기는 상태 변경과 같은 트랜잭션에서 usage_period_start가 있을 때만 한다. 둘 중 하나가 실패하면 함께 되돌아가고 행은 진행 중으로 남는다. 그때는 사용자가 취소하거나 재시작 정리가 다시 처리한다.
+- READY와 FAILED로 바꿀 때 usage_period_start를 NULL로 만든다. 값이 있다는 것은 '아직 돌려줄 수 있는 예약'이라는 뜻이고 `ck_uploads_state`가 이를 지킨다. 이 값은 접수한 뒤 바뀌지 않으므로 먼저 읽고 조건부로 바꿔도 된다.
+- 잠금 순서는 항상 uploads 다음 ai_usages다. 명시적 잠금(`FOR UPDATE`, `@Lock`)은 쓰지 않는다.
+
+### 접수
+1. 진행 중인 업로드가 있으면 409, 보관 기간이 남은 READY가 10건이면 409. 사용량을 예약하기 전에 확인한다.
+2. AI가 필요하면 1회를 예약한다(§7의 차감. 별도 트랜잭션으로 확정).
+3. 한 트랜잭션에서 QUEUED 행을 넣고 flush한 뒤 READY 수를 다시 센다. 10건이면 되돌리고 409다. AI가 필요 없는 템플릿은 같은 트랜잭션에서 READY로 바꾼다. 처음부터 READY로 넣지 않는다. QUEUED로 먼저 넣어야 같은 회원의 동시 접수가 유일 인덱스에서 차례를 기다려 10건을 넘지 않는다.
+4. 3이 실패하면 2의 예약을 별도 트랜잭션으로 취소한다. 2와 3 사이에 서버가 꺼지면 1회가 남는다(요구사항 §8 #10이 감수한 경우).
+5. 커밋한 뒤 실행기에 넘긴다. 자리가 없으면 위 표의 '접수 되돌리기'를 하고 503이다. 템플릿은 '중복 확인 실패'로 처리한다.
+
+### 저장, 만료, 재시작
+- 저장: 한 트랜잭션에서 (1) id·user_id·READY·보관 기간 조건으로 행을 먼저 지우고 (2) 1행이면 거래를 모두 넣는다. 0행이면 거래를 넣지 않고 404나 409다. 동시에 온 저장은 (1)에서 기다렸다가, 앞의 저장이 성공하면 0행이 되고 되돌아가면 이어서 진행한다.
+- 만료: 1시간마다 `expires_at <= 지금`인 행을 지운다. 기동한 뒤에도 한 번 지운다. 회원 조건이 없는 유일한 삭제이며 정리 작업에서만 쓴다.
+- 재시작: 웹 요청을 받기 전에 QUEUED와 PROCESSING을 모두 위 표대로 정리한다. BE 1대가 전제다.
+- 회원 탈퇴(AUTH-08) 착수 때 이 테이블도 삭제 대상에 넣는다.
+
+- 필수 테스트: (1) V6 적용 후 컬럼·제약·인덱스 이름이 이 표와 같고, `ck_uploads_state`를 어기는 조합이 거절된다. (2) PROCESSING이 있을 때 QUEUED를 넣으면 유일 위반이고, READY·FAILED가 있을 때는 들어간다. (3) 같은 회원이 동시에 접수하면 1건만 생기고 사용량도 1회만 는다. (4) 취소·완성·실패·재시작 정리를 동시에 실행해도 하나만 적용되고, 완성이 이기면 1회, 나머지는 0회다. (5) 사용량 감소가 실패하면 상태도 그대로다. (6) 전날 예약한 업로드를 다음 날 취소하거나 재시작 정리하면 전날 행에서 뺀다(Clock 고정). (7) READY 9건에서 템플릿을 동시에 접수해도 10건을 넘지 않는다. (8) 두 탭에서 동시에 저장하면 거래가 한 번만 생기고 나머지는 404다. (9) 거래 저장이 실패하면 업로드가 남는다. (10) 만료된 행은 삭제 전에도 조회·저장되지 않고, 삭제 작업은 만료되지 않은 행과 진행 중인 행을 지우지 않는다. (11) 다른 회원의 업로드는 조회·취소·저장·버리기가 모두 404이고 행이 그대로다. (12) 후보가 쓰는 카테고리를 삭제할 수 있고, 다시 조회하면 그 후보의 categoryId가 null이다.

@@ -9,18 +9,18 @@
 ## 핵심 규칙
 1. 외부 AI 호출은 `ai` 패키지의 AI 클라이언트 interface로만 한다. `ai`는 다른 도메인(`ledger`, `category`, `statistics`, `user`)을 import하지 않고, 다른 도메인이 `ai`의 실행기를 가져다 쓴다. `global`도 `ai`를 import하지 않는다.
 2. AI 클라이언트의 입력은 기능, 시스템 지시문, 사용자 텍스트, 이미지(바이트 + MIME 형식, 0개 이상), 결과 타입(record)이다. 회원 id·이메일·이름을 넣는 자리를 두지 않는다.
-3. 기능 서비스는 실행기만 부른다. 실행기는 '차감 → 작업(AI 호출 1번 이상 + 결과 만들기) → 완성하지 못하면 취소' 순서를 한 곳에서 처리한다. 입력 검증(파일 형식·크기 등)은 실행기를 부르기 전에 끝낸다. 검증 실패는 차감하지 않는다. 결과 변환과 저장은 실행기에 넘기는 작업 안에 둔다. 저장은 AI 호출이 모두 끝난 뒤 작업의 마지막에 다른 Bean의 짧은 트랜잭션으로 한다. 실행기가 값을 돌려준 뒤에는 기능 서비스가 실패할 수 있는 일을 하지 않는다(그 뒤의 오류는 취소되지 않는다).
-4. 실행기는 트랜잭션 밖에서 부른다. 차감과 취소는 다른 Bean의 메서드에서 각각 별도 트랜잭션(`REQUIRES_NEW`)으로 확정한다. AI 호출 동안 DB 트랜잭션·잠금을 잡지 않는다.
-5. 작업이 정상으로 끝나지 않으면 예외 종류와 관계없이 차감을 취소한다. AI 실패(시간 초과, 제공자 오류, 컨텍스트 초과, 잘린 응답, 거부, 응답 형식 오류, 빈 결과)는 503 `AI_UNAVAILABLE`로 바꾸고, 그 밖의 예외는 바꾸지 않고 그대로 던진다. 취소가 실패해도 원래 오류로 응답하고, 취소 실패는 기능과 예외 클래스 이름만 ERROR 한 줄로 남긴다. 작업이 던지는 예외 메시지에 AI 응답 원문을 넣지 않는다. 자동 재시도는 하지 않는다. 제공자가 429를 돌려줘도 503이다(429 `AI_USAGE_LIMIT_EXCEEDED`는 우리 한도에만 쓴다). 여러 번 부르는 작업에서 일부 호출이 실패해도 기능이 나머지로 정상 결과(200)를 만들기로 정했으면 완성한 것으로 보고 센다. 그렇게 할지는 기능 topic이 정한다. 실패해도 다른 방식(API ↔ 로컬 LLM)으로 자동 전환하지 않는다.
+3. 기능 서비스는 실행기만 부른다. 실행기는 '차감 → 작업(AI 호출 1번 이상 + 결과 만들기) → 완성하지 못하면 취소' 순서를 한 곳에서 처리한다. 입력 검증(파일 형식·크기 등)은 실행기를 부르기 전에 끝낸다. 검증 실패는 차감하지 않는다. 결과 변환과 저장은 실행기에 넘기는 작업 안에 둔다. 저장은 AI 호출이 모두 끝난 뒤 작업의 마지막에 다른 Bean의 짧은 트랜잭션으로 한다. 실행기가 값을 돌려준 뒤에는 기능 서비스가 실패할 수 있는 일을 하지 않는다(그 뒤의 오류는 취소되지 않는다). 예외(upload): 요청이 끝난 뒤 처리하므로 접수 때 `AiUsageService.consume`으로 먼저 예약하고, 뒤에서는 `AiExecutor.executeReserved`로 AI만 부른다. 이 메서드는 차감도 취소도 하지 않고 AI 실패 변환과 로그만 `execute`와 같게 한다. 예약을 돌려주는 책임은 `upload`의 상태 변경에 있다([업로드 처리](../upload/01-upload-processing.md) 규칙 1). 다른 기능은 `execute`를 쓴다.
+4. 실행기는 트랜잭션 밖에서 부른다. 차감과 취소는 다른 Bean의 메서드에서 각각 별도 트랜잭션(`REQUIRES_NEW`)으로 확정한다. AI 호출 동안 DB 트랜잭션·잠금을 잡지 않는다. 예외(upload): 뒤에서 처리한 결과의 취소는 `AiUsageService.cancelInCurrentTransaction`으로 한다. 상태 변경 트랜잭션에 참여해야(`Propagation.MANDATORY`) 둘이 함께 확정된다. 트랜잭션 밖에서 부르면 예외가 난다. `executeReserved`는 `execute`처럼 트랜잭션 밖에서 부른다.
+5. 작업이 정상으로 끝나지 않으면 예외 종류와 관계없이 차감을 취소한다. AI 실패(시간 초과, 제공자 오류, 컨텍스트 초과, 잘린 응답, 거부, 응답 형식 오류, 빈 결과)는 503 `AI_UNAVAILABLE`로 바꾸고, 그 밖의 예외는 바꾸지 않고 그대로 던진다. 취소가 실패해도 원래 오류로 응답하고, 취소 실패는 기능과 예외 클래스 이름만 ERROR 한 줄로 남긴다. 작업이 던지는 예외 메시지에 AI 응답 원문을 넣지 않는다. 자동 재시도는 하지 않는다. 제공자가 429를 돌려줘도 503이다(429 `AI_USAGE_LIMIT_EXCEEDED`는 우리 한도에만 쓴다). 여러 번 부르는 작업에서 일부 호출이 실패해도 기능이 나머지로 정상 결과(200)를 만들기로 정했으면 완성한 것으로 보고 센다. 그렇게 할지는 기능 topic이 정한다. 실패해도 다른 방식(API ↔ 로컬 LLM)으로 자동 전환하지 않는다. upload는 503 대신 업로드 상태로 실패를 알린다. `executeReserved`가 던진 `AI_UNAVAILABLE`을 `upload`가 잡아 `failure_code`로 바꾼다. 취소가 실패하면 상태 변경도 되돌아가므로 사용자 취소나 재시작 정리가 다시 처리한다.
 6. 빈 결과는 '응답 본문이 없거나 공백' 또는 '구조화 타입으로 바꾼 결과가 null'만 뜻한다. 결과 안의 목록이 0건인 경우는 빈 결과가 아니며 정상·실패 판단은 기능 topic이 한다.
-7. 로그는 실행기가 호출마다 한 줄(INFO)로 기능, 결과(`SUCCESS`, `LIMIT_EXCEEDED`, `TIMEOUT`, `PROVIDER_ERROR`, `CONTEXT_EXCEEDED`, `TRUNCATED`, `FILTERED`, `INVALID_FORMAT`, `EMPTY`, `WORK_FAILED`(AI 실패가 아닌 작업 안의 오류)), 걸린 시간(ms)만 남긴다. 프롬프트, 응답 원문, 이미지, 키, 회원 id는 남기지 않는다. `OPENAI_LOG` 환경변수를 쓰지 않고 `com.openai`·`org.springframework.ai` 로그 수준을 DEBUG 이하로 내리지 않는다.
-8. 모의 구현은 기능별 고정 예시를 돌려주고 입력을 분석하지 않는다. 예시는 기능 topic이 파일 하나(Bean 하나)로 등록한다. 등록되지 않은 기능은 빈 결과와 같이 503이다.
+7. 로그는 실행기가 `execute`·`executeReserved` 호출마다 한 줄(INFO)로 기능, 결과(`SUCCESS`, `LIMIT_EXCEEDED`, `TIMEOUT`, `PROVIDER_ERROR`, `CONTEXT_EXCEEDED`, `TRUNCATED`, `FILTERED`, `INVALID_FORMAT`, `EMPTY`, `WORK_FAILED`(AI 실패가 아닌 작업 안의 오류)), 걸린 시간(ms)만 남긴다. 프롬프트, 응답 원문, 이미지, 키, 회원 id는 남기지 않는다. `OPENAI_LOG` 환경변수를 쓰지 않고 `com.openai`·`org.springframework.ai` 로그 수준을 DEBUG 이하로 내리지 않는다.
+8. 모의 구현은 기능별 고정 예시를 돌려주고 입력을 분석하지 않는다. 예시는 기능 topic이 결과 타입마다 Bean 하나로 등록하고 파일 하나에 모은다(모의 구현은 기능과 결과 타입이 모두 맞는 예시를 고른다). 등록되지 않은 기능은 빈 결과와 같이 503이다.
 9. 테스트는 AI 클라이언트 테스트 대역으로 응답(정상, 형식 오류, 시간 초과, 빈 결과, 잘린 응답, 거부)을 테스트마다 정한다. OpenAI·Ollama 구현은 로컬 가짜 HTTP 서버로 확인한다([BE 테스트](../test/01-test.md)).
 10. AI 클라이언트 구현은 실패를 `ai` 패키지 내부 예외 `AiCallException`(실패 종류 enum만 가짐, 원래 예외의 메시지를 담지 않음)으로 실행기에 알린다. 이 예외는 실행기가 잡아 503으로 바꾸므로 응답·핸들러로 나가지 않는다. 도메인에 예외 클래스를 두지 않는 BE 구조 §2의 예외다.
 11. OpenAI 형식의 구현(OpenAI, Ollama)은 본문을 쓰기 전에 종료 사유를 검사한다. HTTP 200이어도 `ChatGenerationMetadata.getFinishReasonCategory()`가 `COMPLETED`일 때만 본문을 쓴다. 검사 순서: 결과 없음 → `EMPTY`, `TRUNCATED` → `TRUNCATED`, `FILTERED`(내용 필터, 모델의 refusal) → `FILTERED`, 그 밖(`TOOL_CALL`, `OTHER`, `UNSPECIFIED`) → `INVALID_FORMAT`, 본문이 공백 → `EMPTY`, 구조화 변환 실패 → `INVALID_FORMAT`. 거부는 본문이 비어 있으므로 종료 사유를 본문보다 먼저 본다. 제공자 오류의 `code()`가 `context_length_exceeded`면 `CONTEXT_EXCEEDED`, 아니면 `PROVIDER_ERROR`다(이 값은 ⚠ 검증 전. 값이 달라도 취소와 503은 같고 로그 종류만 달라진다). `TOOL_CALL`의 처리는 ai-chat topic이 정한다. Ollama는 오류 `code`가 null이라 컨텍스트 초과도 `PROVIDER_ERROR`로 남는다. 취소와 503은 같다. 오류 메시지 문자열로 종류를 추측하지 않는다.
 12. 구현은 `ai/client/` 아래 방식별 폴더로 나눈다. 의존은 `api`·`local` → `openaicompat` → 공통 interface 한 방향이고, 방식끼리는 서로 import하지 않는다. 기능 서비스와 실행기는 공통 interface만 쓴다. 모의 예시 등록(`mock`의 interface)만 예외로 기능 topic이 구현한다.
    - `openaicompat`: 요청 만들기, 재전송 차단(`maxRetries(0)`과 HTTP client의 재전송 차단), 종료 사유 검사, 실패 분류, 구조화 변환. 두 방식에 똑같이 적용하며 방식별로 다시 만들지 않는다. `com.openai`·`okhttp3`·`org.springframework.ai`는 이 폴더에서만 import한다.
-   - `api`: OpenAI 설정값과 키 검사. `local`: Ollama 설정값, 주소 검사, 자리표시 키, `reasoningEffort` `none`, 프록시 사용 안 함(`Proxy.NO_PROXY`. JVM 프록시 설정이 있어도 요청이 이 컴퓨터 밖으로 나가지 않게 한다). 방식마다 다른 값만 `openaicompat`에 넘긴다.
+   - `api`: OpenAI 설정값과 키 검사. `local`: Ollama 설정값, 주소 검사, 자리표시 키, `reasoningEffort` `none`, HTTP 프록시 사용 안 함(`Proxy.NO_PROXY`. JVM에 HTTP 프록시 설정이 있어도 요청이 그 프록시로 가지 않는다). 남는 조건: JVM 옵션으로 `socksProxyHost`를 주고 `socksNonProxyHosts`를 빈 값으로 두면 로컬 주소도 SOCKS 프록시로 갈 수 있다(소스로만 확인, ⚠ 검증 전). 두 옵션을 함께 쓰지 않는다. 방식마다 다른 값만 `openaicompat`에 넘긴다.
    - 제공자 추가: OpenAI와 같은 형식이면 `api`나 `local`에 설정과 Bean 등록을 더한다. 형식이 다르면 새 폴더에 `AiClient` 구현을 더한다. 둘 다 `provider` enum 값과 설정 블록을 함께 더하고 기능 코드는 바꾸지 않는다.
 13. 로컬 LLM(`ollama`)은 기동할 때 연결이나 모델을 검사하지 않는다. AI와 관계없는 기능까지 멈추지 않게 하고, Ollama를 나중에 켜도 BE를 다시 시작하지 않게 하기 위해서다. 연결 실패와 모델 없음(404)은 호출할 때 `PROVIDER_ERROR`이며 차감을 취소하고 503이다. 실제 OpenAI 키를 Ollama로 보내지 않도록 자리표시 키와 주소를 항상 넣는다. 모델이나 Ollama 버전을 바꾸면 컨텍스트를 넘는 입력이 오류로 거절되는지 먼저 확인한다. 오류 없이 자르는 모델(예: `qwen3:8b`, `/v1`)은 일부만 읽은 결과가 정상으로 보이므로 쓰지 않는다(아키텍처 §9 #12).
 
@@ -69,6 +69,22 @@ public <T> T execute(Long userId, AiFeature feature, Function<AiClient, T> work)
             cancelQuietly(ticket);                                  // 모든 실패에서 취소. 취소 실패가 원래 오류를 덮지 않는다
         }
     }
+}
+```
+```java
+// ai/service/AiExecutor.java: 이미 예약한 작업의 AI 호출. upload만 쓴다
+public <T> T executeReserved(AiFeature feature, Function<AiClient, T> work) {
+    try {
+        return work.apply(aiClient);          // 로그는 생략
+    } catch (AiCallException e) {
+        throw new ApplicationException(AiExceptionCode.AI_UNAVAILABLE);
+    }
+}
+
+// ai/service/AiUsageService.java: 바깥 트랜잭션과 함께 확정되는 취소. upload만 쓴다
+@Transactional(propagation = Propagation.MANDATORY)
+public void cancelInCurrentTransaction(AiUsageTicket ticket) {
+    aiUsageQueryRepository.decrementAboveZero(ticket.userId(), ticket.feature(), ticket.periodStart());
 }
 ```
 

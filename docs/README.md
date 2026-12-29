@@ -38,7 +38,8 @@
   - [injection/01-constructor.md](../cashnest-backend/docs/injection/01-constructor.md) — 생성자 주입, Lombok @RequiredArgsConstructor·@NoArgsConstructor 사용 범위
   - [security/01-cookie-auth.md](../cashnest-backend/docs/security/01-cookie-auth.md) — 인증 쿠키 발급, JWT 필터, CSRF
   - [ai/01-ai-call.md](../cashnest-backend/docs/ai/01-ai-call.md) — AI 클라이언트·실행기, 차감·취소 순서, 실패 503, 모의 구현, 로그 금지 항목
-  - [test/01-test.md](../cashnest-backend/docs/test/01-test.md) — BE 테스트 실행, 실제 DB, 필수 대상, 보안 필터 적용, 외부 HTTP 가짜 서버
+  - [upload/01-upload-processing.md](../cashnest-backend/docs/upload/01-upload-processing.md) — 업로드 상태 변경, 실행기와 대기 자리, 취소, 재시작 정리, 파일 읽기, AI 입출력 검사
+  - [test/01-test.md](../cashnest-backend/docs/test/01-test.md) — BE 테스트 실행, 실제 DB, 필수 대상, 보안 필터 적용, 외부 HTTP 가짜 서버, 업로드의 뒤 처리
 - [cashnest-frontend/docs/01-stack-and-structure.md](../cashnest-frontend/docs/01-stack-and-structure.md) — FE 스택, 디렉터리 구조, 구현 규약
   - [structure/01-directory.md](../cashnest-frontend/docs/structure/01-directory.md) — app·features·shared 구조, route group
   - [structure/02-naming.md](../cashnest-frontend/docs/structure/02-naming.md) — 파일·폴더·코드 이름 규칙
@@ -48,6 +49,7 @@
   - [data/01-server-fetch.md](../cashnest-frontend/docs/data/01-server-fetch.md) — 첫 화면 서버 조회, URL 필터, 갱신
   - [data/02-client-request.md](../cashnest-frontend/docs/data/02-client-request.md) — Axios, useRequest, 브라우저 조회
   - [data/03-global-progress.md](../cashnest-frontend/docs/data/03-global-progress.md) — 전역 진행 바, 이동 감지, 요청 수
+  - [data/04-file-upload.md](../cashnest-frontend/docs/data/04-file-upload.md) — 파일 전송과 크기 설정, 상태 주기적 조회, 업로드 오류 안내, 후보 저장
   - [form/01-validation.md](../cashnest-frontend/docs/form/01-validation.md) — useState 폼, 검증 함수, BE 검증 오류 표시
   - [error/01-handling.md](../cashnest-frontend/docs/error/01-handling.md) — 공통 alert, 서버 오류 화면
   - [auth/01-cookie-auth.md](../cashnest-frontend/docs/auth/01-cookie-auth.md) — 쿠키 인증, rewrites, proxy.ts, CSRF
@@ -113,7 +115,7 @@ Reviewer가 변경 범위에 맞는 것을 골라 본다.
 ### project/
 - [01-requirements.md](project/01-requirements.md) — 요구사항 정의서 (기능/비기능, MVP 범위)
 - [02-architecture.md](project/02-architecture.md) — 아키텍처, 기술 스택, 인증·AI 연동 설계
-- [03-api-contract.md](project/03-api-contract.md) — API 계약 (인증·카테고리·거래·통계·AI 공통의 요청·응답·오류·권한·계산식)
+- [03-api-contract.md](project/03-api-contract.md) — API 계약 (인증·카테고리·거래·통계·AI 공통·업로드의 요청·응답·오류·권한·계산식)
 - [04-data-model.md](project/04-data-model.md) — 테이블·제약·인덱스·소유권·마이그레이션 순서
 
 ### ai-feedback/
