@@ -56,6 +56,8 @@ public class OpenAiCompatibleClient implements AiClient {
                 .reasoningEffort(settings.reasoningEffort())
                 .timeout(settings.timeout())
                 .maxRetries(0)
+                // null이면 JVM 기본 프록시 설정을 따른다
+                .proxy(settings.proxy())
                 .build();
     }
 
