@@ -61,7 +61,7 @@ mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
 - 핸들러는 `POST /v1/chat/completions`의 요청 본문과 헤더를 저장해 두고, 테스트가 정한 상태 코드와 본문을 돌려준다.
 - 확인할 것: 요청의 model·지시문·이미지 포함(테스트에서 저장한 본문 검사), 정상 응답의 구조화 변환, 4xx·5xx(429 포함) → 503 `AI_UNAVAILABLE`, 시간 초과(설정 타임아웃을 짧게 두고 핸들러가 그보다 오래 대기) → 503, 형식이 맞지 않는 본문 → 503, HTTP 200이지만 finish_reason이 length(본문이 정상 JSON이어도)·content_filter이거나 refusal이 있는 응답 → 503, choices가 빈 응답 → 503, 400과 code context_length_exceeded → 503이고 실패 종류 `CONTEXT_EXCEEDED`, 재시도 없음(요청이 1번만 들어왔는지).
 - 공통 호출 코드(`openaicompat`)의 위 항목은 OpenAI와 Ollama 설정 양쪽으로 실행한다(파라미터 테스트). 방식마다 따로 확인할 것:
-  - Ollama: 요청 본문에 `reasoning_effort` `none`이 있다. 이미지가 없으면 텍스트 모델, 있으면 비전 모델이다(기본값이 같으므로 테스트 설정에서는 두 이름을 다르게 준다). `OPENAI_API_KEY` 설정값이 있어도 `Authorization` 헤더에 그 값이 없다. 404(모델 없음)와 연결 거부 → `PROVIDER_ERROR`. 재전송 없음.
+  - Ollama: 요청 본문에 `reasoning_effort` `none`이 있다. 이미지가 없으면 텍스트 모델, 있으면 비전 모델이다(기본값이 같으므로 테스트 설정에서는 두 이름을 다르게 준다). `OPENAI_API_KEY` 설정값이 있어도 `Authorization` 헤더에 그 값이 없다. 404(모델 없음)와 연결 거부 → `PROVIDER_ERROR`. 재전송 없음. JVM 프록시 설정이 있어도 요청이 프록시로 가지 않는다.
   - OpenAI: 요청 본문에 `reasoning_effort`가 없다(기존 요청 형식 유지).
   - 설정: `ollama`는 키와 Ollama 서버 없이 기동한다. `ollama.base-url`이 이 컴퓨터의 주소가 아니면 기동이 실패한다. `provider`마다 `AiClient` Bean이 하나다.
   - 구조: `ai/client` 폴더 사이의 import 방향(AI 호출 규칙 12).
