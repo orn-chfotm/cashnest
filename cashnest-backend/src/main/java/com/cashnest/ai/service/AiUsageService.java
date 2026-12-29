@@ -18,6 +18,7 @@ import lombok.RequiredArgsConstructor;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /** AI 사용량의 차감, 취소, 조회. */
@@ -53,9 +54,12 @@ public class AiUsageService {
         aiUsageWriter.decrement(ticket);
     }
 
-    /** 바깥 트랜잭션과 함께 확정되는 취소. upload만 쓴다. */
+    /**
+     * 바깥 트랜잭션과 함께 확정되는 취소. 트랜잭션 밖에서 부르면 예외다. upload만 쓴다. 영속성 컨텍스트를 비운다.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
     public void cancelInCurrentTransaction(AiUsageTicket ticket) {
-        // 골격
+        aiUsageQueryRepository.decrementAboveZero(ticket.userId(), ticket.feature(), ticket.periodStart());
     }
 
     /** 내 기능별 이번 기간 사용량을 {@link AiFeature} 선언 순서로 돌려준다. 기록이 없는 기능의 사용량은 0이다. */
