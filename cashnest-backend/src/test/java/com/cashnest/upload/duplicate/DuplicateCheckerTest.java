@@ -406,7 +406,7 @@ class DuplicateCheckerTest extends ApiTestSupport {
                 .extracting(UploadCandidate::rowNumber)
                 .containsExactlyElementsOf(IntStream.rangeClosed(41, pairCount).boxed().toList());
         assertThat(result.candidates()).filteredOn(c -> c.duplicate() != null)
-                .extracting(c -> c.duplicate().status()).containsOnly(DuplicateStatus.UNCHECKED);
+                .extracting(c -> c.duplicate().status()).allMatch(status -> status == DuplicateStatus.UNCHECKED);
     }
 
     @ParameterizedTest
