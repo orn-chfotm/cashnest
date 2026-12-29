@@ -75,7 +75,7 @@ public class UploadController {
         return SuccessResponse.of(uploadReceiver.receive(userId, file.getOriginalFilename(), file.getBytes()));
     }
 
-    @Operation(summary = "업로드 목록",description = "로그인한 사용자의 업로드와 상태를 최근에 올린 순서로 조회한다.")
+    @Operation(summary = "업로드 목록", description = "로그인한 사용자의 업로드와 상태를 최근에 올린 순서로 조회한다.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "조회 성공. 업로드가 없으면 빈 목록이다.")
     })
