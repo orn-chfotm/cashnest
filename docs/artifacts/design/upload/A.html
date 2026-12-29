@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>upload A - 한 장 표</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1440px;background:#f8fafc;color:#0f172a;font:13.5px/1.45 system-ui,"Malgun Gothic",sans-serif}
+.cap{height:34px;background:#0f172a;color:#fff;display:flex;align-items:center;gap:14px;padding:0 20px;font-size:13px}.cap span{color:#cbd5e1;font-size:12px}
+.hdr{height:52px;background:#fff;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;padding:0 24px}
+.logo{font-size:17px;font-weight:700;color:#1e3a8a}.nav{display:flex;background:#f1f5f9;border-radius:99px;padding:3px}.nav b{padding:5px 18px;border-radius:99px;color:#475569}.nav b.on{background:#1e3a8a;color:#fff}
+.sub{height:48px;background:#fff;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:center;position:relative;font-weight:700;font-size:16px}.sub .l{position:absolute;left:14px}.sub .r{position:absolute;right:12px;display:flex;gap:8px;font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:30px;padding:0 12px;border-radius:9px;border:1px solid #e2e8f0;background:#fff;font-weight:600;font-size:12.5px;white-space:nowrap;color:#0f172a}.btn.p{background:#1e3a8a;border-color:#1e3a8a;color:#fff}.btn.d{color:#b91c1c;border-color:#fecaca;background:#fef2f2}.btn.off{opacity:.5}
+.badge{display:inline-flex;align-items:center;gap:3px;border-radius:5px;padding:1px 6px;font-size:11.5px;font-weight:700;border:1px solid;white-space:nowrap}
+.er{color:#b91c1c;border-color:#b91c1c;background:#fef2f2}.du{color:#92400e;border-color:#d97706;border-style:dashed;background:#fffbeb}.un{color:#334155;border-color:#64748b;border-style:dotted;background:#f1f5f9}.ai{color:#1e3a8a;border-color:#93c5fd;background:#dbeafe}
+.num{display:inline-block;min-width:18px;height:18px;border-radius:9px;background:#b91c1c;color:#fff;font-size:11px;font-weight:700;text-align:center;line-height:18px;padding:0 5px}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px}
+.mu{color:#475569;font-size:12px}.red{color:#b91c1c}.grn{color:#15803d}
+.ico{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;flex:none;vertical-align:middle}
+.in{display:inline-flex;align-items:center;gap:6px;height:28px;border:1px solid #8493a8;border-radius:7px;padding:0 8px;background:#fff;white-space:nowrap}
+.cb{display:inline-block;width:15px;height:15px;border:1.5px solid #8493a8;border-radius:4px;background:#fff;vertical-align:middle;line-height:12px;text-align:center;font-size:11px;font-weight:700}.cb.on{background:#1e3a8a;border-color:#1e3a8a;color:#fff}
+.note{background:#fffbeb;border:1px solid #fde68a;border-radius:9px;padding:6px 12px;font-size:12px}
+.tb{width:100%;border-collapse:collapse;background:#fff}.tb th{background:#f1f5f9;text-align:left;font-size:12px;color:#475569;padding:6px 8px;border-bottom:1px solid #e2e8f0}.tb td{padding:4px 8px;border-bottom:1px solid #e2e8f0;white-space:nowrap}
+.tb tr.bad td{background:#fef2f2}.tb tr.sel td{background:#eff6ff}.tb tr.ex td{color:#94a3b8;text-decoration:line-through}.tb tr.why td{background:#fafafa;font-size:11.5px;color:#334155;padding:2px 8px 5px 150px;white-space:normal}
+h2.sec{font-size:17px;margin:34px 24px 10px;border-left:5px solid #1e3a8a;padding-left:10px}h2.sec small{font-weight:400;font-size:12.5px;color:#475569;margin-left:8px}
+.row{display:flex;gap:16px;margin:0 24px;align-items:flex-start;flex-wrap:wrap}
+.lab{font-size:12px;font-weight:700;color:#475569;margin-bottom:4px}
+.ph{width:360px;height:700px;border:8px solid #0f172a;border-radius:30px;overflow:hidden;position:relative;background:#f8fafc;font-size:12.5px}
+.mh{height:48px;background:#fff;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;padding:0 14px}
+.tab{position:absolute;left:0;right:0;bottom:0;height:56px;background:#fff;border-top:1px solid #e2e8f0;display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:11.5px;line-height:52px;color:#475569}.tab b{color:#1e3a8a;border-top:3px solid #1e3a8a}
+.dim{position:absolute;inset:0;background:#0f172a99;display:flex;align-items:flex-end}.sheet{width:100%;background:#fff;border-radius:16px 16px 0 0;padding:14px}
+.dlg{background:#fff;border-radius:12px;border:1px solid #e2e8f0;box-shadow:0 8px 24px #0f172a33;padding:16px;width:340px}
+.alert{border:1px solid #fecaca;background:#fef2f2;border-radius:9px;padding:8px 10px;font-size:12.5px}.alert b{display:block;color:#b91c1c}
+</style></head><body>
+<div class="cap"><b>A안. 한 장 표</b><span>엑셀처럼 모든 행을 한 표에서 바로 고친다. 위의 조건 단추로 문제 행만 모으고, 골라서 아래 막대로 한 번에 처리한다</span></div>
+<div class="hdr"><span class="logo">CashNest</span><span class="nav"><b class="on">캘린더</b><b>통계</b><b>설정</b></span><span class="mu">user@example.com &nbsp; <span class="btn">로그아웃</span></span></div>
+<div class="sub"><span class="l btn">‹ 업로드 목록</span>후보 확인<span class="r"><span class="btn d">이 결과 버리기</span></span></div>
+<div style="padding:10px 24px 0;height:766px;overflow:hidden;position:relative">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <div><b style="font-size:16px">12월_카드내역_예시.csv</b> <span class="mu">후보 1,000건 · 12월 29일 처리 · 1월 5일까지 보관</span></div>
+    <span class="badge ai">AI가 만든 참고 정보이며 재무 자문이 아닙니다.</span>
+  </div>
+  <div style="display:flex;gap:8px;margin:8px 0;align-items:center">
+    <span class="btn">전체 1,000</span><span class="btn p">문제 있는 행 138</span><span class="btn er">! 오류 3</span><span class="btn du">= 중복 의심 5</span><span class="btn un">? 확인하지 못함 2</span><span class="btn">카테고리 없음 128</span>
+    <span class="mu" style="margin-left:auto">오류 → 중복 의심 → 확인 못함 → 카테고리 없음 순서로 먼저 보입니다</span>
+  </div>
+  <div style="border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#fff">
+    <table class="tb"><thead><tr><th style="width:34px"><span class="cb on">−</span></th><th style="width:150px">표시</th><th>날짜</th><th>유형</th><th style="text-align:right">금액</th><th style="width:190px">카테고리</th><th style="width:290px">메모</th><th>결제수단</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+  </div>
+  <div style="position:absolute;left:250px;bottom:70px;background:#0f172a;color:#fff;border-radius:12px;padding:9px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 24px #0f172a66">
+    <b>4건 선택</b><span style="font-size:12px;color:#cbd5e1">지출 3 · 수입 1</span><span class="btn">지출 3건 카테고리 ▾</span><span class="btn">수입 1건 카테고리 ▾</span><span class="btn d">4건 빼기</span><span class="btn">선택 해제</span>
+  </div>
+  <div style="position:absolute;left:0;right:0;bottom:0;height:56px;background:#fff;border-top:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;padding:0 24px">
+    <span><b>저장 995건</b> · 빠지는 5건 <span class="mu">(오류 3, 직접 뺀 2)</span></span>
+    <span style="display:flex;gap:10px;align-items:center"><span class="mu">표를 내리면 이어서 보입니다 · 문제 있는 행 138건 중 1–11</span><span class="btn p" style="height:36px;padding:0 28px">995건 저장</span></span>
+  </div>
+</div>
+
+<h2 class="sec">1,000행에서의 선택<small>이어 보기(끊지 않고 스크롤). 머리글 체크는 '지금 조건에 맞는 행 전체'를 고르며 범위를 문장으로 알려 줍니다</small></h2>
+<div class="row">
+  <div class="card" style="width:680px"><div class="note">지금 화면의 <b>카테고리 없음 128건</b>을 모두 골랐습니다(화면에 안 보이는 행 포함, 다른 조건의 872건은 제외). <u>선택 해제</u></div>
+    <div style="margin-top:10px;display:flex;gap:8px"><span class="btn p">지출 128건 카테고리 ▾</span><span class="btn d">128건 빼기</span></div>
+    <div class="mu" style="margin-top:8px">메모를 검색해 '하늘카페'만 남기면 그 결과 전체를 고를 수 있습니다.</div></div>
+  <div class="card" style="width:680px"><div class="lab">1건(영수증 사진)도 같은 표</div>
+    <table class="tb"><tr><td><span class="cb on">✓</span></td><td><span class="badge er">! 오류</span></td><td>2026-12-28</td><td><span class="in" style="border:2px solid #b91c1c">유형 선택 ▾</span></td><td>23,400원</td><td>선택 ▾</td><td>가상마트 · 우유 외 4종</td><td>카드</td></tr></table>
+    <div class="red" style="font-size:12px;margin-top:4px">유형을 알 수 없습니다. 지출인지 수입인지 골라주세요.</div>
+    <div class="mu" style="margin-top:8px;display:flex;justify-content:space-between">저장 0건 · 빠지는 1건 <span class="btn p off">저장</span></div></div>
+</div>
+
+<h2 class="sec">저장, 저장 실패, 나가기 전 확인, 중복 확인 실패</h2>
+<div class="row">
+  <div class="card" style="width:300px"><div class="lab">저장 중</div><span class="btn p off" style="width:100%">995건 저장 중…</span><div class="mu" style="margin-top:6px">끝날 때까지 다시 누를 수 없습니다.</div></div>
+  <div style="width:420px"><div class="alert"><b>저장하지 못했습니다. 한 건도 저장되지 않았습니다.</b>214번 행의 카테고리가 삭제됐습니다. 고친 내용은 그대로 남아 있습니다. <u>214번 행으로 이동</u></div>
+    <table class="tb" style="margin-top:6px"><tr class="bad"><td>214</td><td><span class="badge er">! 저장 오류</span></td><td>12-21</td><td class="red">-8,900원</td><td><span class="in" style="border:2px solid #b91c1c">다시 선택 ▾</span></td></tr></table></div>
+  <div class="dlg"><b>고친 내용을 버리고 나갈까요?</b><div class="mu" style="margin:8px 0 14px">지금까지 고친 내용은 사라지고, 처음 읽은 후보는 1월 5일까지 남습니다.</div><div style="text-align:right"><span class="btn">계속 고치기</span> <span class="btn d">나가기</span></div></div>
+  <div class="note" style="width:220px">중복 확인을 하지 못했습니다. 저장 전에 직접 확인해주세요.<br><span class="mu">이 경우 '중복' 조건 단추는 보이지 않습니다. 템플릿은 AI가 중복을 판단했을 때만 AI 안내 문구가 보입니다.</span></div>
+</div>
+
+<h2 class="sec">캘린더 '가져오기' 진입<small>버튼 옆 빨간 숫자 = 확인 대기 + 실패. 0건이면 숫자 없음</small></h2>
+<div class="row">
+  <div style="width:560px"><div class="lab">PC · 확인할 것이 있을 때</div><div class="sub" style="border:1px solid #e2e8f0">캘린더<span class="r"><span class="btn">⇪ 가져오기 <span class="num">3</span></span><span class="btn">검색</span><span class="btn p">＋ 거래 등록</span></span></div></div>
+  <div style="width:400px"><div class="lab">PC · 없을 때</div><div class="sub" style="border:1px solid #e2e8f0"><span class="l">캘린더</span><span class="r"><span class="btn">⇪ 가져오기</span><span class="btn">검색</span><span class="btn p">＋ 거래 등록</span></span></div></div>
+  <div style="width:360px"><div class="lab">휴대폰 · 검색 옆</div><div class="sub" style="border:1px solid #e2e8f0">캘린더<span class="r"><span class="btn">⇪ <span class="num">3</span></span><span class="btn">검색</span></span></div></div>
+</div>
+
+<h2 class="sec">/uploads 파일 선택과 업로드 목록<small>왼쪽 올리기, 오른쪽 목록 표. 확인 화면은 '열기'로 따로 들어갑니다</small></h2>
+<div class="row">
+  <div class="card" style="width:400px">
+    <div style="display:flex;justify-content:space-between"><b>파일 올리기</b><span class="mu">오늘 남은 횟수 <b>17 / 20</b></span></div>
+    <div style="border:2px dashed #8493a8;border-radius:10px;text-align:center;padding:22px;margin:10px 0">파일을 끌어 놓거나<br><span class="btn p" style="margin-top:6px">파일 선택</span></div>
+    <div class="mu">· 영수증 사진 jpg·png 10MB<br>· 엑셀 xlsx·csv 5MB, 1,000행<br>· 글 txt 40줄, 4,000자<br>· 한 번에 파일 1개</div>
+    <div style="margin:8px 0"><span class="btn">⇩ 템플릿 내려받기</span></div>
+    <div class="note">올린 파일의 내용(가게 이름, 메모 등)은 AI로 보내질 수 있습니다. 원본 파일은 저장하지 않습니다.</div>
+  </div>
+  <div style="width:976px"><table class="tb" style="border:1px solid #e2e8f0">
+    <tr><th>파일 이름</th><th>종류</th><th>올린 시각</th><th>상태</th><th>보관 기한</th><th>할 일</th></tr>
+    <tr><td>영수증_예시.jpg</td><td>사진</td><td>12-29 14:02</td><td><span class="badge ai">처리 중</span> <span class="mu">몇 분 걸릴 수 있습니다. 다른 화면을 써도 됩니다</span></td><td>-</td><td><span class="btn">취소</span></td></tr>
+    <tr><td>12월_카드내역_예시.csv</td><td>CSV</td><td>12-29 11:30</td><td><span class="badge ai">확인 대기</span> 1,000건 · 오류 3 · 중복 5</td><td>1월 5일</td><td><span class="btn p">열기</span> <span class="btn">버리기</span></td></tr>
+    <tr><td>메모_예시.txt</td><td>글</td><td>12-28 20:11</td><td><span class="badge ai">확인 대기</span> 0건</td><td>1월 4일</td><td><span class="btn">열기</span> <span class="btn">버리기</span></td></tr>
+    <tr><td>은행내역_예시.xlsx</td><td>엑셀</td><td>12-28 09:40</td><td><span class="badge er">! 실패</span> <span class="mu">열의 뜻을 알아보지 못했습니다. 템플릿에 맞춰 올려주세요</span></td><td>1월 4일</td><td><span class="btn">템플릿</span> <span class="btn">지우기</span></td></tr>
+    <tr><td>영수증2_예시.png</td><td>사진</td><td>12-27 18:05</td><td><span class="badge er">! 실패</span> <span class="mu">AI가 읽지 못했습니다. 계속 실패하면 파일을 줄이거나 직접 입력해주세요</span></td><td>1월 3일</td><td><span class="btn">지우기</span></td></tr>
+    <tr><td>목록_예시.txt</td><td>글</td><td>12-27 10:00</td><td><span class="badge er">! 실패</span> <span class="mu">서버가 다시 시작돼 중단됐습니다. 다시 올려주세요</span></td><td>1월 3일</td><td><span class="btn">지우기</span></td></tr>
+  </table><div class="mu" style="margin-top:4px">확인 대기 최대 10건 + 진행 중 1건. 상태는 저절로 바뀝니다.</div></div>
+</div>
+<div class="row" style="margin-top:14px">
+  <div class="card" style="width:340px"><div class="lab">접수 중</div>파일을 보내는 중입니다…<br><span class="btn p off" style="margin-top:8px">파일 선택</span></div>
+  <div class="card" style="width:340px"><div class="lab">순서 대기</div><span class="badge un">순서 대기</span> 앞 작업이 끝나면 시작합니다.<br><span class="btn" style="margin-top:8px">취소</span></div>
+  <div class="card" style="width:340px;text-align:center"><div class="lab">목록이 비었을 때</div>올린 파일이 없습니다.<br><span class="mu">템플릿이나 영수증 사진을 올려 보세요.</span></div>
+  <div class="card" style="width:340px;text-align:center"><div class="lab">확인 대기 0건</div><b>거래를 찾지 못했습니다</b><br><span class="btn" style="margin-top:8px">직접 입력</span> <span class="btn p">다른 파일 올리기</span></div>
+</div>
+
+<h2 class="sec">올릴 때의 오류<small>파일 선택 칸 바로 아래에 나타납니다</small></h2>
+<div class="row" id="errs"></div>
+
+<h2 class="sec">휴대폰(640px 미만)<small>표 대신 카드 목록, 누르면 아래에서 수정 창. 아래 막대가 일괄 처리</small></h2>
+<div class="row" style="padding-bottom:30px">
+  <div><div class="lab">1,000행 · 카드 목록</div><div class="ph"><div class="mh"><b>‹ 후보 확인</b><span class="mu">1,000건</span></div>
+    <div style="padding:8px"><div style="display:flex;gap:6px;overflow:hidden"><span class="btn p">문제 138</span><span class="btn">! 오류 3</span><span class="btn">= 중복 5</span><span class="btn">없음 128</span></div><div class="mu" style="margin:6px 0"><span class="cb"></span> 조건에 맞는 138건 전체 선택</div><div id="mcards"></div></div>
+    <div style="position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e2e8f0;padding:10px;display:flex;justify-content:space-between;align-items:center"><span>저장 995 · 빠짐 5</span><span class="btn p" style="height:36px">995건 저장</span></div></div></div>
+  <div><div class="lab">행 수정 창</div><div class="ph"><div class="mh"><b>‹ 후보 확인</b></div><div class="dim"><div class="sheet">
+    <b>2번 행 수정</b><div class="alert" style="margin:8px 0"><b>= 중복 의심</b>12월 27일 4,800원 '하늘카페' 거래가 이미 있고 메모가 같습니다.</div>
+    <div style="display:grid;grid-template-columns:70px 1fr;gap:8px;align-items:center"><span>포함</span><span><span class="cb on">✓</span> 저장에 넣기</span><span>날짜</span><span class="in">2026-12-27</span><span>유형</span><span class="in">지출 ▾</span><span>금액</span><span class="in">4,800</span><span>카테고리</span><span class="in">카페·간식 <span class="badge ai">AI 추천</span> ▾</span><span>메모</span><span class="in">하늘카페</span><span>결제수단</span><span class="in">카드</span></div>
+    <div style="display:flex;gap:8px;margin-top:12px"><span class="btn d" style="flex:1">빼기</span><span class="btn p" style="flex:2">적용하고 다음 문제 ›</span></div></div></div></div></div>
+  <div><div class="lab">일괄 지정(수입·지출 섞임)</div><div class="ph"><div class="mh"><b>4건 선택</b><span class="mu">해제</span></div><div class="dim"><div class="sheet"><b>카테고리 지정</b><div class="mu" style="margin:6px 0">유형마다 카테고리가 달라 나눠서 고릅니다.</div><div style="display:flex;justify-content:space-between;margin:8px 0">지출 3건<span class="in">식비 ▾</span></div><div style="display:flex;justify-content:space-between;margin:8px 0">수입 1건<span class="in">바꾸지 않음 ▾</span></div><span class="btn p" style="width:100%">적용</span></div></div></div></div>
+  <div><div class="lab">/uploads</div><div class="ph"><div class="mh"><b>‹ 가져오기</b><span class="mu">남은 17/20</span></div><div style="padding:10px;display:grid;gap:8px"><span class="btn p" style="height:40px">파일 선택</span><div class="mu">jpg·png 10MB / xlsx·csv 5MB·1,000행 / txt 40줄 · <u>템플릿</u><br>파일 내용은 AI로 보내질 수 있습니다.</div><div class="card"><b>영수증_예시.jpg</b><br><span class="badge ai">처리 중</span> <span class="btn" style="float:right">취소</span></div><div class="card"><b>12월_카드내역_예시.csv</b><br><span class="badge ai">확인 대기</span> 1,000건<br><span class="mu">1월 5일까지</span><span class="btn p" style="float:right">열기</span></div><div class="card"><b>은행내역_예시.xlsx</b><br><span class="badge er">! 실패</span> <span class="mu">열을 알 수 없음</span><span class="btn" style="float:right">지우기</span></div></div><div class="tab"><b>캘린더</b><span>통계</span><span>설정</span></div></div></div>
+</div>
+
+<script>
+const CC={'식비':'#EA580C','카페·간식':'#EAB308','교통':'#3B82F6','생활용품':'#84CC16','쇼핑':'#EC4899','월급':'#22C55E','부수입':'#6366F1'};
+const cat=(n,ai)=>n?`<span class="ico" style="width:18px;height:18px;background:${CC[n]}"></span> ${n}${ai?' <span class="badge ai">AI</span>':''}`:'<span class="mu">선택 ▾</span>';
+const R=[
+['bad','<span class="badge er">! 오류</span>','<span class="in" style="border:2px solid #b91c1c">12-32</span>','지출','-12,000','식비',1,'가상분식','카드','날짜: 없는 날짜입니다. 고치지 않으면 저장에서 빠집니다.'],
+['bad','<span class="badge er">! 오류</span>','12-27','지출','<span class="in" style="border:2px solid #b91c1c">비어 있음</span>','',0,'미리문구','카드','금액: 값이 없습니다. 고치지 않으면 저장에서 빠집니다.'],
+['','<span class="badge du">= 중복 의심</span>','12-27','지출','-4,800','카페·간식',1,'하늘카페','카드','AI: 12월 27일 4,800원 거래가 이미 있고 메모가 같습니다. 기본으로 포함됩니다.'],
+['ex','<span class="badge du">= 중복 의심</span>','12-26','지출','-39,000','쇼핑',1,'새싹상점','카드',''],
+['','<span class="badge un">? 확인 못함</span>','12-24','지출','-1,450','교통',1,'가상지하철','카드','비슷한 거래: 12월 23일 1,450원 · AI가 확인하지 못했습니다.'],
+['sel','','12-22','지출','-8,000','',0,'동네김밥','카드',''],
+['sel','','12-22','지출','-15,500','',0,'푸른식당','카드',''],
+['sel','','12-21','수입','+30,000','',0,'중고 판매','이체',''],
+['sel','','12-21','지출','-6,200','',0,'동네김밥','카드',''],
+['','','12-20','지출','-21,300','생활용품',1,'가상마트 새싹점','카드',''],
+['','','12-20','지출','-9,000','',0,'별빛약국','현금','']];
+document.getElementById('rows').innerHTML=R.map(r=>`<tr class="${r[0]}"><td><span class="cb ${r[0]=='sel'?'on':''}">${r[0]=='sel'?'✓':''}</span></td><td>${r[1]}${r[0]=='ex'?' <span class="mu">뺌</span>':''}</td><td>${r[2]}</td><td>${r[3]}</td><td style="text-align:right" class="${r[3]=='수입'?'grn':'red'}"><b>${r[4]}</b></td><td>${cat(r[5],r[6])}</td><td>${r[7]}</td><td>${r[8]}</td><td class="mu">${r[0]=='ex'?'<u>다시 넣기</u>':'빼기'}</td></tr>${r[9]?`<tr class="why"><td colspan="9">└ ${r[9]}</td></tr>`:''}`).join('');
+document.getElementById('mcards').innerHTML=[0,2,4,6,9].map(i=>{const r=R[i];return `<div class="card" style="padding:8px 10px;margin-bottom:6px;display:flex;gap:8px;align-items:center"><span class="cb"></span><div style="flex:1">${r[1]} <b>${r[7]}</b><div class="mu">${i==0?'12-32 날짜 오류':r[2]} · ${r[5]||'카테고리 없음'}</div></div><b class="red">${r[4]}</b></div>`}).join('');
+document.getElementById('errs').innerHTML=[
+['파일이 너무 큽니다','사진 10MB, 엑셀·CSV 5MB까지 올릴 수 있습니다.'],
+['HEIC 사진은 받을 수 없습니다','jpg나 png로 바꿔 올려주세요.'],
+['행이 너무 많습니다','1,000행까지입니다. 파일을 나눠 올려주세요. (txt는 40줄·4,000자)'],
+['읽을 수 없거나 등록할 행이 없습니다','받는 형식(jpg·png·xlsx·csv·txt)인지, 내용이 있는지 확인해주세요.'],
+['처리 중인 파일이 있습니다','끝나거나 취소한 뒤 올려주세요.'],
+['확인 대기가 10건입니다','저장하거나 버린 뒤 올려주세요.'],
+['오늘 20회를 모두 썼습니다','12월 30일 0시부터 다시 쓸 수 있습니다. 템플릿 파일은 지금도 올릴 수 있습니다.'],
+['지금은 올린 사람이 많습니다','잠시 뒤 다시 올려주세요.'],
+['이미 저장했거나 보관 기간이 지난 결과입니다','저장을 눌렀거나 옛 주소로 들어온 경우입니다. 업로드 목록으로 돌아가주세요.']
+].map(e=>`<div class="alert" style="width:450px;margin-bottom:0"><b>${e[0]}</b>${e[1]}</div>`).join('');
+</script>
+</body></html>

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>upload-r2 B - 오른쪽 팝업, 제자리 표시</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1440px;background:#f8fafc;color:#0f172a;font:13.5px/1.45 system-ui,"Malgun Gothic",sans-serif}
+.cap{height:34px;background:#0f172a;color:#fff;display:flex;align-items:center;gap:14px;padding:0 20px;font-size:13px}.cap span{color:#cbd5e1;font-size:12px}
+.hdr{height:52px;background:#fff;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;padding:0 24px}.logo{font-size:17px;font-weight:700;color:#1e3a8a}.nav{display:flex;background:#f1f5f9;border-radius:99px;padding:3px}.nav b{padding:5px 18px;border-radius:99px;color:#475569}.nav b.on{background:#1e3a8a;color:#fff}
+.sub{height:48px;background:#fff;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:center;position:relative;font-weight:700;font-size:16px}.sub .l{position:absolute;left:14px}.sub .r{position:absolute;right:12px;font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:30px;padding:0 12px;border-radius:9px;border:1px solid #e2e8f0;background:#fff;color:#0f172a;font-weight:600;font-size:12.5px;white-space:nowrap}.btn.p{background:#1e3a8a;border-color:#1e3a8a;color:#fff}.btn.d{color:#b91c1c;border-color:#fecaca;background:#fef2f2}.btn.off{opacity:.45}
+.badge{display:inline-block;border-radius:5px;padding:0 6px;margin-right:3px;font-size:11.5px;font-weight:700;border:1px solid;white-space:nowrap}
+.er{color:#b91c1c;border-color:#b91c1c;background:#fef2f2}.du{color:#92400e;border-color:#d97706;border-style:dashed;background:#fffbeb}.un{color:#334155;border-color:#64748b;border-style:dotted;background:#f1f5f9}.ai{color:#1e3a8a;border-color:#93c5fd;background:#dbeafe}.nc{color:#7c2d12;border-color:#ea580c;background:#fff7ed}
+.mu{color:#475569;font-size:12px}.red{color:#b91c1c}.grn{color:#15803d}
+.dot{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:middle;margin-right:6px}
+.cb{display:inline-block;width:15px;height:15px;border:1.5px solid #8493a8;border-radius:4px;background:#fff;vertical-align:middle;line-height:12px;text-align:center;font-size:11px;font-weight:700}.cb.on{background:#1e3a8a;border-color:#1e3a8a;color:#fff}
+.tabs{display:flex;gap:22px;border-bottom:1px solid #e2e8f0;margin:6px 0}.tabs b{padding:5px 4px;color:#475569;font-size:14px}.tabs b.on{color:#1e3a8a;border-bottom:3px solid #1e3a8a}
+table{width:100%;border-collapse:collapse;background:#fff}th{background:#f1f5f9;text-align:left;font-size:12px;color:#475569;padding:5px 8px;border-bottom:1px solid #e2e8f0}td{padding:6px 8px;border-bottom:1px solid #e2e8f0;white-space:nowrap}
+td.mk{border-left:5px solid transparent}tr.er-r td.mk{border-left-color:#b91c1c}tr.du-r td.mk{border-left-color:#d97706}tr.un-r td.mk{border-left-color:#64748b}
+tr.sel td{background:#eff6ff}tr.cur td{background:#dbeafe}tr.ex td{color:#94a3b8;text-decoration:line-through}tr.gh td{background:#f1f5f9;font-weight:700}tr.more td{text-align:center;color:#1e3a8a;font-weight:700}
+.box{border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#fff}
+.save{display:flex;align-items:center;justify-content:space-between;background:#fff;border-top:1px solid #e2e8f0;padding:0 24px;height:58px}
+.warn{background:#fff7ed;border:1px solid #fdba74;border-radius:8px;padding:5px 10px;font-size:12.5px;color:#7c2d12}
+h2{font-size:17px;margin:34px 24px 10px;border-left:5px solid #1e3a8a;padding-left:10px}h2 small{font-weight:400;font-size:12.5px;color:#475569;margin-left:8px}
+.row{display:flex;gap:16px;margin:0 24px;align-items:flex-start;flex-wrap:wrap}.card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px}.lab{font-size:12px;font-weight:700;color:#475569;margin-bottom:4px}
+.drw{background:#fff;box-shadow:-8px 0 28px #0f172a44;border:1px solid #e2e8f0;padding:12px 18px}.dlg{background:#fff;border-radius:14px;box-shadow:0 8px 28px #0004;padding:16px 18px}
+.in{display:flex;align-items:center;justify-content:space-between;min-height:34px;border:1px solid #8493a8;border-radius:8px;padding:0 10px;background:#fff}.bad2{border:2px solid #b91c1c}
+.l{font-size:12px;font-weight:600;margin:7px 0 3px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.tile{display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid #e2e8f0;border-radius:10px;padding:5px 0;font-size:11.5px;background:#fff;color:#0f172a}.tile .dot{width:24px;height:24px;margin:0}.tile.on{border:2px solid #1e3a8a;background:#eff6ff;font-weight:700}
+.ph{width:340px;height:700px;border:8px solid #0f172a;border-radius:30px;overflow:hidden;position:relative;background:#f8fafc;font-size:12.5px}.mh{height:46px;background:#fff;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;padding:0 12px}
+.mi{display:flex;gap:8px;align-items:center;background:#fff;border-bottom:1px solid #e2e8f0;padding:7px 10px}.mi .m{flex:1;min-width:0}
+.bt{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e2e8f0;padding:8px 10px}
+</style></head><body>
+<div class="cap"><b>B안. 오른쪽에서 나오는 팝업 + 문제 행은 제자리</b><span>행의 순서를 바꾸지 않고 왼쪽 색 띠와 표시로 알립니다. 누르면 오른쪽에 수정 창, 표는 계속 보입니다</span></div>
+<div class="hdr"><span class="logo">CashNest</span><span class="nav"><b class="on">캘린더</b><b>통계</b><b>설정</b></span><span class="mu">user@example.com &nbsp; <span class="btn">로그아웃</span></span></div>
+<div class="sub"><span class="l btn">‹ 업로드 목록</span>후보 확인<span class="r btn d">이 결과 버리기</span></div>
+
+<div style="height:766px;overflow:hidden;position:relative">
+  <div id="main"></div>
+  <div style="position:absolute;inset:0;background:#0f172a33"></div>
+  <div id="drw" class="drw" style="position:absolute;right:0;top:0;bottom:0;width:560px;overflow:hidden"></div>
+</div>
+
+<h2>팝업을 닫은 '날짜순' 보기<small>날짜 순서 그대로. 4건을 골라 아래 막대의 '카테고리'를 누르면 아이콘 판이 위로 열립니다</small></h2>
+<div class="row"><div class="box" style="width:1392px"><div id="vdate"></div></div></div>
+<h2>'카테고리별' 보기<small>묶음 제목에 건수, 합계, 그 안의 문제 수. 눌러서 접고 펼칩니다</small></h2>
+<div class="row"><div class="box" style="width:1392px"><div id="vcat"></div></div></div>
+
+<h2>중복 의심 팝업 / 오류 팝업 / 확인하지 못함<small>같은 오른쪽 창</small></h2>
+<div class="row"><div class="drw" id="d2" style="width:453px"></div><div class="drw" id="d3" style="width:453px"></div><div class="drw" id="d4" style="width:453px"></div></div>
+
+<h2>1,000행<small>이어 보기. 오른쪽의 '문제 위치' 줄을 누르면 그 행으로 건너뜁니다. 조건 단추로 문제만 모을 수도 있습니다</small></h2>
+<div class="row">
+  <div class="card" style="width:688px"><div class="warn"><b>'카테고리 없음' 조건의 128건 전체를 골랐습니다.</b> 화면에 안 보이는 행도 포함 · 지출 126 · 수입 2 &nbsp;<u>선택 해제</u></div><div class="mu" style="margin-top:6px">지정하면 저장 867건 → 995건, 빠지는 133건 → 5건.</div><div style="display:flex;gap:10px;margin-top:8px;align-items:center"><span class="btn">문제 위치 ▲ 이전</span><span class="btn">▼ 다음</span><span class="mu">문제 있는 행 137건 중 12번째</span></div></div>
+  <div class="card" style="width:688px"><div class="lab">숫자 세는 법</div>전체 1,000 = 저장 867 + 빠지는 133 (카테고리 없음 128 · 오류 3 · 직접 뺀 2)<div class="mu" style="margin-top:6px">빠지는 행은 한 번만 셉니다(직접 뺀 행 → 오류 → 카테고리 없음 순).<br>조건 단추는 표시가 붙은 행을 모두 셉니다. 별빛약국 1건은 중복 의심이면서 카테고리 없음이라 3 + 5 + 2 + 128 = 138, '문제 있는 행'은 137입니다.</div></div>
+</div>
+
+<h2>영수증 1건<small>표 한 줄. 화면에 들어오면 오른쪽 창이 바로 열립니다</small></h2>
+<div class="row"><div class="card" style="width:900px"><div id="one"></div><div style="display:flex;justify-content:space-between;margin-top:8px"><span>저장 0건 · 빠지는 1건 (오류 1)</span><span class="btn p off">저장</span></div></div><div class="drw" id="d5" style="width:453px"></div></div>
+
+<h2>저장과 나가기<small>캘린더 진입, 업로드 목록, 올릴 때의 오류, 0건 안내는 upload A안 그대로입니다. 달라진 부분만 그립니다</small></h2>
+<div class="row">
+  <div class="dlg" style="width:460px"><b style="font-size:15px">867건을 저장할까요?</b><div class="warn" style="margin:8px 0">카테고리 없음 128건, 오류 3건, 직접 뺀 2건은 저장되지 않습니다. 저장하면 이 업로드는 지워져 다시 볼 수 없습니다.</div><div style="text-align:right"><span class="btn">카테고리 지정하기</span> <span class="btn p">867건 저장</span></div></div>
+  <div class="dlg" style="width:340px"><b>고친 내용을 버리고 나갈까요?</b><div class="mu" style="margin:8px 0 12px">처음 읽은 후보는 1월 5일까지 남습니다.</div><div style="text-align:right"><span class="btn">계속 고치기</span> <span class="btn d">나가기</span></div></div>
+  <div class="card" style="width:300px"><span class="btn p off" style="width:100%">867건 저장 중…</span></div>
+  <div class="card" style="width:260px;border-color:#fecaca;background:#fef2f2"><b class="red">저장하지 못했습니다. 한 건도 저장되지 않았습니다.</b><div class="mu">214번 행의 카테고리가 삭제됐습니다. 그 행으로 옮기고 오른쪽 창을 엽니다.</div></div>
+</div>
+
+<h2>휴대폰<small>날짜순 · 카테고리별 · 수정 팝업(전체 화면) · 일괄 지정(아이콘 판)</small></h2>
+<div class="row" style="padding-bottom:30px" id="phones"></div>
+
+<script>
+const CC={'식비':'#EA580C','카페·간식':'#EAB308','교통':'#3B82F6','주거·통신':'#14B8A6','생활용품':'#84CC16','쇼핑':'#EC4899','의료·건강':'#EF4444','문화·여가':'#A855F7','월급':'#22C55E','용돈':'#0EA5E9','부수입':'#6366F1','저축 이자':'#14B8A6'};
+const dot=c=>`<span class="dot" style="background:${CC[c]}"></span>`;
+const $=id=>document.getElementById(id);
+/* [날짜, 메모, 금액, 카테고리, 표시, 뺌, 결제수단, 이유] */
+const R=[
+['12-32','가상분식','-12,000','식비','er',0,'카드','날짜: 없는 날짜'],
+['12-28','하늘카페','-4,500','카페·간식','',0,'카드'],
+['12-27','하늘카페','-4,800','카페·간식','du',0,'카드','같은 날 같은 금액, 메모 같음'],
+['12-27','미리문구','비어 있음','생활용품','er',0,'카드','금액: 값이 없음'],
+['12-26','새싹상점','-39,000','쇼핑','du',1,'카드'],
+['12-25','별빛약국','-9,000','','du',0,'현금','같은 날 같은 금액'],
+['12-24','가상지하철','-1,450','교통','un',0,'카드','비슷한 거래 12-23 1,450원'],
+['12-22','동네김밥','-8,000','','',0,'카드'],
+['12-22','푸른식당','-15,500','','',0,'카드'],
+['12-21','중고 판매','+30,000','','',0,'이체'],
+['12-21','동네김밥','-6,200','','',0,'카드'],
+['12-20','가상마트 새싹점','-21,300','생활용품','',0,'카드'],
+['12-20','달빛빵집','-3,500.5','카페·간식','er',0,'카드','금액: 정수만 가능']];
+const BD={er:'<span class="badge er">! 오류</span>',du:'<span class="badge du">= 중복 의심</span>',un:'<span class="badge un">? 확인 못함</span>'};
+const tr=(r,sel,cur)=>`<tr class="${r[5]?'ex':cur?'cur':sel?'sel':''} ${r[4]?r[4]+'-r':''}"><td class="mk" style="width:38px"><span class="cb ${sel?'on':''}">${sel?'✓':''}</span></td><td style="width:80px">${r[0]}</td><td style="width:60px">${r[2][0]=='+'?'수입':'지출'}</td><td style="width:110px;text-align:right" class="${r[2][0]=='+'?'grn':'red'}"><b>${r[2]}</b></td><td style="width:170px">${r[3]?dot(r[3])+r[3]+' <span class="badge ai">AI</span>':'<span class="badge nc">카테고리 없음</span>'}</td><td style="width:170px">${r[1]}</td><td>${BD[r[4]]||''}${r[5]?'<span class="mu">뺌</span>':''}<span class="mu">${r[7]||''}</span></td><td style="width:70px">${r[6]}</td><td style="width:30px" class="mu">›</td></tr>`;
+const HD='<tr><th><span class="cb"></span></th><th>날짜 ↓</th><th>유형</th><th style="text-align:right">금액</th><th>카테고리</th><th>메모</th><th>표시</th><th>결제수단</th><th></th></tr>';
+const topBar=v=>`<div style="padding:8px 24px 0"><div style="display:flex;justify-content:space-between;align-items:center"><div><b style="font-size:16px">12월_카드내역_예시.csv</b> <span class="mu">후보 1,000건 · 12월 29일 처리 · 1월 5일까지 보관</span></div><span class="badge ai">AI가 만든 참고 정보이며 재무 자문이 아닙니다.</span></div>
+<div class="tabs"><b class="${v=='d'?'on':''}">날짜순</b><b class="${v=='c'?'on':''}">카테고리별</b></div><div style="display:flex;gap:6px;margin-bottom:8px"><span class="btn p">전체 1,000</span><span class="btn">문제 있는 행 137</span><span class="btn er">! 오류 3</span><span class="btn du">= 중복 의심 5</span><span class="btn un">? 확인 못함 2</span><span class="btn nc">카테고리 없음 128</span></div></div>`;
+const SAVE=`<div class="save"><span><b>저장 867건</b> · 빠지는 133건 <span class="mu">(카테고리 없음 128 · 오류 3 · 직접 뺀 2)</span></span><span style="display:flex;gap:10px;align-items:center"><span class="warn">카테고리 없음 128건은 저장되지 않습니다 <u>지정하기</u></span><span class="btn p" style="height:36px;padding:0 28px">867건 저장</span></span></div>`;
+$('main').innerHTML=topBar('d')+`<div style="margin:0 24px" class="box"><table>${HD}${R.map((r,i)=>tr(r,0,i==2)).join('')}</table></div><div style="position:absolute;left:0;right:0;bottom:0">${SAVE}</div>`;
+const EX=['식비','카페·간식','교통','주거·통신','생활용품','의료·건강','문화·여가','쇼핑'],IN=['월급','용돈','부수입','저축 이자'];
+const tiles=(a,on)=>`<div class="grid">${a.map(c=>`<span class="tile ${c==on?'on':''}">${dot(c)}${c}</span>`).join('')}</div>`;
+const panel=`<div style="display:flex;justify-content:center;gap:12px;padding:10px;background:#f8fafc"><div class="dlg" style="width:420px"><b>지출 3건의 카테고리</b><div style="margin-top:8px">${tiles(EX)}</div></div><div class="dlg" style="width:420px"><b>수입 1건의 카테고리</b><div style="margin-top:8px">${tiles(IN)}</div></div></div><div style="background:#1e3a8a;color:#fff;display:flex;gap:10px;align-items:center;padding:9px 24px"><b>4건 선택</b><span>지출 3 · 수입 1</span><span style="flex:1"></span><span class="btn">카테고리 ▴</span><span class="btn d">4건 빼기</span><span class="btn">선택 해제</span></div>`;
+$('vdate').innerHTML=topBar('d')+`<table>${HD}${R.map((r,i)=>tr(r,i>6&&i<11,0)).join('')}<tr class="more"><td colspan="9">아래로 내리면 이어서 보입니다 (13 / 1,000)</td></tr></table>`+panel+SAVE;
+const gh=(o,n,c,sum,note)=>`<tr class="gh"><td><span class="cb"></span></td><td colspan="4">${o?'▾':'▸'} ${c?dot(c):''}${n}</td><td colspan="2">${note}</td><td colspan="2" style="text-align:right">${sum}</td></tr>`;
+const E1='<span class="badge er">! 1</span>',D1='<span class="badge du">= 1</span>',U1='<span class="badge un">? 1</span>';
+$('vcat').innerHTML=topBar('c')+`<table>${gh(1,'카테고리 없음 128건',0,'<span class="red">612,400원 · 저장 안 됨</span>',D1+'<span class="mu">저장 0 · 지출 126, 수입 2</span>')}${[5,7,8,9].map(i=>tr(R[i],0,0)).join('')}<tr class="more"><td colspan="9">더 보기</td></tr>
+${gh(1,'식비 312건','식비','-2,940,100원',E1+D1+U1+'<span class="mu">저장 311</span>')}${tr(R[0],0,0)}<tr class="more"><td colspan="9">더 보기</td></tr>
+${gh(0,'교통 188건','교통','-402,300원',D1+U1+'<span class="mu">저장 188</span>')}${gh(0,'생활용품 140건','생활용품','-1,120,500원',E1+'<span class="mu">저장 139</span>')}${gh(0,'카페·간식 132건','카페·간식','-611,800원',E1+D1+'<span class="mu">저장 131</span>')}${gh(0,'쇼핑 88건','쇼핑','-1,804,000원',D1+'<span class="mu">저장 86 · 직접 뺀 2</span>')}${gh(0,'의료·건강 8건','의료·건강','-96,000원','<span class="mu">저장 8</span>')}${gh(0,'월급 1건','월급','<span class="grn">+3,200,000원</span>','<span class="mu">저장 1</span>')}${gh(0,'부수입 3건','부수입','<span class="grn">+145,000원</span>','<span class="mu">저장 3</span>')}</table>`+SAVE;
+/* 오른쪽 수정 창: 문제 이유 → 나란히 비교 → 거래 수정 양식 */
+const form=o=>`<div style="display:flex;justify-content:space-between;align-items:center"><span class="btn">‹ 이전</span><div style="text-align:center"><b style="font-size:16px">거래 후보 수정</b><div class="mu">${o.pos}</div></div><span><span class="btn">다음 ›</span> <span class="btn">✕</span></span></div>
+<div class="warn" style="margin:8px 0">${BD[o.cls]} ${o.why}</div>
+${o.cmp?`<table style="border:1px solid #e2e8f0"><tr><th></th><th>이 파일의 행</th><th>${o.cmp[0]}</th></tr><tr><td>거래일</td><td><b>${o.date}</b></td><td><b>${o.cmp[1]}</b></td></tr><tr><td>금액</td><td class="red"><b>${o.amt}원</b></td><td class="red"><b>${o.cmp[2]}원</b></td></tr><tr><td>유형</td><td>지출</td><td>지출</td></tr></table>`:''}
+<div style="display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:8px;align-items:end"><div style="display:grid;grid-template-columns:1fr 1fr;border-radius:99px;background:#f1f5f9;padding:2px;text-align:center"><b style="background:#b91c1c;color:#fff;border-radius:99px;padding:5px 0">지출</b><b style="padding:5px 0;color:#475569">수입</b></div><div class="in ${o.bad=='a'?'bad2':''}" style="background:#fef2f2;border-color:#fecaca"><span class="mu">금액</span><b class="red" style="font-size:18px">-${o.amt}원</b></div></div>
+<div class="l">카테고리 ${o.cat?'<span class="badge ai">AI 추천</span>':'<span class="badge nc">지정해야 저장됩니다</span>'}</div>${tiles(EX,o.cat)}
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><div class="l">거래일</div><div class="in ${o.bad=='d'?'bad2':''}">${o.date}</div></div><div><div class="l">결제수단 <span class="mu">(선택)</span></div><div class="in">카드</div></div></div>
+<div class="l">메모 <span class="mu">(선택)</span></div><div class="in">${o.memo}<span class="mu">${o.memo.length}/200</span></div>
+<div style="display:flex;gap:8px;margin-top:10px">${o.cmp?'<span class="btn d" style="flex:1;height:38px">중복 · 빼기</span><span class="btn p" style="flex:2;height:38px">다른 거래 · 넣기</span>':'<span class="btn d" style="flex:1;height:38px">빼기</span><span class="btn p" style="flex:2;height:38px">적용</span>'}</div>`;
+const dup={pos:'문제 있는 행 2 / 137',cls:'du',why:'AI: "날짜와 금액이 같고 메모의 가게 이름이 같습니다."',amt:'4,800',cat:'카페·간식',date:'2026-12-27',memo:'하늘카페',cmp:['내 가계부의 비슷한 거래','2026-12-27','4,800']};
+$('drw').innerHTML=form(dup);
+$('d2').innerHTML=form({pos:'문제 있는 행 5 / 137',cls:'du',why:'AI: 같은 날 같은 금액입니다. 카테고리도 없습니다.',amt:'9,000',cat:'',date:'2026-12-25',memo:'별빛약국',cmp:['내 가계부의 비슷한 거래','2026-12-25','9,000']});
+$('d3').innerHTML=form({pos:'문제 있는 행 1 / 137',cls:'er',why:'날짜: 없는 날짜입니다. 고치지 않으면 저장에서 빠집니다.',amt:'12,000',cat:'식비',date:'2026-12-32',memo:'가상분식',bad:'d'});
+$('d4').innerHTML=form({pos:'문제 있는 행 6 / 137',cls:'un',why:'AI가 중복인지 확인하지 못했습니다.',amt:'1,450',cat:'교통',date:'2026-12-24',memo:'가상지하철',cmp:['같은 파일의 58번 행','2026-12-23','1,450']});
+$('d5').innerHTML=form({pos:'1 / 1',cls:'er',why:'유형을 알 수 없습니다. 지출인지 수입인지 골라주세요.',amt:'23,400',cat:'',date:'2026-12-28',memo:'가상마트 · 우유 외 4종'});
+$('one').innerHTML=`<table>${HD}${tr(['12-28','가상마트','23,400','','er',0,'카드','유형 선택 필요'],0,1)}</table>`;
+const mi=(r,sel)=>`<div class="mi" style="border-left:5px solid ${{er:'#b91c1c',du:'#d97706',un:'#64748b'}[r[4]]||'transparent'};${sel?'background:#eff6ff':''}"><span class="cb ${sel?'on':''}">${sel?'✓':''}</span><div class="m"><b>${r[1]}</b> ${BD[r[4]]||''}<div class="mu">${r[0]} · ${r[3]||'<span class="badge nc">카테고리 없음</span>'}</div></div><b class="${r[2][0]=='+'?'grn':'red'}">${r[2]}</b></div>`;
+const tabs=v=>`<div class="tabs" style="margin:0;justify-content:space-around;background:#fff"><b class="${v=='d'?'on':''}">날짜순</b><b class="${v=='c'?'on':''}">카테고리별</b></div>`;
+const msave='<div class="bt"><div class="red" style="font-size:12px">카테고리 없음 128건은 저장되지 않습니다</div><div style="display:flex;justify-content:space-between;align-items:center">저장 867 · 빠짐 133<span class="btn p" style="height:36px">867건 저장</span></div></div>';
+const mg=t=>`<div class="mi" style="background:#f1f5f9;font-weight:700"><span class="cb"></span><span class="m">${t}</span></div>`;
+const ph=(l,b)=>`<div><div class="lab">${l}</div><div class="ph">${b}</div></div>`;
+$('phones').innerHTML=
+ph('날짜순','<div class="mh"><b>‹ 후보 확인</b><span class="mu">1,000건</span></div>'+tabs('d')+R.slice(0,9).map(r=>mi(r)).join('')+msave)+
+ph('카테고리별','<div class="mh"><b>‹ 후보 확인</b><span class="mu">1,000건</span></div>'+tabs('c')+mg('▾ 카테고리 없음 128건')+[5,7,8].map(i=>mi(R[i])).join('')+mg('▸ 식비 312건 · 2,940,100원')+mg('▸ 교통 188건 · 402,300원')+mg('▸ 생활용품 140건 · 1,120,500원')+mg('▸ 그 밖의 묶음 232건')+msave)+
+ph('수정 팝업(전체 화면)','<div class="drw" id="mform" style="height:100%;overflow:hidden;padding:8px 10px;box-shadow:none"></div>')+
+ph('일괄 지정','<div class="mh"><b>4건 선택</b><u>해제</u></div>'+[7,8,9,10].map(i=>mi(R[i],1)).join('')+`<div class="bt" style="border-radius:16px 16px 0 0;box-shadow:0 -6px 18px #0f172a33"><b>지출 3건</b><div style="margin:5px 0">${tiles(EX)}</div><b>수입 1건</b><div style="margin:5px 0">${tiles(IN)}</div><span class="btn d" style="width:100%">4건 빼기</span></div>`);
+$('mform').innerHTML=form(dup);
+</script>
+</body></html>
