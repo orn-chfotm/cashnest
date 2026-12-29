@@ -23,6 +23,8 @@ val querydslVersion = "7.8.2"
 // querydsl-apt는 7.8.x 패치 릴리스가 없다. 7.8.1과 7.8.2는 런타임 모듈만 다시 배포했다
 val querydslAptVersion = "7.8"
 val jjwtVersion = "0.13.0"
+val poiVersion = "6.0.1"
+val commonsCsvVersion = "1.14.1"
 
 dependencyManagement {
     imports {
@@ -44,6 +46,9 @@ dependencies {
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:$springdocVersion")
     // starter 없이 모듈만 쓴다. AI Bean은 ai 패키지의 설정 클래스가 직접 만든다
     implementation("org.springframework.ai:spring-ai-openai")
+    // 업로드의 엑셀·CSV 읽기. upload 패키지에서만 import한다
+    implementation("org.apache.poi:poi-ooxml:$poiVersion")
+    implementation("org.apache.commons:commons-csv:$commonsCsvVersion")
     runtimeOnly("org.postgresql:postgresql")
 
     compileOnly("org.projectlombok:lombok")

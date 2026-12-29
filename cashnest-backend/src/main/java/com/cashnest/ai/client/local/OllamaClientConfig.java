@@ -33,7 +33,7 @@ public class OllamaClientConfig {
             throw new IllegalStateException("cashnest.ai.ollama.base-url 값은 이 컴퓨터의 http·https 주소"
                     + "(127.0.0.1, localhost, [::1])여야 합니다.");
         }
-        // JVM 프록시 설정이 있어도 요청이 이 컴퓨터 밖으로 나가지 않게 프록시를 쓰지 않는다
+        // JVM HTTP 프록시 설정이 있어도 요청이 이 컴퓨터 밖으로 나가지 않게 HTTP 프록시를 쓰지 않는다
         return new OpenAiCompatibleClient(new OpenAiCompatibleSettings(ollama.baseUrl(), PLACEHOLDER_API_KEY,
                 ollama.textModel(), ollama.visionModel(), ollama.temperature(), ollama.timeout(), REASONING_EFFORT,
                 Proxy.NO_PROXY));
