@@ -72,8 +72,11 @@ class UsersMeApiTest extends ApiTestSupport {
         long userId = signupAndGetId(email);
         String token = token(userId, TEST_KEY, Instant.now(), Duration.ofMinutes(5));
         mockMvc.perform(get("/api/users/me").cookie(new Cookie("access_token", token))).andExpect(status().isOk());
-        char last = token.charAt(token.length() - 1);
-        String tampered = token.substring(0, token.length() - 1) + (last == 'A' ? 'B' : 'A');
+        // 서명의 마지막 문자에는 해독할 때 버려지는 비트가 있어 바꿔도 같은 바이트일 수 있다. 첫 문자를 바꾼다
+        int signatureStart = token.lastIndexOf('.') + 1;
+        char first = token.charAt(signatureStart);
+        String tampered = token.substring(0, signatureStart) + (first == 'A' ? 'B' : 'A')
+                + token.substring(signatureStart + 1);
 
         mockMvc.perform(get("/api/users/me").cookie(new Cookie("access_token", tampered)))
                 .andExpect(status().isUnauthorized())

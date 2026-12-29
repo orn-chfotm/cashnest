@@ -33,7 +33,8 @@ public class OllamaClientConfig {
                     + "(127.0.0.1, localhost, [::1])여야 합니다.");
         }
         return new OpenAiCompatibleClient(new OpenAiCompatibleSettings(ollama.baseUrl(), PLACEHOLDER_API_KEY,
-                ollama.textModel(), ollama.visionModel(), ollama.temperature(), ollama.timeout(), REASONING_EFFORT));
+                ollama.textModel(), ollama.visionModel(), ollama.temperature(), ollama.timeout(), REASONING_EFFORT,
+                null));
     }
 
     private static boolean isLocalAddress(String baseUrl) {

@@ -89,8 +89,11 @@ class JwtTokenProviderTest {
         JwtTokenProvider provider = providerAt(SECRET, NOW);
         String token = provider.issueAccessToken(42L);
         assertThat(provider.authenticate(token)).isPresent();
-        char last = token.charAt(token.length() - 1);
-        String tampered = token.substring(0, token.length() - 1) + (last == 'A' ? 'B' : 'A');
+        // 서명의 마지막 문자에는 해독할 때 버려지는 비트가 있어 바꿔도 같은 바이트일 수 있다. 첫 문자를 바꾼다
+        int signatureStart = token.lastIndexOf('.') + 1;
+        char first = token.charAt(signatureStart);
+        String tampered = token.substring(0, signatureStart) + (first == 'A' ? 'B' : 'A')
+                + token.substring(signatureStart + 1);
 
         assertThat(provider.authenticate(tampered)).isEmpty();
     }
