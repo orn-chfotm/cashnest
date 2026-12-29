@@ -91,7 +91,22 @@ class AiStructureTest {
         assertThat(files).isNotEmpty();
         for (Path file : files) {
             assertThat(Files.readString(file)).as(file.toString()).doesNotContain(
-                    "com.cashnest.ledger", "com.cashnest.category", "com.cashnest.statistics", "com.cashnest.user");
+                    "com.cashnest.ledger", "com.cashnest.category", "com.cashnest.statistics", "com.cashnest.user",
+                    "com.cashnest.upload");
+        }
+    }
+
+    /** AI 호출 규칙 3·4의 예외: 예약 방식의 두 메서드는 upload만 쓴다. */
+    @Test
+    void reservedCallAndCancellationAreUsedOnlyByAiAndUpload() throws IOException {
+        List<Path> others = javaFilesIn("").stream()
+                .filter(path -> !path.startsWith(MAIN.resolve("ai")) && !path.startsWith(MAIN.resolve("upload")))
+                .toList();
+
+        assertThat(others).isNotEmpty();
+        for (Path file : others) {
+            assertThat(Files.readString(file)).as(file.toString())
+                    .doesNotContain("executeReserved", "cancelInCurrentTransaction");
         }
     }
 

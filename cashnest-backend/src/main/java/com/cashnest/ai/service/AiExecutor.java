@@ -52,6 +52,12 @@ public class AiExecutor {
         }
     }
 
+    /** 이미 예약한 작업의 AI 호출. 차감도 취소도 하지 않는다. upload만 쓴다. */
+    public <T> T executeReserved(AiFeature feature, Function<AiClient, T> work) {
+        // 골격
+        return null;
+    }
+
     private AiUsageTicket consume(Long userId, AiFeature feature, long startedAt) {
         try {
             return aiUsageService.consume(userId, feature);

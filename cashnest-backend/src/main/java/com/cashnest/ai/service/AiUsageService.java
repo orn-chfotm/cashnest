@@ -53,6 +53,11 @@ public class AiUsageService {
         aiUsageWriter.decrement(ticket);
     }
 
+    /** 바깥 트랜잭션과 함께 확정되는 취소. upload만 쓴다. */
+    public void cancelInCurrentTransaction(AiUsageTicket ticket) {
+        // 골격
+    }
+
     /** 내 기능별 이번 기간 사용량을 {@link AiFeature} 선언 순서로 돌려준다. 기록이 없는 기능의 사용량은 0이다. */
     @Transactional(readOnly = true)
     public AiUsagesResponse getUsages(Long userId) {
