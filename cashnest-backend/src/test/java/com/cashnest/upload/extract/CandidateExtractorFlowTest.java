@@ -79,6 +79,29 @@ class CandidateExtractorFlowTest extends ExtractorTestSupport {
         assertThatThrownBy(() -> extract(content(kind))).isSameAs(failure);
     }
 
+    // ---- 텍스트 40줄(4번) ----
+
+    @Test
+    void aFailedThirdTextCallFailsTheWholeExtractionWithoutTheFourthCall() {
+        failAt(3, new AiCallException(AiFailureType.TIMEOUT));
+
+        assertThatThrownBy(() -> extract(textLines(40)))
+                .isInstanceOfSatisfying(ApplicationException.class,
+                        e -> assertThat(e.getExceptionCode()).isEqualTo(AiExceptionCode.AI_UNAVAILABLE));
+        assertThat(ai.requests).hasSize(3);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"2", "3"})
+    void stopsBetweenTextCallsWhenInactive(int allowed) {
+        AtomicInteger checks = new AtomicInteger();
+
+        Extraction result = extractor.extract(userId, textLines(40), () -> checks.getAndIncrement() < allowed);
+
+        assertThat(result).isInstanceOf(Extraction.Stopped.class);
+        assertThat(ai.requests).hasSize(allowed);
+    }
+
     // ---- 실행기와 로그 ----
 
     @Test
@@ -138,11 +161,11 @@ class CandidateExtractorFlowTest extends ExtractorTestSupport {
         return entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
     }
 
-    /** 사진은 1번, 텍스트(21줄)와 다른 양식은 2번 부른다. */
+    /** 사진은 1번, 텍스트(11줄)와 다른 양식은 2번 부른다. */
     private static UploadContent content(String kind) {
         return switch (kind) {
             case "RECEIPT" -> new ReceiptContent(new byte[]{1});
-            case "TEXT" -> textLines(21);
+            case "TEXT" -> textLines(11);
             default -> rows(2);
         };
     }
