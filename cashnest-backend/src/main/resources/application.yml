@@ -15,6 +15,10 @@ spring:
       max-request-size: 12MB      # 파일 하나와 multipart 머리글이 들어갈 여유
       file-size-threshold: 12MB   # 요청 최대 크기와 같게: 원본을 디스크 임시 파일로 만들지 않는다
 
+server:
+  tomcat:
+    max-swallow-size: 20MB        # 거절한 큰 요청의 본문을 마저 읽어, 연결이 끊기지 않고 413 응답이 가게 한다
+
 cashnest:
   jwt:
     secret: ${JWT_SECRET}
