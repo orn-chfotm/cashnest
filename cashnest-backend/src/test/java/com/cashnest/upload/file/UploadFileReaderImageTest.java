@@ -15,20 +15,14 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.cashnest.upload.domain.UploadSourceType;
 import java.awt.Color;
-import java.awt.Point;
 import java.awt.image.BufferedImage;
-import java.awt.image.Raster;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import javax.imageio.IIOImage;
 import javax.imageio.ImageIO;
-import javax.imageio.ImageWriter;
-import javax.imageio.stream.ImageOutputStream;
 import org.apache.poi.util.DefaultTempFileCreationStrategy;
 import org.apache.poi.util.TempFile;
 import org.apache.poi.util.TempFileCreationStrategy;
@@ -139,21 +133,14 @@ class UploadFileReaderImageTest {
     // ---- 못 읽는 사진 ----
 
     @Test
-    void rejectsCmykJpeg() throws IOException {
-        Raster raster = Raster.createInterleavedRaster(java.awt.image.DataBuffer.TYPE_BYTE, 16, 16, 4, new Point());
-        ImageWriter writer = ImageIO.getImageWritersByFormatName("jpg").next();
-        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        try (ImageOutputStream out = ImageIO.createImageOutputStream(bytes)) {
-            writer.setOutput(out);
-            writer.write(new IIOImage(raster, null, null));
-        } finally {
-            writer.dispose();
-        }
-        byte[] cmyk = bytes.toByteArray();
-        assertThatThrownBy(() -> ImageIO.read(new java.io.ByteArrayInputStream(cmyk)))
+    void rejectsJpegThatTheJdkCannotDecode() {
+        // 정상 jpg의 SOF0(0xFFC0) 표식을 JDK가 지원하지 않는 산술 부호화(0xFFC9)로 바꾼다
+        byte[] arithmetic = encode(quadrants(320, 160), "jpg");
+        arithmetic[sof0Offset(arithmetic) + 1] = (byte) 0xC9;
+        assertThatThrownBy(() -> ImageIO.read(new java.io.ByteArrayInputStream(arithmetic)))
                 .isInstanceOf(IOException.class);
 
-        rejected("a.jpg", cmyk, "UPLOAD_FILE_UNREADABLE");
+        rejected("a.jpg", arithmetic, "UPLOAD_FILE_UNREADABLE");
     }
 
     @Test
@@ -208,6 +195,15 @@ class UploadFileReaderImageTest {
 
     private static BufferedImage decodeReceipt(String fileName, byte[] photo) {
         return decode(readAs(ReceiptContent.class, fileName, photo).jpeg());
+    }
+
+    // SOI 뒤의 세그먼트를 길이만큼 건너뛰며 SOF0 표식의 위치를 찾는다
+    private static int sof0Offset(byte[] jpeg) {
+        int offset = 2;
+        while (jpeg[offset + 1] != (byte) 0xC0) {
+            offset += 2 + (((jpeg[offset + 2] & 0xFF) << 8) | (jpeg[offset + 3] & 0xFF));
+        }
+        return offset;
     }
 
     // 각 사분면 가운데의 색을 R, G, B, Y 글자로 적는다
