@@ -1,6 +1,8 @@
 package com.cashnest.global.error.exception;
 
 import com.cashnest.global.error.code.ExceptionCode;
+import com.cashnest.global.response.FailResponse;
+import java.util.List;
 
 public abstract class BaseException extends RuntimeException {
 
@@ -18,5 +20,10 @@ public abstract class BaseException extends RuntimeException {
 
     public ExceptionCode getExceptionCode() {
         return exceptionCode;
+    }
+
+    // TODO 골격: 구현 단계에서 채운다
+    public List<FailResponse.Detail> getDetails() {
+        return List.of();
     }
 }
