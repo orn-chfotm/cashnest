@@ -1,6 +1,7 @@
 # AI 호출 (ai 패키지)
 
-> ⚠ 검증 전: ai-base에서 모의 구현과 로컬 가짜 HTTP 서버로 확인한다. 실제 OpenAI 호출은 키가 생긴 뒤, 실제 Ollama 호출은 통합 뒤 수동으로 확인하고 결과를 남긴 다음 표기를 지운다.
+> ⚠ 검증 전: 실제 OpenAI 호출. 키가 생긴 뒤 수동으로 확인하고 결과를 남긴 다음 표기를 지운다.
+> 확인함(ai-base, 2026-12-28): 모의 구현과 로컬 가짜 HTTP 서버는 자동 테스트로 확인했다. 실제 Ollama(0.40.26, `qwen3.5:4b`)는 텍스트, 이미지, 컨텍스트 초과, 연결할 수 없는 주소 4건을 수동으로 불러 확인했다([PL 보고](../../../docs/reports/pl/2026-12-28-ai-base.md) 9.1).
 > `import`와 규칙에 무관한 코드는 생략했다(`// ...`). 클래스·메서드 이름은 예시이며 PL이 정한다.
 
 관련 문서: [API 계약의 AI 공통 절](../../../docs/project/03-api-contract.md) · [아키텍처 §5](../../../docs/project/02-architecture.md) · [데이터 모델 ai_usages](../../../docs/project/04-data-model.md) · [예외 처리](../exception/03-handling.md)

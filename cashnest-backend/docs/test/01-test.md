@@ -53,7 +53,7 @@ mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
 
 ## 규칙 2. AI HTTP(OpenAI, Ollama) 호출은 JDK 내장 가짜 서버로 확인한다
 
-> ⚠ 검증 전: ai-base에서 OpenAI 구현 테스트로 확인한 뒤 표기를 지운다. 응답 예시는 OpenAI 공식 문서를 보고 만든 것이라 실제 API와 다를 수 있다.
+> 확인함(ai-base, 2026-12-28, JDK 21, Spring AI 2.1.0): 이 방법으로 만든 `OpenAiCompatibleClientTest`가 OpenAI와 Ollama 설정 양쪽에서 통과했다. 503 변환은 `AiExecutorTest`, 설정은 `AiClientConfigTest`, 구조는 `AiStructureTest`가 확인한다. 응답 예시는 OpenAI 공식 문서를 보고 만든 것이라 실제 API와 다를 수 있다.
 
 - 도구는 JDK의 `com.sun.net.httpserver.HttpServer`다. 테스트용 의존성을 더하지 않는다.
 - `127.0.0.1`의 0번 포트(빈 포트 자동 선택)에 연다. 고정 포트를 쓰지 않는다(로컬 실행 중인 BE·FE 포트와 겹치지 않게).
@@ -70,7 +70,7 @@ mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
 
 ✅ 올바른 예
 ```java
-// ai/client/OpenAiClientTest.java
+// ai/client/openaicompat/OpenAiCompatibleClientTest.java
 private HttpServer server;
 private final List<String> requestBodies = new CopyOnWriteArrayList<>();
 
