@@ -44,7 +44,7 @@ public class UploadReceiver {
     /**
      * 파일을 읽고 접수한다. 원본 바이트는 뒤에서 실행할 일에 넘기지 않는다. 트랜잭션 밖에서 불러야 한다.
      *
-     * @throws ApplicationException 파일을 읽을 수 없는 오류는 {@link UploadFileReader#read},
+     * @throws ApplicationException 파일을 읽으며 나는 오류는 {@link UploadFileReader#read},
      *         접수할 수 없는 오류는 {@link UploadIntakeService#accept}와 같다
      */
     public UploadResponse receive(Long userId, String fileName, byte[] content) {

@@ -63,7 +63,8 @@ public class UploadController {
                     content = @Content(schema = @Schema(implementation = FailResponse.class))),
             @ApiResponse(responseCode = "429", description = "`AI_USAGE_LIMIT_EXCEEDED`",
                     content = @Content(schema = @Schema(implementation = FailResponse.class))),
-            @ApiResponse(responseCode = "503", description = "`UPLOAD_QUEUE_FULL`: 대기 자리가 찼다.",
+            @ApiResponse(responseCode = "503",
+                    description = "`UPLOAD_QUEUE_FULL`: 대기 자리가 찼거나, 엑셀을 읽을 차례가 오지 않았다.",
                     content = @Content(schema = @Schema(implementation = FailResponse.class)))
     })
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

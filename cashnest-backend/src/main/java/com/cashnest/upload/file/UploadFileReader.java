@@ -60,7 +60,8 @@ public class UploadFileReader {
      *         {@code UPLOAD_IMAGE_RESOLUTION_EXCEEDED}: 사진이 1억 화소를 넘을 때,
      *         {@code UPLOAD_ROW_LIMIT_EXCEEDED}: 머리글을 뺀 행이 1,000을 넘을 때,
      *         {@code UPLOAD_TEXT_LIMIT_EXCEEDED}: 텍스트가 40줄이나 4,000자를 넘을 때,
-     *         {@code UPLOAD_NO_ROWS}: 읽을 내용이 없을 때
+     *         {@code UPLOAD_NO_ROWS}: 읽을 내용이 없을 때,
+     *         {@code UPLOAD_QUEUE_FULL}: 엑셀을 읽을 차례가 10초 안에 오지 않을 때
      */
     public UploadContent read(String fileName, byte[] content) {
         if (fileName == null || fileName.lastIndexOf('.') < 0) {
@@ -92,7 +93,8 @@ public class UploadFileReader {
             throw unsupported();
         }
         // 템플릿인지는 머리글을 읽어야 알 수 있어 로그에는 SPREADSHEET로 적는다
-        return toSheetContent(parse(UploadSourceType.SPREADSHEET, () -> XlsxRowReader.read(content)));
+        return toSheetContent(parse(UploadSourceType.SPREADSHEET,
+                () -> xlsxReadGate.run(() -> XlsxRowReader.read(content))));
     }
 
     private UploadContent readCsv(byte[] content) {

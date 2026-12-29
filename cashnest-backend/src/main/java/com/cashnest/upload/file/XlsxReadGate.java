@@ -1,17 +1,25 @@
 package com.cashnest.upload.file;
 
+import com.cashnest.global.error.exception.ApplicationException;
+import com.cashnest.upload.code.UploadExceptionCode;
 import java.time.Duration;
 import java.util.concurrent.Callable;
+import java.util.concurrent.Semaphore;
+import java.util.concurrent.TimeUnit;
 import org.springframework.stereotype.Component;
 
 /** xlsx 읽기를 서버 전체에서 한 번에 하나만 하게 하는 자리. 큰 엑셀이 겹치면 메모리가 모자랄 수 있다. */
 @Component
 public class XlsxReadGate {
 
+    private static final Duration WAIT_LIMIT = Duration.ofSeconds(10);
+
+    // 자리는 이 JVM 안에서만 센다. BE 1대가 전제다
+    private final Semaphore slot = new Semaphore(1, true);
     private final Duration waitLimit;
 
     public XlsxReadGate() {
-        this(Duration.ZERO);
+        this(WAIT_LIMIT);
     }
 
     XlsxReadGate(Duration waitLimit) {
@@ -22,8 +30,29 @@ public class XlsxReadGate {
         return waitLimit;
     }
 
-    /** 자리를 얻어 작업을 실행하고 돌려준다. */
+    /**
+     * 자리를 얻어 작업을 실행하고, 작업이 끝나면 자리를 돌려준다.
+     *
+     * @throws ApplicationException {@code UPLOAD_QUEUE_FULL}: 대기 시간 안에 자리를 얻지 못하거나
+     *         기다리다 인터럽트될 때
+     */
     <T> T run(Callable<T> task) throws Exception {
-        return task.call();
+        acquire();
+        try {
+            return task.call();
+        } finally {
+            slot.release();
+        }
+    }
+
+    private void acquire() {
+        try {
+            if (slot.tryAcquire(waitLimit.toNanos(), TimeUnit.NANOSECONDS)) {
+                return;
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        throw new ApplicationException(UploadExceptionCode.UPLOAD_QUEUE_FULL);
     }
 }
