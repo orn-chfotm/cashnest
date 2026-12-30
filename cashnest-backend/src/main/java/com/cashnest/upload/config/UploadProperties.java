@@ -5,7 +5,8 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 
 /** 업로드 실행기 설정({@code cashnest.upload.*}). 1 미만이면 기동이 실패한다. */
 @ConfigurationProperties("cashnest.upload")
-public record UploadProperties(@DefaultValue("1") int concurrency, @DefaultValue("10") int queueCapacity) {
+public record UploadProperties(@DefaultValue("1") int concurrency, @DefaultValue("10") int queueCapacity,
+                               @DefaultValue("1") int xlsxReadConcurrency) {
 
     public UploadProperties {
         if (concurrency < 1 || queueCapacity < 1) {

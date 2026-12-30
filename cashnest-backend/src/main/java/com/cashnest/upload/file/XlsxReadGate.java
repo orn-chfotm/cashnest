@@ -2,10 +2,12 @@ package com.cashnest.upload.file;
 
 import com.cashnest.global.error.exception.ApplicationException;
 import com.cashnest.upload.code.UploadExceptionCode;
+import com.cashnest.upload.config.UploadProperties;
 import java.time.Duration;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 /** xlsx 읽기를 서버 전체에서 한 번에 하나만 하게 하는 자리. 큰 엑셀이 겹치면 메모리가 모자랄 수 있다. */
@@ -18,11 +20,12 @@ public class XlsxReadGate {
     private final Semaphore slot = new Semaphore(1, true);
     private final Duration waitLimit;
 
-    public XlsxReadGate() {
-        this(WAIT_LIMIT);
+    @Autowired
+    public XlsxReadGate(UploadProperties properties) {
+        this(properties.xlsxReadConcurrency(), WAIT_LIMIT);
     }
 
-    XlsxReadGate(Duration waitLimit) {
+    XlsxReadGate(int slots, Duration waitLimit) {
         this.waitLimit = waitLimit;
     }
 

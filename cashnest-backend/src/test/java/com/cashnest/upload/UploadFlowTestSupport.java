@@ -203,6 +203,7 @@ abstract class UploadFlowTestSupport extends UploadTestSupport {
         volatile boolean notTransaction;
         volatile String memo = "행복식당";
         volatile String reason = "같은 날 같은 금액입니다.";
+        volatile String typeRule = "ALL_EXPENSE";
 
         void reset() {
             requests.clear();
@@ -211,6 +212,7 @@ abstract class UploadFlowTestSupport extends UploadTestSupport {
             notTransaction = false;
             memo = "행복식당";
             reason = "같은 날 같은 금액입니다.";
+            typeRule = "ALL_EXPENSE";
         }
 
         /** 이후의 호출은 releaseOne을 부를 때까지 답하지 않는다. */
@@ -264,7 +266,7 @@ abstract class UploadFlowTestSupport extends UploadTestSupport {
                 return new ReceiptAnswer("2026-12-01", "12000", "EXPENSE", "식비", memo, "카드");
             }
             if (type == ColumnsAnswer.class) {
-                return new ColumnsAnswer(1, "A", "B", null, "C", null, "ALL_EXPENSE", null, null, null, null, null);
+                return new ColumnsAnswer(1, "A", "B", null, "C", null, typeRule, null, null, null, null, null);
             }
             JsonNode input = JSON.readTree(request.userText());
             if (type == TextAnswer.class) {

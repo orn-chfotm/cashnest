@@ -81,6 +81,32 @@ class UploadFlowApiTest extends UploadFlowTestSupport {
         assertExtractedFlow("memo.txt", utf8("12월 1일 행복식당 12000원\n"), "TEXT");
     }
 
+    @Test
+    void duplicatesAreMarkedForRowsWithoutType() throws Exception {
+        Member member = newMember();
+        insertLedger(member, 12000, "가상식당");
+        ai.typeRule = "UNKNOWN";
+
+        JsonNode accepted = accepted(member, "card.csv",
+                utf8("이용일,이용금액,가맹점\n2026-12-01,12000,행복식당\n2026-12-01,12000,행복식당\n"));
+        JsonNode detail = readyDetail(member, accepted.path("id").asLong());
+
+        assertThat(string(detail.path("upload"), "duplicateCheck")).isEqualTo("DONE");
+        JsonNode candidates = detail.path("candidates");
+        assertThat(candidates.size()).isEqualTo(2);
+        for (JsonNode candidate : candidates) {
+            assertThat(candidate.path("type").isNull()).isTrue();
+            assertThat(string(candidate.path("duplicate"), "status")).isEqualTo("SUSPECTED");
+        }
+        assertThat(candidates.get(0).path("duplicate").path("matches").get(0).path("type").asString())
+                .isEqualTo("EXPENSE");
+        // 저장해 둔 JSON을 다시 읽은 응답이다. FILE 상대의 유형은 null로 실린다
+        JsonNode fileMatch = candidates.get(1).path("duplicate").path("matches").get(1);
+        assertThat(fileMatch.path("source").asString()).isEqualTo("FILE");
+        assertThat(fileMatch.has("type")).isTrue();
+        assertThat(fileMatch.path("type").isNull()).isTrue();
+    }
+
     // ---- 실패와 0건 ----
 
     /** 추출(PA5) 구현이 필요하다. */
