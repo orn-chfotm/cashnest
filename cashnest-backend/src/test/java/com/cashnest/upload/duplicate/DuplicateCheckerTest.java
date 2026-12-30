@@ -786,6 +786,85 @@ class DuplicateCheckerTest extends ApiTestSupport {
         assertThat(result.candidates().subList(1, 3)).containsExactly(empty, alone);
     }
 
+    // ---- 숫자 가림 ----
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "승인 1234|승인 9999",
+        "신한 1234-5678|신한 9999-9999",
+        "110-123-456789|999-999-999999",
+        "카드 1-2-3-4|카드 9-9-9-9",
+        "12-34 입금|99-99 입금",
+        "1234- 그리고 -5678|9999- 그리고 -9999",
+        "１２３４ 계좌|9999 계좌",
+        "12３4|9999",
+        "１２３４-５６７８|9999-9999",
+        "1234 와 12|9999 와 12",
+    })
+    void fourOrMoreDigitsOfMemoAndPaymentMethodAreMaskedForAi(String original, String masked) {
+        assertSentTexts(original, masked);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"1호점", "2호점", "12-3", "1-23", "승인 123", "１２３", "12 34", "123원 456개"})
+    void threeOrFewerDigitsAreSentAsTheyAre(String text) {
+        assertSentTexts(text, text);
+    }
+
+    @Test
+    void digitsAreMaskedBeforeTheMemoIsCutTo200Characters() {
+        ledger("2026-12-10", EXPENSE, 1000, "L");
+
+        check(candidate(1, "2026-12-10", 1000, "가".repeat(197) + "12345678"));
+
+        assertThat(ai.asked()).singleElement()
+                .satisfies(asked -> assertThat(asked.row().memo()).isEqualTo("가".repeat(197) + "999"));
+    }
+
+    @Test
+    void digitsOfDateAmountAndCategoryNameAreNotMasked() {
+        jdbc.update("UPDATE categories SET name = '통장1234' WHERE id = ?", categoryId(userId));
+        ledger("2026-12-10", EXPENSE, 123456, "L 5678");
+
+        check(withCategory(candidate(1, "2026-12-10", 123456, "C 5678"), categoryId(userId)));
+
+        assertThat(ai.asked()).singleElement().satisfies(asked -> {
+            assertThat(asked.row()).isEqualTo(
+                    new Side("2026-12-10", "EXPENSE", 123456, "C 9999", "통장1234", null));
+            assertThat(asked.other()).isEqualTo(
+                    new Side("2026-12-10", "EXPENSE", 123456, "L 9999", "통장1234", "현금"));
+        });
+    }
+
+    @Test
+    void candidatesAndMatchesKeepTheOriginalDigits() {
+        ledger("2026-12-10", EXPENSE, 1000, "신한 1234-5678");
+        ai.judge((pair, call) -> yes(pair, "same"));
+        UploadCandidate candidate = new UploadCandidate(1, EXPENSE, LocalDate.of(2026, 12, 10), 1000L, null, false,
+                "국민 110-123-456789", "카드 9876", List.of(), null);
+
+        UploadResult.Completed result = check(candidate);
+
+        assertThat(result.candidates().getFirst()).usingRecursiveComparison().ignoringFields("duplicate")
+                .isEqualTo(candidate);
+        assertMatches(result, 1, DuplicateStatus.SUSPECTED, 1, "신한 1234-5678");
+    }
+
+    private void assertSentTexts(String original, String sent) {
+        long ledgerId = ledger("2026-12-10", EXPENSE, 1000, original);
+        jdbc.update("UPDATE ledgers SET payment_method = ? WHERE id = ?", original, ledgerId);
+
+        check(new UploadCandidate(1, EXPENSE, LocalDate.of(2026, 12, 10), 1000L, null, false, original, original,
+                List.of(), null));
+
+        assertThat(ai.asked()).singleElement().satisfies(asked -> {
+            assertThat(asked.row().memo()).isEqualTo(sent);
+            assertThat(asked.row().paymentMethod()).isEqualTo(sent);
+            assertThat(asked.other().memo()).isEqualTo(sent);
+            assertThat(asked.other().paymentMethod()).isEqualTo(sent);
+        });
+    }
+
     // ---- 규모 ----
 
     @Test

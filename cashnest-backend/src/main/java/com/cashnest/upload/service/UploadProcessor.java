@@ -52,7 +52,13 @@ public class UploadProcessor {
         } catch (Throwable e) {
             // Error를 포함해 무엇이 나도 업로드가 진행 중으로 남지 않게 한다
             if (!uploadQueue.isShuttingDown()) {
-                failQuietly(uploadId, sourceType, failureCodeOf(e));
+                UploadFailureCode failureCode = failureCodeOf(e);
+                if (failureCode == UploadFailureCode.PROCESSING_ERROR) {
+                    // 메시지와 stack trace에는 파일 내용이 섞일 수 있어 클래스 이름만 남긴다
+                    log.error("upload processing failed uploadId={} exception={}", uploadId,
+                            e.getClass().getSimpleName());
+                }
+                failQuietly(uploadId, sourceType, failureCode);
             }
         }
     }
