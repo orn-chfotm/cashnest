@@ -50,3 +50,4 @@ logging:
   level:
     org.hibernate.SQL: info # SQL 문(파라미터는 ?로 표시)
     org.springframework.web.servlet.DispatcherServlet: info # 요청당 한 줄
+    org.apache.poi: "OFF" # POI 로그에는 올린 파일의 내용이 섞일 수 있다
