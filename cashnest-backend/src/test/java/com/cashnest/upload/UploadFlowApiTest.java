@@ -63,6 +63,20 @@ class UploadFlowApiTest extends UploadFlowTestSupport {
         assertThat(row(id)).isNull();
     }
 
+    @Test
+    void fortyPairsAreAskedInFourCallsAndCountOnce() throws Exception {
+        Member member = newMember();
+
+        JsonNode accepted = accepted(member, "template.csv", manyPairsCsv(member, 40));
+        JsonNode detail = readyDetail(member, accepted.path("id").asLong());
+
+        assertThat(string(detail.path("upload"), "duplicateCheck")).isEqualTo("DONE");
+        assertThat(ai.requests).extracting(request -> (Object) request.resultType())
+                .containsExactly(DuplicateAnswer.class, DuplicateAnswer.class, DuplicateAnswer.class,
+                        DuplicateAnswer.class);
+        assertThat(used(member.id())).isEqualTo(1);
+    }
+
     /** 추출(PA5) 구현이 필요하다. */
     @Test
     void otherSpreadsheetIsExtractedAndSaved() throws Exception {

@@ -79,7 +79,7 @@ class UploadProcessingApiTest extends UploadFlowTestSupport {
     void cancellingWhileCheckingStopsTheSecondCallAndDoesNotBringTheUploadBack() throws Exception {
         ai.hold();
         Member member = newMember();
-        long id = accepted(member, "template.csv", manyPairsCsv(member, 21)).path("id").asLong();
+        long id = accepted(member, "template.csv", manyPairsCsv(member, 40)).path("id").asLong();
         awaitAiCalls(1);
 
         cancelUpload(member, id);
