@@ -259,7 +259,7 @@ xlsx 파일을 감싸지 않고 `Content-Disposition: attachment`로 보낸다. 
   - source `LEDGER`는 내 기존 거래(rowNumber null), `FILE`은 같은 파일의 앞선 행(rowNumber 있음)이다. 같은 파일의 두 행이 비슷하면 뒤에 나온 행에만 표시한다. 둘 다 표시하면 사용자가 두 행을 모두 뺄 수 있다.
   - memo와 categoryName은 null일 수 있다. type은 `FILE` 상대의 유형이 비어 있으면 null이다(`LEDGER`는 항상 값이 있다). 처리한 시점의 값이며 그 뒤 거래를 고치거나 지워도 바뀌지 않는다.
   - 비교 대상은 유형과 금액이 같고 날짜 차이가 1일 이하인 쌍이다. 어느 한쪽의 유형이 비어 있으면 유형과 관계없이 금액과 날짜로만 고른다. 내 기존 거래와 같은 파일의 행 모두 같다. 날짜나 금액이 없는 후보는 비교하지 않는다.
-  - `duplicateCheck`가 `FAILED`면 비슷한 거래가 있는 행은 모두 `UNCHECKED`다. 확인 호출 2번 중 1번만 실패해도 전체를 `FAILED`로 본다.
+  - `duplicateCheck`가 `FAILED`면 비슷한 거래가 있는 행은 모두 `UNCHECKED`다. 확인 호출(최대 4번) 중 1번만 실패해도 전체를 `FAILED`로 본다.
 - 고친 내용을 서버에 저장하는 API는 없다. 행 수정(팝업)과 제외는 FE 상태로만 갖고 있다가 저장할 때 보낸다. 화면을 떠나면 처음 후보만 남는다.
 
 ### 취소 `POST /api/uploads/{id}/cancel`
