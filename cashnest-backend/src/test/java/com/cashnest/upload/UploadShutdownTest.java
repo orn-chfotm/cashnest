@@ -10,9 +10,13 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.test.annotation.DirtiesContext;
 
 /** 업로드 처리 규칙 3의 종료: 실행기가 닫히는 중이면 상태를 바꾸지 않는다. 실행기를 닫으므로 context를 버린다. */
+@ExtendWith(OutputCaptureExtension.class)
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 class UploadShutdownTest extends UploadTestSupport {
 
@@ -56,6 +60,20 @@ class UploadShutdownTest extends UploadTestSupport {
         assertThat(used(running)).isEqualTo(1);
         assertThat(used(waiting)).isEqualTo(1);
         assertThat(queued.calls).hasValue(0);
+    }
+
+    @Test
+    @DisplayName("닫히는 중에 난 예외는 처리 오류의 로그를 남기지 않는다")
+    void interruptionLeavesNoErrorLog(CapturedOutput output) throws Exception {
+        CountDownLatch started = new CountDownLatch(1);
+        accept(newUserId(), aiDraft(untilInterrupted(started, () -> {
+            throw new IllegalStateException("interrupted");
+        })));
+        await(started);
+
+        closeQueue();
+
+        assertThat(output.getAll().lines().filter(line -> line.contains(" ERROR "))).isEmpty();
     }
 
     @Test

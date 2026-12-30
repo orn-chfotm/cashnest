@@ -70,6 +70,21 @@ class UploadReceiveApiTest extends UploadFlowTestSupport {
         assertThat(uploadCount(member.id())).isZero();
     }
 
+    // ---- 열 수 제한 ----
+
+    @Test
+    void tooManyColumnsAreRejectedWithoutSideEffects() throws Exception {
+        Member member = newMember();
+        byte[] file = utf8("가\n" + ",".repeat(100) + "값\n");
+
+        rejected(upload(member, "wide.csv", file), 400, "UPLOAD_COLUMN_LIMIT_EXCEEDED");
+        upload(member, "wide.csv", file).andExpect(content().json(
+                "{\"message\":\"열은 100개까지 올릴 수 있습니다. 필요한 열만 남겨 다시 올려주세요.\"}"));
+
+        assertThat(uploadCount(member.id())).isZero();
+        assertThat(used(member.id())).isZero();
+    }
+
     // ---- 거절 순서 ----
 
     @Test

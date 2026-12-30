@@ -319,6 +319,51 @@ class UploadIntakeTest extends UploadTestSupport {
                 .isNotEmpty();
     }
 
+    private static Stream<Arguments> unexpectedFailures() {
+        String secret = "SECRET-4f2a";
+        return Stream.of(
+                Arguments.of("IllegalStateException", (Supplier<UploadResult>) () -> {
+                    throw new IllegalStateException(secret, new IllegalArgumentException(secret + "-cause"));
+                }),
+                Arguments.of("AssertionError", (Supplier<UploadResult>) () -> {
+                    throw new AssertionError(secret);
+                }),
+                Arguments.of("ApplicationException", (Supplier<UploadResult>) () -> {
+                    throw new ApplicationException(UploadExceptionCode.UPLOAD_NO_ROWS);
+                }));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("unexpectedFailures")
+    @DisplayName("예상하지 못한 처리 오류는 업로드 id와 예외 클래스 이름만 ERROR 한 줄로 남긴다")
+    void unexpectedFailureIsLoggedInOneLine(String exceptionName, Supplier<UploadResult> result,
+            CapturedOutput output) throws Exception {
+        UploadResponse response = accept(newUserId(), aiDraft(immediate(result)));
+        awaitStatus(response.id(), "FAILED");
+        drainQueue();
+
+        assertThat(output.getAll().lines().filter(line -> line.contains(" ERROR ")))
+                .singleElement()
+                .satisfies(line -> assertThat(line)
+                        .containsPattern("uploadId=" + response.id() + "\\b")
+                        .contains(exceptionName));
+        assertThat(output.getAll())
+                .doesNotContain("SECRET-4f2a", "card.xlsx", "\tat ", "Caused by",
+                        UploadExceptionCode.UPLOAD_NO_ROWS.getMessage());
+    }
+
+    @Test
+    @DisplayName("AI 실패는 처리 오류의 로그를 남기지 않는다")
+    void aiFailureLeavesNoErrorLog(CapturedOutput output) throws Exception {
+        UploadResponse response = accept(newUserId(), aiDraft(immediate(() -> {
+            throw new ApplicationException(AiExceptionCode.AI_UNAVAILABLE);
+        })));
+        awaitStatus(response.id(), "FAILED");
+        drainQueue();
+
+        assertThat(output.getAll().lines().filter(line -> line.contains(" ERROR "))).isEmpty();
+    }
+
     @Test
     @DisplayName("접수 거절 순서: 처리 중 409, 확인 대기 10건 409, 한도 429, 자리 503")
     void rejectionOrder() throws Exception {

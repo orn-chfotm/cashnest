@@ -13,6 +13,8 @@ public enum UploadExceptionCode implements ExceptionCode {
             "사진의 가로·세로 크기가 너무 큽니다. 크기를 줄여 다시 올려주세요."),
     UPLOAD_ROW_LIMIT_EXCEEDED(HttpStatus.BAD_REQUEST,
             "한 번에 1,000행까지 올릴 수 있습니다. 파일을 나눠 올려주세요."),
+    UPLOAD_COLUMN_LIMIT_EXCEEDED(HttpStatus.BAD_REQUEST,
+            "열은 100개까지 올릴 수 있습니다. 필요한 열만 남겨 다시 올려주세요."),
     UPLOAD_TEXT_LIMIT_EXCEEDED(HttpStatus.BAD_REQUEST,
             "텍스트는 40줄, 4,000자까지 올릴 수 있습니다. 파일을 나눠 올려주세요."),
     UPLOAD_NO_ROWS(HttpStatus.BAD_REQUEST, "등록할 내용이 없습니다. 파일을 확인해주세요."),
