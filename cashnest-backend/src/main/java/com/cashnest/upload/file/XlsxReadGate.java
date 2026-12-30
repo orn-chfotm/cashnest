@@ -10,14 +10,17 @@ import java.util.concurrent.TimeUnit;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-/** xlsx 읽기를 서버 전체에서 한 번에 하나만 하게 하는 자리. 큰 엑셀이 겹치면 메모리가 모자랄 수 있다. */
+/**
+ * 서버 전체에서 동시에 하는 xlsx 읽기를 {@code cashnest.upload.xlsx-read-concurrency}개까지로 막는 자리. 큰 엑셀이
+ * 겹치면 메모리가 모자랄 수 있다.
+ */
 @Component
 public class XlsxReadGate {
 
     private static final Duration WAIT_LIMIT = Duration.ofSeconds(10);
 
     // 자리는 이 JVM 안에서만 센다. BE 1대가 전제다
-    private final Semaphore slot = new Semaphore(1, true);
+    private final Semaphore slot;
     private final Duration waitLimit;
 
     @Autowired
@@ -26,6 +29,7 @@ public class XlsxReadGate {
     }
 
     XlsxReadGate(int slots, Duration waitLimit) {
+        this.slot = new Semaphore(slots, true);
         this.waitLimit = waitLimit;
     }
 
