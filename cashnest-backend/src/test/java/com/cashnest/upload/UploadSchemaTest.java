@@ -135,6 +135,8 @@ class UploadSchemaTest extends UploadTestSupport {
         }
         cases.add(change("FAILED", "result", "[]"));
         cases.add(change("FAILED", "candidate_count", 0));
+        cases.add(change("FAILED", "error_count", 0));
+        cases.add(change("FAILED", "duplicate_count", 0));
         cases.add(change("FAILED", "duplicate_check", "DONE"));
         cases.add(change("FAILED", "usage_period_start", LocalDate.of(2026, 12, 29)));
         return cases.stream();

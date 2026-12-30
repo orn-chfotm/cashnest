@@ -23,7 +23,14 @@ public class UploadProcessor {
 
     /** 작업을 실행기에 넘긴다. 업로드 행을 커밋한 뒤에 부른다. 자리가 없으면 false. */
     public boolean submit(Long uploadId, UploadSourceType sourceType, UploadWork work) {
-        return uploadQueue.offer(uploadId, () -> process(uploadId, sourceType, work));
+        if (!uploadQueue.offer(uploadId, () -> process(uploadId, sourceType, work))) {
+            return false;
+        }
+        // 취소는 커밋 뒤에 remove를 부르므로, 넣은 뒤에 확인하면 어느 쪽이 늦어도 지운 작업이 남지 않는다
+        if (!uploadQueryRepository.isActive(uploadId)) {
+            uploadQueue.remove(uploadId);
+        }
+        return true;
     }
 
     private void process(Long uploadId, UploadSourceType sourceType, UploadWork work) {

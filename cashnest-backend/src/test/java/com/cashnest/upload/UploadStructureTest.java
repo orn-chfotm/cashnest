@@ -49,6 +49,15 @@ class UploadStructureTest {
         }
     }
 
+    // 스타일 전체를 객체로 만들면 작은 파일로도 메모리가 모자란다. 메모리를 직접 재지 않고 구조로 확인한다
+    @Test
+    void uploadDoesNotLoadTheWholeStylesTable() throws IOException {
+        for (Path file : javaFilesIn(MAIN.resolve("upload"))) {
+            assertThat(Files.readString(file)).as(file.toString())
+                    .doesNotContain("StylesTable", "getStylesTable", "XSSFCellStyle");
+        }
+    }
+
     private static List<Path> javaFilesIn(Path folder) throws IOException {
         try (Stream<Path> files = Files.walk(folder)) {
             return files.filter(path -> path.toString().endsWith(".java")).toList();

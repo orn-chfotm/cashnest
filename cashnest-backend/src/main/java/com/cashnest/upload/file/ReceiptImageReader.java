@@ -32,6 +32,8 @@ final class ReceiptImageReader {
     private static final long MAX_SOURCE_PIXELS = 100_000_000L;
     // 세로로 긴 영수증의 글자를 지키려고 긴 변이 아니라 전체 화소를 기준으로 줄인다
     private static final double TARGET_PIXELS = 1_100_000;
+    // JPEG은 한 변이 65,500화소를 넘으면 저장할 수 없다
+    private static final int MAX_JPEG_SIDE = 65_500;
 
     private static final int ORIENTATION_TAG = 0x0112;
 
@@ -54,12 +56,16 @@ final class ReceiptImageReader {
                     throw new ApplicationException(UploadExceptionCode.UPLOAD_IMAGE_RESOLUTION_EXCEEDED);
                 }
                 double scale = Math.min(1, Math.sqrt(TARGET_PIXELS / ((double) width * height)));
-                // 목표의 두 배 크기까지는 건너뛰며 읽고, 남은 축소는 보간해 글자가 덜 깨지게 한다
+                int targetWidth = Math.max(1, (int) Math.round(width * scale));
+                int targetHeight = Math.max(1, (int) Math.round(height * scale));
+                if (targetWidth > MAX_JPEG_SIDE || targetHeight > MAX_JPEG_SIDE) {
+                    throw new ApplicationException(UploadExceptionCode.UPLOAD_IMAGE_RESOLUTION_EXCEEDED);
+                }
+                //목표의 두 배 크기까지는 건너뛰며 읽고, 남은 축소는 보간해 글자가 덜 깨지게 한다
                 int step = Math.max(1, (int) (1 / (scale * 2)));
                 ImageReadParam param = reader.getDefaultReadParam();
                 param.setSourceSubsampling(step, step, 0, 0);
-                BufferedImage scaled = resize(reader.read(0, param),
-                        Math.max(1, (int) Math.round(width * scale)), Math.max(1, (int) Math.round(height * scale)));
+                BufferedImage scaled = resize(reader.read(0, param), targetWidth, targetHeight);
                 return writeJpeg(rotate(scaled, orientation(content)));
             } finally {
                 reader.dispose();

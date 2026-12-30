@@ -7,6 +7,7 @@ import com.cashnest.ai.client.AiRequest;
 import com.cashnest.ai.client.openaicompat.OpenAiCompatibleClient;
 import com.cashnest.ai.client.openaicompat.OpenAiCompatibleSettings;
 import com.cashnest.ai.domain.AiFeature;
+import com.cashnest.upload.duplicate.DuplicateAnswer;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.net.InetAddress;
@@ -111,6 +112,17 @@ class AnswerSchemaTest {
         assertThat(types(schema.path("properties").path("choices").path("items"))).containsExactly(
                 entry("number", "integer"),
                 entry("category", "string|null"));
+    }
+
+    @Test
+    void duplicateSchemaKeepsDeclarationOrderAndAllowsNullReason() {
+        JsonNode schema = sentSchema(DuplicateAnswer.class);
+
+        assertThat(types(schema)).containsExactly(entry("answers", "array"));
+        assertThat(types(schema.path("properties").path("answers").path("items"))).containsExactly(
+                entry("pair", "integer"),
+                entry("suspected", "boolean"),
+                entry("reason", "string|null"));
     }
 
     @Test

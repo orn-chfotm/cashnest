@@ -5,18 +5,19 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.Iterator;
 import java.util.List;
 import javax.xml.parsers.ParserConfigurationException;
 import org.apache.poi.openxml4j.exceptions.OpenXML4JException;
 import org.apache.poi.openxml4j.opc.OPCPackage;
+import org.apache.poi.openxml4j.opc.PackagePart;
 import org.apache.poi.openxml4j.util.ZipSecureFile;
 import org.apache.poi.ss.usermodel.DateUtil;
 import org.apache.poi.util.XMLHelper;
 import org.apache.poi.xssf.eventusermodel.ReadOnlySharedStringsTable;
 import org.apache.poi.xssf.eventusermodel.XSSFReader;
-import org.apache.poi.xssf.model.StylesTable;
-import org.apache.poi.xssf.usermodel.XSSFCellStyle;
+import org.apache.poi.xssf.usermodel.XSSFRelation;
 import org.xml.sax.Attributes;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
@@ -47,7 +48,7 @@ final class XlsxRowReader {
             Iterator<InputStream> sheets = reader.getSheetsData();
             if (sheets.hasNext()) {
                 SheetHandler handler = new SheetHandler(rows, new ReadOnlySharedStringsTable(workbook, false),
-                        reader.getStylesTable(), isDate1904(reader));
+                        dateStyles(workbook), isDate1904(reader));
                 try (InputStream sheet = sheets.next()) {
                     parse(sheet, handler);
                 }
@@ -57,6 +58,18 @@ final class XlsxRowReader {
             workbook.revert();
         }
         return rows.toList();
+    }
+
+    // 스타일 파일이 없으면 null이다
+    private static BitSet dateStyles(OPCPackage workbook)
+            throws IOException, OpenXML4JException, SAXException, ParserConfigurationException {
+        List<PackagePart> parts = workbook.getPartsByContentType(XSSFRelation.STYLES.getContentType());
+        if (parts.isEmpty()) {
+            return null;
+        }
+        try (InputStream styles = parts.get(0).getInputStream()) {
+            return XlsxDateStyles.read(styles);
+        }
     }
 
     private static boolean isDate1904(XSSFReader reader)
@@ -77,7 +90,7 @@ final class XlsxRowReader {
     }
 
     // POI의 XMLReader는 DOCTYPE을 거절해 외부 참조를 읽지 않는다
-    private static void parse(InputStream xml, DefaultHandler handler)
+    static void parse(InputStream xml, DefaultHandler handler)
             throws IOException, SAXException, ParserConfigurationException {
         XMLReader xmlReader = XMLHelper.newXMLReader();
         xmlReader.setContentHandler(handler);
@@ -88,7 +101,7 @@ final class XlsxRowReader {
 
         private final SheetRows rows;
         private final ReadOnlySharedStringsTable sharedStrings;
-        private final StylesTable styles;
+        private final BitSet dateStyles;
         private final boolean date1904;
 
         private final List<String> cells = new ArrayList<>();
@@ -103,11 +116,11 @@ final class XlsxRowReader {
         private boolean collecting;
         private boolean phonetic;
 
-        private SheetHandler(SheetRows rows, ReadOnlySharedStringsTable sharedStrings, StylesTable styles,
+        private SheetHandler(SheetRows rows, ReadOnlySharedStringsTable sharedStrings, BitSet dateStyles,
                 boolean date1904) {
             this.rows = rows;
             this.sharedStrings = sharedStrings;
-            this.styles = styles;
+            this.dateStyles = dateStyles;
             this.date1904 = date1904;
         }
 
@@ -172,7 +185,7 @@ final class XlsxRowReader {
         private void endCell() {
             unsavedFormula |= formula && !hasValue;
             String text = cellText();
-            if (text.isEmpty()) {
+            if (text.isBlank()) {
                 return;
             }
             if (column >= MAX_COLUMNS) {
@@ -206,17 +219,11 @@ final class XlsxRowReader {
         }
 
         private boolean isDateStyle() {
-            if (styles == null || styles.getNumCellStyles() == 0) {
+            if (dateStyles == null) {
                 return false;
             }
-            XSSFCellStyle cellStyle = styles.getStyleAt(style == null ? 0 : Integer.parseInt(style));
-            if (cellStyle == null) {
-                return false;
-            }
-            int format = cellStyle.getDataFormat();
-            // 27~31, 34~36, 50~58은 한글 Excel의 내장 날짜 서식이다. POI는 날짜로 알지 못한다
-            return (format >= 27 && format <= 31) || (format >= 34 && format <= 36) || (format >= 50 && format <= 58)
-                    || DateUtil.isADateFormat(format, cellStyle.getDataFormatString());
+            int index = style == null ? 0 : Integer.parseInt(style);
+            return index >= 0 && dateStyles.get(index);
         }
 
         // "AB12" 형식의 셀 주소에서 0부터 세는 열 번호를 구한다

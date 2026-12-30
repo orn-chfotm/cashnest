@@ -1,5 +1,7 @@
 package com.cashnest.upload.duplicate;
 
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 import java.util.Objects;
 
@@ -11,6 +13,7 @@ public record DuplicateAnswer(List<PairAnswer> answers) {
     }
 
     /** 쌍 하나의 판단. */
-    public record PairAnswer(Integer pair, Boolean suspected, String reason) {
+    @JsonPropertyOrder({"pair", "suspected", "reason"})
+    public record PairAnswer(Integer pair, Boolean suspected, @Schema(nullable = true) String reason) {
     }
 }
