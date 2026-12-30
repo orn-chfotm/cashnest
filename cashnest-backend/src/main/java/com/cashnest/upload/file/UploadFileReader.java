@@ -14,13 +14,14 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.Callable;
+import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 /** 파일의 형식·크기·내용을 확인하고 읽는다. 원본 바이트는 돌려주는 값에 남기지 않는다. */
 @Component
+@RequiredArgsConstructor
 public class UploadFileReader {
 
     private static final Logger log = LoggerFactory.getLogger(UploadFileReader.class);
@@ -39,16 +40,6 @@ public class UploadFileReader {
     private static final Charset CP949 = Charset.forName("x-windows-949");
 
     private final XlsxReadGate xlsxReadGate;
-
-    @Autowired
-    public UploadFileReader(XlsxReadGate xlsxReadGate) {
-        this.xlsxReadGate = xlsxReadGate;
-    }
-
-    /** 다른 읽기와 자리를 나누지 않는 읽기. */
-    public UploadFileReader() {
-        this(new XlsxReadGate());
-    }
 
     /**
      * 파일 이름의 확장자로 종류를 고르고, 크기와 내용을 확인해 읽는다.

@@ -24,7 +24,7 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 @ExtendWith(OutputCaptureExtension.class)
 class UploadFileReaderXlsxGateTest {
 
-    private final XlsxReadGate gate = new XlsxReadGate(Duration.ofMillis(100));
+    private final XlsxReadGate gate = new XlsxReadGate(1, Duration.ofMillis(100));
     private final UploadFileReader reader = new UploadFileReader(gate);
 
     @Test

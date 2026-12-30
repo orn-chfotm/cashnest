@@ -25,6 +25,7 @@ cashnest:
   upload:
     concurrency: 1                # 동시에 처리할 업로드 수. Ollama는 요청을 하나씩 처리한다
     queue-capacity: 10            # 순서를 기다릴 수 있는 업로드 수
+    xlsx-read-concurrency: 1      # 엑셀을 동시에 읽는 수. 늘리면 큰 파일이 겹칠 때 메모리가 모자랄 수 있다
   ai:
     provider: mock            # mock | openai | ollama. prod는 application-prod.yml에서 openai
     openai:

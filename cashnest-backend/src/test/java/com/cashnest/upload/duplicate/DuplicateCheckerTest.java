@@ -142,19 +142,161 @@ class DuplicateCheckerTest extends ApiTestSupport {
     }
 
     @Test
-    void candidatesWithoutDateTypeOrAmountAreNotCompared() {
+    void candidatesWithoutDateOrAmountAreNotComparedButBlankTypeIs() {
         ledger("2026-12-10", EXPENSE, 1000, "L");
         LocalDate date = LocalDate.of(2026, 12, 10);
 
         UploadResult.Completed result = unchecked(
                 new UploadCandidate(1, EXPENSE, null, 1000L, null, false, "no date", null, List.of(), null),
-                new UploadCandidate(2, null, date, 1000L, null, false, "no type", null, List.of(), null),
+                blank(2, "2026-12-10", 1000, "no type"),
                 new UploadCandidate(3, EXPENSE, date, null, null, false, "no amount", null, List.of(), null),
                 candidate(4, "2026-12-10", 1000, "C4"));
 
-        assertThat(result.candidates()).extracting(UploadCandidate::duplicate).filteredOn(d -> d != null).hasSize(1);
-        // 값이 없는 앞선 행은 상대도 되지 않는다
-        assertMatches(result, 4, DuplicateStatus.UNCHECKED, 1, "L");
+        assertThat(result.candidates()).extracting(UploadCandidate::duplicate).filteredOn(d -> d != null).hasSize(2);
+        assertMatches(result, 2, DuplicateStatus.UNCHECKED, 1, "L");
+        // 날짜나 금액이 없는 앞선 행은 상대도 되지 않는다
+        assertMatches(result, 4, DuplicateStatus.UNCHECKED, 2, "L", "no type");
+    }
+
+    // ---- 유형이 빈 거래 ----
+
+    @Test
+    void blankTypeCandidateIsSimilarToExpenseIncomeAndBothLedgers() {
+        ledger("2026-12-10", EXPENSE, 1000, "expense only");
+        ledger("2026-12-10", INCOME, 2000, "income only");
+        ledger("2026-12-10", EXPENSE, 3000, "both expense");
+        ledger("2026-12-10", INCOME, 3000, "both income");
+
+        UploadResult.Completed result = unchecked(blank(1, "2026-12-10", 1000, "C1"),
+                blank(2, "2026-12-10", 2000, "C2"), blank(3, "2026-12-10", 3000, "C3"));
+
+        assertMatches(result, 1, DuplicateStatus.UNCHECKED, 1, "expense only");
+        assertMatches(result, 2, DuplicateStatus.UNCHECKED, 1, "income only");
+        assertMatches(result, 3, DuplicateStatus.UNCHECKED, 2, "both expense", "both income");
+        // 후보의 유형은 추측해 채우지 않는다
+        assertThat(result.candidates()).extracting(UploadCandidate::type).containsOnlyNulls();
+    }
+
+    @Test
+    void typedAndBlankRowsAreSimilarInEitherOrder() {
+        UploadResult.Completed result = unchecked(
+                candidate(1, "2026-12-10", 1000, "typed first"), blank(2, "2026-12-11", 1000, "blank later"),
+                blank(3, "2026-12-10", 2000, "blank first"),
+                typed(4, INCOME, "2026-12-10", 2000, "typed later"));
+
+        assertThat(row(result, 1).duplicate()).isNull();
+        assertMatches(result, 2, DuplicateStatus.UNCHECKED, 1, "typed first");
+        assertThat(row(result, 3).duplicate()).isNull();
+        assertThat(duplicateOf(result, 4).matches()).containsExactly(new DuplicateMatch(DuplicateSource.FILE, 3,
+                LocalDate.of(2026, 12, 10), null, 2000L, "blank first", null));
+    }
+
+    @Test
+    void onlyTheLaterOfTwoBlankRowsIsMarked() {
+        UploadResult.Completed result = unchecked(blank(2, "2026-12-10", 5000, "first"),
+                blank(3, "2026-12-10", 5000, "second"));
+
+        assertThat(row(result, 2).duplicate()).isNull();
+        assertMatches(result, 3, DuplicateStatus.UNCHECKED, 1, "first");
+        assertThat(duplicateOf(result, 3).matches().getFirst().type()).isNull();
+    }
+
+    @Test
+    void rowsOfDifferentTypesStayUnsimilar() {
+        ledger("2026-12-10", INCOME, 1000, "income");
+
+        UploadResult.Completed result = unchecked(candidate(1, "2026-12-10", 1000, "expense"),
+                typed(2, INCOME, "2026-12-10", 2000, "income row"), candidate(3, "2026-12-10", 2000, "expense row"));
+
+        assertThat(result.candidates()).extracting(UploadCandidate::duplicate).containsOnlyNulls();
+    }
+
+    @Test
+    void blankTypeDoesNotCompareWithoutDateOrAmount() {
+        ledger("2026-12-10", EXPENSE, 1000, "L");
+
+        DuplicatePairs pairs = checker.findPairs(userId, List.of(
+                new UploadCandidate(1, null, null, 1000L, null, false, "no date", null, List.of(), null),
+                new UploadCandidate(2, null, LocalDate.of(2026, 12, 10), null, null, false, "no amount", null,
+                        List.of(), null)));
+
+        assertThat(pairs.isEmpty()).isTrue();
+    }
+
+    @Test
+    void blankTypeDoesNotSeeOtherMembersLedgers() throws Exception {
+        long otherId = signupAndGetId(uniqueEmail());
+        ledgerOf(otherId, "2026-12-10", EXPENSE, 1000, "other expense");
+        ledgerOf(otherId, "2026-12-10", INCOME, 1000, "other income");
+        ledger("2026-12-10", INCOME, 2000, "mine");
+
+        UploadResult.Completed result = unchecked(blank(1, "2026-12-10", 1000, "C1"),
+                blank(2, "2026-12-10", 2000, "C2"));
+
+        assertThat(row(result, 1).duplicate()).isNull();
+        assertMatches(result, 2, DuplicateStatus.UNCHECKED, 1, "mine");
+    }
+
+    @Test
+    void blankTypeKeepsTheOrderOfDistanceThenLedgerThenRowAcrossTypes() {
+        // 날짜가 하루 먼 거래를 먼저 넣어 id가 가장 작다
+        ledger("2026-12-11", INCOME, 1000, "L far");
+        ledger("2026-12-10", INCOME, 1000, "L income");
+        ledger("2026-12-10", EXPENSE, 1000, "L expense");
+
+        UploadResult.Completed result = check(typed(2, INCOME, "2026-12-10", 1000, "F income"),
+                blank(3, "2026-12-10", 1000, "F blank"), candidate(4, "2026-12-10", 1000, "F expense"),
+                blank(9, "2026-12-10", 1000, "target"));
+
+        assertThat(ai.asked()).filteredOn(p -> p.row().memo().equals("target")).extracting(p -> p.other().memo())
+                .containsExactly("L income", "L expense", "F income", "F blank", "F expense", "L far");
+        assertThat(result.duplicateCheck()).isEqualTo(DuplicateCheck.DONE);
+        assertMatches(unchecked(typed(2, INCOME, "2026-12-10", 1000, "F income"),
+                        blank(3, "2026-12-10", 1000, "F blank"), candidate(4, "2026-12-10", 1000, "F expense"),
+                        blank(9, "2026-12-10", 1000, "target")),
+                9, DuplicateStatus.UNCHECKED, 6, "L income", "L expense", "F income");
+    }
+
+    @Test
+    void typedRowMergesBlankAndSameTypeRowsInRowOrder() {
+        UploadResult.Completed result = unchecked(blank(2, "2026-12-10", 1000, "blank"),
+                candidate(3, "2026-12-10", 1000, "expense"), typed(4, INCOME, "2026-12-10", 1000, "income"),
+                candidate(5, "2026-12-10", 1000, "target"));
+
+        assertMatches(result, 5, DuplicateStatus.UNCHECKED, 2, "blank", "expense");
+    }
+
+    @Test
+    void blankRowsAskAtMostFortyPairs() {
+        for (int i = 1; i <= 41; i++) {
+            ledger("2026-12-10", i % 2 == 0 ? INCOME : EXPENSE, i, "L" + i);
+        }
+        List<UploadCandidate> candidates = IntStream.rangeClosed(1, 41)
+                .mapToObj(i -> blank(i, "2026-12-10", i, "C" + i)).toList();
+
+        UploadResult.Completed result = check(candidates);
+
+        assertThat(ai.requests).hasSize(2);
+        assertThat(ai.asked()).hasSize(40);
+        assertThat(result.candidates().subList(0, 40)).extracting(UploadCandidate::duplicate).containsOnlyNulls();
+        assertMatches(result, 41, DuplicateStatus.UNCHECKED, 1, "L41");
+    }
+
+    @Test
+    void unknownTypeIsSentAsNullAndExplainedInThePrompt() {
+        check(blank(1, "2026-12-10", 1000, "first"), blank(2, "2026-12-10", 1000, "second"));
+
+        assertThat(ai.requests).hasSize(1);
+        AiRequest<?> request = ai.requests.getFirst();
+        JsonNode pair = JSON.readTree(request.userText()).path("pairs").get(0);
+        for (String side : List.of("row", "other")) {
+            assertThat(pair.get(side).propertyNames()).contains("type");
+            assertThat(pair.get(side).get("type").isNull()).as(side).isTrue();
+        }
+        assertThat(request.systemPrompt())
+                .contains("두 거래는 금액이 같고 날짜가 하루 안쪽이다. type이 null이면 수입인지 지출인지 모르는 거래다. "
+                        + "유형을 모른다는 것만으로 같거나 다르다고 판단하지 않는다.")
+                .doesNotContain("유형과 금액이 같고");
     }
 
     @Test
@@ -626,7 +768,43 @@ class DuplicateCheckerTest extends ApiTestSupport {
         assertMatches(result, 1000, DuplicateStatus.UNCHECKED, 999, "R1", "R2", "R3");
     }
 
+    @Test
+    void thousandBlankTypeRowsKeepTheQueryCountAndFinishInTime() {
+        ledger("2026-12-10", EXPENSE, 1, "L");
+        Statistics statistics = statistics();
+        statistics.setStatisticsEnabled(true);
+        statistics.clear();
+        checker.findPairs(userId, distinctAmounts(2));
+        long queriesForTyped = statistics.getPrepareStatementCount();
+        statistics.clear();
+        checker.findPairs(userId, IntStream.rangeClosed(1, 1000)
+                .mapToObj(i -> blank(i, "2026-12-10", i, "C" + i)).toList());
+        assertThat(statistics.getPrepareStatementCount()).isEqualTo(queriesForTyped);
+
+        List<UploadCandidate> candidates = IntStream.rangeClosed(1, 1000)
+                .mapToObj(i -> blank(i, "2026-12-10", 1000, "R" + i)).toList();
+
+        UploadResult.Completed result = assertTimeout(Duration.ofSeconds(10), () -> {
+            DuplicatePairs pairs = checker.findPairs(userId, candidates);
+            return checker.check(candidates, pairs, () -> true).orElseThrow();
+        });
+
+        assertThat(ai.requests).hasSize(2);
+        assertMatches(result, 10, DuplicateStatus.UNCHECKED, 5, "R5", "R6", "R7");
+        assertMatches(result, 1000, DuplicateStatus.UNCHECKED, 999, "R1", "R2", "R3");
+    }
+
     // ---- 도움 ----
+
+    private static UploadCandidate typed(int rowNumber, CategoryType type, String date, long amount, String memo) {
+        return new UploadCandidate(rowNumber, type, LocalDate.parse(date), amount, null, false, memo, null,
+                List.of(), null);
+    }
+
+    /** 유형이 빈 후보. */
+    private static UploadCandidate blank(int rowNumber, String date, long amount, String memo) {
+        return typed(rowNumber, null, date, amount, memo);
+    }
 
     private Statistics statistics() {
         return entityManagerFactory.unwrap(SessionFactory.class).getStatistics();

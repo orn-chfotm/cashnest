@@ -50,7 +50,7 @@ class UploadQueueTest {
     @Test
     @DisplayName("동시 1개, 대기 자리만큼만 받고 접수 순서대로 처리하며 뺀 작업의 자리는 바로 비워진다")
     void processesInOrderWithBoundedWaiting() {
-        queue = new UploadQueue(new UploadProperties(1, 2));
+        queue = new UploadQueue(new UploadProperties(1, 2, 1));
         CountDownLatch started = new CountDownLatch(1);
         CountDownLatch done = new CountDownLatch(2);
 
@@ -72,7 +72,7 @@ class UploadQueueTest {
     @Test
     @DisplayName("동시 처리 수 설정만큼 함께 실행하고 스레드는 daemon이다")
     void runsUpToTheConfiguredConcurrency() {
-        queue = new UploadQueue(new UploadProperties(2, 1));
+        queue = new UploadQueue(new UploadProperties(2, 1, 1));
         CountDownLatch started = new CountDownLatch(2);
         List<Boolean> daemons = new CopyOnWriteArrayList<>();
         for (long id = 1; id <= 2; id++) {
@@ -90,7 +90,7 @@ class UploadQueueTest {
     @Test
     @DisplayName("닫으면 실행 중 작업을 중단하고 대기 작업을 버리며 더 받지 않는다")
     void destroyInterruptsAndRejects() {
-        queue = new UploadQueue(new UploadProperties(1, 2));
+        queue = new UploadQueue(new UploadProperties(1, 2, 1));
         CountDownLatch started = new CountDownLatch(1);
         assertThat(queue.offer(1L, blocking(1, started))).isTrue();
         UploadTestSupport.await(started);
@@ -108,17 +108,19 @@ class UploadQueueTest {
             .withUserConfiguration(UploadConfig.class);
 
     @Test
-    @DisplayName("설정 기본값은 동시 1, 대기 10이다")
+    @DisplayName("설정 기본값은 동시 1, 대기 10, 엑셀 동시 읽기 1이다")
     void defaultProperties() {
         runner.run(context -> assertThat(context.getBean(UploadProperties.class))
-                .isEqualTo(new UploadProperties(1, 10)));
+                .isEqualTo(new UploadProperties(1, 10, 1)));
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"cashnest.upload.concurrency=0", "cashnest.upload.queue-capacity=0",
-            "cashnest.upload.concurrency=-1"})
+            "cashnest.upload.concurrency=-1", "cashnest.upload.xlsx-read-concurrency=0",
+            "cashnest.upload.xlsx-read-concurrency=-1"})
     @DisplayName("1 미만이면 기동이 실패한다")
     void valuesBelowOneFailStartup(String property) {
-        runner.withPropertyValues(property).run(context -> assertThat(context).hasFailed());
+        runner.withPropertyValues(property).run(context -> assertThat(context).hasFailed()
+                .getFailure().rootCause().hasMessageContaining("xlsx-read-concurrency"));
     }
 }

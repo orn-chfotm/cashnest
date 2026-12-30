@@ -45,17 +45,22 @@ public final class UploadFileFixtures {
     // ---- 결과 확인 ----
 
     public static <T extends UploadContent> T readAs(Class<T> type, String fileName, byte[] content) {
-        UploadContent result = new UploadFileReader().read(fileName, content);
+        UploadContent result = reader().read(fileName, content);
         assertThat(result).isInstanceOf(type);
         return type.cast(result);
     }
 
     public static ApplicationException rejected(String fileName, byte[] content, String code) {
-        Throwable thrown = catchThrowable(() -> new UploadFileReader().read(fileName, content));
+        Throwable thrown = catchThrowable(() -> reader().read(fileName, content));
         assertThat(thrown).isInstanceOf(ApplicationException.class);
         ApplicationException exception = (ApplicationException) thrown;
         assertThat(exception.getExceptionCode().getCode()).isEqualTo(code);
         return exception;
+    }
+
+    // 다른 읽기와 자리를 나누지 않는 읽기
+    private static UploadFileReader reader() {
+        return new UploadFileReader(new XlsxReadGate(1, XlsxReadGateFixtures.LIMIT));
     }
 
     // ---- 텍스트, CSV ----

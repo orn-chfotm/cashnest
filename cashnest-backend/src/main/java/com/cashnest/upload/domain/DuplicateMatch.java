@@ -15,7 +15,7 @@ public record DuplicateMatch(
         @Schema(example = "2026-12-01")
         LocalDate ledgerDate,
 
-        @Schema(example = "EXPENSE")
+        @Schema(description = "FILE 상대의 유형을 모르면 null", example = "EXPENSE")
         CategoryType type,
 
         @Schema(description = "금액(원)", example = "12000")
