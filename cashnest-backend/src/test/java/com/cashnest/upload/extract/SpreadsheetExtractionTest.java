@@ -314,7 +314,67 @@ class SpreadsheetExtractionTest extends ExtractorTestSupport {
         assertThat(result).isInstanceOf(Extraction.ColumnsNotRecognized.class);
     }
 
+    // ---- 겹치는 열 ----
+
+    @Test
+    void failsWhenDateAndAmountAreTheSameColumn() {
+        ai.columns(overlapping("ALL_EXPENSE", "A", "A", null, null));
+
+        // 20261201은 날짜로도 금액으로도 읽힌다
+        Extraction result = extract(sheet(sheetRow(1, "날짜", "금액", "가게"),
+                sheetRow(2, "20261201", "100", "가")));
+
+        assertThat(result).isInstanceOf(Extraction.ColumnsNotRecognized.class);
+        // 열을 알아보지 못하면 카테고리를 묻지 않는다
+        assertThat(ai.requests).hasSize(1);
+    }
+
+    @ParameterizedTest(name = "날짜=A, 출금={0}, 입금={1}")
+    @CsvSource({"A, B", "B, A", "B, B"})
+    void failsWhenDateWithdrawalAndDepositAreNotDistinct(String withdrawal, String deposit) {
+        ai.columns(overlapping("WITHDRAWAL_DEPOSIT", "A", null, withdrawal, deposit));
+
+        // 모든 칸이 읽히는 값이어서 겹침 말고는 실패할 이유가 없다
+        Extraction result = extract(sheet(sheetRow(1, "거래일", "금액", "적요"),
+                sheetRow(2, "20261201", "100", "가")));
+
+        assertThat(result).isInstanceOf(Extraction.ColumnsNotRecognized.class);
+        assertThat(ai.requests).hasSize(1);
+    }
+
+    @Test
+    void ignoresTheUnusedAmountColumnThatEqualsTheWithdrawalColumn() {
+        // 실제 모델은 정상 은행 내역에서도 쓰지 않는 금액 열을 출금 열과 같게 답한다
+        ai.columns(overlapping("WITHDRAWAL_DEPOSIT", "A", "B", "B", "D"));
+
+        List<UploadCandidate> result = candidates(sheet(
+                sheetRow(1, "거래일", "출금", "적요", "입금"),
+                sheetRow(2, "2026-12-01", "1,000", "행복식당", ""),
+                sheetRow(3, "2026-12-02", "", "급여", "2000")));
+
+        assertThat(result).extracting(UploadCandidate::amount, UploadCandidate::type, UploadCandidate::errors)
+                .containsExactly(tuple(1000L, EXPENSE, List.of()), tuple(2000L, INCOME, List.of()));
+    }
+
+    @ParameterizedTest(name = "날짜=A, 금액=B, 출금={0}, 입금={1}")
+    @CsvSource({"A, B", "B, A", "A, A", "B, B"})
+    void ignoresUnusedWithdrawalAndDepositColumns(String withdrawal, String deposit) {
+        ai.columns(overlapping("ALL_EXPENSE", "A", "B", withdrawal, deposit));
+
+        List<UploadCandidate> result = candidates(sheet(sheetRow(1, "날짜", "금액", "가게"),
+                sheetRow(2, "2026-12-01", "100", "가")));
+
+        assertThat(result).extracting(UploadCandidate::ledgerDate, UploadCandidate::amount, UploadCandidate::type)
+                .containsExactly(tuple(LocalDate.of(2026, 12, 1), 100L, EXPENSE));
+    }
+
     // ---- 도움 ----
+
+    /** 머리글이 1행이고 가게 열이 C다. 가게 이름이 있어 읽기에 성공하면 카테고리를 묻는다. */
+    private static ColumnsAnswer overlapping(String typeRule, String date, String amount, String withdrawal,
+                                             String deposit) {
+        return new ColumnsAnswer(1, date, amount, null, "C", null, typeRule, null, null, withdrawal, deposit, null);
+    }
 
     private static SpreadsheetContent signSheet() {
         return sheet(sheetRow(1, "날짜", "금액", "가게"), sheetRow(2, "2026-12-01", "-1,000", ""),

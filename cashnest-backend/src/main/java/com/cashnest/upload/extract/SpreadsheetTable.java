@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.regex.Pattern;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /** AI가 알려준 열을 실제 값으로 확인하고 다른 양식의 행을 후보로 바꾼다. 카테고리는 정하지 않는다. */
@@ -86,8 +87,11 @@ final class SpreadsheetTable {
         return column != NONE && column < row.cells().size() ? row.cells().get(column).strip() : "";
     }
 
+    // 실제로 쓰는 열은 있어야 하고 서로 달라야 한다. 쓰지 않는 열이 겹친 것은 따지지 않는다
     private boolean hasRequiredColumns() {
-        return date != NONE && (split ? withdrawal != NONE && deposit != NONE : amount != NONE);
+        int[] used = split ? new int[] {date, withdrawal, deposit} : new int[] {date, amount};
+        return IntStream.of(used).noneMatch(column -> column == NONE)
+                && IntStream.of(used).distinct().count() == used.length;
     }
 
     private Stream<String> amountCells(SheetRow row) {
