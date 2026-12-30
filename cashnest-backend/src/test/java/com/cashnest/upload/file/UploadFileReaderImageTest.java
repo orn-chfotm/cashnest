@@ -130,6 +130,32 @@ class UploadFileReaderImageTest {
         rejected("a.png", pngHeader(10000, 10000), "UPLOAD_FILE_UNREADABLE");
     }
 
+    // ---- 줄인 뒤의 한 변 ----
+
+    // 머리(IHDR)만 있는 파일이라 화소를 읽으면 UPLOAD_FILE_UNREADABLE이 된다. 78007×20은 줄이면 가로가 65,501이다
+    @ParameterizedTest
+    @CsvSource({"65501, 1", "1, 65501", "78007, 20", "20, 78007", "1000000, 1", "1, 1000000"})
+    void rejectsShrunkSideOverJpegLimitBeforeReadingPixels(int width, int height) {
+        rejected("a.png", pngHeader(width, height), "UPLOAD_IMAGE_RESOLUTION_EXCEEDED");
+    }
+
+    // 78005×20은 줄이면 가로가 65,500이다. 100000×100은 원본이 65,500을 넘지만 줄이면 33,166이다
+    @ParameterizedTest
+    @CsvSource({"65500, 1", "1, 65500", "78005, 20", "20, 78005", "100000, 100", "100, 100000"})
+    void shrunkSideWithinJpegLimitPassesTheCheck(int width, int height) {
+        rejected("a.png", pngHeader(width, height), "UPLOAD_FILE_UNREADABLE");
+    }
+
+    @ParameterizedTest
+    @CsvSource({"65500, 1", "1, 65500"})
+    void readsLongPhotoUpToJpegLimit(int width, int height) {
+        BufferedImage result = decodeReceipt("a.png",
+                encode(new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB), "png"));
+
+        assertThat(result.getWidth()).isEqualTo(width);
+        assertThat(result.getHeight()).isEqualTo(height);
+    }
+
     // ---- 못 읽는 사진 ----
 
     @Test

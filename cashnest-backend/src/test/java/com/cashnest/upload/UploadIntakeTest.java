@@ -397,6 +397,8 @@ class UploadIntakeTest extends UploadTestSupport {
                         e -> assertThat(e.getExceptionCode()).isIn(UploadExceptionCode.UPLOAD_IN_PROGRESS,
                                 UploadExceptionCode.UPLOAD_REVIEW_LIMIT_EXCEEDED)));
         assertThat(uploadCount(userId)).isEqualTo(10);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM uploads WHERE user_id = ? AND status = 'READY'",
+                Integer.class, userId)).isEqualTo(10);
     }
 
     @Test

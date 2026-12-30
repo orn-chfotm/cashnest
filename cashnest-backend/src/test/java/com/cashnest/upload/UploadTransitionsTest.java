@@ -11,6 +11,7 @@ import com.cashnest.upload.service.UploadResult;
 import com.cashnest.upload.service.UploadTransitions;
 import java.sql.Date;
 import java.time.OffsetDateTime;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Callable;
@@ -262,6 +263,13 @@ class UploadTransitionsTest extends UploadTestSupport {
         assertThat(results.stream().mapToInt(result -> (Integer) result).sum()).isEqualTo(1);
         String status = statusOf(uploadId);
         assertThat(used(userId)).isEqualTo("READY".equals(status) ? 3 : 2);
+        // 이긴 쪽(actions의 순서)에 맞는 최종 상태인지 확인한다
+        int winner = results.indexOf(1);
+        assertThat(status).isEqualTo(Arrays.asList(null, "READY", "FAILED", "FAILED").get(winner));
+        if ("FAILED".equals(status)) {
+            assertThat(row(uploadId).get("failure_code"))
+                    .isEqualTo(winner == 2 ? "PROCESSING_ERROR" : "SERVER_STOPPED");
+        }
     }
 
     @Test
