@@ -175,7 +175,7 @@ abstract class UploadFlowTestSupport extends UploadTestSupport {
         return templateCsvOf(expenseRow(12000, "식비", marker));
     }
 
-    /** 내 거래와 비슷한 행이 {@code count}개인 템플릿. 20쌍을 넘으면 AI를 두 번 부른다. */
+    /** 내 거래와 비슷한 행이 {@code count}개인 템플릿. AI는 10쌍마다 한 번, 최대 네 번 부른다. */
     protected byte[] manyPairsCsv(Member member, int count) {
         List<String> rows = new ArrayList<>();
         for (int i = 1; i <= count; i++) {

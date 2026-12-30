@@ -276,7 +276,7 @@ class DuplicateCheckerTest extends ApiTestSupport {
 
         UploadResult.Completed result = check(candidates);
 
-        assertThat(ai.requests).hasSize(2);
+        assertThat(ai.requests).hasSize(4);
         assertThat(ai.asked()).hasSize(40);
         assertThat(result.candidates().subList(0, 40)).extracting(UploadCandidate::duplicate).containsOnlyNulls();
         assertMatches(result, 41, DuplicateStatus.UNCHECKED, 1, "L41");
@@ -486,7 +486,7 @@ class DuplicateCheckerTest extends ApiTestSupport {
 
     @Test
     void numbersOfTheFirstCallAreIgnoredInTheSecondCall() {
-        List<UploadCandidate> candidates = singlePairs(21);
+        List<UploadCandidate> candidates = singlePairs(11);
         List<Integer> firstNumbers = new ArrayList<>();
         ai.judge((pair, call) -> {
             if (call == 1) {
@@ -533,14 +533,17 @@ class DuplicateCheckerTest extends ApiTestSupport {
     // ---- 쌍의 상한과 호출 수 ----
 
     @ParameterizedTest
-    @CsvSource({"20, 1, 20", "21, 2, 1", "40, 2, 20", "41, 2, 20", "65, 2, 20"})
-    void asksAtMostFortyPairsInCallsOfTwenty(int pairCount, int calls, int lastCallSize) {
+    @CsvSource({"10, 1, 10", "11, 2, 1", "20, 2, 10", "21, 3, 1", "40, 4, 10", "41, 4, 10", "65, 4, 10"})
+    void asksAtMostFortyPairsInCallsOfTen(int pairCount, int calls, int lastCallSize) {
         List<UploadCandidate> candidates = singlePairs(pairCount);
 
         UploadResult.Completed result = check(candidates);
 
         assertThat(ai.requests).hasSize(calls);
-        assertThat(ai.pairsOfCall(calls)).hasSize(lastCallSize);
+        // 마지막 호출 앞의 호출은 모두 10쌍이다
+        assertThat(IntStream.rangeClosed(1, calls).map(call -> ai.pairsOfCall(call).size()).boxed())
+                .containsExactlyElementsOf(IntStream.rangeClosed(1, calls)
+                        .mapToObj(call -> call < calls ? 10 : lastCallSize).toList());
         assertThat(ai.asked()).extracting(p -> p.row().memo()).containsExactlyElementsOf(
                 candidates.stream().limit(40).map(UploadCandidate::memo).toList());
         assertThat(result.duplicateCheck()).isEqualTo(DuplicateCheck.DONE);
@@ -571,10 +574,61 @@ class DuplicateCheckerTest extends ApiTestSupport {
         }
     }
 
+    @Test
+    void pairNumbersRunOnAcrossCallsAndEveryAnswerMarksItsOwnRow() {
+        List<UploadCandidate> candidates = singlePairs(40);
+        // 호출마다 다르게 판단한다: 1번은 의심, 2번은 아님, 3번은 의심, 4번은 무응답
+        ai.judge((pair, call) -> switch (call) {
+            case 1, 3 -> yes(pair, "call " + call);
+            case 2 -> no(pair);
+            default -> List.of();
+        });
+
+        UploadResult.Completed result = check(candidates);
+
+        assertThat(ai.requests).hasSize(4);
+        assertThat(ai.asked()).extracting(AskedPair::no)
+                .containsExactlyElementsOf(IntStream.rangeClosed(1, 40).boxed().toList());
+        for (int row = 1; row <= 10; row++) {
+            assertMatches(result, row, DuplicateStatus.SUSPECTED, 1, "L" + row);
+            assertThat(duplicateOf(result, row).reason()).isEqualTo("call 1");
+        }
+        for (int row = 11; row <= 20; row++) {
+            assertThat(row(result, row).duplicate()).isNull();
+        }
+        for (int row = 21; row <= 30; row++) {
+            assertMatches(result, row, DuplicateStatus.SUSPECTED, 1, "L" + row);
+            assertThat(duplicateOf(result, row).reason()).isEqualTo("call 3");
+        }
+        for (int row = 31; row <= 40; row++) {
+            assertMatches(result, row, DuplicateStatus.UNCHECKED, 1, "L" + row);
+        }
+    }
+
+    @Test
+    void numbersOfOtherCallsAreIgnoredInEveryCall() {
+        List<UploadCandidate> candidates = singlePairs(40);
+        ai.judge((pair, call) -> {
+            List<DuplicateAnswer.PairAnswer> answers = new ArrayList<>(no(pair));
+            List<Integer> own = ai.pairsOfCall(call).stream().map(AskedPair::no).toList();
+            // 호출의 첫 쌍에 답할 때 다른 호출의 번호를 모두 의심으로 덧붙인다
+            if (pair.no() == own.getFirst()) {
+                IntStream.rangeClosed(1, 40).filter(number -> !own.contains(number))
+                        .forEach(number -> answers.add(answer(number, true, "other call")));
+            }
+            return answers;
+        });
+
+        UploadResult.Completed result = check(candidates);
+
+        assertThat(ai.requests).hasSize(4);
+        assertThat(result.candidates()).extracting(UploadCandidate::duplicate).containsOnlyNulls();
+    }
+
     // ---- 실패와 중단 ----
 
     @ParameterizedTest
-    @CsvSource({"1, TIMEOUT", "2, INVALID_FORMAT", "2, PROVIDER_ERROR"})
+    @CsvSource({"1, TIMEOUT", "2, INVALID_FORMAT", "2, PROVIDER_ERROR", "3, TIMEOUT", "4, PROVIDER_ERROR"})
     void anyFailedCallDiscardsEveryJudgement(int failingCall, AiFailureType failure) {
         List<UploadCandidate> candidates = new ArrayList<>(singlePairs(45));
         candidates.add(candidate(46, "2026-12-10", 999_999, "alone"));
@@ -626,16 +680,18 @@ class DuplicateCheckerTest extends ApiTestSupport {
         assertThat(ai.requests).isEmpty();
     }
 
-    @Test
-    void stopsAfterTheFirstCallWhenInactiveBeforeTheSecond() {
-        List<UploadCandidate> candidates = singlePairs(21);
+    @ParameterizedTest
+    @ValueSource(ints = {2, 3, 4})
+    void stopsWithoutFurtherCallsWhenInactiveBeforeALaterCall(int inactiveBefore) {
+        List<UploadCandidate> candidates = singlePairs(40);
         DuplicatePairs pairs = checker.findPairs(userId, candidates);
         AtomicInteger checks = new AtomicInteger();
 
-        Optional<UploadResult.Completed> result = checker.check(candidates, pairs, () -> checks.incrementAndGet() < 2);
+        Optional<UploadResult.Completed> result = checker.check(candidates, pairs,
+                () -> checks.incrementAndGet() < inactiveBefore);
 
         assertThat(result).isEmpty();
-        assertThat(ai.requests).hasSize(1);
+        assertThat(ai.requests).hasSize(inactiveBefore - 1);
     }
 
     @Test
@@ -691,11 +747,11 @@ class DuplicateCheckerTest extends ApiTestSupport {
 
     @Test
     void everyCallGoesThroughTheReservedExecutorOutsideATransaction(CapturedOutput output) {
-        check(singlePairs(21));
+        check(singlePairs(40));
 
-        assertThat(ai.transactionActive).containsExactly(false, false);
+        assertThat(ai.transactionActive).containsExactly(false, false, false, false);
         assertThat(output.getAll().lines().filter(line -> line.contains("ai call feature=UPLOAD_SCAN result=SUCCESS")))
-                .hasSize(2);
+                .hasSize(4);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM ai_usages WHERE user_id = ?", Integer.class, userId))
                 .isZero();
     }
@@ -760,7 +816,7 @@ class DuplicateCheckerTest extends ApiTestSupport {
             return checker.check(candidates, pairs, () -> true).orElseThrow();
         });
 
-        assertThat(ai.requests).hasSize(2);
+        assertThat(ai.requests).hasSize(4);
         assertThat(row(result, 1).duplicate()).isNull();
         assertThat(row(result, 9).duplicate()).isNull();
         // 2~9행이 36쌍이므로 10행의 9쌍 중 4쌍까지 묻는다
@@ -789,7 +845,7 @@ class DuplicateCheckerTest extends ApiTestSupport {
             return checker.check(candidates, pairs, () -> true).orElseThrow();
         });
 
-        assertThat(ai.requests).hasSize(2);
+        assertThat(ai.requests).hasSize(4);
         assertMatches(result, 10, DuplicateStatus.UNCHECKED, 5, "R5", "R6", "R7");
         assertMatches(result, 1000, DuplicateStatus.UNCHECKED, 999, "R1", "R2", "R3");
     }
