@@ -10,6 +10,9 @@ final class SheetRows {
 
     private static final int MAX_ROWS = 1 + 1000;
 
+    /** 값이 있는 칸은 이 열 수 안에 있어야 한다. */
+    static final int MAX_COLUMNS = 100;
+
     private final List<SheetRow> rows = new ArrayList<>();
 
     /** @param keepBlank 값이 모두 비어 있어도 행으로 센다 */

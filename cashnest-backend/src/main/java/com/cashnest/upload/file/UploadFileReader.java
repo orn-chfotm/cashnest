@@ -48,8 +48,9 @@ public class UploadFileReader {
      * @throws ApplicationException {@code FILE_TOO_LARGE}: 사진 10MB, 엑셀·CSV 5MB를 넘을 때,
      *         {@code UPLOAD_FILE_TYPE_UNSUPPORTED}: 확장자가 대상이 아니거나 내용이 그 형식이 아닐 때,
      *         {@code UPLOAD_FILE_UNREADABLE}: 깨졌거나 암호가 걸려 읽을 수 없을 때,
-     *         {@code UPLOAD_IMAGE_RESOLUTION_EXCEEDED}: 사진이 1억 화소를 넘을 때,
+     *         {@code UPLOAD_IMAGE_RESOLUTION_EXCEEDED}: 사진이 1억 화소를 넘거나 줄인 뒤 한 변이 65,500화소를 넘을 때,
      *         {@code UPLOAD_ROW_LIMIT_EXCEEDED}: 머리글을 뺀 행이 1,000을 넘을 때,
+     *         {@code UPLOAD_COLUMN_LIMIT_EXCEEDED}: 값이 있는 칸이 101번째 열 이후에 있을 때,
      *         {@code UPLOAD_TEXT_LIMIT_EXCEEDED}: 텍스트가 40줄이나 4,000자를 넘을 때,
      *         {@code UPLOAD_NO_ROWS}: 읽을 내용이 없을 때,
      *         {@code UPLOAD_QUEUE_FULL}: 엑셀을 읽을 차례가 10초 안에 오지 않을 때

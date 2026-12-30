@@ -1,18 +1,26 @@
 package com.cashnest.upload.file;
 
+import com.cashnest.global.error.exception.ApplicationException;
+import com.cashnest.upload.code.UploadExceptionCode;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.Iterator;
 import java.util.List;
 import javax.xml.parsers.ParserConfigurationException;
+import org.apache.commons.compress.archivers.zip.ZipArchiveInputStream;
+import org.apache.poi.openxml4j.exceptions.OLE2NotOfficeXmlFileException;
 import org.apache.poi.openxml4j.exceptions.OpenXML4JException;
 import org.apache.poi.openxml4j.opc.OPCPackage;
 import org.apache.poi.openxml4j.opc.PackagePart;
+import org.apache.poi.openxml4j.util.ZipArchiveThresholdInputStream;
+import org.apache.poi.openxml4j.util.ZipInputStreamZipEntrySource;
 import org.apache.poi.openxml4j.util.ZipSecureFile;
+import org.apache.poi.poifs.filesystem.FileMagic;
 import org.apache.poi.ss.usermodel.DateUtil;
 import org.apache.poi.util.XMLHelper;
 import org.apache.poi.xssf.eventusermodel.ReadOnlySharedStringsTable;
@@ -30,10 +38,11 @@ import org.xml.sax.helpers.DefaultHandler;
 final class XlsxRowReader {
 
     private static final int MAX_COLUMNS = 16_384;
+    private static final long MAX_UNCOMPRESSED_BYTES = 50L * 1024 * 1024;
 
     // 압축을 푼 항목 하나의 상한. JVM 전역 설정이라 여기에서만 넣는다
     static {
-        ZipSecureFile.setMaxEntrySize(50L * 1024 * 1024);
+        ZipSecureFile.setMaxEntrySize(MAX_UNCOMPRESSED_BYTES);
     }
 
     private XlsxRowReader() {
@@ -42,7 +51,7 @@ final class XlsxRowReader {
     static List<SheetRow> read(byte[] content)
             throws IOException, OpenXML4JException, SAXException, ParserConfigurationException {
         SheetRows rows = new SheetRows();
-        OPCPackage workbook = OPCPackage.open(new ByteArrayInputStream(content));
+        OPCPackage workbook = open(content);
         try {
             XSSFReader reader = new XSSFReader(workbook);
             Iterator<InputStream> sheets = reader.getSheetsData();
@@ -58,6 +67,19 @@ final class XlsxRowReader {
             workbook.revert();
         }
         return rows.toList();
+    }
+
+    // OPCPackage.open(InputStream)과 같은 확인과 옵션으로 열되, 압축을 푼 합계를 세는 스트림을 끼운다
+    private static OPCPackage open(byte[] content) throws IOException, OpenXML4JException {
+        if (FileMagic.valueOf(content) == FileMagic.OLE2) {
+            throw new OLE2NotOfficeXmlFileException("OLE2");
+        }
+        ZipInputStreamZipEntrySource source;
+        try (ZipArchiveThresholdInputStream zip = new TotalLimitInputStream(new ZipArchiveInputStream(
+                new ByteArrayInputStream(content), StandardCharsets.UTF_8.name(), false, true))) {
+            source = new ZipInputStreamZipEntrySource(zip);
+        }
+        return OPCPackage.open(source);
     }
 
     // 스타일 파일이 없으면 null이다
@@ -95,6 +117,48 @@ final class XlsxRowReader {
         XMLReader xmlReader = XMLHelper.newXMLReader();
         xmlReader.setContentHandler(handler);
         xmlReader.parse(new InputSource(xml));
+    }
+
+    /** 모든 항목에서 실제로 푼 바이트를 더해 상한을 넘으면 멈춘다. 항목별 상한과 압축률 검사는 상위 클래스가 한다. */
+    private static final class TotalLimitInputStream extends ZipArchiveThresholdInputStream {
+
+        private long total;
+
+        private TotalLimitInputStream(InputStream zip) {
+            super(zip);
+        }
+
+        @Override
+        public int read() throws IOException {
+            int b = super.read();
+            if (b >= 0) {
+                count(1);
+            }
+            return b;
+        }
+
+        @Override
+        public int read(byte[] b, int off, int len) throws IOException {
+            int read = super.read(b, off, len);
+            if (read > 0) {
+                count(read);
+            }
+            return read;
+        }
+
+        @Override
+        public long skip(long n) throws IOException {
+            long skipped = super.skip(n);
+            count(skipped);
+            return skipped;
+        }
+
+        private void count(long bytes) throws IOException {
+            total += bytes;
+            if (total > MAX_UNCOMPRESSED_BYTES) {
+                throw new IOException("uncompressed total limit");
+            }
+        }
     }
 
     private static final class SheetHandler extends DefaultHandler {
@@ -188,8 +252,8 @@ final class XlsxRowReader {
             if (text.isBlank()) {
                 return;
             }
-            if (column >= MAX_COLUMNS) {
-                throw new IllegalStateException("column limit");
+            if (column >= SheetRows.MAX_COLUMNS) {
+                throw new ApplicationException(UploadExceptionCode.UPLOAD_COLUMN_LIMIT_EXCEEDED);
             }
             while (cells.size() <= column) {
                 cells.add("");

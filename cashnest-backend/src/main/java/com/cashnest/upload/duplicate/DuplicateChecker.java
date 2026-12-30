@@ -25,6 +25,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -42,6 +43,9 @@ public class DuplicateChecker {
     private static final int MAX_PAIRS = 4 * PAIRS_PER_CALL;
     private static final int MAX_MATCHES = 3;
     private static final int MAX_TEXT_LENGTH = 200;
+    private static final int MASKED_DIGITS = 4;
+    // 숫자(전각 포함)와 하이픈이 이어진 구간. 묶음 반복이 없어 긴 입력에서도 되돌아가지 않는다
+    private static final Pattern NUMBER_RUN = Pattern.compile("[0-9０-９-]++");
 
     private static final String SYSTEM_PROMPT = """
             당신은 가계부의 거래 두 건이 같은 거래를 두 번 적은 것인지 판단한다.
@@ -255,6 +259,17 @@ public class DuplicateChecker {
         return text.substring(0, end);
     }
 
+    /** 하이픈을 뺀 숫자가 4자리 이상인 구간의 숫자를 9로 바꾼다. 계좌·카드 번호가 AI에 가지 않게 한다. */
+    private static String mask(String text) {
+        if (text == null) {
+            return null;
+        }
+        return NUMBER_RUN.matcher(text).replaceAll(match -> {
+            String run = match.group();
+            return run.chars().filter(c -> c != '-').count() < MASKED_DIGITS ? run : run.replaceAll("[^-]", "9");
+        });
+    }
+
     /** 비슷한 거래끼리 묶는 값. 유형을 모르면 {@code type}이 null이다. */
     private record Key(CategoryType type, long amount, LocalDate date) {
 
@@ -291,8 +306,8 @@ public class DuplicateChecker {
                         String paymentMethod) {
 
         static Side of(DuplicatePairs.Item item) {
-            return new Side(item.ledgerDate().toString(), item.type(), item.amount(), cut(item.memo()),
-                    item.categoryName(), item.paymentMethod());
+            return new Side(item.ledgerDate().toString(), item.type(), item.amount(), cut(mask(item.memo())),
+                    item.categoryName(), mask(item.paymentMethod()));
         }
     }
 }

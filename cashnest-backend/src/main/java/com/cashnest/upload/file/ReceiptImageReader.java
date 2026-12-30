@@ -61,7 +61,7 @@ final class ReceiptImageReader {
                 if (targetWidth > MAX_JPEG_SIDE || targetHeight > MAX_JPEG_SIDE) {
                     throw new ApplicationException(UploadExceptionCode.UPLOAD_IMAGE_RESOLUTION_EXCEEDED);
                 }
-                //목표의 두 배 크기까지는 건너뛰며 읽고, 남은 축소는 보간해 글자가 덜 깨지게 한다
+                // 목표의 두 배 크기까지는 건너뛰며 읽고, 남은 축소는 보간해 글자가 덜 깨지게 한다
                 int step = Math.max(1, (int) (1 / (scale * 2)));
                 ImageReadParam param = reader.getDefaultReadParam();
                 param.setSourceSubsampling(step, step, 0, 0);
