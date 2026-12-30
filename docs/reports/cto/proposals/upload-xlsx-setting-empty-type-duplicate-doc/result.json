@@ -1,0 +1,5 @@
+{
+  "status": "applied",
+  "at": "2026-12-30T06:28:44.344Z",
+  "report": "[\"aab6fba459a2c4bac\",\"upload-xlsx-setting-duplicate-doc-apply\",[\"upload-xlsx-setting-empty-type-duplicate-doc\"],[\"cashnest-backend/docs/01-stack-and-structure.md\",\"cashnest-backend/docs/test/01-test.md\",\"cashnest-backend/docs/upload/01-upload-processing.md\",\"cashnest-frontend/docs/data/04-file-upload.md\",\"docs/project/01-requirements.md\",\"docs/project/03-api-contract.md\"]]"
+}

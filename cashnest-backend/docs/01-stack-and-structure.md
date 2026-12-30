@@ -119,10 +119,14 @@ spring:
       max-file-size: 10MB
       max-request-size: 12MB
       file-size-threshold: 12MB   # 요청 최대 크기와 같게: 임시 파일을 만들지 않는다
+server:
+  tomcat:
+    max-swallow-size: 20MB        # 거절한 큰 요청의 본문을 마저 읽어, 연결이 끊기지 않고 413 응답이 가게 한다
 cashnest:
   upload:
     concurrency: 1                # 동시에 처리할 업로드 수
     queue-capacity: 10            # 순서를 기다릴 수 있는 업로드 수
+    xlsx-read-concurrency: 1      # 엑셀을 동시에 읽는 수. 올리면 메모리가 더 필요하다
   ai:
     provider: mock            # mock | openai | ollama. prod는 application-prod.yml에서 openai
     openai:
