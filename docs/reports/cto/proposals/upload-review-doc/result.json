@@ -1,0 +1,5 @@
+{
+  "status": "applied",
+  "at": "2026-12-30T23:27:00.958Z",
+  "report": "[\"ab473a4d39a56caac\",\"upload-review-doc\",[\"upload-review-doc\"],[\"cashnest-backend/docs/ai/01-ai-call.md\",\"cashnest-backend/docs/test/01-test.md\",\"cashnest-backend/docs/upload/01-upload-processing.md\",\"docs/project/01-requirements.md\",\"docs/project/02-architecture.md\",\"docs/project/03-api-contract.md\",\"docs/project/04-data-model.md\"]]"
+}
