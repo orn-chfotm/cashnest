@@ -1,0 +1,5 @@
+{
+  "status": "applied",
+  "at": "2026-12-30T04:58:09.170Z",
+  "report": "[\"aab6fba459a2c4bac\",\"upload-measure-doc-apply\",[\"upload-ai-call-size-doc\",\"upload-empty-type-category-doc\",\"upload-xlsx-read-limit-doc\"],[\"cashnest-backend/docs/01-stack-and-structure.md\",\"cashnest-backend/docs/exception/02-exception-code.md\",\"cashnest-backend/docs/test/01-test.md\",\"cashnest-backend/docs/upload/01-upload-processing.md\",\"cashnest-frontend/docs/data/04-file-upload.md\",\"docs/project/02-architecture.md\",\"docs/project/03-api-contract.md\"]]"
+}

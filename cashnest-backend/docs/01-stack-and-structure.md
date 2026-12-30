@@ -143,7 +143,7 @@ cashnest:
       report: 5
       chat: 30
 ```
-- `timeout`은 AI 호출 1회 기준이다. 한 요청에서 여러 번 부르는 기능(upload의 추출 + 중복 의심)은 FE 요청 경로(Next.js rewrites)의 시간 제한과 함께 그 topic에서 확인한다. FE 요청 경로의 시간 제한은 BE가 그 요청에 쓸 수 있는 최대 시간보다 길어야 한다. 짧으면 화면에는 실패로 보이는데 BE는 결과를 완성해 1회로 센다. AI를 쓰는 각 기능 topic의 필수 확인 항목이다. 로컬 LLM은 한 번에 최대 5분이라 특히 확인이 필요하다. Ollama는 요청을 하나씩 처리하므로(실측 환경) 동시에 보낸 요청은 기다리는 시간도 시간 제한에 들어간다. 업로드는 접수만 하고 뒤에서 처리하므로 FE 요청 경로의 시간 제한과 관계없다. 접수 요청 안의 파일 읽기와 사진 줄이기, 1,000건 저장만 30초 안에 끝나면 된다.
+- `timeout`은 AI 호출 1회 기준이다. 한 요청에서 여러 번 부르는 기능(upload의 추출 + 중복 의심)은 FE 요청 경로(Next.js rewrites)의 시간 제한과 함께 그 topic에서 확인한다. FE 요청 경로의 시간 제한은 BE가 그 요청에 쓸 수 있는 최대 시간보다 길어야 한다. 짧으면 화면에는 실패로 보이는데 BE는 결과를 완성해 1회로 센다. AI를 쓰는 각 기능 topic의 필수 확인 항목이다. 로컬 LLM은 한 번에 최대 5분이라 특히 확인이 필요하다. Ollama는 요청을 하나씩 처리하므로(실측 환경) 동시에 보낸 요청은 기다리는 시간도 시간 제한에 들어간다. 업로드는 접수만 하고 뒤에서 처리하므로 FE 요청 경로의 시간 제한과 관계없다. 접수 요청 안의 파일 읽기(엑셀은 차례를 기다리는 최대 10초 포함)와 사진 줄이기, 1,000건 저장만 30초 안에 끝나면 된다.
 
 API 형식(경로, 응답, 페이징, 금액, 날짜)은 루트 아키텍처의 공통 규약을 따른다.
 주제별 상세 규칙: [Repository](persistence/01-repository.md) · [Entity](persistence/02-entity.md) · [DTO record](dto/01-record.md) · [객체 변환](dto/02-conversion.md) · [입력 검증](dto/03-validation.md) · [응답 형식](api/01-response.md) · [쿠키 인증](security/01-cookie-auth.md) · [Swagger 문서화](api/02-swagger.md) · [Javadoc](comment/01-javadoc.md) · [생성자 주입](injection/01-constructor.md) · [AI 호출](ai/01-ai-call.md) · [업로드 처리](upload/01-upload-processing.md)

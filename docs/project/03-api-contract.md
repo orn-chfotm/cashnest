@@ -233,9 +233,10 @@ xlsx 파일을 감싸지 않고 `Content-Disposition: attachment`로 보낸다. 
 4. 409 `UPLOAD_REVIEW_LIMIT_EXCEEDED`
 5. 429 `AI_USAGE_LIMIT_EXCEEDED`
 6. 503 `UPLOAD_QUEUE_FULL`
-- 템플릿은 5와 6으로 거절하지 않는다. 중복 확인만 하지 않고 `READY`, `duplicateCheck` `FAILED`로 응답하며 사용량을 세지 않는다.
+- 템플릿은 5와 6으로 거절하지 않는다(엑셀을 읽을 차례를 얻지 못한 경우는 아래와 같이 예외다). 중복 확인만 하지 않고 `READY`, `duplicateCheck` `FAILED`로 응답하며 사용량을 세지 않는다.
 - 두 탭에서 동시에 올리면 1건만 접수되고 나머지는 409 `UPLOAD_IN_PROGRESS`다. 남은 횟수가 1이면 나머지가 429일 수도 있다.
-- `UPLOAD_QUEUE_FULL`은 서버의 대기 자리가 찼다는 뜻이고 `AI_UNAVAILABLE`과 다르다. FE는 상태 503이 아니라 `code`로 구별한다.
+- `UPLOAD_QUEUE_FULL`은 서버의 대기 자리가 찼거나 엑셀을 읽을 차례가 오지 않았다는 뜻이고 `AI_UNAVAILABLE`과 다르다. FE는 상태 503이 아니라 `code`로 구별한다.
+- 엑셀(`xlsx`)은 서버 전체에서 한 번에 하나만 읽는다. 크기와 형식을 확인한 뒤 최대 10초 차례를 기다리고, 차례가 오지 않으면 503 `UPLOAD_QUEUE_FULL`이다. 파일을 읽기 전이라 이때는 3~5보다 먼저 답하고, 템플릿 엑셀도 거절한다(읽어 봐야 템플릿인지 알 수 있다). 업로드가 생기지 않고 사용량이 늘지 않는 것은 같다. csv, 사진, 텍스트는 기다리지 않는다.
 
 ### 목록 `GET /api/uploads`
 내 업로드 중 지워지지 않은 것 전체를 `createdAt` 내림차순, 같으면 id 내림차순으로 보낸다. 페이징과 쿼리가 없다. 후보는 들어 있지 않다. 진행 중인 업로드가 있고 화면이 보일 때만 FE가 5초마다 부른다. 캘린더의 '가져오기' 표시는 이 목록에서 `READY`와 `FAILED`를 센 수다.
