@@ -40,7 +40,7 @@
 ## 소통 규칙
 
 - 사용자 요청은 PM이 정리한다. 메인 세션이 PM·Design·CTO·PL·Reviewer를 직접 호출하고, PL은 PA만 호출한다(서브에이전트 중첩 최대 2단계). 다른 역할이 필요하면 최종 응답으로 메인 세션에 요청한다. 메인 세션은 서로 의존하지 않는 역할을 동시에 호출한다.
-- 모델: CTO·PM·PL·Reviewer=opus, Design·PA=sonnet (정의 파일의 `model`에서 변경).
+- 모델: CTO=fable, PM·PL·Reviewer=opus, Design·PA=sonnet (정의 파일의 `model`에서 변경).
 - hook(`.claude/hooks/guard-protected.js`)은 Edit/Write/NotebookEdit와 Bash를 검사한다. Bash는 명령 문자열을 휴리스틱으로 보기 때문에(보호 경로를 대상으로 한 `>`, `rm`, `mv`, `cp`, `sed -i`, `git checkout` 등 탐지) 스크립트 실행이나 변수 조합 같은 우회는 막지 못한다. CTO도 Bash로는 보호 경로를 수정할 수 없다. 최종 방어선은 PL의 병합 전 `git diff` 확인이다.
 - Reviewer는 읽기 전용이다. hook이 `docs/reports/review/` 밖의 Edit/Write와, 파일을 쓰거나 git 상태를 바꾸는 Bash 명령(리다이렉트, `rm`, `sed -i`, `git commit/checkout/merge` 등)을 차단한다.
 - PA는 자기 작업 단위만 작업한다. 다른 작업과 충돌 가능성(공유 파일, API 계약, DB 마이그레이션 번호)이 있으면 구현을 멈추고 최종 응답으로 PL에게 알린다. 서브에이전트는 서로 직접 대화하지 않으므로, PA 간 소통은 PL이 한쪽 PA의 응답을 다른 PA의 지시서에 담아 전달하는 방식으로 중계한다. API 계약 변경이 필요하면 PL이 메인 세션에 CTO 호출을 요청한다. CTO가 제안하고 사용자가 승인한 뒤 문서와 구현에 반영한다.
@@ -49,4 +49,5 @@
 - 사용자에게 설명하거나 결정을 요청할 때는(메인 세션 포함) 사용자가 그 글만 읽고 판단할 수 있게 쓴다. 제안 id, 라운드 표기(`-r2`, `-r3`), 파일명, 내부 용어만으로 전달하지 않고 무엇을 왜 바꾸는지를 먼저 풀어 쓴다. id는 참고로 뒤에 붙인다.
 - 사용자에게 선택을 물을 때는 선택지를 제시하고, 선택지마다 구성(무엇을 어떻게 하는지), 장점, 단점을 쓴다. 결과가 문서 문장이나 코드로 달라지면 예시를 붙인다. 추천안과 이유도 함께 쓴다.
 
+- CTO와 Reviewer는 결론을 내기 전에 Codex와 근거를 주고받으며 함께 검토한다. 방법은 [codex-consult skill](../../skills/codex-consult/SKILL.md)을 따른다. Codex의 동의는 사용자 승인이나 리뷰 통과를 대신하지 않는다.
 - 단계마다 별도 콜백 hook이 결과를 검증·기록한다. 형식과 확인 방법은 [03-step-feedback.md](03-step-feedback.md)를 따른다.

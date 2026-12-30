@@ -1,0 +1,41 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["summary", "answers", "findings", "questions", "unverified"],
+  "properties": {
+    "summary": { "type": "string", "description": "결론과 이유" },
+    "answers": {
+      "type": "array",
+      "description": "요청의 질문이나 앞 답변에 대한 회신",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["to", "answer", "evidence"],
+        "properties": {
+          "to": { "type": "string", "description": "질문 번호나 지적 id" },
+          "answer": { "type": "string" },
+          "evidence": { "type": "string", "description": "파일:줄, 문서, 추론. 추정이면 추정이라고 적는다" }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "description": "새로 찾았거나 아직 풀리지 않은 지적",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "severity", "location", "issue", "evidence", "suggestion"],
+        "properties": {
+          "id": { "type": "string", "description": "대화 안에서 바뀌지 않는 번호. 예: F1" },
+          "severity": { "type": "string", "enum": ["required", "recommended"] },
+          "location": { "type": "string" },
+          "issue": { "type": "string" },
+          "evidence": { "type": "string" },
+          "suggestion": { "type": "string", "description": "문장이면 고친 문장 전문" }
+        }
+      }
+    },
+    "questions": { "type": "array", "items": { "type": "string" }, "description": "Claude에게 되묻는 것" },
+    "unverified": { "type": "array", "items": { "type": "string" }, "description": "확인하지 못한 것" }
+  }
+}
