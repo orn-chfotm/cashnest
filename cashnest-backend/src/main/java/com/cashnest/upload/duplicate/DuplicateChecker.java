@@ -38,8 +38,8 @@ import tools.jackson.databind.ObjectMapper;
 @RequiredArgsConstructor
 public class DuplicateChecker {
 
-    private static final int PAIRS_PER_CALL = 20;
-    private static final int MAX_PAIRS = 2 * PAIRS_PER_CALL;
+    private static final int PAIRS_PER_CALL = 10;
+    private static final int MAX_PAIRS = 4 * PAIRS_PER_CALL;
     private static final int MAX_MATCHES = 3;
     private static final int MAX_TEXT_LENGTH = 200;
 
