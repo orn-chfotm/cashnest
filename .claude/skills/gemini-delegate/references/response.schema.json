@@ -1,0 +1,25 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["summary", "answers", "files", "questions", "unverified"],
+  "properties": {
+    "summary": { "type": "string", "description": "결론과 이유" },
+    "answers": {
+      "type": "array",
+      "description": "할 일의 번호나 앞 회신에 대한 결과",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["to", "answer", "evidence"],
+        "properties": {
+          "to": { "type": "string", "description": "할 일 번호" },
+          "answer": { "type": "string" },
+          "evidence": { "type": "string", "description": "파일:줄, 이미지의 위치, 추론. 추정이면 추정이라고 적는다" }
+        }
+      }
+    },
+    "files": { "type": "array", "items": { "type": "string" }, "description": "생성한 이미지 원본의 절대 경로. 없으면 빈 배열" },
+    "questions": { "type": "array", "items": { "type": "string" }, "description": "Claude에게 되묻는 것" },
+    "unverified": { "type": "array", "items": { "type": "string" }, "description": "확인하지 못한 것" }
+  }
+}
