@@ -52,9 +52,10 @@ final class KnownColumns {
      * 실제로 읽을 열을 만든다. 버린 답과 없는 값은 null이다.
      *
      * @param answer AI의 답. 묻지 않았으면 null
+     * @param width 읽은 전체 행의 표 너비
      */
-    ColumnsAnswer resolve(ColumnsAnswer answer) {
-        return confirmed == null ? fromAnswer(answer) : fromTitles(answer);
+    ColumnsAnswer resolve(ColumnsAnswer answer, int width) {
+        return confirmed == null ? fromAnswer(answer) : fromTitles(answer, width);
     }
 
     // 머리글을 확정하지 못하면 AI의 답을 쓰고, 날짜 열만 제목으로 채운다
@@ -71,7 +72,7 @@ final class KnownColumns {
                 used.withdrawalColumn(), used.depositColumn(), used.negativeType());
     }
 
-    private ColumnsAnswer fromTitles(ColumnsAnswer answer) {
+    private ColumnsAnswer fromTitles(ColumnsAnswer answer, int width) {
         // AI가 같은 머리글 행을 답하지 않았으면 답을 모두 버린다
         ColumnsAnswer used = answer != null && Objects.equals(confirmed.rowNumber(), answer.headerRow())
                 ? confirmed.clean(answer) : NOTHING;
@@ -89,8 +90,8 @@ final class KnownColumns {
             }
         }
         return new ColumnsAnswer(confirmed.rowNumber(), date, amount, unless(decided, used.typeColumn()),
-                memo != null ? memo : unless(decided, used.memoColumn()),
-                paymentMethod != null ? paymentMethod : unless(decided, used.paymentMethodColumn()),
+                memo != null ? memo : optional(decided, used.memoColumn(), width),
+                paymentMethod != null ? paymentMethod : optional(decided, used.paymentMethodColumn(), width),
                 confirmed.isSplit() ? SPLIT : singleAmountTypeRule(used, amount), used.incomeValues(),
                 used.expenseValues(), withdrawal, deposit, used.negativeType());
     }
@@ -98,6 +99,12 @@ final class KnownColumns {
     // BE가 다른 항목으로 정한 열을 가리키는 답은 없는 값이다
     private static String unless(Set<String> decided, String column) {
         return decided.contains(column) ? null : column;
+    }
+
+    // 메모와 결제수단은 없어도 되므로 표 밖의 답은 파일을 실패시키지 않고 없는 값으로 본다
+    private static String optional(Set<String> decided, String column, int width) {
+        String free = unless(decided, column);
+        return SpreadsheetTable.isInTable(free, width) ? free : null;
     }
 
     // 금액 열 하나일 때 AI의 기준에서 가져올 수 있는 것만 남긴다

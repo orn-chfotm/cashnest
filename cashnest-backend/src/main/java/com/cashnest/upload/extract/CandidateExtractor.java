@@ -165,7 +165,8 @@ public class CandidateExtractor {
         ColumnsAnswer answer = known.needsAnswer()
                 ? call(COLUMNS_PROMPT, new ColumnsInput(ColumnSample.of(sample)), List.of(), ColumnsAnswer.class)
                 : null;
-        Optional<List<UploadCandidate>> candidates = SpreadsheetTable.read(rows, SAMPLE_ROWS, known.resolve(answer));
+        Optional<List<UploadCandidate>> candidates =
+                SpreadsheetTable.read(rows, SAMPLE_ROWS, known.resolve(answer, SpreadsheetTable.width(rows)));
         if (candidates.isEmpty()) {
             return new Extraction.ColumnsNotRecognized();
         }

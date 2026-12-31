@@ -56,7 +56,7 @@ final class SpreadsheetTable {
         if (header == null || rows.stream().limit(sentRows).noneMatch(row -> row.rowNumber() == header)) {
             return Optional.empty();
         }
-        int width = rows.stream().mapToInt(row -> row.cells().size()).max().orElse(0);
+        int width = width(rows);
         // 유형 열은 없어도 유형만 비우면 되므로 확인하지 않는다
         boolean outOfRange = Stream.of(answer.dateColumn(), answer.amountColumn(), answer.memoColumn(),
                         answer.paymentMethodColumn(), answer.withdrawalColumn(), answer.depositColumn())
@@ -70,6 +70,16 @@ final class SpreadsheetTable {
             return Optional.empty();
         }
         return Optional.of(data.stream().filter(table::isTransaction).map(table::candidate).toList());
+    }
+
+    /** 읽은 전체 행에서 가장 긴 행의 칸 수. */
+    static int width(List<SheetRow> rows) {
+        return rows.stream().mapToInt(row -> row.cells().size()).max().orElse(0);
+    }
+
+    /** 열 문자이고 표의 마지막 열을 넘지 않는지 확인한다. */
+    static boolean isInTable(String letters, int width) {
+        return position(letters, width) != NONE;
     }
 
     private static int position(String letters, int width) {
