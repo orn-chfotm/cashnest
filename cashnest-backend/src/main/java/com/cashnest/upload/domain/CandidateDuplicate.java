@@ -8,7 +8,7 @@ public record CandidateDuplicate(
         @Schema(example = "SUSPECTED")
         DuplicateStatus status,
 
-        @Schema(description = "AI가 적은 이유. UNCHECKED면 null", example = "같은 날 같은 가게에서 같은 금액을 썼습니다.")
+        @Schema(description = "의심한 이유. 서버가 직접 표시했으면 고정 문장, AI가 의심했으면 AI가 적은 문장. UNCHECKED면 null", example = "같은 날 같은 가게에서 같은 금액을 썼습니다.")
         String reason,
 
         @Schema(description = "비슷한 거래의 전체 수", example = "1")

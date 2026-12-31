@@ -34,7 +34,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 
-/** 업로드 후보와 비슷한 거래를 찾고 AI에 중복인지 묻는다. */
+/** 업로드 후보와 비슷한 거래를 찾는다. 날짜·금액·메모가 같으면 직접 표시하고, 나머지는 AI에 중복인지 묻는다. */
 @Component
 @RequiredArgsConstructor
 public class DuplicateChecker {
@@ -44,6 +44,7 @@ public class DuplicateChecker {
     private static final int MAX_MATCHES = 3;
     private static final int MAX_TEXT_LENGTH = 200;
     private static final int MASKED_DIGITS = 4;
+    private static final String SAME_REASON = "날짜, 금액, 메모가 같은 거래가 있습니다.";
     // 숫자(전각 포함)와 하이픈이 이어진 구간. 묶음 반복이 없어 긴 입력에서도 되돌아가지 않는다
     private static final Pattern NUMBER_RUN = Pattern.compile("[0-9０-９-]++");
 
@@ -64,7 +65,8 @@ public class DuplicateChecker {
 
     /**
      * 비교할 쌍을 추린다. 금액이 같고 날짜가 하루 안쪽이면 비슷한 거래다. 둘 다 유형이 있으면 유형도 같아야 하고,
-     * 한쪽이라도 비면 유형을 보지 않는다. 날짜나 금액이 없는 후보는 비교하지 않는다.
+     * 한쪽이라도 비면 유형을 보지 않는다. 날짜나 금액이 없는 후보는 비교하지 않는다. 그중 날짜와 메모가 같은 거래가
+     * 있는 행은 직접 표시하고 AI에 묻지 않는다.
      */
     @Transactional(readOnly = true)
     public DuplicatePairs findPairs(Long userId, List<UploadCandidate> candidates) {
@@ -74,7 +76,7 @@ public class DuplicateChecker {
                 .sorted(Comparator.comparingInt(i -> candidates.get(i).rowNumber()))
                 .toList();
         if (comparable.isEmpty()) {
-            return new DuplicatePairs(List.of());
+            return new DuplicatePairs(List.of(), Map.of());
         }
 
         Map<Key, List<DuplicatePairs.Item>> ledgers = findLedgers(userId,
@@ -85,10 +87,11 @@ public class DuplicateChecker {
         // 앞선 행만 상대가 되도록, 행 번호 순서로 보면서 지난 행을 쌓는다
         Map<Key, List<DuplicatePairs.Item>> earlierRows = new HashMap<>();
         List<DuplicatePairs.Row> rows = new ArrayList<>();
+        Map<Integer, CandidateDuplicate> direct = new HashMap<>();
         int remaining = MAX_PAIRS;
         for (int index : comparable) {
             UploadCandidate candidate = candidates.get(index);
-            Key key = new Key(candidate.type(), candidate.amount(), candidate.ledgerDate());
+            Key key = new Key(candidate.type(), candidate.amount(), candidate.ledgerDate(), null);
             // 유형이 있으면 같은 유형과 빈 유형, 비었으면 모든 유형이 상대다
             List<Key> sameDay = (key.type() == null
                     ? Stream.of(CategoryType.EXPENSE, CategoryType.INCOME, null)
@@ -106,6 +109,20 @@ public class DuplicateChecker {
                     candidate.ledgerDate(), candidate.type(), candidate.amount(), candidate.memo(),
                     candidate.categoryId() == null ? null : categoryNames.get(candidate.categoryId()),
                     candidate.paymentMethod());
+            // 같은 날의 상대 전체에서 메모가 같은 것을 찾는다. 내 거래가 먼저다
+            String memo = comparedMemo(candidate.memo());
+            if (memo != null) {
+                List<Key> sameMemo = sameDay.stream().map(same -> same.withMemo(memo)).toList();
+                List<Source> same = List.of(new Source(ledgers, sameMemo), new Source(earlierRows, sameMemo));
+                int count = same.stream().mapToInt(Source::size).sum();
+                if (count > 0) {
+                    direct.put(index, duplicate(DuplicateStatus.SUSPECTED, SAME_REASON, count,
+                            same.stream().flatMap(source -> source.first(MAX_MATCHES)).toList()));
+                    add(earlierRows, self);
+                    continue;
+                }
+            }
+
             int total = sources.stream().mapToInt(Source::size).sum();
             if (total > 0) {
                 int asked = Math.min(total, remaining);
@@ -116,9 +133,9 @@ public class DuplicateChecker {
                         .toList();
                 rows.add(new DuplicatePairs.Row(index, self, total, asked, nearest));
             }
-            earlierRows.computeIfAbsent(key, k -> new ArrayList<>()).add(self);
+            add(earlierRows, self);
         }
-        return new DuplicatePairs(rows);
+        return new DuplicatePairs(rows, direct);
     }
 
     /** AI에 묻고 표시를 붙인다. {@code active}가 false가 되면 빈 값이다. */
@@ -147,7 +164,7 @@ public class DuplicateChecker {
             }
         }
 
-        List<UploadCandidate> marked = new ArrayList<>(candidates);
+        List<UploadCandidate> marked = markDirect(candidates, pairs);
         int number = 1;
         for (DuplicatePairs.Row row : pairs.rows()) {
             marked.set(row.index(), mark(candidates.get(row.index()), judge(row, number, judgements)));
@@ -156,9 +173,14 @@ public class DuplicateChecker {
         return Optional.of(new UploadResult.Completed(marked, DuplicateCheck.DONE));
     }
 
-    /** AI 없이 모든 비슷한 거래를 확인하지 못한 것으로 표시한다. */
+    /** AI에 물을 쌍이 없을 때의 결과. 직접 표시는 남는다. */
+    public UploadResult.Completed notNeeded(List<UploadCandidate> candidates, DuplicatePairs pairs) {
+        return new UploadResult.Completed(markDirect(candidates, pairs), DuplicateCheck.NOT_NEEDED);
+    }
+
+    /** AI 없이, 직접 표시한 행을 뺀 비슷한 거래를 모두 확인하지 못한 것으로 표시한다. */
     public UploadResult.Completed markUnchecked(List<UploadCandidate> candidates, DuplicatePairs pairs) {
-        List<UploadCandidate> marked = new ArrayList<>(candidates);
+        List<UploadCandidate> marked = markDirect(candidates, pairs);
         for (DuplicatePairs.Row row : pairs.rows()) {
             marked.set(row.index(), mark(candidates.get(row.index()),
                     duplicate(DuplicateStatus.UNCHECKED, null, row.total(), row.nearest())));
@@ -170,16 +192,44 @@ public class DuplicateChecker {
         return candidate.ledgerDate() != null && candidate.amount() != null;
     }
 
+    // 직접 표시를 붙인 후보 목록의 복사본
+    private static List<UploadCandidate> markDirect(List<UploadCandidate> candidates, DuplicatePairs pairs) {
+        List<UploadCandidate> marked = new ArrayList<>(candidates);
+        pairs.direct().forEach((index, duplicate) -> marked.set(index, mark(candidates.get(index), duplicate)));
+        return marked;
+    }
+
+    /** 비교할 메모. 앞뒤 공백을 뺀 전체 값이며, 비었으면 null이다. */
+    private static String comparedMemo(String memo) {
+        if (memo == null) {
+            return null;
+        }
+        String stripped = memo.strip();
+        return stripped.isEmpty() ? null : stripped;
+    }
+
+    // 메모가 있는 거래는 같은 메모를 바로 찾을 수 있게 한 번 더 담는다
+    private static void add(Map<Key, List<DuplicatePairs.Item>> index, DuplicatePairs.Item item) {
+        Key key = new Key(item.type(), item.amount(), item.ledgerDate(), null);
+        index.computeIfAbsent(key, k -> new ArrayList<>()).add(item);
+        String memo = comparedMemo(item.memo());
+        if (memo != null) {
+            index.computeIfAbsent(key.withMemo(memo), k -> new ArrayList<>()).add(item);
+        }
+    }
+
     private Map<Key, List<DuplicatePairs.Item>> findLedgers(Long userId, List<UploadCandidate> comparable) {
         Set<Long> amounts = comparable.stream().map(UploadCandidate::amount).collect(Collectors.toSet());
         LocalDate from = comparable.stream().map(UploadCandidate::ledgerDate).min(Comparator.naturalOrder())
                 .orElseThrow().minusDays(1);
         LocalDate to = comparable.stream().map(UploadCandidate::ledgerDate).max(Comparator.naturalOrder())
                 .orElseThrow().plusDays(1);
-        return ledgerQueryRepository.findComparable(userId, amounts, from, to).stream()
+        Map<Key, List<DuplicatePairs.Item>> ledgers = new HashMap<>();
+        ledgerQueryRepository.findComparable(userId, amounts, from, to).stream()
                 .map(row -> new DuplicatePairs.Item(DuplicateSource.LEDGER, row.id(), row.ledgerDate(), row.type(),
                         row.amount(), row.memo(), row.categoryName(), row.paymentMethod()))
-                .collect(Collectors.groupingBy(item -> new Key(item.type(), item.amount(), item.ledgerDate())));
+                .forEach(item -> add(ledgers, item));
+        return ledgers;
     }
 
     /** 한 번 호출해 믿을 수 있는 판단만 돌려준다. 보내지 않은 번호와 두 번 이상 온 번호는 버린다. */
@@ -270,15 +320,22 @@ public class DuplicateChecker {
         });
     }
 
-    /** 비슷한 거래끼리 묶는 값. 유형을 모르면 {@code type}이 null이다. */
-    private record Key(CategoryType type, long amount, LocalDate date) {
+    /**
+     * 비슷한 거래끼리 묶는 값. 유형을 모르면 {@code type}이 null이다. {@code memo}는 메모까지 같은 거래를 찾을 때만
+     * 값이 있다.
+     */
+    private record Key(CategoryType type, long amount, LocalDate date, String memo) {
 
         Key withType(CategoryType other) {
-            return new Key(other, amount, date);
+            return new Key(other, amount, date, memo);
+        }
+
+        Key withMemo(String other) {
+            return new Key(type, amount, date, other);
         }
 
         Key plusDays(int days) {
-            return new Key(type, amount, date.plusDays(days));
+            return new Key(type, amount, date.plusDays(days), memo);
         }
     }
 

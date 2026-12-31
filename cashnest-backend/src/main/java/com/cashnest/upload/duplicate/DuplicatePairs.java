@@ -1,29 +1,40 @@
 package com.cashnest.upload.duplicate;
 
 import com.cashnest.category.domain.CategoryType;
+import com.cashnest.upload.domain.CandidateDuplicate;
 import com.cashnest.upload.domain.DuplicateMatch;
 import com.cashnest.upload.domain.DuplicateSource;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 /**
- * 후보에서 추린 비교할 쌍. 쌍은 행 수의 제곱까지 늘 수 있으므로 모두 담지 않고, 행마다 전체 수와 앞쪽 상대만 담는다.
+ * 후보에서 추린 비교할 쌍과, BE가 직접 정한 중복 표시. 쌍은 행 수의 제곱까지 늘 수 있으므로 모두 담지 않고,
+ * 행마다 전체 수와 앞쪽 상대만 담는다.
  */
 public final class DuplicatePairs {
 
     private final List<Row> rows;
+    private final Map<Integer, CandidateDuplicate> direct;
 
-    DuplicatePairs(List<Row> rows) {
+    DuplicatePairs(List<Row> rows, Map<Integer, CandidateDuplicate> direct) {
         this.rows = rows;
+        this.direct = direct;
     }
 
+    /** AI에 물을 쌍이 없는지. 직접 표시한 행은 있을 수 있다. */
     public boolean isEmpty() {
         return rows.isEmpty();
     }
 
-    /** 비슷한 거래가 있는 행. 행 번호 순서다. */
+    /** AI에 확인할 비슷한 거래가 있는 행. 행 번호 순서다. */
     List<Row> rows() {
         return rows;
+    }
+
+    /** AI에 묻지 않고 표시하는 행. 키는 후보 목록에서의 위치다. */
+    Map<Integer, CandidateDuplicate> direct() {
+        return direct;
     }
 
     /**

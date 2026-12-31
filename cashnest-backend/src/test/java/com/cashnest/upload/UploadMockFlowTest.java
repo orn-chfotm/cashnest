@@ -59,7 +59,7 @@ class UploadMockFlowTest extends ApiTestSupport {
                 FROM categories WHERE user_id = ? AND type = 'EXPENSE' AND name = '식비'
                 """, session.userId(), session.userId());
 
-        long id = assertReady(session, "t.csv", utf8(HEADER + "\n2026-12-01,지출,12000,식비,행복식당,카드\n"));
+        long id = assertReady(session, "t.csv", utf8(HEADER + "\n2026-12-01,지출,12000,식비,행복식당 점심,카드\n"));
 
         assertThat(jdbc.queryForObject("SELECT duplicate_check FROM uploads WHERE id = ?", String.class, id))
                 .isEqualTo("DONE");
