@@ -156,6 +156,11 @@ public class DuplicateChecker {
         return Optional.of(new UploadResult.Completed(marked, DuplicateCheck.DONE));
     }
 
+    /** AI에 물을 쌍이 없을 때의 결과. */
+    public UploadResult.Completed notNeeded(List<UploadCandidate> candidates, DuplicatePairs pairs) {
+        return new UploadResult.Completed(candidates, DuplicateCheck.NOT_NEEDED);
+    }
+
     /** AI 없이 모든 비슷한 거래를 확인하지 못한 것으로 표시한다. */
     public UploadResult.Completed markUnchecked(List<UploadCandidate> candidates, DuplicatePairs pairs) {
         List<UploadCandidate> marked = new ArrayList<>(candidates);

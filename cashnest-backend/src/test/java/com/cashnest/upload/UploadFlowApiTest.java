@@ -102,7 +102,7 @@ class UploadFlowApiTest extends UploadFlowTestSupport {
         ai.typeRule = "UNKNOWN";
 
         JsonNode accepted = accepted(member, "card.csv",
-                utf8("이용일,이용금액,가맹점\n2026-12-01,12000,행복식당\n2026-12-01,12000,행복식당\n"));
+                utf8("이용일,이용금액,가맹점\n2026-12-01,12000,행복식당\n2026-12-01,12000,행복식당 2호점\n"));
         JsonNode detail = readyDetail(member, accepted.path("id").asLong());
 
         assertThat(string(detail.path("upload"), "duplicateCheck")).isEqualTo("DONE");

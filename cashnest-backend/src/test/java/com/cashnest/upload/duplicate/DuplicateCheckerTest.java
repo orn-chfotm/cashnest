@@ -851,7 +851,8 @@ class DuplicateCheckerTest extends ApiTestSupport {
     }
 
     private void assertSentTexts(String original, String sent) {
-        long ledgerId = ledger("2026-12-10", EXPENSE, 1000, original);
+        // 날짜와 메모가 모두 같으면 AI에 묻지 않으므로 하루 앞 거래를 둔다
+        long ledgerId = ledger("2026-12-09", EXPENSE, 1000, original);
         jdbc.update("UPDATE ledgers SET payment_method = ? WHERE id = ?", original, ledgerId);
 
         check(new UploadCandidate(1, EXPENSE, LocalDate.of(2026, 12, 10), 1000L, null, false, original, original,

@@ -172,7 +172,7 @@ abstract class UploadFlowTestSupport extends UploadTestSupport {
     /** 내 거래와 비슷한 행 하나가 있는 템플릿. 중복 확인 AI 요청에는 {@code marker}가 들어간다. */
     protected byte[] pairedCsv(Member member, String marker) {
         insertLedger(member, 12000, marker);
-        return templateCsvOf(expenseRow(12000, "식비", marker));
+        return templateCsvOf(expenseRow(12000, "식비", marker + " 점심"));
     }
 
     /** 내 거래와 비슷한 행이 {@code count}개인 템플릿. AI는 10쌍마다 한 번, 최대 네 번 부른다. */
@@ -180,7 +180,7 @@ abstract class UploadFlowTestSupport extends UploadTestSupport {
         List<String> rows = new ArrayList<>();
         for (int i = 1; i <= count; i++) {
             insertLedger(member, 1000 + i, "가상 거래 " + i);
-            rows.add(expenseRow(1000 + i, "식비", "가상 거래 " + i));
+            rows.add(expenseRow(1000 + i, "식비", "가상 구매 " + i));
         }
         return templateCsvOf(rows.toArray(String[]::new));
     }
@@ -200,6 +200,7 @@ abstract class UploadFlowTestSupport extends UploadTestSupport {
         final List<AiRequest<?>> requests = new CopyOnWriteArrayList<>();
         private final Set<Class<?>> failing = ConcurrentHashMap.newKeySet();
         private volatile Semaphore gate;
+        private volatile int failingCall;
         volatile boolean notTransaction;
         volatile String memo = "행복식당";
         volatile String reason = "같은 날 같은 금액입니다.";
@@ -209,6 +210,7 @@ abstract class UploadFlowTestSupport extends UploadTestSupport {
             requests.clear();
             failing.clear();
             gate = null;
+            failingCall = 0;
             notTransaction = false;
             memo = "행복식당";
             reason = "같은 날 같은 금액입니다.";
@@ -235,6 +237,11 @@ abstract class UploadFlowTestSupport extends UploadTestSupport {
             failing.add(resultType);
         }
 
+        /** 1부터 센 그 번째 호출만 실패한다. */
+        void failCall(int number) {
+            failingCall = number;
+        }
+
         @Override
         public <T> T call(AiRequest<T> request) {
             Semaphore current = gate;
@@ -243,7 +250,7 @@ abstract class UploadFlowTestSupport extends UploadTestSupport {
                 waitFor(current);
             }
             Class<T> type = request.resultType();
-            if (failing.contains(type)) {
+            if (failing.contains(type) || requests.size() == failingCall) {
                 throw new AiCallException(AiFailureType.TIMEOUT);
             }
             return type.cast(answer(request));
