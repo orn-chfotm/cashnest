@@ -117,7 +117,8 @@ public class CandidateExtractor {
             return new Extraction.Extracted(List.of());
         }
         return new Extraction.Extracted(List.of(fromAnswer(1, answer.date(), answer.amount(), answer.type(),
-                answer.category(), answer.memo(), answer.paymentMethod(), categories)));
+                answer.category(), AiText.nullIfNullText(answer.memo()),
+                AiText.nullIfNullText(answer.paymentMethod()), categories)));
     }
 
     private Extraction fromText(Long userId, TextContent text, BooleanSupplier active) {
@@ -146,7 +147,8 @@ public class CandidateExtractor {
                             categories));
                 } else if (judged.transaction()) {
                     candidates.add(fromAnswer(line.lineNumber(), judged.date(), judged.amount(), judged.type(),
-                            judged.category(), judged.memo(), judged.paymentMethod(), categories));
+                            judged.category(), AiText.nullIfNullText(judged.memo()),
+                            AiText.nullIfNullText(judged.paymentMethod()), categories));
                 }
             }
         }

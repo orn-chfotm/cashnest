@@ -60,6 +60,7 @@ final class SpreadsheetTable {
         // 유형 열은 없어도 유형만 비우면 되므로 확인하지 않는다
         boolean outOfRange = Stream.of(answer.dateColumn(), answer.amountColumn(), answer.memoColumn(),
                         answer.paymentMethodColumn(), answer.withdrawalColumn(), answer.depositColumn())
+                .map(AiText::nullIfNullText)
                 .anyMatch(column -> column != null && !column.isBlank() && position(column, width) == NONE);
         SpreadsheetTable table = new SpreadsheetTable(answer, width);
         if (outOfRange || !table.hasRequiredColumns()) {
