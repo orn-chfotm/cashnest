@@ -1,0 +1,1 @@
+{"summary":"3행에서 두 운영체제와 각각의 codex-cli 버전을 확인했다.","answers":[{"to":"1","answer":"Windows Git Bash: codex-cli 0.179.0\nmacOS zsh: codex-cli 0.180.0","evidence":".claude/skills/codex-consult/references/exec-options.md:3"}],"findings":[],"questions":[],"unverified":[]}

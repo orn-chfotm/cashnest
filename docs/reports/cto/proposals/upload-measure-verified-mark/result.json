@@ -1,0 +1,5 @@
+{
+  "status": "applied",
+  "at": "2026-12-31T13:54:50.560Z",
+  "report": "[\"a9f9ed13db962903b\",\"upload-measure-followup\",[\"ai-ollama-context-size\",\"ai-ollama-version-condition-doc\",\"codex-exec-macos-check\",\"upload-fe-unchecked-reason-doc\",\"upload-measure-verified-mark\",\"upload-optional-column-out-of-range-doc\"],[\".claude/skills/codex-consult/references/exec-options.md\",\"cashnest-backend/docs/ai/01-ai-call.md\",\"cashnest-backend/docs/test/01-test.md\",\"cashnest-backend/docs/upload/01-upload-processing.md\",\"cashnest-frontend/docs/data/04-file-upload.md\",\"docs/project/02-architecture.md\"]]"
+}
