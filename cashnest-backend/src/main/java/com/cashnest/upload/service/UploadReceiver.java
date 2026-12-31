@@ -5,7 +5,6 @@ import com.cashnest.category.domain.CategoryType;
 import com.cashnest.category.repository.CategoryQueryRepository;
 import com.cashnest.global.error.exception.ApplicationException;
 import com.cashnest.upload.domain.CandidateError;
-import com.cashnest.upload.domain.DuplicateCheck;
 import com.cashnest.upload.domain.UploadCandidate;
 import com.cashnest.upload.domain.UploadFailureCode;
 import com.cashnest.upload.domain.UploadSourceType;
@@ -58,13 +57,13 @@ public class UploadReceiver {
         return uploadIntakeService.accept(userId, draft);
     }
 
-    // 템플릿은 접수할 때 쌍을 추린다. 쌍이 있으면 AI를 못 부르는 경우에 쓸 결과를 함께 넘긴다
+    // 템플릿은 접수할 때 쌍을 추린다. AI에 물을 쌍이 있으면 AI를 못 부르는 경우에 쓸 결과를 함께 넘긴다
     private UploadDraft templateDraft(Long userId, String fileName, TemplateContent template) {
         List<UploadCandidate> candidates = templateCandidates(userId, template.rows());
         DuplicatePairs pairs = duplicateChecker.findPairs(userId, candidates);
         if (pairs.isEmpty()) {
-            return new UploadDraft(fileName, template.sourceType(),
-                    new UploadResult.Completed(candidates, DuplicateCheck.NOT_NEEDED), null);
+            return new UploadDraft(fileName, template.sourceType(), duplicateChecker.notNeeded(candidates, pairs),
+                    null);
         }
         return new UploadDraft(fileName, template.sourceType(), duplicateChecker.markUnchecked(candidates, pairs),
                 active -> check(candidates, pairs, active));
@@ -87,7 +86,7 @@ public class UploadReceiver {
     private UploadResult compare(Long userId, List<UploadCandidate> candidates, BooleanSupplier active) {
         DuplicatePairs pairs = duplicateChecker.findPairs(userId, candidates);
         return pairs.isEmpty()
-                ? new UploadResult.Completed(candidates, DuplicateCheck.NOT_NEEDED)
+                ? duplicateChecker.notNeeded(candidates, pairs)
                 : check(candidates, pairs, active);
     }
 
