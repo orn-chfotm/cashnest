@@ -5,9 +5,12 @@ import static org.assertj.core.api.Assertions.tuple;
 
 import com.cashnest.category.domain.CategoryType;
 import com.cashnest.upload.domain.UploadCandidate;
+import com.cashnest.upload.file.SheetRow;
 import com.cashnest.upload.file.SpreadsheetContent;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -239,16 +242,125 @@ class HeaderAndAnswerTest extends ExtractorTestSupport {
                 .extracting(UploadCandidate::amount).containsExactly(100L);
     }
 
-    @ParameterizedTest(name = "{0}")
-    @CsvSource({"memo", "paymentMethod"})
-    void checksTheRangeOfTheAnswersThatRemain(String slot) {
-        ai.columns(single("A", "B", slot.equals("memo") ? "Z" : null, slot.equals("memo") ? null : "Z", null,
+    // 'C'는 두 열짜리 표의 마지막 열 바로 오른쪽이다
+    @ParameterizedTest(name = "{0}={1}")
+    @CsvSource({"memo, 결제 수단", "memo, C", "memo, Z", "paymentMethod, 결제 수단", "paymentMethod, C",
+            "paymentMethod, Z"})
+    void leavesOnlyTheOptionalItemEmptyWhenTheAnswerIsOutsideAConfirmedTable(String slot, String column) {
+        ai.columns(single("A", "B", slot.equals("memo") ? column : null, slot.equals("memo") ? null : column, null,
+                "ALL_EXPENSE", null));
+
+        List<UploadCandidate> result = candidates(sheet(
+                sheetRow(1, "날짜", "금액"),
+                sheetRow(2, "2026-12-01", "100")));
+
+        assertThat(result)
+                .extracting(UploadCandidate::ledgerDate, UploadCandidate::amount, UploadCandidate::type,
+                        UploadCandidate::memo, UploadCandidate::paymentMethod)
+                .containsExactly(tuple(DAY, 100L, EXPENSE, null, null));
+        assertThat(result.get(0).errors()).isEmpty();
+    }
+
+    @ParameterizedTest(name = "memo={0}, paymentMethod={1}")
+    @CsvSource(nullValues = "null", value = {
+            "가맹점, Z, null, null",
+            "Z, D, null, 가상카드",
+            "C, 결제 수단, 달빛카페, null"})
+    void keepsTheOtherOptionalValueWhenOneAnswerIsOutsideTheTable(String memo, String paymentMethod,
+                                                                  String expectedMemo, String expectedPayment) {
+        ai.columns(single("A", "B", memo, paymentMethod, null, "ALL_EXPENSE", null));
+
+        List<UploadCandidate> result = candidates(sheet(
+                sheetRow(1, "날짜", "금액", "가게", "수단"),
+                sheetRow(2, "2026-12-01", "100", "달빛카페", "가상카드")));
+
+        assertThat(result).extracting(UploadCandidate::memo, UploadCandidate::paymentMethod)
+                .containsExactly(tuple(expectedMemo, expectedPayment));
+        assertThat(result.get(0).errors()).isEmpty();
+    }
+
+    // 표 너비는 머리글을 찾는 앞쪽 15행이 아니라 읽은 전체 행으로 정한다
+    @Test
+    void usesAColumnThatOnlyARowAfterTheSampleHas() {
+        ai.columns(single("A", "B", null, "C", null, "ALL_EXPENSE", null));
+        List<SheetRow> rows = new ArrayList<>();
+        rows.add(sheetRow(1, "날짜", "금액"));
+        IntStream.rangeClosed(2, 15).forEach(i -> rows.add(sheetRow(i, "2026-12-01", "100")));
+        rows.add(sheetRow(16, "2026-12-01", "100", "가상카드"));
+
+        List<UploadCandidate> result = candidates(new SpreadsheetContent(rows));
+
+        assertThat(row(result, 16).paymentMethod()).isEqualTo("가상카드");
+        assertThat(row(result, 2).paymentMethod()).isNull();
+    }
+
+    @Test
+    void readsACardStatementWhoseAnswerNamesAPaymentColumnThatDoesNotExist() {
+        ai.columns(single("이용일", "이용금액", "가맹점명", "결제 수단", null, "UNKNOWN", null));
+
+        List<UploadCandidate> result = candidates(sheet(
+                sheetRow(1, "이용일", "가맹점명", "이용금액", "할부개월", "승인번호"),
+                sheetRow(2, "2026-12-01", "행복식당", "12,000", "일시불", "10000001"),
+                sheetRow(3, "2026-12-02", "달빛카페", "4,500", "일시불", "10000002"),
+                sheetRow(4, "2026-12-03", "가상마트", "33,000", "3", "10000003"),
+                sheetRow(5, "2026-12-04", "푸른서점", "18,000", "일시불", "10000004"),
+                sheetRow(6, "2026-12-05", "바람약국", "7,000", "일시불", "10000005")));
+
+        assertThat(result)
+                .extracting(UploadCandidate::ledgerDate, UploadCandidate::amount, UploadCandidate::type,
+                        UploadCandidate::memo, UploadCandidate::paymentMethod)
+                .containsExactly(
+                        tuple(LocalDate.of(2026, 12, 1), 12000L, null, "행복식당", null),
+                        tuple(LocalDate.of(2026, 12, 2), 4500L, null, "달빛카페", null),
+                        tuple(LocalDate.of(2026, 12, 3), 33000L, null, "가상마트", null),
+                        tuple(LocalDate.of(2026, 12, 4), 18000L, null, "푸른서점", null),
+                        tuple(LocalDate.of(2026, 12, 5), 7000L, null, "바람약국", null));
+        assertThat(result).allSatisfy(candidate -> assertThat(candidate.errors()).isEmpty());
+    }
+
+    @ParameterizedTest(name = "{0}={1}")
+    @CsvSource({"memo, 결제 수단", "memo, C", "memo, Z", "paymentMethod, 결제 수단", "paymentMethod, C",
+            "paymentMethod, Z"})
+    void checksTheRangeOfTheOptionalAnswersWhenTheHeaderIsNotConfirmed(String slot, String column) {
+        ai.columns(single("A", "B", slot.equals("memo") ? column : null, slot.equals("memo") ? null : column, null,
                 "ALL_EXPENSE", null));
 
         assertThat(extract(sheet(
-                sheetRow(1, "날짜", "금액"),
+                sheetRow(1, "날짜", "액수"),
                 sheetRow(2, "2026-12-01", "100"))))
                 .isInstanceOf(Extraction.ColumnsNotRecognized.class);
+    }
+
+    // ---- 표 밖의 유형 열 ----
+
+    @ParameterizedTest(name = "typeColumn={0}, typeRule={1}")
+    @CsvSource(nullValues = "null", value = {
+            "구분, TYPE_COLUMN, null",
+            "Z, TYPE_COLUMN, null",
+            "구분, ALL_EXPENSE, EXPENSE",
+            "Z, ALL_EXPENSE, EXPENSE"})
+    void neverFailsForATypeColumnOutsideAConfirmedTable(String typeColumn, String typeRule, CategoryType expected) {
+        ai.columns(new ColumnsAnswer(1, "A", "B", typeColumn, null, null, typeRule, List.of("수입"), List.of("지출"),
+                null, null, null));
+
+        assertThat(candidates(sheet(
+                sheetRow(1, "날짜", "금액"),
+                sheetRow(2, "2026-12-01", "100"))))
+                .extracting(UploadCandidate::amount, UploadCandidate::type)
+                .containsExactly(tuple(100L, expected));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"구분", "Z"})
+    void usesTheSplitColumnsWhateverTheTypeColumnOutsideTheTableSays(String typeColumn) {
+        ai.columns(new ColumnsAnswer(1, null, null, typeColumn, null, null, "TYPE_COLUMN", List.of("수입"),
+                List.of("지출"), null, null, null));
+
+        assertThat(candidates(sheet(
+                sheetRow(1, "거래일", "출금", "입금"),
+                sheetRow(2, "2026-12-01", "100", ""),
+                sheetRow(3, "2026-12-02", "", "200"))))
+                .extracting(UploadCandidate::type).containsExactly(EXPENSE, INCOME);
     }
 
     // ---- 머리글을 확정하지 못한 표 ----
