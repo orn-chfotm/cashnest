@@ -1,0 +1,54 @@
+15:16:28
+15:17:16 1 bank.xlsx 성공 42.054s 호출 1 카테고리 사용 1 글자null - | 머리글 undefined undefined 열을 묻지 않음
+   판정 모두 맞음 | I1000 E2000 E3000 E4000 I5000 E6000 E7000 E8000 | 결제수단  | 메모 가상급여,행복식당,별빛카페,가상이체 110-123-456789,가상급여,행복식당,별빛카페,가상이체 110-123-456789 | 카테고리 11101110
+   후보 8/8 오류 0 중복 1 NOT_NEEDED 유형 IEEEIEEE {"rowNumber":5,"type":"EXPENSE","ledgerDate":"2026-12-04","amount":4000,"categoryId":null,"categoryRecommended":false,"memo":"가상이체 110-123-456789","paymentMethod":null,"errors":[],"duplicate":{"status":"SUSPECTED","reason":"날짜, 금액, 메모가 같은 거래가 있습니다.","matchCount":1,"matches":[{"source":"LEDGER","rowNumber":null,"ledgerDate":"2026-12-04","type":"EXPENSE","amount":4000,"memo":"가상이체 110-123-456789","categoryName":"식비"}]}}
+   요청 1 카테고리 원래 번호 없음
+15:18:08 1 bank2.xlsx 성공 50.722s 호출 2 카테고리+중복 사용 1 글자null - | 머리글 undefined undefined 열을 묻지 않음
+   판정 모두 맞음 | I2500000 E9500 E43200 E4000 E15800 I30000 | 결제수단  | 메모 가상회사 급여,푸른식당,노을마트,월세이체 220-456-778899,가상택시,모임비 정산 | 카테고리 111111
+   후보 6/6 오류 0 중복 0 DONE 유형 IEEEEI {"rowNumber":8,"type":"EXPENSE","ledgerDate":"2026-12-04","amount":4000,"categoryId":28,"categoryRecommended":true,"memo":"월세이체 220-456-778899","paymentMethod":null,"errors":[],"duplicate":null}
+   요청 1 카테고리 원래 번호 없음
+   요청 2 중복 확인 원래 번호 없음 {"pairs":[{"pair":1,"row":{"date":"2026-12-04","type":"EXPENSE","amount":4000,"memo":"월세이체 999-999-999999","category":"저축","paymentMethod":null},"other":{"date":"2026-12-04","type":"EXPENSE","amount":4000,"memo":"가상이체 999-999-999999","category":"식비","paymentMethod":"신한 9999-9999"}}]}
+15:19:19 1 bank3.xlsx 성공 67.451s 호출 2 카테고리+중복 사용 1 글자null - | 머리글 undefined undefined 열을 묻지 않음
+   판정 모두 맞음 | E55000 I120000 E6100 E4000 E27000 I310 E18900 | 결제수단  | 메모 가상통신,환불입금,구름베이커리,가상이체 330-12-987654,바다약국,예금이자,숲속문구 | 카테고리 1011111
+   후보 7/7 오류 0 중복 0 DONE 유형 EIEEEIE {"rowNumber":5,"type":"EXPENSE","ledgerDate":"2026-12-04","amount":4000,"categoryId":46,"categoryRecommended":true,"memo":"가상이체 330-12-987654","paymentMethod":null,"errors":[],"duplicate":null}
+   요청 1 카테고리 원래 번호 없음
+   요청 2 중복 확인 원래 번호 없음 {"pairs":[{"pair":1,"row":{"date":"2026-12-04","type":"EXPENSE","amount":4000,"memo":"가상이체 999-99-999999","category":"기타","paymentMethod":null},"other":{"date":"2026-12-04","type":"EXPENSE","amount":4000,"memo":"가상이체 999-999-999999","category":"식비","paymentMethod":"신한 9999-9999"}}]}
+15:20:27 1 card1.xlsx 성공 66.438s 호출 2 열+중복 사용 1 글자null - | 머리글 1 UNKNOWN date="A" amount="C" type=null memo="B" paymentMethod="D" withdrawal=null deposit=null
+   판정 금액 맞음, 유형 빔 | -4500 -38200 -4000 -15000 -240000 | 결제수단 일시불,3 | 메모 별빛카페,행복마트,가상주유소 5521-33,하늘서점,바람전자 | 카테고리 00000
+   후보 5/5 오류 0 중복 0 DONE 유형 ----- {"rowNumber":4,"type":null,"ledgerDate":"2026-12-04","amount":4000,"categoryId":null,"categoryRecommended":false,"memo":"가상주유소 5521-33","paymentMethod":"일시불","errors":[],"duplicate":null}
+   요청 1 열 찾기 원래 번호 없음
+   요청 2 중복 확인 원래 번호 없음 {"pairs":[{"pair":1,"row":{"date":"2026-12-04","type":null,"amount":4000,"memo":"가상주유소 9999-99","category":null,"paymentMethod":"일시불"},"other":{"date":"2026-12-04","type":"EXPENSE","amount":4000,"memo":"가상이체 999-999-999999","category":"식비","paymentMethod":"신한 9999-9999"}}]}
+15:21:51 1 card2.xlsx 성공 81.217s 호출 2 열+중복 사용 1 글자null - | 머리글 3 UNKNOWN date="A" amount="D" type=null memo="C" paymentMethod="B" withdrawal=null deposit=null
+   판정 금액 맞음, 유형 빔 | -7000 -3200 -4000 -28000 -5100 | 결제수단 가상카드 1234-5678 | 메모 초록분식,노을편의점,달빛세탁소 02-555-0199,은하영화관,별빛카페 | 카테고리 00000
+   후보 5/5 오류 0 중복 0 DONE 유형 ----- {"rowNumber":6,"type":null,"ledgerDate":"2026-12-04","amount":4000,"categoryId":null,"categoryRecommended":false,"memo":"달빛세탁소 02-555-0199","paymentMethod":"가상카드 1234-5678","errors":[],"duplicate":null}
+   요청 1 열 찾기 원래 번호 없음
+   요청 2 중복 확인 원래 번호 없음 {"pairs":[{"pair":1,"row":{"date":"2026-12-04","type":null,"amount":4000,"memo":"달빛세탁소 99-999-9999","category":null,"paymentMethod":"가상카드 9999-9999"},"other":{"date":"2026-12-04","type":"EXPENSE","amount":4000,"memo":"가상이체 999-999-999999","category":"식비","paymentMethod":"신한 9999-9999"}}]}
+15:22:13 2 bank.xlsx 성공 20.193s 호출 1 카테고리 사용 1 글자null - | 머리글 undefined undefined 열을 묻지 않음
+   판정 모두 맞음 | I1000 E2000 E3000 E4000 I5000 E6000 E7000 E8000 | 결제수단  | 메모 가상급여,행복식당,별빛카페,가상이체 110-123-456789,가상급여,행복식당,별빛카페,가상이체 110-123-456789 | 카테고리 11101110
+   후보 8/8 오류 0 중복 1 NOT_NEEDED 유형 IEEEIEEE {"rowNumber":5,"type":"EXPENSE","ledgerDate":"2026-12-04","amount":4000,"categoryId":null,"categoryRecommended":false,"memo":"가상이체 110-123-456789","paymentMethod":null,"errors":[],"duplicate":{"status":"SUSPECTED","reason":"날짜, 금액, 메모가 같은 거래가 있습니다.","matchCount":1,"matches":[{"source":"LEDGER","rowNumber":null,"ledgerDate":"2026-12-04","type":"EXPENSE","amount":4000,"memo":"가상이체 110-123-456789","categoryName":"식비"}]}}
+   요청 1 카테고리 원래 번호 없음
+15:23:03 2 bank2.xlsx 성공 48.719s 호출 2 카테고리+중복 사용 1 글자null - | 머리글 undefined undefined 열을 묻지 않음
+   판정 모두 맞음 | I2500000 E9500 E43200 E4000 E15800 I30000 | 결제수단  | 메모 가상회사 급여,푸른식당,노을마트,월세이체 220-456-778899,가상택시,모임비 정산 | 카테고리 111111
+   후보 6/6 오류 0 중복 0 DONE 유형 IEEEEI {"rowNumber":8,"type":"EXPENSE","ledgerDate":"2026-12-04","amount":4000,"categoryId":106,"categoryRecommended":true,"memo":"월세이체 220-456-778899","paymentMethod":null,"errors":[],"duplicate":null}
+   요청 1 카테고리 원래 번호 없음
+   요청 2 중복 확인 원래 번호 없음 {"pairs":[{"pair":1,"row":{"date":"2026-12-04","type":"EXPENSE","amount":4000,"memo":"월세이체 999-999-999999","category":"주거·통신","paymentMethod":null},"other":{"date":"2026-12-04","type":"EXPENSE","amount":4000,"memo":"가상이체 999-999-999999","category":"식비","paymentMethod":"신한 9999-9999"}}]}
+15:24:10 2 bank3.xlsx 성공 65.536s 호출 2 카테고리+중복 사용 1 글자null - | 머리글 undefined undefined 열을 묻지 않음
+   판정 모두 맞음 | E55000 I120000 E6100 E4000 E27000 I310 E18900 | 결제수단  | 메모 가상통신,환불입금,구름베이커리,가상이체 330-12-987654,바다약국,예금이자,숲속문구 | 카테고리 1011111
+   후보 7/7 오류 0 중복 0 DONE 유형 EIEEEIE {"rowNumber":5,"type":"EXPENSE","ledgerDate":"2026-12-04","amount":4000,"categoryId":131,"categoryRecommended":true,"memo":"가상이체 330-12-987654","paymentMethod":null,"errors":[],"duplicate":null}
+   요청 1 카테고리 원래 번호 없음
+   요청 2 중복 확인 원래 번호 없음 {"pairs":[{"pair":1,"row":{"date":"2026-12-04","type":"EXPENSE","amount":4000,"memo":"가상이체 999-99-999999","category":"기타","paymentMethod":null},"other":{"date":"2026-12-04","type":"EXPENSE","amount":4000,"memo":"가상이체 999-999-999999","category":"식비","paymentMethod":"신한 9999-9999"}}]}
+15:25:27 2 card1.xlsx 성공 74.939s 호출 2 열+중복 사용 1 글자null - | 머리글 1 UNKNOWN date="A" amount="C" type=null memo="B" paymentMethod="D" withdrawal=null deposit=null
+   판정 금액 맞음, 유형 빔 | -4500 -38200 -4000 -15000 -240000 | 결제수단 일시불,3 | 메모 별빛카페,행복마트,가상주유소 5521-33,하늘서점,바람전자 | 카테고리 00000
+   후보 5/5 오류 0 중복 0 DONE 유형 ----- {"rowNumber":4,"type":null,"ledgerDate":"2026-12-04","amount":4000,"categoryId":null,"categoryRecommended":false,"memo":"가상주유소 5521-33","paymentMethod":"일시불","errors":[],"duplicate":null}
+   요청 1 열 찾기 원래 번호 없음
+   요청 2 중복 확인 원래 번호 없음 {"pairs":[{"pair":1,"row":{"date":"2026-12-04","type":null,"amount":4000,"memo":"가상주유소 9999-99","category":null,"paymentMethod":"일시불"},"other":{"date":"2026-12-04","type":"EXPENSE","amount":4000,"memo":"가상이체 999-999-999999","category":"식비","paymentMethod":"신한 9999-9999"}}]}
+15:26:37 2 card2.xlsx 성공 66.98s 호출 2 열+중복 사용 1 글자null - | 머리글 3 UNKNOWN date="A" amount="D" type=null memo="C" paymentMethod="B" withdrawal=null deposit=null
+   판정 금액 맞음, 유형 빔 | -7000 -3200 -4000 -28000 -5100 | 결제수단 가상카드 1234-5678 | 메모 초록분식,노을편의점,달빛세탁소 02-555-0199,은하영화관,별빛카페 | 카테고리 00000
+   후보 5/5 오류 0 중복 0 DONE 유형 ----- {"rowNumber":6,"type":null,"ledgerDate":"2026-12-04","amount":4000,"categoryId":null,"categoryRecommended":false,"memo":"달빛세탁소 02-555-0199","paymentMethod":"가상카드 1234-5678","errors":[],"duplicate":null}
+   요청 1 열 찾기 원래 번호 없음
+   요청 2 중복 확인 원래 번호 없음 {"pairs":[{"pair":1,"row":{"date":"2026-12-04","type":null,"amount":4000,"memo":"달빛세탁소 99-999-9999","category":null,"paymentMethod":"가상카드 9999-9999"},"other":{"date":"2026-12-04","type":"EXPENSE","amount":4000,"memo":"가상이체 999-999-999999","category":"식비","paymentMethod":"신한 9999-9999"}}]}
+15:27:06 3 bank.xlsx 성공 27.559s 호출 1 카테고리 사용 1 글자null - | 머리글 undefined undefined 열을 묻지 않음
+   판정 모두 맞음 | I1000 E2000 E3000 E4000 I5000 E6000 E7000 E8000 | 결제수단  | 메모 가상급여,행복식당,별빛카페,가상이체 110-123-456789,가상급여,행복식당,별빛카페,가상이체 110-123-456789 | 카테고리 11101110
+   후보 8/8 오류 0 중복 1 NOT_NEEDED 유형 IEEEIEEE {"rowNumber":5,"type":"EXPENSE","ledgerDate":"2026-12-04","amount":4000,"categoryId":null,"categoryRecommended":false,"memo":"가상이체 110-123-456789","paymentMethod":null,"errors":[],"duplicate":{"status":"SUSPECTED","reason":"날짜, 금액, 메모가 같은 거래가 있습니다.","matchCount":1,"matches":[{"source":"LEDGER","rowNumber":null,"ledgerDate":"2026-12-04","type":"EXPENSE","amount":4000,"memo":"가상이체 110-123-456789","categoryName":"식비"}]}}
+   요청 1 카테고리 원래 번호 없음
+
