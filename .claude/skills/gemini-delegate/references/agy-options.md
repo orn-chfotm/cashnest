@@ -70,6 +70,6 @@ cp '<files의 절대 경로>' 'docs/artifacts/design/example-topic/images/empty-
 | `--model`, `--effort` | 필요할 때만. 빼면 사용자가 정한 기본 모델이다. 목록은 `agy models` |
 
 - `--dangerously-skip-permissions`는 쓰지 않는다. `--mode plan`은 쓰기를 막는 장치가 아니므로 `--settings`를 대신하지 않는다.
-- `edit_file`, `run_workflow`, 서브에이전트처럼 다른 도구로 하는 쓰기까지 거부되는지는 확인하지 못했다. 호출 뒤 `git status --short`로 요청·응답 파일 말고 바뀐 것이 없는지 확인하고, 있으면 멈추고 보고한다.
+- `edit_file`(파일 편집), `run_workflow`(Python 실행), 서브에이전트의 파일 쓰기도 이 설정으로 거부된다(1.6.7에서 확인). `mcp`는 연결된 서버가 없어 확인하지 못했다. 버전이 바뀌면 달라질 수 있으므로 호출 뒤 `git status --short`로 요청·응답 파일 말고 바뀐 것이 없는지 확인하고, 있으면 멈추고 보고한다.
 - 읽기는 `.env`만 막힌다. 작업 폴더 밖의 파일도 읽을 수 있으므로 요청에 읽을 자료를 정확히 적는다.
 - 남은 한도는 SKILL.md 5절의 명령으로 확인한다. 로그인 상태는 `agy login --status`로 보고, 로그인이 필요하면 사용자에게 `agy login`을 요청한다.
