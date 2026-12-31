@@ -29,7 +29,7 @@ class SpreadsheetExtractionTest extends ExtractorTestSupport {
 
         List<UploadCandidate> result = candidates(sheet(
                 sheetRow(1, "가상카드 이용내역"),
-                sheetRow(2, "이용일", "이용금액", "구분", "가맹점명", "결제카드"),
+                sheetRow(2, "일자", "실결제금액", "구분", "상호", "카드"),
                 sheetRow(3, "2026-12-01", "12,000", "승인", "행복식당 2호점", "체크카드"),
                 sheetRow(5, "2026.12.02", "5000원", "취소", "달빛카페", ""),
                 sheetRow(6, "2026-12-03", "700", "보류", "", "")));
@@ -295,7 +295,7 @@ class SpreadsheetExtractionTest extends ExtractorTestSupport {
                                                         String memo) {
         ai.columns(columns(headerRow, date, amount, memo, "UNKNOWN", null));
 
-        Extraction result = extract(sheet(sheetRow(1, "날짜", "금액", "가게"),
+        Extraction result = extract(sheet(sheetRow(1, "일자", "액수", "가게"),
                 sheetRow(2, "2026-12-01", "100", "가")));
 
         assertThat(result).isInstanceOf(Extraction.ColumnsNotRecognized.class);
@@ -308,7 +308,7 @@ class SpreadsheetExtractionTest extends ExtractorTestSupport {
     void failsWhenAWithdrawalOrDepositColumnIsMissing(String withdrawal, String deposit) {
         ai.columns(withdrawalDeposit(withdrawal, deposit));
 
-        Extraction result = extract(sheet(sheetRow(1, "거래일", "출금", "입금"),
+        Extraction result = extract(sheet(sheetRow(1, "일자", "나간돈", "들어온돈"),
                 sheetRow(2, "2026-12-01", "100", "200")));
 
         assertThat(result).isInstanceOf(Extraction.ColumnsNotRecognized.class);
@@ -321,7 +321,7 @@ class SpreadsheetExtractionTest extends ExtractorTestSupport {
         ai.columns(overlapping("ALL_EXPENSE", "A", "A", null, null));
 
         // 20261201은 날짜로도 금액으로도 읽힌다
-        Extraction result = extract(sheet(sheetRow(1, "날짜", "금액", "가게"),
+        Extraction result = extract(sheet(sheetRow(1, "일자", "액수", "가게"),
                 sheetRow(2, "20261201", "100", "가")));
 
         assertThat(result).isInstanceOf(Extraction.ColumnsNotRecognized.class);
@@ -335,7 +335,7 @@ class SpreadsheetExtractionTest extends ExtractorTestSupport {
         ai.columns(overlapping("WITHDRAWAL_DEPOSIT", "A", null, withdrawal, deposit));
 
         // 모든 칸이 읽히는 값이어서 겹침 말고는 실패할 이유가 없다
-        Extraction result = extract(sheet(sheetRow(1, "거래일", "금액", "적요"),
+        Extraction result = extract(sheet(sheetRow(1, "일자", "액수", "적요"),
                 sheetRow(2, "20261201", "100", "가")));
 
         assertThat(result).isInstanceOf(Extraction.ColumnsNotRecognized.class);
@@ -348,7 +348,7 @@ class SpreadsheetExtractionTest extends ExtractorTestSupport {
         ai.columns(overlapping("WITHDRAWAL_DEPOSIT", "A", "B", "B", "D"));
 
         List<UploadCandidate> result = candidates(sheet(
-                sheetRow(1, "거래일", "출금", "적요", "입금"),
+                sheetRow(1, "일자", "나간돈", "적요", "들어온돈"),
                 sheetRow(2, "2026-12-01", "1,000", "행복식당", ""),
                 sheetRow(3, "2026-12-02", "", "급여", "2000")));
 
@@ -361,7 +361,7 @@ class SpreadsheetExtractionTest extends ExtractorTestSupport {
     void ignoresUnusedWithdrawalAndDepositColumns(String withdrawal, String deposit) {
         ai.columns(overlapping("ALL_EXPENSE", "A", "B", withdrawal, deposit));
 
-        List<UploadCandidate> result = candidates(sheet(sheetRow(1, "날짜", "금액", "가게"),
+        List<UploadCandidate> result = candidates(sheet(sheetRow(1, "일자", "액수", "가게"),
                 sheetRow(2, "2026-12-01", "100", "가")));
 
         assertThat(result).extracting(UploadCandidate::ledgerDate, UploadCandidate::amount, UploadCandidate::type)

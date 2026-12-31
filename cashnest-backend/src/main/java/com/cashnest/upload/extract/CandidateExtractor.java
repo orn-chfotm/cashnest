@@ -160,9 +160,12 @@ public class CandidateExtractor {
             return new Extraction.Stopped();
         }
         List<SheetRow> rows = spreadsheet.rows();
-        ColumnsInput input = new ColumnsInput(ColumnSample.of(rows.subList(0, Math.min(SAMPLE_ROWS, rows.size()))));
-        ColumnsAnswer answer = call(COLUMNS_PROMPT, input, List.of(), ColumnsAnswer.class);
-        Optional<List<UploadCandidate>> candidates = SpreadsheetTable.read(rows, SAMPLE_ROWS, answer);
+        List<SheetRow> sample = rows.subList(0, Math.min(SAMPLE_ROWS, rows.size()));
+        KnownColumns known = KnownColumns.of(sample);
+        ColumnsAnswer answer = known.needsAnswer()
+                ? call(COLUMNS_PROMPT, new ColumnsInput(ColumnSample.of(sample)), List.of(), ColumnsAnswer.class)
+                : null;
+        Optional<List<UploadCandidate>> candidates = SpreadsheetTable.read(rows, SAMPLE_ROWS, known.resolve(answer));
         if (candidates.isEmpty()) {
             return new Extraction.ColumnsNotRecognized();
         }
