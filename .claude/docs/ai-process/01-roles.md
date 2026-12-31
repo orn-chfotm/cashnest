@@ -50,4 +50,5 @@
 - 사용자에게 선택을 물을 때는 선택지를 제시하고, 선택지마다 구성(무엇을 어떻게 하는지), 장점, 단점을 쓴다. 결과가 문서 문장이나 코드로 달라지면 예시를 붙인다. 추천안과 이유도 함께 쓴다.
 
 - CTO와 Reviewer는 결론을 내기 전에 Codex와 근거를 주고받으며 함께 검토한다. 방법은 [codex-consult skill](../../skills/codex-consult/SKILL.md)을 따른다. Codex의 동의는 사용자 승인이나 리뷰 통과를 대신하지 않는다.
+- CTO와 Design은 이미지·자료 분석, 검증, 이미지 생성을 Gemini에게 맡긴다. 근거와 방향은 Claude 역할이 정하고 결과도 직접 확인한다. 방법은 [gemini-delegate skill](../../skills/gemini-delegate/SKILL.md)을 따른다.
 - 단계마다 별도 콜백 hook이 결과를 검증·기록한다. 형식과 확인 방법은 [03-step-feedback.md](03-step-feedback.md)를 따른다.

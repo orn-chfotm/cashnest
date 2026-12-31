@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "deny": [
+      "write_file(*)",
+      "command(*)",
+      "mcp(*)",
+      "read_file(regex:.*[\\\\/]\\.env($|\\..*))"
+    ]
+  }
+}
