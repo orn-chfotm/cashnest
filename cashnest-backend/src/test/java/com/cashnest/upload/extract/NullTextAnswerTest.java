@@ -128,7 +128,7 @@ class NullTextAnswerTest extends ExtractorTestSupport {
     // ---- 도움 ----
 
     private static SpreadsheetContent bankSheet() {
-        return sheet(sheetRow(1, "거래일", "적요", "출금", "입금"),
+        return sheet(sheetRow(1, "일자", "내역", "나간돈", "들어온돈"),
                 sheetRow(2, "2026-12-01", "행복식당", "1,000", ""),
                 sheetRow(3, "2026-12-02", "급여", "", "2000"));
     }
