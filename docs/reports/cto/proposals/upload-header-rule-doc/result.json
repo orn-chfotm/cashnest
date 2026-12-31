@@ -1,0 +1,5 @@
+{
+  "status": "applied",
+  "at": "2026-12-31T05:05:18.844Z",
+  "report": "[\"ab473a4d39a56caac\",\"upload-header-rule-doc\",[\"upload-header-rule-doc\"],[\"cashnest-backend/docs/test/01-test.md\",\"cashnest-backend/docs/upload/01-upload-processing.md\",\"cashnest-frontend/docs/data/04-file-upload.md\",\"docs/project/01-requirements.md\",\"docs/project/02-architecture.md\",\"docs/project/03-api-contract.md\",\"docs/project/04-data-model.md\"]]"
+}
