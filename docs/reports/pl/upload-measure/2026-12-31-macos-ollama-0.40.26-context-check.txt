@@ -1,0 +1,19 @@
+# 2026-12-31 macOS 측정 전 확인 (Ollama 0.40.26, 사용자가 brew로 올린 뒤)
+환경: macOS 26.4.1 arm64, Ollama 0.40.26, qwen3.5:4b(Q4_K_M), /api/ps context_length 32768. 요청 형식은 0.31.1 확인과 같다(ctx-check.py)
+
+22:02:30
+lines 3 bytes 592 status 200 sec 0.9
+({'prompt_tokens': 139, 'prompt_tokens_details': {'cached_tokens': 135}, 'completion_tokens': 26, 'total_tokens': 165}, 'stop', 27, '{\n  "n": 3000000000000000\n}')
+22:02:31
+lines 1000 bytes 82141 status 400 sec 0.1
+{"error":{"message":"the prompt is longer than the context length currently available to the model; shorten the prompt, adjust the context length in settings, or use a model with a longer context length","type":"invalid_request_error","param":null,"code":null}}
+
+22:02:31
+lines 1500 bytes 124141 status 400 sec 0.1
+{"error":{"message":"the prompt is longer than the context length currently available to the model; shorten the prompt, adjust the context length in settings, or use a model with a longer context length","type":"invalid_request_error","param":null,"code":null}}
+
+22:02:32
+lines 700 bytes 57540 status 200 sec 84.0
+({'prompt_tokens': 29904, 'prompt_tokens_details': {'cached_tokens': 0}, 'completion_tokens': 13, 'total_tokens': 29917}, 'stop', 14, '{\n  "n": 700\n}')
+
+판정: 컨텍스트를 넘는 1000·1500줄은 HTTP 400(code null)으로 거절, 3·700줄은 스키마대로 답했다. 규칙 13의 전제가 성립하므로 18회 측정을 진행했다.

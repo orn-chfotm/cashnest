@@ -12,10 +12,12 @@
 | `2026-12-31-partial.txt` | 11회까지 하고 멈춘 측정의 출력 |
 | `ctx-check.py` | 측정 전에 Ollama가 컨텍스트를 넘는 입력을 거절하는지, 형식을 지키는지 직접 확인한다(BE AI 호출 규칙 13) |
 | `2026-12-31-macos-context-check.txt` | macOS·Ollama 0.31.1에서 위 확인의 결과. 성립하지 않아 측정하지 않았다 |
+| `2026-12-31-macos-ollama-0.40.26-context-check.txt` | 같은 컴퓨터에서 Ollama를 0.40.26으로 올린 뒤의 확인. 통과 |
+| `2026-12-31-macos-final8.txt` | macOS·Ollama 0.40.26의 18회 측정 출력 |
 
 ## 실행
 
-Windows Git Bash에서만 돌려 봤다. macOS에서는 `final8.sh`의 `taskkill`을 `kill`로 바꿔야 한다.
+Windows Git Bash와 macOS에서 돌려 봤다. macOS에서는 복사본의 `final8.sh`에서 `taskkill`을 `kill`로 바꾸고 `MSYS_NO_PATHCONV=1`을 빼며, `chmod +x server.sh`를 한다.
 
 1. 이 폴더를 저장소 밖 임시 폴더로 복사한다. 실행하면 비밀값 파일(끝나면 지움)과 로그가 생기므로 저장소 안에서 돌리지 않는다.
 2. `cashnest-backend`에서 `./gradlew clean build`로 jar를 만든다.
