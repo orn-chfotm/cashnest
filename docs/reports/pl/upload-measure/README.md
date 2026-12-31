@@ -14,6 +14,7 @@
 | `2026-12-31-macos-context-check.txt` | macOS·Ollama 0.31.1에서 위 확인의 결과. 성립하지 않아 측정하지 않았다 |
 | `2026-12-31-macos-ollama-0.40.26-context-check.txt` | 같은 컴퓨터에서 Ollama를 0.40.26으로 올린 뒤의 확인. 통과 |
 | `2026-12-31-macos-final8.txt` | macOS·Ollama 0.40.26의 18회 측정 출력 |
+| `2026-12-31-macos-final8-pa18.txt` | PA18(선택 항목 비우기) 반영 뒤 같은 환경의 18회 측정 출력. `/api/ps`와 `prompt_tokens` 포함 |
 
 ## 실행
 
