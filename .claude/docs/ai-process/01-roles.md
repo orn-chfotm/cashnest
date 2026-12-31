@@ -41,7 +41,7 @@
 
 - 사용자 요청은 PM이 정리한다. 메인 세션이 PM·Design·CTO·PL·Reviewer를 직접 호출하고, PL은 PA만 호출한다(서브에이전트 중첩 최대 2단계). 다른 역할이 필요하면 최종 응답으로 메인 세션에 요청한다. 메인 세션은 서로 의존하지 않는 역할을 동시에 호출한다.
 - 모델: CTO=fable, PM·PL·Reviewer=opus, Design·PA=sonnet (정의 파일의 `model`에서 변경).
-- hook(`.claude/hooks/guard-protected.js`)은 Edit/Write/NotebookEdit와 Bash를 검사한다. Bash는 명령 문자열을 휴리스틱으로 보기 때문에(보호 경로를 대상으로 한 `>`, `rm`, `mv`, `cp`, `sed -i`, `git checkout` 등 탐지) 스크립트 실행이나 변수 조합 같은 우회는 막지 못한다. CTO도 Bash로는 보호 경로를 수정할 수 없다. 최종 방어선은 PL의 병합 전 `git diff` 확인이다.
+- hook(`.claude/hooks/guard-protected.js`)은 Edit/Write/NotebookEdit와 Bash를 검사한다. Bash는 명령 문자열을 휴리스틱으로 보기 때문에(보호 경로를 대상으로 한 `>`, `rm`, `mv`, `cp`, `sed -i`, `git checkout` 등 탐지) 스크립트 실행이나 변수 조합 같은 우회는 막지 못한다. CTO도 Bash로는 보호 경로를 수정할 수 없다. 최종 방어선은 PL의 병합 전 `git diff` 확인이다. Design의 Bash 용도 제한은 지시문이며, hook은 Design의 작업 브랜치 `git commit`·push와 코드 폴더 쓰기를 막지 않는다.
 - Reviewer는 읽기 전용이다. hook이 `docs/reports/review/` 밖의 Edit/Write와, 파일을 쓰거나 git 상태를 바꾸는 Bash 명령(리다이렉트, `rm`, `sed -i`, `git commit/checkout/merge` 등)을 차단한다.
 - PA는 자기 작업 단위만 작업한다. 다른 작업과 충돌 가능성(공유 파일, API 계약, DB 마이그레이션 번호)이 있으면 구현을 멈추고 최종 응답으로 PL에게 알린다. 서브에이전트는 서로 직접 대화하지 않으므로, PA 간 소통은 PL이 한쪽 PA의 응답을 다른 PA의 지시서에 담아 전달하는 방식으로 중계한다. API 계약 변경이 필요하면 PL이 메인 세션에 CTO 호출을 요청한다. CTO가 제안하고 사용자가 승인한 뒤 문서와 구현에 반영한다.
 - PA는 PM에 직접 보고하지 않고 PL과 소통한다. 기획 의문은 PL이 메인 세션에 보고한다.
