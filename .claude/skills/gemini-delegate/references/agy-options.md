@@ -23,7 +23,8 @@ code=$?; echo "exit=$code"; exit $code
 - 읽기가 거부되면 답이 비어 있어도 종료 코드는 0이고 `status`는 `SUCCESS`다. 종료 코드만 보지 말고 `denied_actions`와 오류 출력을 함께 본다.
 - 거부 규칙에 막힌 동작은 `denied_actions`에 나오지 않을 수 있다. `unverified`와 답의 근거를 보고 자료를 실제로 읽었는지 확인한다. 분명하지 않으면 같은 대화에서 해당 부분을 다시 묻는다.
 - 한 번에 여러 파일을 읽다가 하나가 거부되면 나머지 읽기도 취소될 수 있다. 막힌 파일을 요청에서 빼고 다시 부른다.
-- 다시 부를 때 응답에 `conversation_id`가 있으면 2절처럼 이어서 묻고, 없으면 새 대화로 시작한다. 횟수는 SKILL.md 5절을 따른다.
+- 다시 부를 때 응답에 `conversation_id`가 있으면 2절처럼 이어서 묻고, 없으면 새 대화로 시작한다. 횟수는 SKILL.md 6절을 따른다.
+- `agy: command not found`는 자동 업데이트 중에 잠깐 나올 수 있다. 잠시 뒤 한 번 다시 부른다.
 
 ```bash
 cd '<저장소나 worktree의 절대 경로>' || exit 1
@@ -71,4 +72,4 @@ cp '<files의 절대 경로>' 'docs/artifacts/design/example-topic/images/empty-
 - `--dangerously-skip-permissions`는 쓰지 않는다. `--mode plan`은 쓰기를 막는 장치가 아니므로 `--settings`를 대신하지 않는다.
 - `edit_file`, `run_workflow`, 서브에이전트처럼 다른 도구로 하는 쓰기까지 거부되는지는 확인하지 못했다. 호출 뒤 `git status --short`로 요청·응답 파일 말고 바뀐 것이 없는지 확인하고, 있으면 멈추고 보고한다.
 - 읽기는 `.env`만 막힌다. 작업 폴더 밖의 파일도 읽을 수 있으므로 요청에 읽을 자료를 정확히 적는다.
-- 남은 사용량은 `agy usage`로 본다. 로그인이 필요하면 사용자에게 `agy login`을 요청한다.
+- 남은 한도는 SKILL.md 5절의 명령으로 확인한다. 로그인 상태는 `agy login --status`로 보고, 로그인이 필요하면 사용자에게 `agy login`을 요청한다.

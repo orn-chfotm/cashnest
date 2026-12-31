@@ -51,4 +51,5 @@
 
 - CTO와 Reviewer는 결론을 내기 전에 Codex와 근거를 주고받으며 함께 검토한다. 방법은 [codex-consult skill](../../skills/codex-consult/SKILL.md)을 따른다. Codex의 동의는 사용자 승인이나 리뷰 통과를 대신하지 않는다.
 - CTO와 Design은 이미지·자료 분석, 검증, 이미지 생성을 Gemini에게 맡긴다. 근거와 방향은 Claude 역할이 정하고 결과도 직접 확인한다. 방법은 [gemini-delegate skill](../../skills/gemini-delegate/SKILL.md)을 따른다.
+- Codex나 Gemini를 부르기 전에 `.claude/scripts/ai-quota.js`로 남은 사용 한도를 확인한다. 한도를 모두 썼거나 작업 도중 한도가 끝나 멈추면, 그 일을 맡긴 Claude 역할이 이어받아 끝내고 그 사실을 보고한다.
 - 단계마다 별도 콜백 hook이 결과를 검증·기록한다. 형식과 확인 방법은 [03-step-feedback.md](03-step-feedback.md)를 따른다.
