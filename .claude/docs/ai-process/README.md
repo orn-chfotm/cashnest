@@ -24,6 +24,7 @@
 | [04-cto-approval](04-cto-approval.md) | CTO 제안과 사용자 승인 |
 | [05-code-language](05-code-language.md) | 소스 코드의 언어 |
 | [codex-consult skill](../../skills/codex-consult/SKILL.md) | CTO와 Reviewer가 Codex와 함께 검토하는 방법 |
+| [gemini-delegate skill](../../skills/gemini-delegate/SKILL.md) | CTO와 Design이 Gemini에게 분석·검증·이미지 생성을 맡기는 방법 |
 
 ## 2. 새 프로젝트에 적용
 
@@ -50,7 +51,7 @@
    - 기존 저장소: 통합 브랜치가 없으면 안정 브랜치에서 만든다. 통합 브랜치에서 `develop-harness`를 만들어 커밋하고, 리뷰를 통과한 뒤 병합한다. 통합 브랜치에 바로 커밋하면 hook이 차단한다.
 6. 새 세션에서 역할을 한 번 호출해 `docs/reports/steps/<role>/`에 기록이 남는지 확인한다.
 
-Node.js와 git이 필요하다. CTO와 Reviewer의 검토에는 로그인된 Codex CLI(`codex login status`)도 필요하다. Windows에서는 `git config core.longpaths true`를 실행한다([이유](02-workflow.md)). 디자인 시안 캡처는 Windows·macOS의 Edge·Chrome 기본 위치를 찾는다. 다른 위치나 OS(Linux 등)는 환경변수 `DESIGN_BROWSER`에 브라우저 실행 파일 경로를 지정한다(`.claude/hooks/steps/design.js`).
+Node.js와 git이 필요하다. CTO와 Reviewer의 검토에는 로그인된 Codex CLI(`codex login status`)도 필요하다. CTO와 Design이 Gemini에게 일을 맡기려면 로그인된 Antigravity CLI(`agy login --status`)가 필요하다. 사용 한도를 모두 쓰면 Claude 역할이 이어받으므로 작업이 멈추지 않는다. Windows에서는 `git config core.longpaths true`를 실행한다([이유](02-workflow.md)). 디자인 시안 캡처는 Windows·macOS의 Edge·Chrome 기본 위치를 찾는다. 다른 위치나 OS(Linux 등)는 환경변수 `DESIGN_BROWSER`에 브라우저 실행 파일 경로를 지정한다(`.claude/hooks/steps/design.js`).
 
 ## 3. git에 올리지 않는 폴더
 

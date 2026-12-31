@@ -4,9 +4,10 @@
 
 ## 1. 새 대화
 
-요청은 Write로 파일에 쓰고 표준 입력으로 넘긴다. 긴 요청을 명령에 직접 적으면 따옴표가 깨지고 보호 hook이 본문을 명령으로 오해할 수 있다. 저장소 루트(PA는 자기 worktree)에서 실행한다.
+요청은 Write로 파일에 쓰고 표준 입력으로 넘긴다. 긴 요청을 명령에 직접 적으면 따옴표가 깨지고 보호 hook이 본문을 명령으로 오해할 수 있다. 검토할 저장소나 worktree의 루트에서 실행한다. Bash 호출이 끝나면 현재 폴더가 되돌아갈 수 있으므로 새 대화와 이어서 묻기 모두 같은 호출 안에서 먼저 그 폴더로 이동하고, 이동에 실패하면 실행하지 않는다.
 
 ```bash
+cd '<저장소나 worktree의 절대 경로>' || exit 1
 D='docs/reports/cto/codex/example-task'   # Reviewer는 docs/reports/review/codex/example-task
 set -o pipefail
 codex exec --sandbox read-only --ignore-user-config \
@@ -18,12 +19,13 @@ codex exec --sandbox read-only --ignore-user-config \
 
 - `thread.started`의 `thread_id`가 이어서 물을 때 쓰는 값이다.
 - **응답 확인 조건**: 종료 코드가 0이고, `turn.completed`가 나왔고, 이번에 새로 생긴 응답 파일이 올바른 JSON이며, 물은 것마다 답이 있다. 모두 만족해야 응답을 받은 것이다. 응답 파일 이름은 호출마다 새로 정한다. 같은 이름을 다시 쓰면 실패한 호출 뒤에 이전 응답을 새 응답으로 잘못 읽을 수 있다.
-- 응답의 `unverified`와 오류 출력도 읽는다. 명령이 거부되거나 실패했으면(예: `blocked by policy`) Codex가 어떤 자료를 확인하지 못했는지 살핀다. 판단에 필요한 자료를 확인하지 못했으면 검토가 끝난 것이 아니다.
+- 응답의 `unverified`와 오류 출력도 읽는다. 명령이 거부되거나 실패했으면(예: `blocked by policy`) Codex가 어떤 자료를 확인하지 못했는지 살핀다. 위 명령의 출력 필터는 개별 명령의 실패를 보여주지 않는다. 응답의 근거만으로 읽었는지 알 수 없으면 같은 대화에서 해당 파일과 줄을 다시 묻는다. 판단에 필요한 자료를 확인하지 못했으면 검토가 끝난 것이 아니다.
 - 짧은 질문도 30초 안팎이 걸리고 파일을 읽는 검토는 몇 분이 걸린다. Bash의 `timeout`을 600000으로 둔다. 더 걸리면 백그라운드로 돌리고 끝날 때까지 기다린다.
 
 ## 2. 이어서 묻기
 
 ```bash
+cd '<처음과 같은 절대 경로>' || exit 1
 D='docs/reports/cto/codex/example-task'
 THREAD_ID='replace-with-thread-id'
 set -o pipefail
@@ -57,5 +59,5 @@ codex exec resume "$THREAD_ID" --ignore-user-config \
 - 도움말은 `-c`를 '이전 방식'이라고 안내하지만, `resume`에서 읽기 전용을 지정하는 전용 옵션이 없어 쓴다.
 - `--dangerously-bypass-approvals-and-sandbox`, `--sandbox danger-full-access`, `--sandbox workspace-write`는 쓰지 않는다.
 - 읽기 전용이라 Codex는 빌드와 테스트를 실행하지 못할 수 있다. 실행한 명령과 결과를 근거로 보낸다.
-- Windows에서 Codex가 한글 파일을 읽으면 글자가 깨질 수 있다. UTF-8로 읽으라고 요청에 적고, 한글 문장 검토는 문장 전문을 요청에 함께 붙인다.
+- Windows에서 Codex가 한글 파일을 읽으면 글자가 깨질 수 있다. UTF-8로 읽으라고 요청에 적고, 파일에 있는 문장은 경로와 줄을 적는다. 파일에 없거나 Codex가 제대로 읽지 못한 문장만 전문을 붙인다.
 - 읽기 전용은 읽기를 막지 않는다. `.env`를 읽지 말라고 요청에 꼭 적는다.
