@@ -113,4 +113,4 @@ node .claude/scripts/ai-quota.js codex
 
 - 역할의 보고서 폴더 아래 `codex/<task>/`에 둔다: CTO는 `docs/reports/cto/codex/<task>/`, Reviewer는 `docs/reports/review/codex/<task>/`. 다른 역할은 `docs/reports/<role>/codex/<task>/`.
 - 파일은 순서대로 `01-request.md`, `01-response.json`, `02-request.md`, `02-response.json`으로 둔다. Claude가 이어받았으면 검토 내용을 다음 번호의 `NN-claude.md`에 적는다.
-- 단계 피드백에서 관련 check의 evidence에 기록 폴더, 왕복 횟수, 남은 이견을 적는다. Claude가 이어받았으면 그 사실과 이유, 이어받은 범위, 한도 초기화 시각도 적는다. 사용자에게는 결론에 영향을 준 의견과 남은 이견을 알린다.
+- 단계 피드백에서 관련 check의 evidence에 기록 폴더, 왕복 횟수, 남은 이견을 적는다. Claude가 이어받았으면 그 사실과 이유, 이어받은 범위, 한도 초기화 시각(알 수 없으면 '확인 불가')도 적는다. 사용자에게는 결론에 영향을 준 의견과 남은 이견을 알린다.

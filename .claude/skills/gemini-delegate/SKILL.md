@@ -113,4 +113,4 @@ node .claude/scripts/ai-quota.js gemini
 ## 7. 기록
 
 - `docs/reports/<role>/gemini/<task>/`(`<role>`은 `cto`나 `design`, `<task>`는 지시서의 작업 주제)에 순서대로 `01-request.md`, `01-response.json`, `02-request.md`, `02-response.json`으로 둔다. Claude가 이어받았으면 결과를 다음 번호의 `NN-claude.md`에 적는다.
-- 단계 피드백에서 관련 check의 evidence에 기록 폴더, 왕복 횟수, 직접 확인한 것, 남은 이견을 적는다. Claude가 이어받았으면 그 사실과 이유, 이어받은 범위, 한도 초기화 시각도 적는다. 생성한 이미지를 산출물에 썼으면 파일 경로와 AI로 만들었다는 것을 보고에 적는다.
+- 단계 피드백에서 관련 check의 evidence에 기록 폴더, 왕복 횟수, 직접 확인한 것, 남은 이견을 적는다. Claude가 이어받았으면 그 사실과 이유, 이어받은 범위, 한도 초기화 시각(알 수 없으면 '확인 불가')도 적는다. 생성한 이미지를 산출물에 썼으면 파일 경로와 AI로 만들었다는 것을 보고에 적는다.

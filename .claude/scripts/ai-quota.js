@@ -4,17 +4,16 @@
 // 출력 첫 단어와 종료 코드: available(0) 호출한다, exhausted(10) Claude가 이어받는다, unknown(2) 확인하지 못했다
 const { spawn } = require("child_process");
 
-const TIMEOUT_MS = 30000;
+const TIMEOUT_MS = 90000; // agy 조회는 평소에도 20초 넘게 걸릴 수 있다
 const EXIT = { available: 0, unknown: 2, exhausted: 10 };
 
 const localTime = (ms) => (Number.isFinite(ms) ? new Date(ms).toLocaleString("ko-KR") : "알 수 없음");
 
 /** 한도 구간 목록으로 상태를 정한다. 한 구간이라도 남은 양이 없으면 소진이다. */
 function judge(windows, blocked = false) {
-  if (!windows.length || windows.some((w) => !Number.isFinite(w.remaining))) {
-    return { status: blocked ? "exhausted" : "unknown", windows };
-  }
-  return { status: blocked || windows.some((w) => w.remaining <= 0) ? "exhausted" : "available", windows };
+  if (blocked || windows.some((w) => w.remaining <= 0)) return { status: "exhausted", windows };
+  const known = windows.length > 0 && windows.every((w) => Number.isFinite(w.remaining));
+  return { status: known ? "available" : "unknown", windows };
 }
 
 function judgeCodex(result) {
@@ -24,8 +23,10 @@ function judgeCodex(result) {
     remaining: 100 - w.usedPercent,
     resetsAt: w.resetsAt * 1000,
   }));
-  // 구간을 다 써도 크레딧이 있으면 계속 쓸 수 있다
-  if (limits.credits?.unlimited || limits.credits?.hasCredits) return { status: "available", windows };
+  // 구간을 다 써도 크레딧이 있으면 계속 쓸 수 있다. 지출 제한까지 걸렸으면 쓸 수 있는지 알 수 없다
+  if (limits.credits?.unlimited || limits.credits?.hasCredits) {
+    return { status: limits.spendControlReached ? "unknown" : "available", windows };
+  }
   const blocked = result?.ordinaryUsageAllowed === false || !!limits.rateLimitReachedType || !!limits.spendControlReached;
   return judge(windows, blocked);
 }
@@ -34,7 +35,7 @@ function judgeGemini(output) {
   const groups = output?.command?.data?.groups || [];
   const buckets = groups.filter((g) => /gemini/i.test(g.name)).flatMap((g) => g.buckets || []);
   return judge(
-    buckets.map((b) => ({ name: b.window, remaining: b.remaining_fraction * 100, resetsAt: Date.parse(b.reset_time) })),
+    buckets.map((b) => ({ name: b.window, remaining: typeof b.remaining_fraction === "number" ? b.remaining_fraction * 100 : NaN, resetsAt: Date.parse(b.reset_time) })),
   );
 }
 
@@ -65,7 +66,12 @@ function run(command, args, options, onLine, first) {
         } catch {
           continue;
         }
-        const value = onLine(message, send);
+        let value;
+        try {
+          value = onLine(message, send);
+        } catch {
+          return finish(reject, new Error("응답 형식이 예상과 다름"));
+        }
         if (value) return finish(resolve, value);
       }
     });
