@@ -98,7 +98,7 @@ final class ColumnSample {
     }
 
     // 0부터의 위치를 A, B, ..., Z, AA 같은 열 문자로 바꾼다
-    private static String letters(int index) {
+    static String letters(int index) {
         StringBuilder letters = new StringBuilder();
         for (int n = index + 1; n > 0; n = (n - 1) / 26) {
             letters.append((char) ('A' + (n - 1) % 26));

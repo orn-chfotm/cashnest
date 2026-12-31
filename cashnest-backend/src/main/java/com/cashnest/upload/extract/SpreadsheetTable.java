@@ -16,7 +16,7 @@ import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-/** AI가 알려준 열을 실제 값으로 확인하고 다른 양식의 행을 후보로 바꾼다. 카테고리는 정하지 않는다. */
+/** {@link KnownColumns}가 정리한 열을 실제 값으로 확인하고 다른 양식의 행을 후보로 바꾼다. 카테고리는 정하지 않는다. */
 final class SpreadsheetTable {
 
     // 엑셀의 마지막 열(XFD)까지 세 글자면 된다
@@ -48,7 +48,7 @@ final class SpreadsheetTable {
     /**
      * 머리글 아래의 행을 후보로 바꾼다. 날짜와 금액이 모두 빈 행은 건너뛴다.
      *
-     * @param sentRows AI에 보낸 행의 수. 머리글은 그 안에 있어야 한다
+     * @param sentRows 머리글을 찾는 앞쪽 행의 수. 머리글은 그 안에 있어야 한다
      * @return 머리글이나 열을 알아보지 못했으면 빈 값
      */
     static Optional<List<UploadCandidate>> read(List<SheetRow> rows, int sentRows, ColumnsAnswer answer) {
@@ -60,8 +60,7 @@ final class SpreadsheetTable {
         // 유형 열은 없어도 유형만 비우면 되므로 확인하지 않는다
         boolean outOfRange = Stream.of(answer.dateColumn(), answer.amountColumn(), answer.memoColumn(),
                         answer.paymentMethodColumn(), answer.withdrawalColumn(), answer.depositColumn())
-                .map(AiText::nullIfNullText)
-                .anyMatch(column -> column != null && !column.isBlank() && position(column, width) == NONE);
+                .anyMatch(column -> column != null && position(column, width) == NONE);
         SpreadsheetTable table = new SpreadsheetTable(answer, width);
         if (outOfRange || !table.hasRequiredColumns()) {
             return Optional.empty();
