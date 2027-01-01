@@ -171,6 +171,7 @@ final class XlsxRowReader {
         private final List<String> cells = new ArrayList<>();
         private final StringBuilder value = new StringBuilder();
         private int rowNumber;
+        private boolean inRow;
         private int column;
         private String type;
         private String style;
@@ -219,13 +220,21 @@ final class XlsxRowReader {
                 case "rPh" -> phonetic = false;
                 case "c" -> endCell();
                 // 저장된 값이 없는 수식이 있으면 값이 모두 비어도 행으로 남겨 오류 행이 되게 한다
-                case "row" -> rows.add(rowNumber, cells, unsavedFormula);
+                case "row" -> {
+                    inRow = false;
+                    rows.add(rowNumber, cells, unsavedFormula);
+                }
                 default -> {
                 }
             }
         }
 
         private void startRow(String reference) {
+            // 행 안의 행은 바깥 행의 셀을 지우거나 같은 셀을 두 번 넣게 하므로 파일을 거절한다
+            if (inRow) {
+                throw new IllegalStateException("nested row");
+            }
+            inRow = true;
             int next = reference == null ? rowNumber + 1 : Integer.parseInt(reference);
             if (next <= rowNumber) {
                 throw new IllegalStateException("row order");
