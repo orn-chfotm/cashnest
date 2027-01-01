@@ -53,6 +53,7 @@ export function LedgerCalendarSkeletonView() {
       <div className="relative flex h-12 items-center justify-center border-b bg-background px-3">
         <span className="text-base font-bold">캘린더</span>
         <div className="absolute right-3 flex items-center gap-2">
+          <Skeleton className="h-7 w-8 rounded-lg sm:w-[88px]" />
           <Skeleton className="h-7 w-8 rounded-lg sm:w-[72px]" />
           <Skeleton className="hidden h-7 w-[104px] rounded-lg sm:block" />
         </div>
