@@ -26,7 +26,8 @@ class UploadNameColumnFlowApiTest extends UploadFlowTestSupport {
         JsonNode candidates = processed(date, amount);
 
         assertThat(candidates.size()).isEqualTo(2);
-        candidates.forEach(candidate -> assertThat(string(candidate, "memo")).isNull());
+        // string()은 null과 필드 누락을 구별하지 않아 JSON 노드를 직접 본다
+        candidates.forEach(candidate -> assertThat(candidate.path("memo").isNull()).isTrue());
         assertThat(ai.requests).noneMatch(request -> request.resultType() == CategoryAnswer.class);
         assertDuplicateRequestWithoutNames();
     }
@@ -34,21 +35,30 @@ class UploadNameColumnFlowApiTest extends UploadFlowTestSupport {
     @ParameterizedTest
     @CsvSource({"거래일,금액", "일자,실결제금액"})
     void keepsTheNameColumnOutOfThePaymentMethodAndTheDuplicateRequest(String date, String amount) throws Exception {
-        ai.columns = answer(null, "C");
+        // 메모는 대역의 기본 답(C)과 다른 D라서, D의 값이 남으면 이 답이 쓰인 것이다
+        ai.columns = answer("D", "C");
 
-        JsonNode candidates = processed(date, amount);
+        JsonNode candidates = processed(date + "," + amount + ",예금주,거래점\n"
+                + "2026-12-01,12000,김가상,행복식당\n2026-12-01,12000,박가상1234,달빛카페\n");
 
         assertThat(candidates.size()).isEqualTo(2);
-        candidates.forEach(candidate -> assertThat(string(candidate, "paymentMethod")).isNull());
+        assertThat(candidates).extracting(candidate -> string(candidate, "memo"))
+                .containsExactly("행복식당", "달빛카페");
+        candidates.forEach(candidate -> assertThat(candidate.path("paymentMethod").isNull()).isTrue());
         assertDuplicateRequestWithoutNames();
     }
 
-    /** 내 거래와 날짜·금액이 같은 행이 있는 파일을 올려 READY의 후보를 받는다. */
+    /** 날짜, 금액, 이름 열만 있는 파일의 후보를 받는다. */
     private JsonNode processed(String date, String amount) throws Exception {
+        return processed(date + "," + amount + ",예금주\n"
+                + "2026-12-01,12000,김가상\n2026-12-01,12000,박가상1234\n");
+    }
+
+    /** 내 거래와 날짜·금액이 같은 행이 있는 파일을 올려 READY의 후보를 받는다. */
+    private JsonNode processed(String csv) throws Exception {
         Member member = newMember();
         insertLedger(member, 12000, "가상 기존 거래");
-        long uploadId = accepted(member, "bank.csv", utf8(date + "," + amount + ",예금주\n"
-                + "2026-12-01,12000,김가상\n2026-12-01,12000,박가상1234\n")).path("id").asLong();
+        long uploadId = accepted(member, "bank.csv", utf8(csv)).path("id").asLong();
         return readyDetail(member, uploadId).path("candidates");
     }
 

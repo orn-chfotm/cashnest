@@ -216,6 +216,24 @@ class HeaderTitleTest extends ExtractorTestSupport {
                         tuple(DAY.plusDays(1), 30000L, "달빛카페", null));
     }
 
+    @Test
+    void doesNotTakeTheInstallmentColumnOfAnUnconfirmedHeaderBelowTitleRows() {
+        ai.columns(new ColumnsAnswer(3, "A", "B", null, "C", "F", "ALL_EXPENSE", null, null, null, null, null));
+
+        List<UploadCandidate> result = candidates(sheet(
+                sheetRow(1, "가상은행 거래내역조회"),
+                sheetRow(2, "조회기간", "2026-12-01 ~ 2026-12-31"),
+                sheetRow(3, "일자", "실결제금액", "거래점", "예금주", "고객명(한글)", "할부개월"),
+                sheetRow(4, "2026-12-01", "100", "행복식당", "김가상", "박가상", "일시불"),
+                sheetRow(5, "2026-12-02", "200", "달빛카페", "이가상", "최가상", "3")));
+
+        assertThat(result).extracting(UploadCandidate::rowNumber, UploadCandidate::ledgerDate,
+                        UploadCandidate::amount, UploadCandidate::memo, UploadCandidate::paymentMethod,
+                        UploadCandidate::errors)
+                .containsExactly(tuple(4, DAY, 100L, "행복식당", null, List.of()),
+                        tuple(5, DAY.plusDays(1), 200L, "달빛카페", null, List.of()));
+    }
+
     // ---- 머리글 확정 ----
 
     @Test
