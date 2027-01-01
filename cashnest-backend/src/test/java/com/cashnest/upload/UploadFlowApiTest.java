@@ -117,6 +117,8 @@ class UploadFlowApiTest extends UploadFlowTestSupport {
         // 저장해 둔 JSON을 다시 읽은 응답이다. FILE 상대의 유형은 null로 실린다
         JsonNode fileMatch = candidates.get(1).path("duplicate").path("matches").get(1);
         assertThat(fileMatch.path("source").asString()).isEqualTo("FILE");
+        // 상대는 머리글이 1행인 파일의 첫 데이터 행이다
+        assertThat(fileMatch.path("rowNumber").asInt()).isEqualTo(2);
         assertThat(fileMatch.has("type")).isTrue();
         assertThat(fileMatch.path("type").isNull()).isTrue();
     }

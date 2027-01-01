@@ -98,6 +98,27 @@ class NameColumnTest extends ExtractorTestSupport {
         assertThat(result).extracting(UploadCandidate::memo).containsExactly("행복식당");
     }
 
+    @Test
+    void excludesEveryNameColumnOfAnUnconfirmedHeaderBelowTitleRows() {
+        // 머리글은 3행이고 D, E가 모두 이름 열이다
+        ai.columns(new ColumnsAnswer(3, "A", "B", null, "D", "E", "ALL_EXPENSE", null, null, null, null, null));
+
+        List<UploadCandidate> result = candidates(sheet(
+                sheetRow(1, "가상은행 거래내역조회"),
+                sheetRow(2, "조회기간", "2026-12-01 ~ 2026-12-31"),
+                sheetRow(3, "일자", "실결제금액", "거래점", "예금주", "고객명(한글)", "할부개월"),
+                sheetRow(4, "2026-12-01", "100", "행복식당", "김가상", "박가상", "일시불"),
+                sheetRow(5, "2026-12-02", "200", "달빛카페", "이가상", "최가상", "3")));
+
+        assertThat(result).extracting(UploadCandidate::rowNumber, UploadCandidate::ledgerDate,
+                        UploadCandidate::amount, UploadCandidate::memo, UploadCandidate::paymentMethod,
+                        UploadCandidate::errors)
+                .containsExactly(tuple(4, DAY, 100L, null, null, List.of()),
+                        tuple(5, DAY.plusDays(1), 200L, null, null, List.of()));
+        assertThat(ai.requests).extracting(request -> request.resultType().getSimpleName())
+                .containsExactly("ColumnsAnswer");
+    }
+
     // ---- BE가 정한 열 ----
 
     @Test
