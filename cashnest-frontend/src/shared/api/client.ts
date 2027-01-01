@@ -51,17 +51,24 @@ api.interceptors.response.use(undefined, async (error) => {
 });
 
 // 진행 중인 요청 수 집계. 재발급 interceptor보다 뒤에 등록해야 401 재시도 중 0이 되지 않는다.
+// `_background` 요청은 늘리기와 줄이기를 모두 건너뛴다. 재발급 뒤 재시도에도 설정이 남는다.
 api.interceptors.request.use((config) => {
-  increaseRequest();
+  if (!config._background) {
+    increaseRequest();
+  }
   return config;
 });
 api.interceptors.response.use(
   (response) => {
-    decreaseRequest();
+    if (!response.config._background) {
+      decreaseRequest();
+    }
     return response;
   },
   (error) => {
-    decreaseRequest();
+    if (!error.config?._background) {
+      decreaseRequest();
+    }
     return Promise.reject(error);
   },
 );
