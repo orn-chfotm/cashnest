@@ -10,6 +10,10 @@
 | `proxy8.mjs` | Ollama로 가는 요청과 응답을 `cap8/`에 저장한다 |
 | `lib.mjs`, `server.sh` | API 호출과 서버 실행 |
 | `2026-12-31-partial.txt` | 11회까지 하고 멈춘 측정의 출력 |
+| `run-with-next.sh` | 임시 DB, 서버(모의 구현), `next start`(18092)를 띄워 `SCRIPT`의 스크립트를 Next.js 주소로 실행하고 정리한다(macOS용. `FE`에 cashnest-frontend 절대 경로, 먼저 `next build`) |
+| `proxy-size.mjs` | Next.js 프록시로 10MB 사진, 11MB 사진, 5MB+1바이트 csv·xlsx를 보낸다 |
+| `screen-smoke.mjs`, `nf-check.mjs` | 화면 2차의 로컬 실행 확인(목록·캘린더·후보 화면 HTML, 접수·저장·다시 저장, 없는 id) |
+| `2027-01-01-macos-next-proxy.txt` | 위 세 스크립트의 출력 |
 | `ctx-check.py` | 측정 전에 Ollama가 컨텍스트를 넘는 입력을 거절하는지, 형식을 지키는지 직접 확인한다(BE AI 호출 규칙 13) |
 | `2026-12-31-macos-context-check.txt` | macOS·Ollama 0.31.1에서 위 확인의 결과. 성립하지 않아 측정하지 않았다 |
 | `2026-12-31-macos-ollama-0.40.26-context-check.txt` | 같은 컴퓨터에서 Ollama를 0.40.26으로 올린 뒤의 확인. 통과 |

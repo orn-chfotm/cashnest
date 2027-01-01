@@ -1,0 +1,37 @@
+Next.js 프록시를 거친 확인 (PL, 2027-01-01, macOS, 가상 데이터)
+서버: 임시 DB 컨테이너(127.0.0.1:55433), BE jar(18090, AI 모의 구현), next start(127.0.0.1:18092, BE_INTERNAL_URL=http://127.0.0.1:18090)
+요청은 모두 18092(Next.js)로 보냈다.
+
+1) proxy-size.mjs, 6653f73의 next build (next.config.ts는 024828a와 같다)
+18:34:13
+photo-10MB.png	bytes=10485760	status=201	code=-	ms=278	message=-
+  accepted id=1 final=READY failureCode=-
+photo-11MB.png	bytes=11534336	status=413	code=FILE_TOO_LARGE	ms=43	message=파일이 너무 큽니다. 사진은 10MB, 엑셀·CSV는 5MB까지 올릴 수 있습니다.
+sheet-5MB-plus-1.csv	bytes=5242881	status=413	code=FILE_TOO_LARGE	ms=22	message=파일이 너무 큽니다. 사진은 10MB, 엑셀·CSV는 5MB까지 올릴 수 있습니다.
+sheet-5MB-plus-1.xlsx	bytes=5242881	status=413	code=FILE_TOO_LARGE	ms=18	message=파일이 너무 큽니다. 사진은 10MB, 엑셀·CSV는 5MB까지 올릴 수 있습니다.
+18:34:15
+--- next 로그의 오류
+(없음)
+
+2) screen-smoke.mjs, 024828a의 next build
+18:38:28
+GET /uploads(빈 목록) 200 템플릿:O AI:O
+GET /calendar(0건) 200 가져오기:O 확인할 업로드:X
+POST /api/uploads 201 status=QUEUED
+처리 결과 READY candidateCount=1 duplicateCheck=NOT_NEEDED
+GET /uploads(1건) 200 bank.csv:O /uploads/1:O
+GET /calendar(확인 대기 1건) 200 확인할 업로드 1건:O
+GET /uploads/{id} 200 날짜순:O 카테고리별:O 저장:O
+GET /uploads/999999 200
+후보 1건
+저장 201 savedCount=1
+다시 저장 404 code=UPLOAD_NOT_FOUND
+18:38:29
+--- next 로그의 오류
+(없음)
+
+3) nf-check.mjs, 024828a의 next build
+GET /uploads/999999 200 안내:O noindex:O
+(loading.tsx가 있어 응답을 먼저 보내므로 상태 코드는 200이고, 본문에 not-found 안내와 noindex가 있다)
+
+정리 확인(매번): 컨테이너 cashnest-upload-measure 없음, 18090·18092 수신 없음, secret.txt·dbpw.txt 없음
