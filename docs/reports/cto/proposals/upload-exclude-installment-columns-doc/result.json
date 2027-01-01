@@ -1,0 +1,5 @@
+{
+  "status": "applied",
+  "at": "2027-01-01T05:55:19.970Z",
+  "report": "[\"a9f9ed13db962903b\",\"upload-review2-followup\",[\"upload-exclude-installment-columns-doc\",\"upload-header-lower-row-limit-doc\",\"upload-name-column-excluded-doc\"],[\"cashnest-backend/docs/test/01-test.md\",\"cashnest-backend/docs/upload/01-upload-processing.md\"]]"
+}

@@ -1,0 +1,1 @@
+{"summary":"F17·F18 모두 반영됐다. 세 제안의 검토 기록도 왕복 5회로 수정됐다. 남은 지적 없음.","answers":[{"to":"1","answer":"없음. 세 제안 모두 확정해도 된다.","evidence":"세 proposal.json을 UTF-8로 다시 읽었다. F17·F18의 수정 문장이 각각 정확히 일치하고, change 8개도 기존 합의 문장과 일치한다. 대상 파일의 교체·추가 기준 문장도 각각 한 번씩 존재한다."}],"findings":[],"questions":[],"unverified":[]}
