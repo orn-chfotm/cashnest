@@ -50,6 +50,16 @@ final class ColumnSample {
     }
 
     /**
+     * 값 없이 이름을 나타내는 제목만 있는 칸인지 본다.
+     *
+     * @param value 앞뒤 공백을 뺀 칸 값
+     */
+    static boolean isNameTitle(String value) {
+        Matcher word = NAME_WORD.matcher(value);
+        return word.find() && LABEL_TAIL.matcher(value.substring(word.end())).matches();
+    }
+
+    /**
      * 이름을 뜻하는 말이 있는 칸의 뒤쪽 글자와 오른쪽 칸을 가린다. 값 없이 제목만 있는 칸이면 아래 칸들도 가린다.
      */
     private static void hideNames(List<List<String>> values) {
@@ -63,7 +73,7 @@ final class ColumnSample {
                 if (!word.find()) {
                     continue;
                 }
-                boolean label = LABEL_TAIL.matcher(value.substring(word.end())).matches();
+                boolean label = isNameTitle(value);
                 // 이미 통째로 가린 칸은 앞부분을 되살리지 않는다
                 if (!label && !HIDDEN.equals(row.get(c))) {
                     row.set(c, value.substring(0, word.end()) + HIDDEN);

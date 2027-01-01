@@ -94,7 +94,7 @@ class HeaderTitleTest extends ExtractorTestSupport {
 
     @ParameterizedTest
     @ValueSource(strings = {"잔액", "거래후잔액", "잔고", "카드번호", "승인번호", "거래시간", "이용시간", "승인시간",
-            "잔액(원)", "거래 후 잔액"})
+            "잔액(원)", "거래 후 잔액", "할부", "할부개월", "할부 개월", "할부개월(원)"})
     void neverUsesExcludedColumnsEvenWhenTheAnswerChoosesThem(String title) {
         ai.columns(new ColumnsAnswer(1, "A", "B", null, "C", "C", "ALL_EXPENSE", null, null, null, null, null));
 
@@ -199,6 +199,21 @@ class HeaderTitleTest extends ExtractorTestSupport {
         assertThat(result).extracting(UploadCandidate::ledgerDate, UploadCandidate::amount, UploadCandidate::type,
                         UploadCandidate::memo, UploadCandidate::paymentMethod)
                 .containsExactly(tuple(DAY, 12000L, EXPENSE, "행복식당", null));
+    }
+
+    @Test
+    void doesNotTakeTheInstallmentColumnAsThePaymentMethodOfACardStatement() {
+        ai.columns(new ColumnsAnswer(1, "A", "C", null, "B", "D", "ALL_EXPENSE", null, null, null, null, null));
+
+        List<UploadCandidate> result = candidates(sheet(
+                sheetRow(1, "이용일", "가맹점명", "이용금액", "할부개월", "승인번호"),
+                sheetRow(2, "2026-12-01", "행복식당", "12,000", "일시불", "12345678"),
+                sheetRow(3, "2026-12-02", "달빛카페", "30,000", "3", "23456789")));
+
+        assertThat(result).extracting(UploadCandidate::ledgerDate, UploadCandidate::amount, UploadCandidate::memo,
+                        UploadCandidate::paymentMethod)
+                .containsExactly(tuple(DAY, 12000L, "행복식당", null),
+                        tuple(DAY.plusDays(1), 30000L, "달빛카페", null));
     }
 
     // ---- 머리글 확정 ----

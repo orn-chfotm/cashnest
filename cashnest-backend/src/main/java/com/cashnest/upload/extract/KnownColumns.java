@@ -64,7 +64,7 @@ final class KnownColumns {
                 .filter(row -> Objects.equals(row.rowNumber(), answer.headerRow()))
                 .map(Header::of)
                 .findFirst()
-                .orElseGet(() -> new Header(0, Map.of()));
+                .orElseGet(() -> new Header(0, Map.of(), Set.of()));
         ColumnsAnswer used = header.clean(answer);
         String date = used.dateColumn() != null ? used.dateColumn() : header.only(Item.DATE);
         return new ColumnsAnswer(used.headerRow(), date, used.amountColumn(), used.typeColumn(), used.memoColumn(),
@@ -127,18 +127,23 @@ final class KnownColumns {
                         "거래내용", "기재내용", "메모", "적요"),
                 Item.PAYMENT_METHOD, List.of("결제수단", "결제카드", "카드명"),
                 Item.EXCLUDED, List.of("잔액", "거래후잔액", "잔고", "카드번호", "승인번호", "거래시간", "이용시간",
-                        "승인시간"));
+                        "승인시간", "할부", "할부개월"));
         Map<String, Item> titles = new HashMap<>();
         names.forEach((item, list) -> list.forEach(name -> titles.put(name, item)));
         return titles;
     }
 
-    /** 한 행을 머리글로 볼 때 아는 제목이 있는 열의 문자. */
-    private record Header(int rowNumber, Map<Item, List<String>> columns) {
+    /** 한 행을 머리글로 볼 때 아는 제목이 있는 열의 문자와 이름 열의 문자. */
+    private record Header(int rowNumber, Map<Item, List<String>> columns, Set<String> nameColumns) {
 
         static Header of(SheetRow row) {
             Map<Item, List<String>> columns = new EnumMap<>(Item.class);
+            Set<String> nameColumns = new HashSet<>();
             for (int i = 0; i < row.cells().size(); i++) {
+                // 이름 제목은 공백이나 '(원)'을 떼지 않고 판정한다
+                if (ColumnSample.isNameTitle(row.cells().get(i).strip())) {
+                    nameColumns.add(ColumnSample.letters(i));
+                }
                 String title = SPACE.matcher(row.cells().get(i)).replaceAll("");
                 if (title.endsWith(WON_SUFFIX)) {
                     title = title.substring(0, title.length() - WON_SUFFIX.length());
@@ -148,7 +153,7 @@ final class KnownColumns {
                     columns.computeIfAbsent(item, key -> new ArrayList<>()).add(ColumnSample.letters(i));
                 }
             }
-            return new Header(row.rowNumber(), columns);
+            return new Header(row.rowNumber(), columns, nameColumns);
         }
 
         /** 그 항목의 제목이 정확히 하나일 때의 열. 아니면 null */
@@ -167,7 +172,7 @@ final class KnownColumns {
                     && !columns.containsKey(Item.AMOUNT);
         }
 
-        /** 열 답에서 없는 값(빈 문자열, 글자 {@code "null"})과 항상 제외하는 열을 null로 바꾼다. */
+        /** 열 답에서 없는 값(빈 문자열, 글자 {@code "null"}), 항상 제외하는 열, 이름 열을 null로 바꾼다. */
         ColumnsAnswer clean(ColumnsAnswer answer) {
             return new ColumnsAnswer(answer.headerRow(), usable(answer.dateColumn()), usable(answer.amountColumn()),
                     usable(answer.typeColumn()), usable(answer.memoColumn()), usable(answer.paymentMethodColumn()),
@@ -177,7 +182,7 @@ final class KnownColumns {
 
         private String usable(String column) {
             String value = AiText.nullIfNullText(column);
-            if (value == null || value.isBlank()) {
+            if (value == null || value.isBlank() || nameColumns.contains(value)) {
                 return null;
             }
             List<String> excluded = columns.get(Item.EXCLUDED);
