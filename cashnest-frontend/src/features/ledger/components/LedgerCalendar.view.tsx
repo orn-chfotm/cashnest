@@ -1,6 +1,6 @@
 'use client';
 
-import { PlusIcon, SearchIcon } from 'lucide-react';
+import { PlusIcon, SearchIcon, UploadIcon } from 'lucide-react';
 import Link from 'next/link';
 import type { PageResult } from '@/shared/api/types';
 import { Button, buttonVariants } from '@/shared/ui/button';
@@ -26,11 +26,13 @@ interface LedgerCalendarProps {
   calendar: DailySummaryResponse; // 그 달의 daily-summary
   categories: CategoryOption[]; // 팝업용(F1)
   ledgers: PageResult<LedgerResponse>; // 선택한 날짜의 0페이지(size 100)
+  uploadCheckCount?: number; // 확인 대기와 실패 업로드를 합친 수
 }
 
 // 홈 캘린더(H1~H13): 월 머리, 월 그리드, 선택한 날의 목록(데스크톱은 카드, 모바일은 하단 패널),
 // 등록·수정 팝업과 저장 위치 토스트. 두 날짜 목록은 같은 데이터 소스(useDayLedgers)를 쓴다.
-export function LedgerCalendarView({ query, today, calendar, categories, ledgers }: LedgerCalendarProps) {
+export function LedgerCalendarView(props: LedgerCalendarProps) {
+  const { query, today, calendar, categories, ledgers, uploadCheckCount = 0 } = props;
   const home = useLedgerCalendar({ query, today });
   const day = useDayLedgers({ date: query.date, resetKey: home.listVersion, first: ledgers });
   const marks = getDayMarks(calendar.items, query.date);
@@ -65,6 +67,19 @@ export function LedgerCalendarView({ query, today, calendar, categories, ledgers
       <div className="relative flex h-12 items-center justify-center border-b bg-background px-3">
         <h1 className="text-base font-bold">캘린더</h1>
         <div className="absolute right-3 flex items-center gap-2">
+          <Link
+            href="/uploads"
+            aria-label={uploadCheckCount > 0 ? `가져오기, 확인할 업로드 ${uploadCheckCount}건` : '가져오기'}
+            className={buttonVariants({ variant: 'outline', size: 'sm' })}
+          >
+            <UploadIcon />
+            <span className="hidden sm:inline">가져오기</span>
+            {uploadCheckCount > 0 && (
+              <span className="min-w-[18px] rounded-full bg-red-700 px-1 text-center text-[11px] leading-[18px] font-bold text-white">
+                {uploadCheckCount}
+              </span>
+            )}
+          </Link>
           <Link
             href="/ledgers"
             aria-label="검색"

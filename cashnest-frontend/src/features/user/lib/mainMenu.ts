@@ -10,7 +10,7 @@ export interface MainMenuItem {
 
 // 헤더 알약 메뉴와 모바일 하단 탭바가 함께 쓰는 메뉴 목록
 export const MAIN_MENU: MainMenuItem[] = [
-  { key: 'calendar', label: '캘린더', href: '/calendar', prefixes: ['/calendar', '/ledgers'] },
+  { key: 'calendar', label: '캘린더', href: '/calendar', prefixes: ['/calendar', '/ledgers', '/uploads'] },
   { key: 'statistics', label: '통계', href: '/statistics', prefixes: ['/statistics'] },
   { key: 'settings', label: '설정', href: '/settings', prefixes: ['/settings'] },
 ];

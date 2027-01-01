@@ -16,6 +16,8 @@ describe('findCurrentMenuKey (N1)', () => {
     ['/calendar', 'calendar'],
     ['/ledgers', 'calendar'],
     ['/ledgers/123', 'calendar'],
+    ['/uploads', 'calendar'],
+    ['/uploads/5', 'calendar'],
     ['/statistics', 'statistics'],
     ['/statistics/detail', 'statistics'],
     ['/settings', 'settings'],
