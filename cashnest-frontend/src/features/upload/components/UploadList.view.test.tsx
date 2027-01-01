@@ -263,7 +263,7 @@ describe('UploadListView 템플릿', () => {
 
   it('실패하면 기본 문구를 보인다', async () => {
     const error = httpError(500, '', '');
-    error.response!.data = new Blob(['{}']);
+    Object.assign(error.response!, { data: new Blob(['{}']) }); // blob 요청은 실패 본문도 Blob이다
     vi.mocked(downloadUploadTemplate).mockRejectedValue(error);
     setup();
 
