@@ -20,6 +20,8 @@ class UploadHeaderFlowApiTest extends UploadFlowTestSupport {
 
         assertThat(ai.requests).isEmpty();
         assertThat(used(member.id())).isEqualTo(1);
+        // AI에 물을 쌍이 없으면 NOT_NEEDED다
+        assertThat(string(detail.path("upload"), "duplicateCheck")).isEqualTo("NOT_NEEDED");
         JsonNode candidates = detail.path("candidates");
         assertThat(candidates.size()).isEqualTo(2);
         assertThat(string(candidates.get(0), "type")).isEqualTo("EXPENSE");

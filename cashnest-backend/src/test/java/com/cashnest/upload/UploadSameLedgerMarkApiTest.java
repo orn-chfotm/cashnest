@@ -134,7 +134,10 @@ class UploadSameLedgerMarkApiTest extends UploadFlowTestSupport {
         assertThat(candidates.size()).isEqualTo(asked + 2);
         assertMarked(candidates.get(0));
         for (int i = 1; i <= asked; i++) {
-            assertThat(string(candidates.get(i).path("duplicate"), "status")).isEqualTo("UNCHECKED");
+            JsonNode duplicate = candidates.get(i).path("duplicate");
+            assertThat(string(duplicate, "status")).isEqualTo("UNCHECKED");
+            assertThat(duplicate.path("reason").isNull()).isTrue();
+            assertOnlyLedgerMatch(duplicate);
         }
         assertThat(candidates.get(asked + 1).path("duplicate").isNull()).isTrue();
     }
@@ -144,5 +147,14 @@ class UploadSameLedgerMarkApiTest extends UploadFlowTestSupport {
         assertThat(string(duplicate, "status")).isEqualTo("SUSPECTED");
         assertThat(string(duplicate, "reason")).isEqualTo(REASON);
         assertThat(duplicate.path("matchCount").asInt()).isEqualTo(1);
+        assertOnlyLedgerMatch(duplicate);
+    }
+
+    // 상대가 내 기존 거래 하나뿐이다. 내 거래는 행 번호가 null이다
+    private void assertOnlyLedgerMatch(JsonNode duplicate) {
+        JsonNode matches = duplicate.path("matches");
+        assertThat(matches.size()).isEqualTo(1);
+        assertThat(string(matches.get(0), "source")).isEqualTo("LEDGER");
+        assertThat(matches.get(0).path("rowNumber").isNull()).isTrue();
     }
 }
