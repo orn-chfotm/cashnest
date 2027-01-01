@@ -5,6 +5,8 @@ import { HttpStatus } from './httpStatus';
 declare module 'axios' {
   interface AxiosRequestConfig {
     _retried?: boolean;
+    /** 사용자가 시작하지 않은 주기적 조회. 전역 진행 바의 요청 수에 넣지 않는다. */
+    _background?: boolean;
   }
 }
 

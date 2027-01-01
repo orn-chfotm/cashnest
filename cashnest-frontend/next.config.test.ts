@@ -6,3 +6,9 @@ describe('next.config redirects', () => {
     expect(await nextConfig.redirects?.()).toEqual([{ source: '/', destination: '/calendar', permanent: false }]);
   });
 });
+
+describe('next.config experimental', () => {
+  it('allows a 12mb body through the proxy, same as the BE max request size', () => {
+    expect(nextConfig.experimental?.proxyClientMaxBodySize).toBe('12mb');
+  });
+});
