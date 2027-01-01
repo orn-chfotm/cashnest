@@ -115,6 +115,36 @@ describe('LedgerCalendarView header (H7, H8, H10)', () => {
   });
 });
 
+describe('LedgerCalendarView 가져오기 진입', () => {
+  const renderWithCount = (uploadCheckCount?: number) =>
+    render(
+      <LedgerCalendarView
+        query={{ month: '2026-12', date: '2026-12-09' }}
+        today="2026-12-17"
+        calendar={CALENDAR}
+        categories={CATEGORIES}
+        ledgers={day([BUS, COFFEE])}
+        uploadCheckCount={uploadCheckCount}
+      />,
+    );
+
+  it('확인할 것이 있으면 /uploads 링크에 건수를 보인다', () => {
+    renderWithCount(3);
+
+    const link = screen.getByRole('link', { name: '가져오기, 확인할 업로드 3건' });
+    expect(link.getAttribute('href')).toBe('/uploads');
+    expect(within(link).getByText('3')).toBeTruthy();
+  });
+
+  it('0건이면 건수를 보이지 않는다', () => {
+    renderWithCount(0);
+
+    const link = screen.getByRole('link', { name: '가져오기' });
+    expect(link.getAttribute('href')).toBe('/uploads');
+    expect(within(link).queryByText('0')).toBeNull();
+  });
+});
+
 describe('LedgerCalendarView month head (H5, H11)', () => {
   it('shows the month and the month totals with income, expense and their balance', () => {
     setup();

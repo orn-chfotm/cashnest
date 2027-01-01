@@ -26,6 +26,7 @@ interface LedgerCalendarProps {
   calendar: DailySummaryResponse; // 그 달의 daily-summary
   categories: CategoryOption[]; // 팝업용(F1)
   ledgers: PageResult<LedgerResponse>; // 선택한 날짜의 0페이지(size 100)
+  uploadCheckCount?: number; // 확인 대기와 실패 업로드를 합친 수
 }
 
 // 홈 캘린더(H1~H13): 월 머리, 월 그리드, 선택한 날의 목록(데스크톱은 카드, 모바일은 하단 패널),
