@@ -73,6 +73,20 @@ class XlsxUncompressedTotalTest {
         rejected("a.xlsx", xlsxWithPadding(UNDERSTATED, 20 * MB, 20 * MB, 20 * MB), CODE);
     }
 
+    @Test
+    @DisplayName("크기를 local header에 적은 ZIP도 압축을 푼 합계가 정확히 50MB면 읽는다")
+    void totalOfExactlyFiftyMegabytesWithSizesInLocalHeadersIsRead() {
+        byte[] file = xlsxOfTotalWithSizesInLocalHeaders(TOTAL_LIMIT);
+
+        assertThat(readAs(TemplateContent.class, "a.xlsx", file).rows()).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("크기를 local header에 적은 ZIP도 압축을 푼 합계가 50MB를 1바이트 넘으면 거절한다")
+    void totalOneByteOverFiftyMegabytesWithSizesInLocalHeadersIsRejected() {
+        rejected("a.xlsx", xlsxOfTotalWithSizesInLocalHeaders(TOTAL_LIMIT + 1), CODE);
+    }
+
     // ---- 파일 ----
 
     private static Map<String, byte[]> template() {
@@ -85,11 +99,29 @@ class XlsxUncompressedTotalTest {
 
     /** 모든 항목의 압축을 푼 크기 합이 정확히 {@code total}바이트인 템플릿. */
     private static byte[] xlsxOfTotal(int total, ToIntBiFunction<String, Integer> declared) {
+        return xlsxWithPadding(declared, paddingSizes(total));
+    }
+
+    /** {@link #xlsxOfTotal}과 내용은 같고 정확한 CRC와 크기를 local header에 적은 ZIP. */
+    private static byte[] xlsxOfTotalWithSizesInLocalHeaders(int total) {
+        return checkedSize(zip(padded(paddingSizes(total)), HONEST, true));
+    }
+
+    private static int[] paddingSizes(int total) {
         int rest = total - template().values().stream().mapToInt(data -> data.length).sum();
-        return xlsxWithPadding(declared, rest / 3, rest / 3, rest - 2 * (rest / 3));
+        return new int[] {rest / 3, rest / 3, rest - 2 * (rest / 3)};
     }
 
     private static byte[] xlsxWithPadding(ToIntBiFunction<String, Integer> declared, int... sizes) {
+        return checkedSize(zip(padded(sizes), declared, false));
+    }
+
+    private static byte[] checkedSize(byte[] file) {
+        assertThat(file.length).isLessThan(SHEET_LIMIT);
+        return file;
+    }
+
+    private static Map<String, byte[]> padded(int... sizes) {
         Map<String, byte[]> entries = template();
         Random random = new Random(1);
         byte[] noise = new byte[40];
@@ -101,17 +133,18 @@ class XlsxUncompressedTotalTest {
             }
             entries.put("xl/padding" + i + ".bin", data);
         }
-        byte[] file = zip(entries, declared);
-        assertThat(file.length).isLessThan(SHEET_LIMIT);
-        return file;
+        return entries;
     }
 
     /**
-     * 크기를 마음대로 적을 수 있도록 ZIP을 직접 쓴다. 압축 전 크기는 {@code declared}가 정한 값을 데이터 뒤의 설명(data
-     * descriptor)과 중앙 목록에 적는다. 머리(local header)에 작게 적으면 POI가 항목 크기 불일치로 거절해 합계를 확인할 수
-     * 없다.
+     * 크기를 마음대로 적을 수 있도록 ZIP을 직접 쓴다. 압축 전 크기는 {@code declared}가 정한 값을 중앙 목록에 적고,
+     * {@code sizesInHeader}가 거짓이면 데이터 뒤의 설명(data descriptor)에, 참이면 머리(local header)에 CRC, 압축 크기와 함께
+     * 적는다. 머리에 작게 적으면 POI가 항목 크기 불일치로 거절해 합계를 확인할 수 없으므로 작게 적는 경우는 설명을 쓴다.
      */
-    private static byte[] zip(Map<String, byte[]> entries, ToIntBiFunction<String, Integer> declared) {
+    private static byte[] zip(Map<String, byte[]> entries, ToIntBiFunction<String, Integer> declared,
+                              boolean sizesInHeader) {
+        // 일반 목적 비트 3: 크기를 data descriptor에 적는다
+        short flags = (short) (sizesInHeader ? 0 : 8);
         ByteArrayOutputStream files = new ByteArrayOutputStream();
         ByteArrayOutputStream directory = new ByteArrayOutputStream();
         new LinkedHashMap<>(entries).forEach((name, data) -> {
@@ -123,18 +156,23 @@ class XlsxUncompressedTotalTest {
             int offset = files.size();
 
             ByteBuffer local = little(30);
-            local.putInt(0x04034b50).putShort((short) 20).putShort((short) 8).putShort((short) 8)
-                    .putInt(0x00210000).putInt(0).putInt(0).putInt(0)
+            local.putInt(0x04034b50).putShort((short) 20).putShort(flags).putShort((short) 8)
+                    .putInt(0x00210000)
+                    .putInt(sizesInHeader ? (int) crc.getValue() : 0)
+                    .putInt(sizesInHeader ? compressed.length : 0)
+                    .putInt(sizesInHeader ? size : 0)
                     .putShort((short) fileName.length).putShort((short) 0);
             files.writeBytes(local.array());
             files.writeBytes(fileName);
             files.writeBytes(compressed);
-            ByteBuffer descriptor = little(16);
-            descriptor.putInt(0x08074b50).putInt((int) crc.getValue()).putInt(compressed.length).putInt(size);
-            files.writeBytes(descriptor.array());
+            if (!sizesInHeader) {
+                ByteBuffer descriptor = little(16);
+                descriptor.putInt(0x08074b50).putInt((int) crc.getValue()).putInt(compressed.length).putInt(size);
+                files.writeBytes(descriptor.array());
+            }
 
             ByteBuffer central = little(46);
-            central.putInt(0x02014b50).putShort((short) 20).putShort((short) 20).putShort((short) 8)
+            central.putInt(0x02014b50).putShort((short) 20).putShort((short) 20).putShort(flags)
                     .putShort((short) 8).putInt(0x00210000).putInt((int) crc.getValue()).putInt(compressed.length)
                     .putInt(size).putShort((short) fileName.length).putShort((short) 0).putShort((short) 0)
                     .putShort((short) 0).putShort((short) 0).putInt(0).putInt(offset);

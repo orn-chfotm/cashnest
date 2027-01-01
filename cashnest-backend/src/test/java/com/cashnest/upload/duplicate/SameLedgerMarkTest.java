@@ -295,9 +295,11 @@ class SameLedgerMarkTest extends ApiTestSupport {
 
         run(candidate(1, "2026-12-10", 1000, "가상식당"), candidate(2, "2026-12-11", 1000, "다른 가게"));
 
+        // 내 거래가 먼저이고 파일 행이 다음이다. 결제수단은 내 거래(현금)와 파일 행(없음)을 구분한다
         assertThat(ai.asked()).extracting(pair -> pair.row().memo(), pair -> pair.other().date(),
-                        pair -> pair.other().memo())
-                .containsExactly(tuple("다른 가게", "2026-12-10", "가상식당"), tuple("다른 가게", "2026-12-10", "가상식당"));
+                        pair -> pair.other().memo(), pair -> pair.other().paymentMethod())
+                .containsExactly(tuple("다른 가게", "2026-12-10", "가상식당", "현금"),
+                        tuple("다른 가게", "2026-12-10", "가상식당", null));
     }
 
     @Test

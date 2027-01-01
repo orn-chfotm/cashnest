@@ -279,6 +279,36 @@ class HeaderAndAnswerTest extends ExtractorTestSupport {
         assertThat(result.get(0).errors()).isEmpty();
     }
 
+    // 'F'는 다섯 열짜리 표의 마지막 열 바로 오른쪽이다
+    @ParameterizedTest(name = "memo={0}, paymentMethod={1}")
+    @CsvSource(nullValues = "null", value = {
+            "결제 수단, E, null, 가상카드",
+            "F, E, null, 가상카드",
+            "Z, E, null, 가상카드",
+            "D, 결제 수단, 달빛카페, null",
+            "D, F, 달빛카페, null",
+            "D, Z, 달빛카페, null"})
+    void keepsTheOtherOptionalValueOfASplitTableWhenOneAnswerIsOutsideTheTable(String memo, String paymentMethod,
+                                                                               String expectedMemo,
+                                                                               String expectedPayment) {
+        ai.columns(single(null, null, memo, paymentMethod, null, "ALL_EXPENSE", null));
+
+        List<UploadCandidate> result = candidates(sheet(
+                sheetRow(1, "거래일", "출금", "입금", "가게", "수단"),
+                sheetRow(2, "2026-12-01", "100", "", "달빛카페", "가상카드"),
+                sheetRow(3, "2026-12-02", "", "200", "달빛카페", "가상카드")));
+
+        // 메모가 있으면 카테고리 추천도 요청하므로 열 질문만 센다
+        assertThat(ai.requests).filteredOn(request -> request.resultType() == ColumnsAnswer.class).hasSize(1);
+        assertThat(result)
+                .extracting(UploadCandidate::amount, UploadCandidate::type, UploadCandidate::memo,
+                        UploadCandidate::paymentMethod)
+                .containsExactly(
+                        tuple(100L, EXPENSE, expectedMemo, expectedPayment),
+                        tuple(200L, INCOME, expectedMemo, expectedPayment));
+        assertThat(result).allSatisfy(candidate -> assertThat(candidate.errors()).isEmpty());
+    }
+
     // 표 너비는 머리글을 찾는 앞쪽 15행이 아니라 읽은 전체 행으로 정한다
     @Test
     void usesAColumnThatOnlyARowAfterTheSampleHas() {
